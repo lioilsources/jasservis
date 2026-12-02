@@ -18,7 +18,9 @@
     uk:'Не вдалося завантажити актуальну оцінку.',
     vi:'Không tải được đánh giá hiện tại.'
   }[locale] || 'The current rating could not be loaded.';
-  const scriptUrl = document.currentScript.src;
+  const script = document.currentScript;
+  const scriptUrl = script.src;
+  const useNeutralFallback = script.hasAttribute('data-neutral-fallback');
   const service = 'https://jasservis-google-hodnoceni.sleek-bass-5878.chatgpt.site/';
   const sources = [
     {id:'google', source:'Google', profile:'https://maps.google.com/maps?cid=14113684367371719453', snapshot:'google-rating-snapshot.json', endpoint:'rating.json', countWord:words[0]},
@@ -31,7 +33,7 @@
     clearTimeout(expiry.get(card));
     expiry.delete(card);
     const message = card.querySelector('.review-source-fallback');
-    message.textContent = unavailableText;
+    if (!useNeutralFallback) message.textContent = unavailableText;
     message.hidden = false;
     card.querySelector('.review-value')?.remove();
     card.dataset.ratingState = 'unavailable';
