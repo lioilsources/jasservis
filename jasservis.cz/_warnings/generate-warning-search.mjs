@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 // Run with node jasservis.cz/_warnings/generate-warning-search.mjs.
 // Add --check to verify that all public indexes match their source pages.
 const site = fileURLToPath(new URL('../', import.meta.url));
-const locales = ['', 'de', 'en', 'uk', 'vi'];
+const locales = ['', 'de', 'en'];
 const brands = ['volkswagen', 'audi', 'skoda', 'seat', 'cupra', 'volkswagen-uzitkove-vozy'];
 const check = process.argv.includes('--check');
 const entities = { amp: '&', apos: "'", gt: '>', lt: '<', nbsp: ' ', quot: '"' };
