@@ -69,6 +69,36 @@ main#obsah > #main-content.source-content .page-contact-actions,main#obsah > #ma
 @media(max-width:640px){main#obsah > #main-content.source-content{padding-bottom:27px;font-size:14px}main#obsah > #main-content.source-content>.container{width:calc(100% - 40px)!important}main#obsah > #main-content.source-content .row,main#obsah > #main-content.source-content .mp-row-fluid{gap:20px}main#obsah > #main-content.source-content .span6,main#obsah > #main-content.source-content .mp-span6,main#obsah > #main-content.source-content .span4,main#obsah > #main-content.source-content .mp-span4,main#obsah > #main-content.source-content .span8,main#obsah > #main-content.source-content .mp-span8,main#obsah > #main-content.source-content .span3,main#obsah > #main-content.source-content .mp-span3,main#obsah > #main-content.source-content .span9,main#obsah > #main-content.source-content .mp-span9{width:100%!important;max-width:100%!important}main#obsah > #main-content.source-content .title-section{padding:18px 0 16px!important;margin-bottom:20px!important}main#obsah > #main-content.source-content h1.title-header{font-size:32px!important;letter-spacing:-.9px!important}main#obsah > #main-content.source-content h2{font-size:25px!important;margin-top:25px!important}main#obsah > #main-content.source-content h3{font-size:20px!important}main#obsah > #main-content.source-content p,main#obsah > #main-content.source-content li{font-size:14px;line-height:1.8}main#obsah > #main-content.source-content .advice-index__brands,main#obsah > #main-content.source-content .advice-index__cards,main#obsah > #main-content.source-content .type_1,main#obsah > #main-content.source-content .brand-service-grid,main#obsah > #main-content.source-content .service-overview-grid{grid-template-columns:1fr!important;gap:12px!important}main#obsah > #main-content.source-content .advice-index__brands>a,main#obsah > #main-content.source-content .advice-index__cards a{min-height:64px;padding:16px!important;font-size:15px!important}main#obsah > #main-content.source-content .kontakt-prehled__karty{grid-template-columns:1fr;gap:18px}main#obsah > #main-content.source-content .kontakt-prehled__karta{padding:20px}main#obsah > #main-content.source-content .kontakt-prehled__tel{font-size:25px}main#obsah > #main-content.source-content th,main#obsah > #main-content.source-content td{padding:10px 12px;font-size:13px!important}main#obsah > #main-content.source-content details{padding:13px 14px}main#obsah > #main-content.source-content details>summary{font-size:16px}main#obsah > #main-content.source-content .service-intro-layout img,main#obsah > #main-content.source-content .product-detail img{max-height:350px}main#obsah > #main-content.source-content .breadcrumb,main#obsah > #main-content.source-content .breadcrumb a{font-size:11px!important}}
 @media(max-width:360px){main#obsah > #main-content.source-content>.container{width:calc(100% - 32px)!important}main#obsah > #main-content.source-content h1.title-header{font-size:29px!important}}
 
+@media (max-width: 420px) {
+  main#obsah > #main-content.source-content .preview-table-scroll:has(> :is(.service-fixed-table, .oil-standards-table)) {
+    max-width: none;
+    margin-inline: -16px;
+  }
+  main#obsah > #main-content.source-content :is(.service-fixed-table, .oil-standards-table) {
+    table-layout: fixed;
+  }
+  main#obsah > #main-content.source-content :is(.service-fixed-table, .oil-standards-table) :is(th, td) {
+    padding: 8px 5px;
+    overflow-wrap: anywhere;
+    hyphens: auto;
+  }
+  main#obsah > #main-content.source-content .service-fixed-table th:first-child {
+    width: 26%;
+  }
+  main#obsah > #main-content.source-content .oil-standards-table th:first-child {
+    width: 30%;
+  }
+  main#obsah > #main-content.source-content .oil-standards-table th:nth-child(2) {
+    width: 28%;
+  }
+  main#obsah > #main-content.source-content .oil-standards-table td:first-child {
+    white-space: nowrap;
+  }
+  main#obsah > #main-content.source-content .oil-standards-table td:first-child a {
+    display: block;
+  }
+}
+
 main#obsah.subpage-content{background:var(--bg)!important;margin:0!important;padding:0 0 35px!important;width:100%!important;max-width:none!important;color:var(--text)!important;overflow-x:clip}
 main#obsah > #main-content.source-content .title-section:before,main#obsah > #main-content.source-content .title-section:after{display:none!important;content:none!important}
 main#obsah > #main-content.source-content .breadcrumb li{border:0!important;background:none!important;padding:0!important;float:none!important}
