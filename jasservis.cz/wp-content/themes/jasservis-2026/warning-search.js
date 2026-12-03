@@ -41,6 +41,10 @@
   let timer;
   let revision = 0;
 
+  function readColours(words) {
+    return words.map(word => colourWords.get(word)).filter(Boolean);
+  }
+
   function loadCatalogue() {
     if (!catalogue) {
       catalogue = fetch(panel.dataset.index)
@@ -52,22 +56,27 @@
           if (!Array.isArray(cards)) throw new Error('Warning cards are invalid');
           const warningCards = cards
             .filter(card => brandLinks.has(card.brand) && /^[a-z0-9-]+$/i.test(card.id))
-            .map(card => ({
-              ...card,
-              name: fold(card.title),
-              text: fold([card.title, card.signal, ...card.keywords].join(' ')),
-              colour: new Set(fold(card.signal).split(' ').map(word => colourWords.get(word)).filter(Boolean)),
-            }));
+            .map(card => {
+              const statusColours = card.signal.split(' / ').map(status => fold(status.split(' · ', 1)[0]));
+              return {
+                ...card,
+                name: fold(card.title),
+                text: fold([card.title, card.signal, ...card.keywords].join(' ')),
+                colours: new Set(readColours(statusColours)),
+              };
+            });
           const advice = articles
             .filter(article => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(article.slug))
             .map(article => {
               const name = fold(article.title);
+              const nameWords = name.split(' ');
               const summary = fold(article.summary);
               return {
                 slug: article.slug,
                 title: article.title,
                 name,
-                nameWords: new Set(name.split(' ')),
+                colours: readColours(nameWords),
+                nameWords: new Set(nameWords),
                 searchableWords: new Set(`${name} ${summary}`.split(' ')),
                 keywords: (article.keywords ?? []).map(fold),
               };
@@ -95,6 +104,7 @@
   }
 
   function rank(card, query, words, families, requestedColours) {
+    if (requestedColours.length && !requestedColours.some(colour => card.colours.has(colour))) return 0;
     const named = words.every(word => card.name.includes(word));
     const described = words.every(word => card.text.includes(word));
     const recognised = card.family.some(family => families.has(family));
@@ -102,7 +112,7 @@
 
     let score = card.name === query ? 120 : named ? 90 : described ? 50 : 0;
     if (recognised) score += 65;
-    if (requestedColours.some(colour => card.colour.has(colour))) score += 22;
+    if (requestedColours.length) score += 22;
     return score;
   }
 
@@ -110,14 +120,25 @@
     return ` ${text} `.includes(` ${phrase} `);
   }
 
-  function rankArticle(article, query, words) {
+  function rankArticle(article, query, words, requestedColours) {
+    const hasNamedColour = article.colours.length > 0;
+    if (requestedColours.length && hasNamedColour && !article.colours.some(colour => requestedColours.includes(colour))) return 0;
     if (article.name === query) return 300;
     if (article.keywords.includes(query)) return 190;
-    if (article.keywords.some(keyword => keyword.includes(' ') && containsPhrase(query, keyword))) return 120;
+    if ((!requestedColours.length || hasNamedColour) && article.keywords.some(keyword => keyword.includes(' ') && containsPhrase(query, keyword))) return 120;
     if (query.length >= 4 && containsPhrase(article.name, query)) return 75;
     if (words.length < 2) return 0;
     if (words.every(word => article.nameWords.has(word))) return 60;
     return words.every(word => article.searchableWords.has(word)) ? 25 : 0;
+  }
+
+  function findDirectGuide(query, text, requestedColours) {
+    const exact = guidesByName.get(query);
+    const guide = exact ?? guidesByName.get(text);
+    if (!guide || !requestedColours.length) return guide;
+
+    const guideColours = readColours(fold(guide.textContent).split(' '));
+    if (guideColours.some(colour => requestedColours.includes(colour)) || (exact && !guideColours.length)) return guide;
   }
 
   function guideHref(href, selectedBrand) {
@@ -151,7 +172,7 @@
 
   async function search(query, selectedBrand, requestedRevision) {
     const words = query.split(' ');
-    const requestedColours = words.map(word => colourWords.get(word)).filter(Boolean);
+    const requestedColours = readColours(words);
     const terms = words.filter(word => !colourWords.has(word) && (!requestedColours.length || !prefixes.has(word)));
     if (terms.every(word => vagueWords.has(word))) {
       setStatus(ui.more_detail);
@@ -180,14 +201,14 @@
           };
         });
 
-      const direct = guidesByName.get(query) ?? guidesByName.get(text);
+      const direct = findDirectGuide(query, text, requestedColours);
       const directHref = direct?.getAttribute('href');
       const directPath = directHref?.split(/[?#]/)[0];
       const articleWords = [...new Set(words)];
       for (const article of advice) {
         const href = `../rady-pro-ridice/${article.slug}/`;
         if (href === directPath) continue;
-        const score = rankArticle(article, query, articleWords);
+        const score = rankArticle(article, query, articleWords, requestedColours);
         if (score > 0) {
           ranked.push({ score, href: guideHref(href, selectedBrand), title: article.title, description: ui.guide });
         }
@@ -203,7 +224,8 @@
       }
       results.replaceChildren(...displayed);
       results.hidden = !displayed.length;
-      setStatus(total ? ui.count.replace('{shown}', String(displayed.length)).replace('{total}', String(total)) : ui.zero);
+      const emptyStatus = requestedColours.length ? (ui.no_colour_match ?? ui.zero) : ui.zero;
+      setStatus(total ? ui.count.replace('{shown}', String(displayed.length)).replace('{total}', String(total)) : emptyStatus);
     } catch {
       if (revision === requestedRevision) setStatus(ui.error);
     }
