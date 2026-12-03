@@ -1,4 +1,4 @@
-import { readFileSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, lstatSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -8,7 +8,7 @@ const site = fileURLToPath(new URL('../', import.meta.url));
 const locales = ['', 'de', 'en'];
 const brands = ['volkswagen', 'audi', 'skoda', 'seat', 'cupra', 'volkswagen-uzitkove-vozy'];
 const check = process.argv.includes('--check');
-const entities = { amp: '&', apos: "'", gt: '>', lt: '<', nbsp: ' ', quot: '"' };
+const entities = { amp: '&', apos: "'", gt: '>', lt: '<', nbsp: ' ', quot: '"', shy: '\u00ad' };
 
 function textContent(html) {
   return html.replace(/<[^>]*>/g, '').replace(/&(#x[\da-f]+|#\d+|[a-z]+);/gi, (entity, name) => {
@@ -138,8 +138,91 @@ function families(card) {
   return result;
 }
 
+const catalogueSlugs = new Set(brands.map(brand => `kontrolky-${brand}`));
+const guideKeywords = {
+  'auto-tahne-ke-strane': {
+    cs: ['vibrace volantu', 'volant se třese', 'vibrace volantu při určité rychlosti'],
+    en: ['steering wheel vibration', 'steering wheel shakes', 'steering wheel shakes at certain speeds'],
+    de: ['Lenkrad vibriert', 'Lenkrad flattert', 'Lenkrad vibriert bei bestimmter Geschwindigkeit'],
+  },
+  'klimatizace-prestava-chladit': {
+    cs: ['klimatizace nechladí', 'klima nechladí', 'klimatizace přestala chladit'],
+    en: ['air conditioning not cooling', 'car air conditioning stopped cooling', 'AC not cooling'],
+    de: ['Klimaanlage kühlt nicht', 'Klimaanlage kühlt nicht mehr', 'Klima kühlt nicht'],
+  },
+  'kour-nebo-pozar-auta': {
+    cs: ['kouř zpod kapoty', 'kouř z motoru', 'kouří se zpod kapoty', 'hoří auto'],
+    en: ['smoke from under the bonnet', 'smoke from under the hood', 'smoke from the engine bay', 'car on fire'],
+    de: ['Rauch unter der Motorhaube', 'Rauch aus dem Motorraum', 'Auto brennt'],
+  },
+  'motor-za-jizdy-zhasl': {
+    cs: ['motor zhasl za jízdy', 'auto chcíplo za jízdy', 'motor se vypnul za jízdy'],
+    en: ['engine stalled while driving', 'car stopped running while driving', 'engine cut out while driving'],
+    de: ['Motor geht während der Fahrt aus', 'Motor ist während der Fahrt ausgegangen', 'Motor bleibt während der Fahrt stehen'],
+  },
+  'porucha-48v-site': {
+    en: ['48V system fault'],
+    de: ['48-V-Bordnetz'],
+  },
+  'spaliny-v-kabine': {
+    en: ['exhaust fumes in the cabin'],
+  },
+  'voda-v-interieru-a-elektricke-zavady': {
+    cs: ['voda v kabině', 'mokrý koberec v autě', 'zatéká do auta'],
+    en: ['water inside car', 'wet carpet in car', 'water in footwell'],
+    de: ['Wasser im Innenraum', 'nasser Teppich im Auto', 'Wasser im Fußraum'],
+  },
+  'volant-za-jizdy-ztezkne': {
+    cs: ['volant náhle ztěžkl', 'ztuhl volant', 'výpadek posilovače řízení'],
+    en: ['steering wheel suddenly hard to turn', 'loss of power steering', 'steering suddenly heavy'],
+    de: ['Lenkrad plötzlich schwergängig', 'Lenkung plötzlich schwergängig', 'Servolenkung ausgefallen'],
+  },
+};
+
+function readGuide(file, slug, locale) {
+  if (!lstatSync(file).isFile() || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
+    throw new Error(`Unexpected driver guide path: ${file}`);
+  }
+  const html = readFileSync(file, 'utf8');
+  const language = locale || 'cs';
+  const localePath = locale ? `${locale}/` : '';
+  const expectedCanonical = `https://jasservis.cz/${localePath}rady-pro-ridice/${slug}/`;
+  const htmlTag = html.match(/<html\b[^>]*>/i)?.[0] ?? '';
+  const head = html.match(/<head\b[^>]*>([\s\S]*?)<\/head>/i)?.[1] ?? '';
+  const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)?.[1] ?? '';
+  const titles = [...main.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/gi)];
+  const meta = Array.from(head.matchAll(/<meta\b(?:[^"'<>]|"[^"]*"|'[^']*')*>/gi), ([tag]) => attributes(tag));
+  const descriptions = meta.filter(tag => tag.name === 'description');
+  const canonicals = Array.from(head.matchAll(/<link\b(?:[^"'<>]|"[^"]*"|'[^']*')*>/gi), ([tag]) => attributes(tag))
+    .filter(tag => tag.rel === 'canonical');
+  const indexable = !meta.some(tag => tag.name === 'robots' && /\bnoindex\b/i.test(tag.content ?? ''));
+  if (attributes(htmlTag).lang !== language || canonicals.length !== 1 || canonicals[0].href !== expectedCanonical || !indexable) {
+    throw new Error(`Unexpected language, canonical or indexing settings in ${file}`);
+  }
+  const title = textContent(titles[0]?.[1] ?? '').replace(/\u00ad/g, '');
+  const summary = textContent(descriptions[0]?.content ?? '').replace(/\u00ad/g, '');
+  if (titles.length !== 1 || descriptions.length !== 1 || !title || !summary) {
+    throw new Error(`Incomplete driver guide title or description in ${file}`);
+  }
+  return { slug, title, summary, keywords: guideKeywords[slug]?.[language] ?? [] };
+}
+
+function readGuides(locale) {
+  const directory = resolve(site, locale, 'rady-pro-ridice');
+  return readdirSync(directory, { withFileTypes: true })
+    .filter(entry => entry.isDirectory() && !catalogueSlugs.has(entry.name))
+    .map(entry => entry.name)
+    .sort()
+    .flatMap(slug => {
+      const file = resolve(directory, slug, 'index.html');
+      return existsSync(file) ? [readGuide(file, slug, locale)] : [];
+    });
+}
+
 const key = ({ brand, id }) => `${brand}#${id}`;
 const czech = brands.flatMap(brand => readCatalogue('', brand));
+const czechGuides = readGuides('');
+if (!czechGuides.length) throw new Error('No public driver guides found');
 const catalogueKeys = new Set(czech.map(key));
 const controlLabel = 'Ovládací znak (nikoli výstraha)';
 const searchableCzech = czech.filter(({ statuses }) =>
@@ -148,14 +231,18 @@ const searchableCzech = czech.filter(({ statuses }) =>
 const czechFamilies = new Map(searchableCzech.map(card => [key(card), families(card)]));
 const outputs = locales.map(locale => {
   const cards = locale ? brands.flatMap(brand => readCatalogue(locale, brand)) : czech;
+  const guides = locale ? readGuides(locale) : czechGuides;
   if (cards.length !== catalogueKeys.size || cards.some(card => !catalogueKeys.has(key(card)))) {
     throw new Error(`Catalogue fragments disagree in ${locale || 'cs'}`);
+  }
+  if (guides.length !== czechGuides.length || guides.some((guide, index) => guide.slug !== czechGuides[index].slug)) {
+    throw new Error(`Driver guide paths disagree in ${locale || 'cs'}`);
   }
   const indexed = cards.filter(card => czechFamilies.has(key(card))).map(card => {
     const { brand, id, title, statuses, keywords, image } = card;
     return { brand, id, title, signal: statuses.join(' / '), keywords, image, family: czechFamilies.get(key(card)) };
   });
-  const json = `{"cards":[\n${indexed.map(card => `  ${JSON.stringify(card)}`).join(',\n')}\n]}\n`;
+  const json = `{"cards":[\n${indexed.map(card => `  ${JSON.stringify(card)}`).join(',\n')}\n],"guides":[\n${guides.map(guide => `  ${JSON.stringify(guide)}`).join(',\n')}\n]}\n`;
   return [resolve(site, locale, 'kontrolky-a-vystrazna-hlaseni', 'warning-search.json'), json];
 });
 
@@ -166,4 +253,4 @@ for (const [file, json] of outputs) {
     writeFileSync(file, json);
   }
 }
-console.log(`${czechFamilies.size} warning cards × ${locales.length} languages`);
+console.log(`${czechFamilies.size} warning cards and ${czechGuides.length} driver guides × ${locales.length} languages`);
