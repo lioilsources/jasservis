@@ -7,9 +7,10 @@
   const brand = panel.querySelector('select');
   const status = panel.querySelector('[role="status"]');
   const results = panel.querySelector('ul');
-  const { ui, aliases, colours, guides, colour_prefixes: colourPrefixes = [], detail_terms: detailTerms = [] } =
+  const { ui, aliases, colours, guides, colour_prefixes: colourPrefixes = [], detail_terms: detailTerms = [], stop_terms: stopTerms = [] } =
     JSON.parse(panel.querySelector('script[type="application/json"]').textContent);
   const catalogueLinks = panel.closest('details').querySelectorAll('nav[aria-labelledby="warning-catalogues-title"] a');
+  const stopHelp = document.querySelector('[data-warning-stop-help]');
   const brandLinks = new Map();
   const guidesByName = new Map();
 
@@ -33,6 +34,7 @@
   const colourWords = new Map(Object.entries(colours).flatMap(([key, words]) => words.map(word => [fold(word), key])));
   const prefixes = new Set(colourPrefixes.map(fold));
   const vagueWords = new Set(['stop', ...detailTerms.map(fold)]);
+  const stopContext = new Set([...vagueWords, ...stopTerms.map(fold)]);
   const phrases = Object.entries(aliases).flatMap(([family, entries]) =>
     entries.map(entry => ({ family, phrase: fold(entry) }))
   ).sort((a, b) => b.phrase.length - a.phrase.length);
@@ -174,6 +176,13 @@
     const words = query.split(' ');
     const requestedColours = readColours(words);
     const terms = words.filter(word => !colourWords.has(word) && (!requestedColours.length || !prefixes.has(word)));
+    if (stopHelp && terms.includes('stop') && terms.every(word => stopContext.has(word))) {
+      const href = guideHref(stopHelp.getAttribute('href'), selectedBrand);
+      results.replaceChildren(resultLink(href, stopHelp.textContent.trim(), ui.guide));
+      results.hidden = false;
+      setStatus(ui.stop_warning);
+      return;
+    }
     if (terms.every(word => vagueWords.has(word))) {
       setStatus(ui.more_detail);
       return;
