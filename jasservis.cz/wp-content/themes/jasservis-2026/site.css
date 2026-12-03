@@ -122,13 +122,13 @@ main#obsah:not(.subpage-content){--wrap:1680px}
  .header .header-inner>.logo{width:100%;margin:0}
  .header .header-inner>.header-firmy{width:72px;min-width:0;min-height:64px;margin:0}
  .header .header-inner>.header-firmy img{width:72px;height:64px;object-fit:contain}
- .header .desktop-nav{min-width:0;margin:0 0 0 12px;justify-content:flex-start;gap:clamp(12px,1.1vw,22px);font-size:clamp(15px,1vw,17px);font-weight:600}
+ .header .desktop-nav{min-width:0;margin:0;justify-content:space-evenly;gap:12px;font-size:clamp(15px,1vw,17px);font-weight:600}
+ html[lang="de"] .header .desktop-nav{font-size:clamp(13px,calc(1.25vw - 3px),17px);gap:10px}
  .header .header-tools{grid-column:4;margin:0;gap:16px}
  .header .header-contact{background:transparent;border:1px solid var(--line);color:var(--text);font-size:14px;font-weight:600}
  .header .header-contact:hover{border-color:var(--orange);color:var(--orange)}
  .header .languages{font-size:14px}
 }
-@media(min-width:1280px) and (max-width:1439px){.header .desktop-nav{margin-left:4px;gap:10px}}
 @media(min-width:641px) and (max-width:1279px){
  .header .wrap.header-inner{grid-template-columns:160px 72px minmax(0,1fr) auto}
  .header .desktop-nav{display:none}
@@ -137,14 +137,14 @@ main#obsah:not(.subpage-content){--wrap:1680px}
 @media(min-width:641px) and (max-width:1250px){.header .wrap.header-inner,.header .mobile-nav{width:calc(100% - 64px)}}
 @media(max-width:640px){
  .header .wrap.header-inner{width:90%;grid-template-columns:minmax(0,1fr) auto auto auto;column-gap:7px;min-height:90px;padding-block:12px}
- .header .header-inner>.logo{width:clamp(100px,29vw,140px)}
- .header .header-inner>.header-firmy img{width:clamp(44px,12.8vw,56px);height:clamp(39px,11.1vw,49px)}
+ .header .header-inner>.logo{width:clamp(106px,34vw,150px)}
+ .header .header-inner>.header-firmy img{width:clamp(44px,14vw,60px);height:clamp(39px,12.2vw,52px)}
  .header .header-inner>.header-gvo img{width:40px;height:40px}
  .header .header-tools{gap:7px}
 }
 @media(max-width:360px){
  .header .wrap.header-inner{column-gap:5px}
- .header .header-inner>.logo{width:90px}
+ .header .header-inner>.logo{width:31vw}
  .header .header-inner>.header-firmy img{width:40px;height:36px}
  .header .header-inner>.header-gvo img{width:34px;height:34px}
  .header .header-tools{gap:5px}

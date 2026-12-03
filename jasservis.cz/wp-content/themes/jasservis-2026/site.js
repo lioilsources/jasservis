@@ -8,8 +8,12 @@ function closeMenu({restoreFocus=false}={}) {
   if(restoreFocus&&wasOpen) toggle.focus();
 }
 toggle.addEventListener('click',()=>{
-  const opening=toggle.getAttribute('aria-expanded')!=='true';
-  toggle.setAttribute('aria-expanded',String(opening));mobileNav.hidden=!opening;
+  if(toggle.getAttribute('aria-expanded')==='true'){
+    closeMenu();
+    return;
+  }
+  toggle.setAttribute('aria-expanded','true');
+  mobileNav.hidden=false;
 });
 mobileNav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>closeMenu()));
 document.querySelectorAll('.desktop-nav details a,.language-options a').forEach(a=>a.addEventListener('click',()=>a.closest('details').open=false));
@@ -28,7 +32,7 @@ document.addEventListener('click',e=>{
 window.addEventListener('resize',()=>{
   if(toggle.getAttribute('aria-expanded')==='true'&&!toggle.getClientRects().length)closeMenu();
 });
-const copyMessages={cs:'Číslo zkopírováno.',en:'Number copied.',de:'Nummer kopiert.',uk:'Номер скопійовано.',vi:'Đã sao chép số.'};
+const copyMessages={cs:'Číslo zkopírováno.',en:'Number copied.',de:'Nummer kopiert.'};
 document.querySelectorAll('[data-copy-number]').forEach(button=>{
   if(!navigator.clipboard)return;
   button.hidden=false;
