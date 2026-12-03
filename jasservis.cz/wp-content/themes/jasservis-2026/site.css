@@ -114,3 +114,34 @@ main#obsah:not(.subpage-content){--wrap:1680px}
 @media(min-width:1440px){
  .header .wrap.header-inner,.header .mobile-nav,body>.footer.wrap{width:min(1680px,calc(100% - 96px))}
 }
+
+/* A prominent brand pair and a compact, consistently aligned header. */
+@media(min-width:641px){
+ .header .wrap.header-inner{display:grid;grid-template-columns:clamp(170px,14vw,220px) 84px minmax(0,1fr) auto;align-items:center;gap:20px;min-height:112px;padding-block:14px}
+ .header .header-inner>.logo{width:100%;margin:0}
+ .header .header-inner>.header-firmy{width:84px;min-width:0;min-height:76px;margin:0}
+ .header .header-inner>.header-firmy img{width:84px;height:76px;object-fit:contain}
+ .header .desktop-nav{min-width:0;margin:0;justify-content:center;gap:clamp(14px,1.3vw,26px);font-size:14px}
+ .header .header-tools{grid-column:4;margin:0;gap:18px}
+ .header .languages{font-size:14px}
+}
+@media(min-width:641px) and (max-width:1279px){
+ .header .desktop-nav{display:none}
+ .header .menu-toggle{display:flex}
+}
+@media(max-width:640px){
+ .header .wrap.header-inner{grid-template-columns:minmax(0,1fr) auto auto auto;column-gap:8px;min-height:90px;padding-block:12px}
+ .header .header-inner>.logo{width:clamp(106px,31vw,150px)}
+ .header .header-inner>.header-firmy img{width:clamp(48px,14vw,60px);height:clamp(42px,12.2vw,52px)}
+ .header .header-inner>.header-gvo img{width:44px;height:44px}
+ .header .header-tools{gap:8px}
+}
+@media(max-width:360px){
+ .header .wrap.header-inner{column-gap:5px}
+ .header .header-inner>.logo{width:94px}
+ .header .header-inner>.header-firmy img{width:44px;height:40px}
+ .header .header-inner>.header-gvo img{width:38px;height:38px}
+ .header .header-tools{gap:6px}
+ .header .menu-toggle{gap:4px}
+ .header .menu-toggle svg{width:20px}
+}
