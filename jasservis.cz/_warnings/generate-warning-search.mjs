@@ -140,6 +140,11 @@ function families(card) {
 
 const catalogueSlugs = new Set(brands.map(brand => `kontrolky-${brand}`));
 const guideKeywords = {
+  'auto-se-houpe-nebo-je-nestabilni': {
+    cs: ['tlumiče', 'opotřebované tlumiče', 'auto se houpe', 'auto plave', 'nestabilní auto'],
+    en: ['shock absorbers', 'worn shock absorbers', 'car keeps bouncing', 'car feels unstable'],
+    de: ['Stoßdämpfer', 'verschlissene Stoßdämpfer', 'Auto schaukelt', 'Auto schwimmt', 'instabiles Fahrverhalten'],
+  },
   'auto-tahne-ke-strane': {
     cs: ['vibrace volantu', 'volant se třese', 'vibrace volantu při určité rychlosti'],
     en: ['steering wheel vibration', 'steering wheel shakes', 'steering wheel shakes at certain speeds'],
@@ -149,6 +154,11 @@ const guideKeywords = {
     cs: ['auto v hluboké vodě', 'průjezd hlubokou vodou', 'auto po průjezdu hlubokou vodou', 'auto zhaslo ve vodě', 'zatopené auto'],
     en: ['car in deep water', 'drove through deep water', 'car stalled in water', 'flooded car'],
     de: ['Auto im tiefen Wasser', 'durch tiefes Wasser gefahren', 'Auto im Wasser ausgegangen', 'Auto im Hochwasser', 'Auto nach Wasserdurchfahrt'],
+  },
+  'dopravni-nehoda-v-cesku': {
+    cs: ['dopravní nehoda', 'autonehoda', 'bouračka', 'naboural jsem', 'kdy volat policii'],
+    en: ['road accident in Czechia', 'car accident in the Czech Republic', 'road traffic collision', 'when to call the police'],
+    de: ['Verkehrsunfall in Tschechien', 'Autounfall in Tschechien', 'Unfall in Tschechien', 'wann die Polizei rufen'],
   },
   'elektromobil-omezil-vykon': {
     cs: ['elektromobil omezil výkon', 'omezený výkon elektromobilu', 'elektromobil ztrácí výkon', 'želva a omezený výkon elektromobilu'],
@@ -191,6 +201,11 @@ const guideKeywords = {
     cs: ['volant náhle ztěžkl', 'ztuhl volant', 'výpadek posilovače řízení'],
     en: ['steering wheel suddenly hard to turn', 'loss of power steering', 'steering suddenly heavy'],
     de: ['Lenkrad plötzlich schwergängig', 'Lenkung plötzlich schwergängig', 'Servolenkung ausgefallen'],
+  },
+  'zimni-cesta-elektromobilem': {
+    cs: ['rekuperace na kluzku', 'rekuperace na ledu', 'elektromobil na sněhu', 'zimní cesta elektromobilem'],
+    en: ['regenerative braking on ice', 'regeneration on slippery roads', 'electric car on snow', 'winter EV trip'],
+    de: ['Rekuperation bei Glätte', 'Rekuperation auf Eis', 'Elektroauto auf Schnee', 'Winterfahrt mit dem Elektroauto'],
   },
 };
 
