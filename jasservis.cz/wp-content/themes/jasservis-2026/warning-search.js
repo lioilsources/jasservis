@@ -6,11 +6,20 @@
   const input = panel.querySelector('input');
   const brand = panel.querySelector('select');
   const status = panel.querySelector('[role="status"]');
+  const feedback = panel.querySelector('[data-warning-search-feedback]');
   const results = panel.querySelector('ul');
-  const { ui, aliases, colours, guides, colour_prefixes: colourPrefixes = [], detail_terms: detailTerms = [], stop_terms: stopTerms = [] } =
-    JSON.parse(panel.querySelector('script[type="application/json"]').textContent);
+  const {
+    ui, aliases, colours, guides,
+    colour_prefixes: colourPrefixes = [], detail_terms: detailTerms = [], stop_terms: stopTerms = [],
+    oil_symbols: oilSymbols = [], oil_context: oilContext = [],
+  } = JSON.parse(panel.querySelector('script[type="application/json"]').textContent);
   const catalogueLinks = panel.closest('details').querySelectorAll('nav[aria-labelledby="warning-catalogues-title"] a');
   const stopHelp = document.querySelector('[data-warning-stop-help]');
+  const oilPressure = document.querySelector('[data-warning-oil-pressure]');
+  const firstStepLinks = new Map(Array.from(document.querySelectorAll('[data-warning-first-step]'), link => {
+    const href = link.getAttribute('href');
+    return [href.split('#')[0], href];
+  }));
   const brandLinks = new Map();
   const guidesByName = new Map();
 
@@ -35,6 +44,12 @@
   const prefixes = new Set(colourPrefixes.map(fold));
   const vagueWords = new Set(['stop', ...detailTerms.map(fold)]);
   const stopContext = new Set([...vagueWords, ...stopTerms.map(fold)]);
+  const oilSymbolNames = new Set(oilSymbols.map(fold));
+  const oilContextWords = new Set(oilContext.map(fold));
+  const pressureAliases = aliases.oil_pressure.map(fold);
+  const levelAliases = aliases.oil_level.map(fold);
+  const oilPressureNames = new Set(pressureAliases.filter(name => !levelAliases.includes(name)));
+  const oilLevelNames = new Set(levelAliases.filter(name => !pressureAliases.includes(name)));
   const phrases = Object.entries(aliases).flatMap(([family, entries]) =>
     entries.map(entry => ({ family, phrase: fold(entry) }))
   ).sort((a, b) => b.phrase.length - a.phrase.length);
@@ -93,8 +108,9 @@
     return catalogue;
   }
 
-  function setStatus(message) {
+  function setStatus(message, showFeedback = false) {
     status.textContent = message;
+    if (feedback) feedback.hidden = !showFeedback;
   }
 
   function matchFamilies(query) {
@@ -137,10 +153,29 @@
   function findDirectGuide(query, text, requestedColours) {
     const exact = guidesByName.get(query);
     const guide = exact ?? guidesByName.get(text);
-    if (!guide || !requestedColours.length) return guide;
+    if (!guide) return;
 
-    const guideColours = readColours(fold(guide.textContent).split(' '));
-    if (guideColours.some(colour => requestedColours.includes(colour)) || (exact && !guideColours.length)) return guide;
+    const title = guide.textContent.trim();
+    const guideColours = readColours(fold(title).split(' '));
+    if (!requestedColours.length || guideColours.some(colour => requestedColours.includes(colour)) || (exact && !guideColours.length)) {
+      return { href: guide.getAttribute('href'), title };
+    }
+  }
+
+  function findOilGuide(terms, requestedColours) {
+    if (!oilPressure) return;
+
+    const name = terms.filter(word => !oilContextWords.has(word)).join(' ');
+    const namesOilSymbol = oilSymbolNames.has(name);
+    const href = oilPressure.getAttribute('href');
+    if (requestedColours.length && requestedColours.every(colour => colour === 'red') &&
+        (namesOilSymbol || oilPressureNames.has(name))) {
+      return { href, title: oilPressure.textContent.trim() };
+    }
+    if (requestedColours.every(colour => colour === 'amber') &&
+        (oilLevelNames.has(name) || (requestedColours.length && namesOilSymbol))) {
+      return { href: href.split('#')[0] + '#article-oil-differences', title: ui.oil_level_guide };
+    }
   }
 
   function guideHref(href, selectedBrand) {
@@ -210,31 +245,30 @@
           };
         });
 
-      const direct = findDirectGuide(query, text, requestedColours);
-      const directHref = direct?.getAttribute('href');
-      const directPath = directHref?.split(/[?#]/)[0];
+      const direct = findOilGuide(terms, requestedColours) ?? findDirectGuide(query, text, requestedColours);
+      const directPath = direct?.href.split(/[?#]/)[0];
       const articleWords = [...new Set(words)];
       for (const article of advice) {
         const href = `../rady-pro-ridice/${article.slug}/`;
         if (href === directPath) continue;
         const score = rankArticle(article, query, articleWords, requestedColours);
         if (score > 0) {
-          ranked.push({ score, href: guideHref(href, selectedBrand), title: article.title, description: ui.guide });
+          ranked.push({ score, href: guideHref(firstStepLinks.get(href) ?? href, selectedBrand), title: article.title, description: ui.guide });
         }
       }
       ranked.sort((a, b) => b.score - a.score);
 
-      const total = ranked.length + Number(Boolean(directHref));
+      const total = ranked.length + Number(Boolean(direct));
       const limit = 10;
       const displayed = [];
-      if (directHref) displayed.push(resultLink(guideHref(directHref, selectedBrand), direct.textContent.trim(), ui.guide));
+      if (direct) displayed.push(resultLink(guideHref(direct.href, selectedBrand), direct.title, ui.guide));
       for (const { href, title, description, image } of ranked.slice(0, limit - displayed.length)) {
         displayed.push(resultLink(href, title, description, image));
       }
       results.replaceChildren(...displayed);
       results.hidden = !displayed.length;
       const emptyStatus = requestedColours.length ? (ui.no_colour_match ?? ui.zero) : ui.zero;
-      setStatus(total ? ui.count.replace('{shown}', String(displayed.length)).replace('{total}', String(total)) : emptyStatus);
+      setStatus(total ? ui.count.replace('{shown}', String(displayed.length)).replace('{total}', String(total)) : emptyStatus, total === 0);
     } catch {
       if (revision === requestedRevision) setStatus(ui.error);
     }
