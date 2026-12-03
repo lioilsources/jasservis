@@ -143,7 +143,13 @@
     if (requestedColours.length && hasNamedColour && !article.colours.some(colour => requestedColours.includes(colour))) return 0;
     if (article.name === query) return 300;
     if (article.keywords.includes(query)) return 190;
-    if ((!requestedColours.length || hasNamedColour) && article.keywords.some(keyword => keyword.includes(' ') && containsPhrase(query, keyword))) return 120;
+    const matchesKeyword = article.keywords.some(keyword => {
+      if (!keyword.includes(' ') || !containsPhrase(query, keyword)) return false;
+      if (!requestedColours.length || hasNamedColour) return true;
+      const keywordColours = readColours(keyword.split(' '));
+      return requestedColours.every(colour => keywordColours.includes(colour));
+    });
+    if (matchesKeyword) return 120;
     if (query.length >= 4 && containsPhrase(article.name, query)) return 75;
     if (words.length < 2) return 0;
     if (words.every(word => article.nameWords.has(word))) return 60;

@@ -169,9 +169,14 @@ const guideKeywords = {
     de: ['Verkehrsunfall in Tschechien', 'Autounfall in Tschechien', 'Unfall in Tschechien', 'wann die Polizei rufen'],
   },
   'elektromobil-omezil-vykon': {
-    cs: ['elektromobil omezil výkon', 'omezený výkon elektromobilu', 'elektromobil ztrácí výkon', 'želva a omezený výkon elektromobilu'],
-    en: ['electric car reduced power', 'EV power limited', 'EV loses power while driving', 'EV turtle light and reduced power'],
-    de: ['Elektroauto hat weniger Leistung', 'Elektroauto Leistung reduziert', 'Elektroauto verliert Leistung während der Fahrt', 'Schildkröte und reduzierte Fahrleistung beim Elektroauto'],
+    cs: ['elektromobil omezil výkon', 'omezený výkon elektromobilu', 'elektromobil ztrácí výkon', 'želva a omezený výkon elektromobilu',
+      'želva', 'žlutá želva', 'žlutá kontrolka želvy', 'oranžová želva',
+      'svítí červená želva', 'svítí mi červená želva', 'červená kontrolka želvy'],
+    en: ['electric car reduced power', 'EV power limited', 'EV loses power while driving', 'EV turtle light and reduced power',
+      'turtle', 'yellow turtle', 'amber turtle', 'orange turtle', 'red turtle light', 'red turtle warning light'],
+    de: ['Elektroauto hat weniger Leistung', 'Elektroauto Leistung reduziert', 'Elektroauto verliert Leistung während der Fahrt', 'Schildkröte und reduzierte Fahrleistung beim Elektroauto',
+      'Schildkröte', 'gelbe Schildkröte', 'gelbes Schildkrötensymbol',
+      'rote Schildkröte leuchtet', 'leuchtet die rote Schildkröte', 'rotes Schildkrötensymbol'],
   },
   'klimatizace-prestava-chladit': {
     cs: ['klimatizace nechladí', 'klima nechladí', 'klimatizace přestala chladit'],
@@ -216,7 +221,8 @@ const guideKeywords = {
   },
   'volant-za-jizdy-ztezkne': {
     cs: ['volant náhle ztěžkl', 'ztuhl volant', 'výpadek posilovače řízení'],
-    en: ['steering wheel suddenly hard to turn', 'loss of power steering', 'steering suddenly heavy'],
+    en: ['steering wheel suddenly hard to turn', 'steering wheel suddenly hard', 'steering wheel suddenly stiff',
+      'loss of power steering', 'steering suddenly heavy'],
     de: ['Lenkrad plötzlich schwergängig', 'Lenkung plötzlich schwergängig', 'Servolenkung ausgefallen'],
   },
   'zimni-cesta-elektromobilem': {
