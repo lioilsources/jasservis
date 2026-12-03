@@ -13,7 +13,7 @@
     colour_prefixes: colourPrefixes = [], detail_terms: detailTerms = [], stop_terms: stopTerms = [],
     oil_symbols: oilSymbols = [], oil_context: oilContext = [],
   } = JSON.parse(panel.querySelector('script[type="application/json"]').textContent);
-  const catalogueLinks = panel.closest('details').querySelectorAll('nav[aria-labelledby="warning-catalogues-title"] a');
+  const catalogueLinks = document.querySelectorAll('#najit-kontrolku nav[aria-labelledby="warning-catalogues-title"] a');
   const stopHelp = document.querySelector('[data-warning-stop-help]');
   const oilPressure = document.querySelector('[data-warning-oil-pressure]');
   const firstStepLinks = new Map(Array.from(document.querySelectorAll('[data-warning-first-step]'), link => {

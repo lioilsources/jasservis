@@ -163,6 +163,11 @@ const guideKeywords = {
     de: ['Bremspedal geht bis zum Boden', 'Auto bremst gar nicht', 'Bremspedal fällt durch',
       'Bremspedal ist hart', 'Bremspedal ist weich', 'Bremsen funktionieren nicht', 'ich kann nicht bremsen'],
   },
+  'cisteni-vyfukovych-plynu': {
+    cs: ['DPF', 'GPF', 'OPF', 'filtr pevných částic', 'kontrolka filtru pevných částic', 'kontrolka DPF', 'regenerace DPF'],
+    en: ['DPF', 'GPF', 'OPF', 'particulate filter', 'diesel particulate filter', 'petrol particulate filter', 'DPF warning', 'DPF regeneration'],
+    de: ['DPF', 'GPF', 'OPF', 'Partikelfilter', 'Dieselpartikelfilter', 'Ottopartikelfilter', 'DPF-Warnleuchte', 'DPF-Regeneration'],
+  },
   'dopravni-nehoda-v-cesku': {
     cs: ['dopravní nehoda', 'autonehoda', 'bouračka', 'naboural jsem', 'kdy volat policii'],
     en: ['road accident in Czechia', 'car accident in the Czech Republic', 'road traffic collision', 'when to call the police'],
