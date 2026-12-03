@@ -48,9 +48,9 @@
           if (!response.ok) throw new Error('Warning cards are unavailable');
           return response.json();
         })
-        .then(({ cards }) => {
+        .then(({ cards, guides: articles = [] }) => {
           if (!Array.isArray(cards)) throw new Error('Warning cards are invalid');
-          return cards
+          const warningCards = cards
             .filter(card => brandLinks.has(card.brand) && /^[a-z0-9-]+$/i.test(card.id))
             .map(card => ({
               ...card,
@@ -58,6 +58,21 @@
               text: fold([card.title, card.signal, ...card.keywords].join(' ')),
               colour: new Set(fold(card.signal).split(' ').map(word => colourWords.get(word)).filter(Boolean)),
             }));
+          const advice = articles
+            .filter(article => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(article.slug))
+            .map(article => {
+              const name = fold(article.title);
+              const summary = fold(article.summary);
+              return {
+                slug: article.slug,
+                title: article.title,
+                name,
+                nameWords: new Set(name.split(' ')),
+                searchableWords: new Set(`${name} ${summary}`.split(' ')),
+                keywords: (article.keywords ?? []).map(fold),
+              };
+            });
+          return { warningCards, advice };
         })
         .catch(error => {
           catalogue = undefined;
@@ -89,6 +104,27 @@
     if (recognised) score += 65;
     if (requestedColours.some(colour => card.colour.has(colour))) score += 22;
     return score;
+  }
+
+  function containsPhrase(text, phrase) {
+    return ` ${text} `.includes(` ${phrase} `);
+  }
+
+  function rankArticle(article, query, words) {
+    if (article.name === query) return 300;
+    if (article.keywords.includes(query)) return 190;
+    if (article.keywords.some(keyword => keyword.includes(' ') && containsPhrase(query, keyword))) return 120;
+    if (query.length >= 4 && containsPhrase(article.name, query)) return 75;
+    if (words.length < 2) return 0;
+    if (words.every(word => article.nameWords.has(word))) return 60;
+    return words.every(word => article.searchableWords.has(word)) ? 25 : 0;
+  }
+
+  function guideHref(href, selectedBrand) {
+    if (!selectedBrand) return href;
+    const url = new URL(href, location.href);
+    url.searchParams.set('znacka', selectedBrand);
+    return href.split(/[?#]/)[0] + url.search + url.hash;
   }
 
   function resultLink(href, title, description, image) {
@@ -124,27 +160,46 @@
 
     setStatus(ui.loading);
     try {
-      const cards = await loadCatalogue();
+      const { warningCards, advice } = await loadCatalogue();
       if (revision !== requestedRevision) return;
 
       const text = terms.join(' ');
       const families = matchFamilies(text);
-      const ranked = cards
+      const ranked = warningCards
         .filter(card => !selectedBrand || selectedBrand === card.brand)
         .map(card => ({ card, score: rank(card, text, terms, families, requestedColours) }))
         .filter(({ score }) => score > 0)
-        .sort((a, b) => b.score - a.score);
+        .map(({ card, score }) => {
+          const source = brandLinks.get(card.brand);
+          return {
+            score,
+            href: source.href + '#' + encodeURIComponent(card.id),
+            title: card.title,
+            description: [source.name, card.signal].filter(Boolean).join(' · '),
+            image: card.image,
+          };
+        });
 
       const direct = guidesByName.get(query) ?? guidesByName.get(text);
-      const total = ranked.length + Number(Boolean(direct));
+      const directHref = direct?.getAttribute('href');
+      const directPath = directHref?.split(/[?#]/)[0];
+      const articleWords = [...new Set(words)];
+      for (const article of advice) {
+        const href = `../rady-pro-ridice/${article.slug}/`;
+        if (href === directPath) continue;
+        const score = rankArticle(article, query, articleWords);
+        if (score > 0) {
+          ranked.push({ score, href: guideHref(href, selectedBrand), title: article.title, description: ui.guide });
+        }
+      }
+      ranked.sort((a, b) => b.score - a.score);
+
+      const total = ranked.length + Number(Boolean(directHref));
       const limit = 10;
       const displayed = [];
-      if (direct) displayed.push(resultLink(direct.getAttribute('href'), direct.textContent.trim(), ui.guide));
-      for (const { card } of ranked.slice(0, limit - displayed.length)) {
-        const source = brandLinks.get(card.brand);
-        const href = source.href + '#' + encodeURIComponent(card.id);
-        const description = [source.name, card.signal].filter(Boolean).join(' · ');
-        displayed.push(resultLink(href, card.title, description, card.image));
+      if (directHref) displayed.push(resultLink(guideHref(directHref, selectedBrand), direct.textContent.trim(), ui.guide));
+      for (const { href, title, description, image } of ranked.slice(0, limit - displayed.length)) {
+        displayed.push(resultLink(href, title, description, image));
       }
       results.replaceChildren(...displayed);
       results.hidden = !displayed.length;
