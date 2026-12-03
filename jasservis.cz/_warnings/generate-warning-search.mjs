@@ -145,6 +145,16 @@ const guideKeywords = {
     en: ['steering wheel vibration', 'steering wheel shakes', 'steering wheel shakes at certain speeds'],
     de: ['Lenkrad vibriert', 'Lenkrad flattert', 'Lenkrad vibriert bei bestimmter Geschwindigkeit'],
   },
+  'auto-v-hluboke-vode': {
+    cs: ['auto v hluboké vodě', 'průjezd hlubokou vodou', 'auto po průjezdu hlubokou vodou', 'auto zhaslo ve vodě', 'zatopené auto'],
+    en: ['car in deep water', 'drove through deep water', 'car stalled in water', 'flooded car'],
+    de: ['Auto im tiefen Wasser', 'durch tiefes Wasser gefahren', 'Auto im Wasser ausgegangen', 'Auto im Hochwasser', 'Auto nach Wasserdurchfahrt'],
+  },
+  'elektromobil-omezil-vykon': {
+    cs: ['elektromobil omezil výkon', 'omezený výkon elektromobilu', 'elektromobil ztrácí výkon', 'želva a omezený výkon elektromobilu'],
+    en: ['electric car reduced power', 'EV power limited', 'EV loses power while driving', 'EV turtle light and reduced power'],
+    de: ['Elektroauto hat weniger Leistung', 'Elektroauto Leistung reduziert', 'Elektroauto verliert Leistung während der Fahrt', 'Schildkröte und reduzierte Fahrleistung beim Elektroauto'],
+  },
   'klimatizace-prestava-chladit': {
     cs: ['klimatizace nechladí', 'klima nechladí', 'klimatizace přestala chladit'],
     en: ['air conditioning not cooling', 'car air conditioning stopped cooling', 'AC not cooling'],
@@ -159,6 +169,11 @@ const guideKeywords = {
     cs: ['motor zhasl za jízdy', 'auto chcíplo za jízdy', 'motor se vypnul za jízdy'],
     en: ['engine stalled while driving', 'car stopped running while driving', 'engine cut out while driving'],
     de: ['Motor geht während der Fahrt aus', 'Motor ist während der Fahrt ausgegangen', 'Motor bleibt während der Fahrt stehen'],
+  },
+  'nesviti-potkavaci-svetla': {
+    cs: ['nesvítí potkávací světla', 'nesvítí potkávací světlo', 'nesvítí oba potkávací světlomety', 'výpadek potkávacích světel'],
+    en: ['dipped beam not working', 'dipped headlights not working', 'low beam not working', 'low beam headlights not working', 'both low beams stopped working'],
+    de: ['Abblendlicht geht nicht', 'Abblendlicht ausgefallen', 'Abblendlicht auf einer Seite ausgefallen', 'beide Abblendlichter ausgefallen'],
   },
   'porucha-48v-site': {
     en: ['48V system fault'],
