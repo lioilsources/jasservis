@@ -171,9 +171,12 @@ const guideKeywords = {
     de: ['Klimaanlage kühlt nicht', 'Klimaanlage kühlt nicht mehr', 'Klima kühlt nicht'],
   },
   'kour-nebo-pozar-auta': {
-    cs: ['kouř zpod kapoty', 'kouř z motoru', 'kouří se zpod kapoty', 'hoří auto'],
-    en: ['smoke from under the bonnet', 'smoke from under the hood', 'smoke from the engine bay', 'car on fire'],
-    de: ['Rauch unter der Motorhaube', 'Rauch aus dem Motorraum', 'Auto brennt'],
+    cs: ['kouř zpod kapoty', 'kouř z motoru', 'kouří se zpod kapoty', 'hoří auto', 'hoří mi auto',
+      'auto je v plamenech', 'auto v plamenech', 'auto začalo hořet', 'požár vozidla'],
+    en: ['smoke from under the bonnet', 'smoke from under the hood', 'smoke from the engine bay', 'car on fire',
+      'car is on fire', 'car in flames', 'vehicle is on fire', 'vehicle fire'],
+    de: ['Rauch unter der Motorhaube', 'Rauch aus dem Motorraum', 'Auto brennt', 'Auto in Flammen',
+      'Auto steht in Flammen', 'Fahrzeug steht in Flammen', 'Fahrzeugbrand'],
   },
   'motor-za-jizdy-zhasl': {
     cs: ['motor zhasl za jízdy', 'auto chcíplo za jízdy', 'motor se vypnul za jízdy'],
