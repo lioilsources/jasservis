@@ -161,9 +161,11 @@ const guideKeywords = {
     de: ['Auto im tiefen Wasser', 'durch tiefes Wasser gefahren', 'Auto im Wasser ausgegangen', 'Auto im Hochwasser', 'Auto nach Wasserdurchfahrt'],
   },
   'brzdeni-v-dlouhem-sjezdu': {
-    cs: ['dlouhý sjezd', 'brzdění z kopce', 'brzdění motorem z kopce', 'přehřáté brzdy z kopce', 'přehřátí brzd při sjezdu'],
+    cs: ['dlouhý sjezd', 'jak brzdit v dlouhém sjezdu', 'brzdění z kopce', 'brzdění motorem z kopce',
+      'přehřáté brzdy z kopce', 'přehřátí brzd při sjezdu'],
     en: ['braking downhill', 'engine braking downhill', 'braking on a long descent', 'brakes overheating downhill', 'brake fade on a descent'],
-    de: ['Bremsen bei langem Gefälle', 'bergab bremsen', 'Motorbremse bergab', 'überhitzte Bremsen bei der Bergabfahrt'],
+    de: ['Bremsen bei langem Gefälle', 'Bremsen bei langer Bergabfahrt', 'bergab bremsen', 'Motorbremse bergab',
+      'überhitzte Bremsen bei der Bergabfahrt'],
   },
   'brzdovy-pedal-ztvrdl-nebo-se-propada': {
     cs: ['brzdový pedál jde až na podlahu', 'auto vůbec nebrzdí', 'pedál jde až na zem',
