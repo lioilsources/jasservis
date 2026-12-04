@@ -160,6 +160,11 @@ const guideKeywords = {
     en: ['car in deep water', 'drove through deep water', 'car stalled in water', 'flooded car'],
     de: ['Auto im tiefen Wasser', 'durch tiefes Wasser gefahren', 'Auto im Wasser ausgegangen', 'Auto im Hochwasser', 'Auto nach Wasserdurchfahrt'],
   },
+  'auto-v-mycce': {
+    cs: ['myčka', 'automyčka', 'pásová myčka', 'portálová myčka', 'myčka s dopravníkem', 'auto hold v myčce', 'neutrál v myčce'],
+    en: ['conveyor car wash', 'car wash conveyor', 'automatic car wash', 'rollover car wash', 'car wash neutral', 'auto hold in a car wash'],
+    de: ['Waschstraße', 'Portalwaschanlage', 'Waschanlage mit Förderband', 'Auto Hold in der Waschanlage', 'Leerlauf in der Waschstraße'],
+  },
   'brzdeni-v-dlouhem-sjezdu': {
     cs: ['dlouhý sjezd', 'jak brzdit v dlouhém sjezdu', 'brzdění z kopce', 'brzdění motorem z kopce',
       'přehřáté brzdy z kopce', 'přehřátí brzd při sjezdu'],
@@ -214,10 +219,20 @@ const guideKeywords = {
       'es raucht unter der Motorhaube', 'es qualmt unter der Motorhaube', 'Qualm aus dem Motorraum',
       'Rauch kommt unter der Motorhaube hervor', 'Rauch unter dem Auto'],
   },
+  'kuna-pod-kapotou': {
+    cs: ['kuna v autě', 'kuna v motoru', 'kuna překousala kabel', 'okousané kabely', 'ochrana auta proti kuně'],
+    en: ['marten in the engine bay', 'marten under the hood', 'marten damage to car', 'marten chewed the cable', 'animal chewed car wiring', 'protect car from martens'],
+    de: ['Marderbiss', 'Marderschaden', 'Marder im Motorraum', 'Marder hat Kabel angefressen', 'Marderschutz fürs Auto'],
+  },
   'motor-za-jizdy-zhasl': {
     cs: ['motor zhasl za jízdy', 'auto chcíplo za jízdy', 'motor se vypnul za jízdy'],
     en: ['engine stalled while driving', 'car stopped running while driving', 'engine cut out while driving'],
     de: ['Motor geht während der Fahrt aus', 'Motor ist während der Fahrt ausgegangen', 'Motor bleibt während der Fahrt stehen'],
+  },
+  'nalozeni-auta-a-stresni-box': {
+    cs: ['střešní box', 'autobox', 'zatížení střechy', 'nosnost příčníků', 'jak naložit auto', 'naložení auta', 'upevnění zavazadel'],
+    en: ['roof box', 'roof load limit', 'roof bar capacity', 'roof rack load limit', 'how to load a car', 'secure luggage in the boot'],
+    de: ['Dachbox', 'Dachbox beladen', 'Dachlast', 'Dachträger Traglast', 'Auto richtig beladen', 'Gepäck im Kofferraum sichern'],
   },
   'nesviti-potkavaci-svetla': {
     cs: ['nesvítí potkávací světla', 'nesvítí potkávací světlo', 'nesvítí oba potkávací světlomety', 'výpadek potkávacích světel'],
