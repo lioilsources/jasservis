@@ -231,7 +231,7 @@
         // A code inside a symptom report identifies the car, not the fault.
         const model = /^(?:dq\d{3}|ea\d{3}(?: evo\d?)?|\d \d (?:tsi|tdi|tfsi)|phev|ehybrid|tfsi e|(?:octavia|superb) iv|(?:golf|passat) gte)$/.test(phrase);
         const score = model ? 85 : 220 + Math.min(28, phrase.length);
-        if (!best || best.score < score) best = {section, score};
+        if (!best || best.score < score) best = {section, score, model};
       }
     }
     return best;
@@ -276,8 +276,8 @@
     const namesOilSymbol = oilSymbolNames.has(name) || (requestedColours.length > 0 &&
       [...oilSymbolNames].some(symbol => containsPhrase(name, symbol)));
     const href = oilPressure.getAttribute('href');
-    if (requestedColours.length && requestedColours.every(colour => colour === 'red') &&
-        (namesOilSymbol || oilPressureNames.has(name))) {
+    if (requestedColours.every(colour => colour === 'red') &&
+        (oilPressureNames.has(name) || (requestedColours.length && namesOilSymbol))) {
       return { href, title: oilPressure.getAttribute('aria-label') || oilPressure.textContent.trim() };
     }
     if (requestedColours.every(colour => colour === 'amber') &&
@@ -522,6 +522,50 @@
     return {items:[pressure, level], message:lubrication.question};
   }
 
+  // A model or gearbox code alone is useful for identification. With a fault
+  // description, prefer the relevant guide in the language of the current page.
+  function faultGuide(text, colours) {
+    const has = pattern => pattern.test(text);
+    const cs = document.documentElement.lang.startsWith('cs');
+    const de = document.documentElement.lang.startsWith('de');
+    const battery = cs ? /\b(bateri\w*|baterk\w*|akumulator\w*|dobijeni)\b/
+      : de ? /\b(batterie|batterieleuchte|batterielampe|batteriewarn\w*|ladekontrollleuchte)\b/
+        : /\b(battery|charging system)\b/;
+    const lamp = cs ? /\b(kontrolk\w*|sviti|blika|vystrah\w*)\b/
+      : de ? /\b(leuchtet|blinkt|warnung|batterieleuchte|batterielampe|batteriewarn\w*|ladekontrollleuchte)\b/
+        : /\b(light|lamp|symbol|warning|icon)\b/;
+    const lowVoltage = has(/\b12v\b/);
+    const red = colours.length === 1 && colours[0] === 'red';
+    if (((red && has(battery)) || ((red || !colours.length) && lowVoltage && has(lamp))) &&
+        !has(/\b(trakc\w*|hochvolt\w*|traction|high voltage|hybridni|klic\w*|key|schlussel\w*|led|wallbox\w*|olej\w*|oil|olkanne|oldruck|olstand|ollampe)\b/)) {
+      return 'kontrolka-dobijeni-za-jizdy';
+    }
+    if (colours.length) return;
+
+    const electric = /\b(phev|gte|ehybrid|e hybrid|plug in|hybrid\w*|tfsi e|(?:octavia|superb) iv|ev|elektromobil\w*|elektroauto|enyaq|born|id [34567])\b/;
+    const noCharge = cs ? /\b(nenabij\w*|nenabil[oa]? se|(?:nejde|nelze|nemuzu) (?:ho |se |auto )?nabi[jt]\w*|nefunguje nabijeni|nabijeni (?:nejde|nefunguje))\b/
+      : de ? /\b(lae?dt nicht|nicht (?:mehr )?laden|laden (?:nicht moglich|geht nicht)|ladevorgang startet nicht)\b/
+        : /\b(not charging|(?:not|won t|wont|doesn t|doesnt|can t|cant|cannot) charge|charging (?:fails|won t start|does not start))\b/;
+    if ((lowVoltage || has(/\b(agm|efb)\b/)) && has(noCharge)) return 'slaba-12v-baterie';
+    if (has(electric) && has(noCharge) && !has(/\b(telefon\w*|phone|handy|usb)\b/)) {
+      return 'elektromobil-nenabiji';
+    }
+
+    if (!has(/\b(dq\d{3}|dsg|s tronic|stronic)\b/)) return;
+    const fault = cs ? /\b(neradi|nezaradi|nejde (?:za)?radit|nelze (?:za)?radit|nejede|nouzov\w*|zavad\w*|poruch\w*|chyba|prokluz\w*|blika prnds|prnds blika)\b/
+      : de ? /\b(schaltet nicht|kein\w* gang|notlauf\w*|getriebefehler|fehler|storung|rutscht|schlupf)\b/
+        : /\b(not shift\w*|won t shift|wont shift|no (?:drive|reverse)|cannot (?:shift|select)|fault|malfunction|limp mode|slip\w*)\b/;
+    const judder = cs ? /\b(cuk\w*|skub\w*|trha\w*|trhne\w*)\b/
+      : de ? /\b(ruckel\w*|rupf\w*)\b/ : /\b(jerk\w*|judder\w*|shudder\w*)\b/;
+    if (has(fault) || (cs && /^(?:(?:dq\d{3}|dsg|s tronic) blika|blika (?:dq\d{3}|dsg|s tronic))$/.test(text))) {
+      return 'prevodovka-dsg-nebo-s-tronic-hlasi-zavadu';
+    }
+    if (has(judder)) {
+      return has(/\b(rozjez\w*|anfahren|pulling away|moving off|taking off|from a (?:stop|standstill))\b/)
+        ? 'auto-pri-rozjezdu-cuka' : 'prevodovka-dsg-nebo-s-tronic-hlasi-zavadu';
+    }
+  }
+
   async function lookup(raw, selectedBrand) {
     const normalized = raw.replace(/\bad blue\b/g, 'adblue');
     const result = await match(normalized, selectedBrand);
@@ -542,7 +586,10 @@
     if (accidents.length) return {items:accidents.map(link => fromAnchor(link, selectedBrand))};
     if (!browse.has(query) && terms.every(word => vagueWords.has(word))) return {items:[], message:ui.more_detail};
 
-    const oil = lubricationResults(terms.filter(t => !/^ea\d{3}$/.test(t)), requestedColours, selectedBrand);
+    // Reuse the localised oil warning vocabulary even with a prefixed engine code.
+    const oilTerms = terms.join(' ').replace(/\b(?:ea\d{3}(?: evo\d?)?|\d \d (?:tsi|tdi|tfsi))\b/g, ' ')
+      .trim().split(/\s+/);
+    const oil = lubricationResults(oilTerms, requestedColours, selectedBrand);
     if (oil) return oil;
     const registration = !requestedColours.length && registrationResults(query, selectedBrand);
     if (registration) return registration;
@@ -566,7 +613,7 @@
         }
       }
       items.push(...services.filter(service => !items.some(item => item.href === service.href)));
-      if (items.length) return {items,message:items.length > 1 ? local.browseLabel : ''};
+      if (items.length) return {items,message:items.length > 1 ? (local.browseLabel || local.choose) : ''};
     }
     const text = terms.join(' ');
     const families = matchFamilies(text);
@@ -595,31 +642,27 @@
         };
       });
     const cs = document.documentElement.lang.startsWith('cs');
-    let reportedFault;
-    if (cs && /\b12v\b/.test(text) && requestedColours.includes('red') && /\b(kontrolk\w*|sviti|blika|vystrah\w*|dobijeni)\b/.test(text)) {
-      reportedFault = 'kontrolka-dobijeni-za-jizdy';
-    } else if (cs && !requestedColours.length && /\b(dq\d{3}|dsg|s tronic)\b/.test(text)) {
-      if (/\b(nejede|neradi|nezaradi|nouzov\w*|zavad\w*|poruch\w*|chyba|blika)\b/.test(text)) {
-        reportedFault = 'prevodovka-dsg-nebo-s-tronic-hlasi-zavadu';
-      } else if (/\b(cuk\w*|skub\w*|trh\w*)\b/.test(text) && /\brozjez\w*/.test(text)) {
-        reportedFault = 'auto-pri-rozjezdu-cuka';
-      }
-    }
-    const direct = findOilGuide(terms, requestedColours) ?? findDirectGuide(query, text, requestedColours);
+    const reportedFault = faultGuide(text, requestedColours);
+    const direct = findOilGuide(oilTerms, requestedColours) ?? findDirectGuide(query, text, requestedColours);
     const directPath = direct?.href.split(/[?#]/)[0];
     const articleWords = [...new Set(words)];
-    const gearbox = /\b(dsg|s tronic|prevodovce|prevodovky|prevodovku|automatu|gearbox|transmission|getriebe|getriebeol|getriebeolwechsel)\b/.test(query);
+    const batteryQuery = /\b(12v|agm|efb)\b/.test(query);
+    const gearbox = /\b(dq\d{3}|dsg|s tronic|stronic|prevodovce|prevodovky|prevodovku|automatu|gearbox|transmission|getriebe|getriebeol|getriebeolwechsel)\b/.test(query);
     for (const article of advice) {
       const href = `../rady-pro-ridice/${article.slug}/`;
       if (href === directPath) continue;
       if (article.slug === 'auto-netopi-ventilator-fouka' && symptomQuery === 'hybrid netopi') continue;
       if (gearbox && article.slug === 'kdy-menit-motorovy-olej' && article.name !== query) continue;
       const topic = !requestedColours.length && article.name !== query && matchSection(article, query, symptomQuery);
+      // A hybrid model name on its own cannot establish a heating fault.
+      if (article.slug === 'plug-in-hybrid-topeni-a-palivo' && topic?.model &&
+          (reportedFault || /\b(12v|agm|efb|kabel\w*|cable|ladekabel|ladestecker|unplug|konektor\w*)\b/.test(query))) continue;
       const symptom = symptomMatches.get(article.slug);
       const symptomMatch = symptom?.phrases.some(phrase => containsPhrase(query, phrase));
       const generalHeating = cs && article.slug === 'auto-netopi-ventilator-fouka' &&
         /\b(octavia|superb) iv\b/.test(query) && /\b(netopi|topeni)\b/.test(query) && symptomQuery !== 'hybrid netopi';
-      const score = Math.max(generalHeating && !requestedColours.length ? 215 : 0, article.slug === reportedFault ? 297 : 0, topic?.score || 0, symptomMatch ? 250 : 0, mappedScore(article.slug, query, requestedColours, shortQuery),
+      const batteryFallback = batteryQuery && !requestedColours.length && article.slug === 'slaba-12v-baterie';
+      const score = Math.max(batteryFallback ? 90 : 0, generalHeating && !requestedColours.length ? 215 : 0, article.slug === reportedFault ? 297 : 0, topic?.score || 0, symptomMatch ? 250 : 0, mappedScore(article.slug, query, requestedColours, shortQuery),
         rankArticle(article, query, articleWords, requestedColours));
       if (score > 0) {
         const section = topic && (!symptomMatch || topic.score >= 250 || topic.section.id === symptom.anchor)
