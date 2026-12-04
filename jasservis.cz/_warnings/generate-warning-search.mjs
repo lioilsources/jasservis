@@ -162,9 +162,12 @@ const guideKeywords = {
     de: ['Heizung heizt nur auf einer Seite', 'Auto heizt nur auf einer Seite', 'Heizung auf der Beifahrerseite kalt'],
   },
   'auto-se-houpe-nebo-je-nestabilni': {
-    cs: ['tlumiče', 'opotřebované tlumiče', 'auto se houpe', 'auto plave', 'nestabilní auto'],
-    en: ['shock absorbers', 'worn shock absorbers', 'car keeps bouncing', 'car feels unstable'],
-    de: ['Stoßdämpfer', 'verschlissene Stoßdämpfer', 'Auto schaukelt', 'Auto schwimmt', 'instabiles Fahrverhalten'],
+    cs: ['tlumiče', 'opotřebované tlumiče', 'auto se houpe', 'auto plave', 'nestabilní auto',
+      'DCC tvrdý podvozek', 'DCC hlásí závadu', 'adaptivní tlumiče DCC'],
+    en: ['shock absorbers', 'worn shock absorbers', 'car keeps bouncing', 'car feels unstable',
+      'DCC suspension feels stiff', 'DCC suspension fault', 'DCC adaptive dampers'],
+    de: ['Stoßdämpfer', 'verschlissene Stoßdämpfer', 'Auto schaukelt', 'Auto schwimmt', 'instabiles Fahrverhalten',
+      'DCC Fahrwerk zu hart', 'DCC Fahrwerk Störung', 'adaptive DCC Dämpfer'],
   },
   'auto-tahne-ke-strane': {
     cs: ['vibrace volantu', 'volant se třese', 'vibrace volantu při určité rychlosti'],
@@ -188,6 +191,11 @@ const guideKeywords = {
       '2.0 TSI intake manifold flaps', 'TFSI intake flap fault'],
     de: ['Drallklappen im Ansaugtrakt', 'TDI Saugrohrklappen Fehler', 'AGR oder DPF', 'TDI Ansaugtrakt zugesetzt',
       'TDI Leistungsverlust AGR DPF', '2.0 TSI Saugrohrklappen', 'TFSI Saugrohrklappen Fehler'],
+  },
+  'brzdova-kapalina': {
+    cs: ['výměna brzdové kapaliny', 'odvzdušnění ABS po výměně brzdové kapaliny'],
+    en: ['brake fluid replacement', 'ABS bleeding after brake fluid replacement'],
+    de: ['Bremsflüssigkeit wechseln', 'ABS entlüften nach Bremsflüssigkeitswechsel'],
   },
   'brzdeni-v-dlouhem-sjezdu': {
     cs: ['dlouhý sjezd', 'jak brzdit v dlouhém sjezdu', 'brzdění z kopce', 'brzdění motorem z kopce',
@@ -236,11 +244,11 @@ const guideKeywords = {
   },
   'co-znamena-chybovy-kod': {
     cs: ['OBD', 'čtečka OBD', 'ODIS', 'SVM', 'TPI', 'jaký je rozdíl mezi OBD a ODIS', 'diagnostika ODIS',
-      'ODIS vs OBD', 'technické produktové informace', 'správa verzí softwaru'],
+      'ODIS vs OBD', 'technické produktové informace', 'správa verzí softwaru', 'SFD', 'SFD2', 'ochrana diagnostiky SFD'],
     en: ['OBD', 'OBD reader', 'ODIS', 'SVM', 'TPI', 'OBD reader versus ODIS', 'ODIS diagnostics', 'ODIS vs OBD',
-      'technical product information', 'software version management'],
+      'technical product information', 'software version management', 'SFD', 'SFD2', 'SFD diagnostic protection'],
     de: ['OBD', 'OBD Lesegerät', 'ODIS', 'SVM', 'TPI', 'Unterschied zwischen OBD und ODIS', 'ODIS Diagnose',
-      'ODIS oder OBD', 'technische Produktinformationen', 'Software Versionsmanagement'],
+      'ODIS oder OBD', 'technische Produktinformationen', 'Software Versionsmanagement', 'SFD', 'SFD2', 'Fahrzeugdiagnose Schutz SFD'],
   },
   'dopravni-nehoda-v-cesku': {
     cs: ['dopravní nehoda', 'autonehoda', 'bouračka', 'naboural jsem', 'kdy volat policii', 'střet se zvěří', 'potvrzení po střetu se zvěří'],
@@ -293,14 +301,22 @@ const guideKeywords = {
       'was ist die OCU', 'Online Connectivity Unit'],
   },
   'jizda-s-manualem-a-dsg': {
-    cs: ['jízda s DSG', 'popojíždění s DSG', 'jak jezdit s DSG v koloně', 'DSG na semaforu', 'rozjezd do kopce s manuálem', 'parkování s automatem'],
-    en: ['driving with DSG', 'how to drive DSG in traffic', 'DSG at traffic lights', 'hill start with a manual gearbox', 'parking with an automatic gearbox'],
-    de: ['mit DSG fahren', 'DSG im Stau', 'DSG an der Ampel', 'Anfahren am Berg mit Schaltgetriebe', 'Parken mit Automatik'],
+    cs: ['jízda s DSG', 'popojíždění s DSG', 'jak jezdit s DSG v koloně', 'DSG na semaforu', 'rozjezd do kopce s manuálem', 'parkování s automatem',
+      'plachtění DSG', 'volnoběžka DSG'],
+    en: ['driving with DSG', 'how to drive DSG in traffic', 'DSG at traffic lights', 'hill start with a manual gearbox', 'parking with an automatic gearbox',
+      'DSG coasting', 'DSG freewheeling'],
+    de: ['mit DSG fahren', 'DSG im Stau', 'DSG an der Ampel', 'Anfahren am Berg mit Schaltgetriebe', 'Parken mit Automatik',
+      'DSG Freilauf', 'Segeln mit DSG'],
   },
   'jizda-s-privesem-nebo-karavanem': {
     cs: ['jízda s přívěsem', 'jaký řidičák na přívěs', 'přívěs a karavan', 'řidičák na karavan', 'B96', 'svislé zatížení koule'],
     en: ['towing a trailer', 'towing a caravan', 'Czech trailer driving licence', 'B96', 'towball noseweight'],
     de: ['Anhänger ziehen', 'Wohnwagen ziehen', 'tschechischer Führerschein für Anhänger', 'B96', 'Stützlast'],
+  },
+  'kdy-menit-rozvody': {
+    cs: ['řemen olejového čerpadla', 'řemínek olejového čerpadla v oleji'],
+    en: ['oil pump drive belt', 'TDI oil pump belt in oil'],
+    de: ['Ölpumpenriemen', 'Zahnriemen der Ölpumpe im Ölbad'],
   },
   'keyless-nereaguje-na-kliku': {
     cs: ['vybitá baterie v klíči', 'nouzové odemčení auta', 'zamrzlý zámek auta', 'přimrzlé dveře auta'],
