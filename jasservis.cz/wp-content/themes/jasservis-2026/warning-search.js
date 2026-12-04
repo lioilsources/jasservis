@@ -12,10 +12,13 @@
     ui, aliases, colours, guides,
     colour_prefixes: colourPrefixes = [], detail_terms: detailTerms = [], stop_terms: stopTerms = [],
     oil_symbols: oilSymbols = [], oil_context: oilContext = [],
+    accident_search: accidentSearch = {},
   } = JSON.parse(panel.querySelector('script[type="application/json"]').textContent);
   const catalogueLinks = document.querySelectorAll('#najit-kontrolku nav[aria-labelledby="warning-catalogues-title"] a');
   const stopHelp = document.querySelector('[data-warning-stop-help]');
   const oilPressure = document.querySelector('[data-warning-oil-pressure]');
+  const czechAccidentGuide = document.querySelector('[data-warning-accident-czechia]');
+  const foreignAccidentGuide = document.querySelector('[data-warning-accident-abroad]');
   const firstStepLinks = new Map(Array.from(document.querySelectorAll('[data-warning-first-step]'), link => {
     const href = link.getAttribute('href');
     return [href.split('#')[0], href];
@@ -50,6 +53,10 @@
   const levelAliases = aliases.oil_level.map(fold);
   const oilPressureNames = new Set(pressureAliases.filter(name => !levelAliases.includes(name)));
   const oilLevelNames = new Set(levelAliases.filter(name => !pressureAliases.includes(name)));
+  const accidentTerms = (accidentSearch.incident ?? []).map(fold);
+  const czechPlaces = (accidentSearch.czechia ?? []).map(fold);
+  const foreignPlaces = (accidentSearch.countries ?? []).map(fold);
+  const abroadTerms = (accidentSearch.abroad ?? []).map(fold);
   const phrases = Object.entries(aliases).flatMap(([family, entries]) =>
     entries.map(entry => ({ family, phrase: fold(entry) }))
   ).sort((a, b) => b.phrase.length - a.phrase.length);
@@ -138,6 +145,18 @@
     return ` ${text} `.includes(` ${phrase} `);
   }
 
+  function accidentGuidesFor(query) {
+    const matches = terms => terms.some(term => containsPhrase(query, term));
+    if (!matches(accidentTerms)) return [];
+
+    const inCzechia = matches(czechPlaces);
+    const abroad = matches(foreignPlaces) || (!inCzechia && matches(abroadTerms));
+    return [
+      inCzechia ? czechAccidentGuide : null,
+      abroad ? foreignAccidentGuide : null,
+    ].filter(Boolean);
+  }
+
   function rankArticle(article, query, words, requestedColours) {
     const hasNamedColour = article.colours.length > 0;
     if (requestedColours.length && hasNamedColour && !article.colours.some(colour => requestedColours.includes(colour))) return 0;
@@ -222,6 +241,16 @@
       results.replaceChildren(resultLink(href, stopHelp.textContent.trim(), ui.guide));
       results.hidden = false;
       setStatus(ui.stop_warning);
+      return;
+    }
+    const accidentGuides = accidentGuidesFor(query);
+    if (accidentGuides.length) {
+      const links = accidentGuides.map(link =>
+        resultLink(guideHref(link.getAttribute('href'), selectedBrand), link.textContent.trim(), ui.guide),
+      );
+      results.replaceChildren(...links);
+      results.hidden = false;
+      setStatus(ui.count.replace('{shown}', String(links.length)).replace('{total}', String(links.length)));
       return;
     }
     if (terms.every(word => vagueWords.has(word))) {
