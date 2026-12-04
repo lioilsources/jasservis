@@ -9,16 +9,16 @@ export const guideTopics = {
   },
   'oleje': {
     'article-rising-oil': [
-      "Hladina oleje stoupá nebo je nad maximem|přibývá olej|přibývá oleje|přibývá mi olej|stoupá hladina oleje|hladina oleje stoupá|hladina oleje roste|roste hladina oleje|vysoká hladina oleje|příliš mnoho oleje|moc oleje|vyšší hladina oleje|olej nad maximem|olej nad max|přelitý olej|přeplněný motor olejem|ředění oleje|nafta v oleji|benzín v oleji|palivo v oleji|olej smrdí naftou|olej je cítit benzínem|zředěný olej|rostoucí hladina oleje",
-      "Oil level rising or above maximum|oil level rising|rising oil level|fuel in oil|oil dilution|oil above max|too much oil",
-      "Steigender oder zu hoher Ölstand|Ölstand steigt|Ölverdünnung|Ölstand zu hoch|Diesel im Öl|Benzin im Öl|zu viel Öl"
+      "Hladina oleje stoupá nebo je nad maximem|přibývá olej|přibývá oleje|přibývá mi olej|stoupá hladina oleje|hladina oleje stoupá|hladina oleje roste|roste hladina oleje|vysoká hladina oleje|příliš mnoho oleje|moc oleje|vyšší hladina oleje|olej nad maximem|olej nad max|přelitý olej|přeplněný motor olejem|ředění oleje|nafta v oleji|benzín v oleji|palivo v oleji|olej smrdí naftou|olej smrdí po naftě|olej je cítit po naftě|olej je cítit naftou|olej smrdí po benzínu|olej je cítit po benzínu|v oleji je nafta|v oleji je benzín|v oleji je palivo|olej je cítit benzínem|zředěný olej|rostoucí hladina oleje",
+      "Oil level rising or above maximum|oil level rising|rising oil level|fuel in oil|diesel in oil|petrol in oil|oil smells of diesel|oil smells like petrol|oil smells like fuel|oil dilution|oil above max|too much oil",
+      "Steigender oder zu hoher Ölstand|Ölstand steigt|Ölverdünnung|Ölstand zu hoch|Diesel im Öl|Öl riecht nach Diesel|Öl riecht nach Benzin|Benzin im Öl|zu viel Öl"
     ],
   },
   'zaruka-mobilita-kulance': {
     'article-diagnosis': [
-      "Čekání na náhradní díly|čekání na díly|čekám na díl|čeká se na díly|dlouhá oprava|zpoždění opravy|termín opravy|auto stojí v servisu|nedostupný díl",
-      "Waiting for spare parts|parts delay|repair delay",
-      "Warten auf Ersatzteile|Lieferverzug|Lieferzeit Ersatzteile"
+      "Čekání na náhradní díly|čekání na díly|čekám na díl|čekám na díly|čekáme na díly|čekám na náhradní díl|čekám na náhradní díly|nejsou náhradní díly|čeká se na díly|dlouhá oprava|zpoždění opravy|termín opravy|auto stojí v servisu|nedostupný díl",
+      "Waiting for spare parts|waiting for parts|parts on backorder|spare parts unavailable|parts delay|repair delay",
+      "Warten auf Ersatzteile|warte auf Ersatzteile|Ersatzteile nicht lieferbar|Lieferverzug|Lieferzeit Ersatzteile"
     ],
     'article-observe': [
       "Reklamace, záruka, kulance a servisní historie|kulance|kulanci|kulanz|pozáruční oprava|servisní historie|záruka|reklamace|bloková výjimka|GVO|uznání záruky|servis v záruce|ztráta záruky|servisní knížka|servisní kniha",
@@ -50,14 +50,14 @@ export const guideTopics = {
   },
   'elektromobil-nenabiji': {
     'article-locked-plug': [
-      "Nabíjecí kabel nejde odpojit|nejde vytáhnout nabíjecí kabel|nejde odpojit kabel|zaseknutý kabel|zaseknutý konektor|odjištění kabelu|nejde odpojit nabíječka|nejde vyndat kabel|nejde vytáhnout konektor|nejde odpojit nabíjecí kabel|zamčený kabel|nejde ukončit nabíjení|kabel nejde vytáhnout|kabel nejde odpojit|odblokovat kabel",
-      "Charging cable stuck|cannot unplug|charging connector locked|cannot release charging cable",
-      "Ladekabel steckt fest|Ladestecker verriegelt|Ladekabel entriegeln|Ladekabel lässt sich nicht lösen"
+      "Nabíjecí kabel nejde odpojit|nejde vytáhnout nabíjecí kabel|nejde odpojit kabel|zaseknutý kabel|zaseknutý konektor|nejde odpojit konektor|zablokovaný nabíjecí konektor|nejde vytáhnout zástrčka|odjištění kabelu|nejde odpojit nabíječka|nejde vyndat kabel|nejde vytáhnout konektor|nejde odpojit nabíjecí kabel|zamčený kabel|nejde ukončit nabíjení|kabel nejde vytáhnout|kabel nejde odpojit|odblokovat kabel",
+      "Charging cable stuck|cannot unplug|can’t unplug|can’t disconnect charging cable|charging plug stuck|charging cable won’t release|charging connector locked|cannot release charging cable",
+      "Ladekabel steckt fest|Ladestecker verriegelt|Ladestecker steckt fest|Ladekabel geht nicht raus|Ladekabel lässt sich nicht abziehen|Ladekabel entriegeln|Ladekabel lässt sich nicht lösen"
     ],
   },
   'slaba-12v-baterie': {
     'opakovane-vybijeni-pres-noc': [
-      "Vybíjení baterie přes noc|vybíjí se baterie přes noc|baterie se vybíjí|baterka přes noc",
+      "Vybíjení baterie přes noc|vybíjí se baterie přes noc|ráno vybitá baterka|ráno vybitá baterie|přes noc se vybije baterie|přes noc se vybije baterka|baterie se vybíjí|baterka přes noc",
       "Battery drains overnight|battery drain",
       "Batterie über Nacht leer|Batterie entlädt sich"
     ],
@@ -68,8 +68,8 @@ export const guideTopics = {
     ],
     'article-charging-12v': [
       "Dobíjení 12V baterie ve voze|nabíjení 12V baterie|dobíjení 12V baterie|nabíjení autobaterie|nabít baterii|připojit nabíječku|nabíjení AGM|nabíjení EFB|jak nabít autobaterii|kostřicí bod pro nabíjení|nabíjení baterky|nabít autobaterii|klidový odběr|správa energie|J367|IBS",
-      "Charging the 12 V battery|12V battery charging|charging AGM|charging EFB|battery charger|J367|IBS",
-      "12-Volt-Batterie laden|12V Batterie laden|Autobatterie laden|AGM laden|EFB laden|J367|IBS"
+      "Charging the 12 V battery|12V battery charging|charging AGM|how to charge a 12V battery|charge 12V battery|charge a car battery|charging EFB|battery charger|J367|IBS",
+      "12-Volt-Batterie laden|12V Batterie laden|Autobatterie laden|Batterie laden|12V Batterie aufladen|AGM laden|EFB laden|J367|IBS"
     ],
   },
   'acc-front-assist-nedostupny': {
