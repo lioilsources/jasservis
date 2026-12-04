@@ -302,14 +302,16 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     try {
       const url = new URL('../cenik/', hub);
       if (!priceList) {
-        priceList = location.pathname === url.pathname ? document : fetch(url).then(async response => {
+        priceList = location.pathname === url.pathname ? document : fetch(url, {cache:'no-cache',signal:AbortSignal.timeout?.(5000)}).then(async response => {
           if (!response.ok) throw new Error('Price list unavailable');
           const template = document.createElement('template');
           template.innerHTML = await response.text();
           return template.content;
         });
       }
-      const row = (await priceList).getElementById(rowId);
+      const list = await priceList;
+      if (help.taxLabel && list.querySelector('.approved-price-vat')?.textContent.trim() !== help.taxLabel) return;
+      const row = list.getElementById(rowId);
       const value = row?.querySelector('.approved-price-value')?.textContent.trim();
       const unit = row?.querySelector('.approved-price-unit')?.textContent.trim();
       if (!value || !unit || !local.vat) return;
@@ -348,6 +350,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
   // Shared by the regular search and the local assistant. Only the static
   // catalogue and price list are fetched. Queries never leave this page.
   const local = JSON.parse(source.getElementById('advisor-data')?.textContent || '{}');
+  const help = local.help || {};
   const replies = local.answers || {};
   const topics = new Map(Object.entries(local.phrases || {}).map(([slug, text]) =>
     [slug, text.split('|').map(fold)]));
@@ -410,18 +413,42 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
   const compact = query => query.split(' ').filter(word => !filler.has(word)).join(' ');
   const directions = (local.directions || []).map(([title, href, aliases]) =>
     ({title, href, names:aliases.split('|').map(fold)}));
+  const booking = directions.find(item => item.href === '../kontakt/#kontakt-kancelar');
+  const genericCalibration = new Set([help.generic, serviceConfig.cost, serviceConfig.calibration]
+    .filter(Boolean).flatMap(text => text.split(/[ |]/)));
   function serviceMatches(query, articles, selectedBrand) {
     if (!serviceConfig) return [];
     const c = serviceConfig;
     const matches = field => c[field].split('|').some(x => containsPhrase(query, x));
-    const calibration = matches('calibration') && !(c.otherCalibration && matches('otherCalibration'));
+    const other = c.otherCalibration && matches('otherCalibration');
     const lights = matches('lights');
     const glass = matches('glass');
     const cost = matches('cost');
     const camera = matches('camera');
     const radar = matches('radar');
+    const calibration = !other && (matches('calibration') || ((radar || camera) && matches('adjust')));
     const generic = calibration && !lights && !radar && !camera && !glass && !cost;
     const result = [];
+    if (help.generic && cost && matches('calibration') && (other || (!lights && !radar && !camera && !glass &&
+        !query.split(' ').every(word => genericCalibration.has(word))))) {
+      return [{...booking, score:320, quote:true}];
+    }
+    const chassis = cost && help.suspension?.split('|').some(term => containsPhrase(query, term));
+    if (chassis) {
+      result.push({score:310, href:'../cenik/#cenik-prace-kontroly', title:help.chassis, description:c.label, service:true});
+    }
+    // These sections contain several rates. Never quote the first as a flat fee.
+    if (help.tyres && cost && !calibration && !matches('calibration')) {
+      for (const [slug, section, label] of [
+        ['prezuti-a-prodej-pneumatik-pro-vas-vuz', 'pneuservis', help.tyres],
+        ['opravy-diagnostika-plneni-klimatizaci', 'klimatizace', help.ac],
+      ]) {
+        const page = catalogueServices.find(item => item.href === '../' + slug + '/');
+        if (!page?.names.some(name => containsPhrase(query, name))) continue;
+        result.push({score:305, href:'../cenik/#cenik-' + section, title:label, description:c.label, service:true});
+        result.push({score:160, href:page.href, title:page.title, description:c.label, service:true});
+      }
+    }
     if (generic || (calibration && (glass || camera) && !radar && !lights && !cost)) {
       const guide = articles.find(a => a.slug === 'vymena-celniho-skla-a-kalibrace-kamery');
       if (guide) result.push({score:glass ? 285 : 200,
@@ -435,7 +462,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     }
     const priceRow = c.pricing?.filter(([terms, , , needsCost]) =>
       (!needsCost || cost) && terms.split('|').some(term => containsPhrase(query, term))).pop();
-    if (priceRow && !calibration) {
+    if (priceRow && !calibration && !result.some(item => item.href.startsWith('../cenik/#'))) {
       result.push({score:cost ? 310 : 155, href:'../cenik/#polozka-' + priceRow[1],
         title:priceRow[2], description:c.label, service:true});
     }
@@ -451,7 +478,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         if (name === query) score = Math.max(score, 270);
         else if (name.includes(' ') && containsPhrase(query, name)) score = Math.max(score, 165 + Math.min(name.length,30));
       }
-      if (adas && (calibration || (radar && matches('adjust')))) {
+      if (adas && calibration) {
         score = lights ? 0 : (glass ? 170 : 278);
       }
       if (adas && score) label = c.assistance;
@@ -616,27 +643,42 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
   for (const entry of source.querySelectorAll('[data-dtc]')) {
     for (const code of entry.dataset.dtc.split(' ')) codeEntries.set(code, entry);
   }
+  const diagnosticService = catalogueServices.find(item => item.href === '../kompletni-diagnostika-vaseho-vozu/');
+  // Match whole identifiers, keeping any failure type. A matching shape
+  // alone never proves the code exists. Do not guess missing digits.
+  const dtcPattern = /\b[pbcu] ?\d[a-f0-9]{2,}(?: (?:[a-f0-9]{2}|\d)\b)?\b/g;
   function codeResults(query, selectedBrand) {
     if (!codeGuide || !diagnosticGuide) return;
-    const codes = [...query.matchAll(/\b([pbcu]) ?(\d[a-z0-9]{2,})(?: (\d|[a-f0-9]{2})\b)?/g)]
-      .map(m => (m[1] + m[2] + (m[3] || '')).toUpperCase());
+    const codes = [...new Set((query.match(dtcPattern) || []).map(value => value.replaceAll(' ', '').toUpperCase()))];
     const topic = local.codeTerms.split('|').some(term => containsPhrase(query, term));
     if (!codes.length && !topic) return;
     if (stopHelp && containsPhrase(query, 'stop') && !/\bstart stop\b/.test(query)) {
       return {items:[fromAnchor(stopHelp, selectedBrand)], message:ui.stop_warning};
     }
     const guideInfo = fromAnchor(diagnosticGuide, selectedBrand);
-    if (query === fold(guideInfo.title)) return {items:[guideInfo]};
     const info = {href:outsideHub && selectedBrand ? '?znacka=' + selectedBrand + '#chybove-kody' : '#chybove-kody', title:codeGuide.querySelector('h2').textContent, description:ui.guide};
     const contact = codeGuide.querySelector('[data-code-contact]');
     const next = {href:contact.getAttribute('href'), title:contact.textContent, description:serviceConfig.label};
-    if (!codes.length) return {items:[info, guideInfo, next], message:local.codeIntro};
-    if (codes.length > 1) return {items:[info, guideInfo, next], message:local.oneCode};
+    const service = {href:diagnosticService.href, title:help.diagnostics || diagnosticService.title, description:serviceConfig.label};
+    if (!codes.length) return {items:[info, guideInfo, service], message:local.codeIntro};
+    const items = [guideInfo, service, next];
+    if (codes.length > 1) return {items, message:local.oneCode};
     const code = codes[0];
+    if (!/^[PBCU][0-3][0-9A-F]{3}(?:[0-9A-F]{2})?$/.test(code)) {
+      return {items, message:help.check || local.unknownCode};
+    }
     const entry = codeEntries.get(code);
-    if (!entry) return {items:[info, guideInfo, next], message:code + ' – ' + local.unknownCode};
+    if (!entry) {
+      // This code is an exact search keyword for the DSG guide, without
+      // a standalone definition. Keep the guide but do not infer a cause.
+      if (code === 'B116229') {
+        const selector = source.querySelector('a[href*="/prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/"]');
+        if (selector) items[0] = fromAnchor(selector, selectedBrand);
+      }
+      return {items, message:code + ' – ' + local.unknownCode};
+    }
     const guide = fromAnchor(entry.querySelector('a'), selectedBrand);
-    return {items:[guide, info, next], message:code + ' – ' + entry.querySelector('p').textContent};
+    return {items:[guide, service, next], message:code + ' – ' + entry.querySelector('p').textContent};
   }
 
   // Broaden ordinary questions only after a direct lookup and spelling check
@@ -687,8 +729,9 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const codes = codeResults(normalized, selectedBrand);
     if (codes) {
       // Keep explicit, urgent warning messages ahead of a code explanation.
-      const warning = normalized.replace(/\b[pbcu] ?\d[a-z0-9]{2,}\b/g, '').trim();
-      if (readColours(warning.split(' ')).length && !containsPhrase(warning, 'stop')) {
+      const warning = normalized.replace(dtcPattern, ' ').trim().replace(/ +/g, ' ');
+      if (!containsPhrase(warning, 'stop') && (readColours(warning.split(' ')).length ||
+          /\b(tlak oleje|mazani|olejnicka|oil pressure|oldruck|pozar|fire|brand|nehoda|accident|unfall)\b/.test(warning))) {
         const urgent = await match(warning, selectedBrand);
         if (urgent.items.length) return urgent;
       }
@@ -827,6 +870,9 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const emptyStatus = requestedColours.length ? (ui.no_colour_match ?? ui.zero) : ui.zero;
     let message = ranked[0]?.service && ranked.length > 1 ? local.services.choose : '';
     if (ranked[0]?.section && ranked.length > 1) message = local.choose;
+    if (ranked[0]?.quote) message = help.quote;
+    if (ranked[0]?.href.startsWith('../cenik/#cenik-')) message = help.variants;
+    if (ranked[0]?.href === '../cenik/#polozka-kalibrace-asistent' && help.scope) message = help.scope;
     return {items:ranked, message:ranked.length ? message : emptyStatus};
   }
 
@@ -883,8 +929,12 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       suggestions.hidden = true;
       feedback.textContent = ui.loading;
       try {
-        const {items,message} = await lookup(query, brand.value);
+        let {items,message} = await lookup(query, brand.value);
         if (current !== turn) return;
+        if (!items.length && message === ui.zero && help.miss) {
+          message = help.miss;
+          items = [diagnosticService, booking].filter(Boolean);
+        }
         const best = items[0];
         const slug = best?.href.match(/\/rady-pro-ridice\/([a-z0-9-]+)\//)?.[1];
         // Never present a generic oil-pressure summary for a level warning.
