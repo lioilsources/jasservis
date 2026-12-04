@@ -302,6 +302,8 @@
   }
   const browse = new Map(Object.entries(local.browse || {}).flatMap(([words, targets]) =>
     words.split('|').map(word => [word, targets])));
+  // Only curated, independently meaningful words can match part of a phrase.
+  const standalone = new Set(local.standalone?.split(' '));
   const filler = new Set(local.filler?.split(' ') || []);
   const compact = query => query.split(' ').filter(word => !filler.has(word)).join(' ');
   function serviceMatches(query, articles, selectedBrand) {
@@ -427,6 +429,26 @@
     return {items:has(r.car) ? [online, documentLink] : [online, replacement, documentLink], message:r.question};
   }
 
+  // A bare lubrication warning does not identify the colour. Do not
+  // infer oil pressure from a request to erase diagnostic codes.
+  const lubrication = local.lubrication;
+  const oilWords = new Set(lubrication?.terms.split(' '));
+  const oilModifiers = new Set(lubrication?.context.split(' '));
+  function lubricationResults(terms, colours, make) {
+    if (!oilPressure || !terms.some(word => oilWords.has(word)) ||
+        !terms.every(word => oilWords.has(word) || oilModifiers.has(word) ||
+          oilContextWords.has(word) || filler.has(word))) return;
+    if (colours.some(c => c !== 'red' && c !== 'amber')) return;
+    const pressure = fromAnchor(oilPressure, make);
+    pressure.title = lubrication.red;
+    const level = {href:pressure.href.split('#')[0] + '#article-oil-differences',
+      title:lubrication.amber, description:ui.guide};
+    if (colours.length && colours.every(c => c === 'amber')) return {items:[level]};
+    if (colours.length ? colours.every(c => c === 'red') :
+        terms.some(word => lubrication.pressure.split(' ').includes(word))) return {items:[pressure]};
+    return {items:[pressure, level], message:lubrication.question};
+  }
+
   async function lookup(raw, selectedBrand) {
     const normalized = raw.replace(/\bad blue\b/g, 'adblue');
     const result = await match(normalized, selectedBrand);
@@ -447,6 +469,8 @@
     if (accidents.length) return {items:accidents.map(link => fromAnchor(link, selectedBrand))};
     if (!browse.has(query) && terms.every(word => vagueWords.has(word))) return {items:[], message:ui.more_detail};
 
+    const oil = lubricationResults(terms, requestedColours, selectedBrand);
+    if (oil) return oil;
     const registration = !requestedColours.length && registrationResults(query, selectedBrand);
     if (registration) return registration;
     const shortQuery = filler.size ? compact(query) : '';
@@ -510,7 +534,8 @@
     if (!direct && !ranked.length && !requestedColours.length && words.length === 1 &&
         query.length >= 4 && !fold(local.boilerplate || '').split(' ').includes(query)) {
       for (const article of advice) {
-        const keyword = article.keywords.some(key => containsPhrase(key, query));
+        const keyword = article.keywords.some(key => containsPhrase(key, query)) ||
+          (standalone.has(query) && topics.get(article.slug)?.some(key => containsPhrase(key, query)));
         const summary = article.summary || '';
         if (!keyword && (summary.includes(local.boilerplate) || !article.searchableWords.has(query))) continue;
         const href = `../rady-pro-ridice/${article.slug}/`;
