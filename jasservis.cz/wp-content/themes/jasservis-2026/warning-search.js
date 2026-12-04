@@ -171,16 +171,47 @@
     ].filter(Boolean);
   }
 
+  // Keep the original query for titles, services, colour and warning matching.
+  // Only reduce modifiers inside symptom phrases, never a general query.
+  function symptomText(query) {
+    const has = pattern => pattern.test(query);
+    if (has(/\bkolo\b/) && has(/\b(horke|rozpalene|prehriva|prehrate)\b/)) return 'horke kolo';
+    if (has(/\bbrzda\b/) && has(/\b(horka|rozpalena|prehrata)\b/)) return 'horka brzda';
+    if (has(/\b(smrdi|zapacha|citim|citit|zapach)\b/) &&
+        has(/\b(naft[auy]|benzinu?|paliv[oa])\b/)) return 'zapach paliva';
+    if (has(/\b(nafta|nafty|palivo|paliva|benzin|benzinu)\b/) &&
+        has(/\b(tece|kape|unika|unik|netesni|prosakuje)\b/)) return 'unik paliva';
+    if (has(/\b(vodni pump[ayue]|vodni(?:ho)? cerpadl[oa])\b/) &&
+        has(/\b(tece|kape|unika|unik|netesni|prosakuje)\b/)) return 'tece vodni pumpa';
+    if (has(/\bstart ?stopu?\b/) && has(/\b(nechytne|nenaskoci|nenastartuje|nenastartoval|nenaskocil)\b/)) {
+      return 'start stop nenaskoci';
+    }
+    if (has(/\b(tsi|tfsi|fsi)\b/) && has(/\bsani\b/) && !has(/\bklapk\w*\b/)) return 'sani tsi';
+    if (has(/\bpri couvani\b/) && !has(/\b(ostrik\w*|spinava|znecistena)\b/)) {
+      if (has(/\b(senzor\w*|cidl\w*)\b/)) return 'parkovaci senzory';
+      if (has(/\bkamer[ayou]\b/)) return 'couvaci kamera';
+    }
+    return query
+      .replace(/\b(?:chyba|zavada) (?:systemu )?startstop\b/g, 'zavada start stop')
+      .replace(/\b(?:brzdy vzadu|zadni brzda)\b/g, 'zadni brzdy')
+      .replace(/\bparkovacimi (?:cidly|senzory)\b/g, 'parkovaci senzory')
+      .replace(/\bpark pilot\b/g, 'parkpilot');
+  }
+
   // Prefer the most specific section. Standalone short words do not override
   // unrelated longer questions (for instance STK in a failed inspection).
-  function matchSection(article, query) {
+  function matchSection(article, query, symptomQuery) {
     let best;
     for (const section of article.sections) {
+      // Shared intake vocabulary must not switch the requested engine type.
+      if (section.id === 'article-tdi-air-egr-dpf' && /\b(tf?si|fsi)\b/.test(query)) continue;
+      if (article.slug === 'motor-po-startu-vynechava' && section.id === 'article-chapter-3' &&
+          /\btdi\b/.test(query)) continue;
       for (const phrase of section.phrases) {
-        if (query === phrase) return {section, score: 295};
+        if (query === phrase || symptomQuery === phrase) return {section, score: 295};
         if (/^(start stop|start stopp|stop start)$/.test(phrase)) continue;
-        if (!(phrase.includes(' ') || /^(dcc|egr|agr|pdc|dmf|zms|readiness)$/.test(phrase))) continue;
-        if (!containsPhrase(query, phrase)) continue;
+        if (!(phrase.includes(' ') || /^(dcc|egr|agr|pdc|dmf|zms|readiness|afs|epc|parkpilot|p0401|p2015|bixenon|trommelbremsen|ruckfahrkamera)$/.test(phrase))) continue;
+        if (!containsPhrase(query, phrase) && !containsPhrase(symptomQuery, phrase)) continue;
         const score = 220 + Math.min(28, phrase.length);
         if (!best || best.score < score) best = {section, score};
       }
@@ -521,9 +552,19 @@
     }
     const text = terms.join(' ');
     const families = matchFamilies(text);
+    const symptomQuery = document.documentElement.lang.startsWith('cs') ? symptomText(query) : query;
+    const flashingGlow = /\b(blik[a-z]*|flash[a-z]*|blink[a-z]*)\b/.test(text) &&
+      /\b(spirala|zhaveni|glow plug|vorgluh[a-z]*)\b/.test(text);
+    const epc = containsPhrase(text, 'epc');
+    const preheating = !flashingGlow && containsPhrase(text, 'zhaveni pred startem');
+    // A preheat card is not a substitute for a flashing diesel warning.
+    const specificWarning = card => (flashingGlow && card.id.startsWith('kontrolka-glow-fault-')) ||
+      (epc && card.family.includes('epc')) || (preheating && card.id.startsWith('kontrolka-glow-preheat-'));
     const ranked = warningCards
       .filter(card => !selectedBrand || selectedBrand === card.brand)
-      .map(card => ({ card, score: rank(card, text, terms, families, requestedColours) }))
+      .filter(card => !flashingGlow || !card.id.startsWith('kontrolka-glow-preheat-'))
+      .map(card => ({ card, score: specificWarning(card) && !requestedColours.length
+        ? (selectedBrand ? 298 : 180) : rank(card, text, terms, families, requestedColours) }))
       .filter(({ score }) => score > 0)
       .map(({ card, score }) => {
         const source = brandLinks.get(card.brand);
@@ -543,7 +584,7 @@
       const href = `../rady-pro-ridice/${article.slug}/`;
       if (href === directPath) continue;
       if (gearbox && article.slug === 'kdy-menit-motorovy-olej' && article.name !== query) continue;
-      const topic = !requestedColours.length && article.name !== query && matchSection(article, query);
+      const topic = !requestedColours.length && article.name !== query && matchSection(article, query, symptomQuery);
       const symptom = symptomMatches.get(article.slug);
       const symptomMatch = symptom?.phrases.some(phrase => containsPhrase(query, phrase));
       const score = Math.max(topic?.score || 0, symptomMatch ? 250 : 0, mappedScore(article.slug, query, requestedColours, shortQuery),
