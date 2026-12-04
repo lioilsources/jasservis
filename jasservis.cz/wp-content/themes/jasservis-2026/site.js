@@ -18,7 +18,7 @@ toggle.addEventListener('click',()=>{
 mobileNav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>closeMenu()));
 document.querySelectorAll('.desktop-nav details a,.language-options a').forEach(a=>a.addEventListener('click',()=>a.closest('details').open=false));
 document.addEventListener('keydown',e=>{
-  if(e.key!=='Escape')return;
+  if(e.key!=='Escape'||document.querySelector('dialog[open]'))return;
   const active=document.activeElement;
   document.querySelectorAll('details[open]').forEach(d=>{
     if(d.contains(active))d.querySelector('summary').focus();
@@ -50,3 +50,92 @@ function syncAdviceLanguageLinks(){
 syncAdviceLanguageLinks();
 window.addEventListener('popstate',syncAdviceLanguageLinks);
 document.addEventListener('click',event=>{if(event.target.closest('[data-guide-brand],.advice-brand-link'))queueMicrotask(syncAdviceLanguageLinks);});
+
+// Share one launcher and the localised driver-advice search on every page.
+(() => {
+  if (typeof HTMLDialogElement === 'undefined' || !HTMLDialogElement.prototype.showModal) return;
+  const assets = new URL('.', document.currentScript.src);
+  const lang = document.documentElement.lang.split('-')[0];
+  const strings = {
+    cs: ['Asistent', 'Asistent J&S', 'Zavřít', 'Načítám asistenta…', 'Asistenta se nepodařilo načíst.', 'Rady pro řidiče'],
+    en: ['Assistant', 'J&S assistant', 'Close', 'Loading assistant…', 'Unable to load the assistant.', 'Driver advice'],
+    de: ['Assistent', 'J&S Assistent', 'Schließen', 'Assistent wird geladen…', 'Der Assistent konnte nicht geladen werden.', 'Fahrertipps']
+  };
+  const [label, title, close, loading, failure, advice] = strings[lang] || strings.cs;
+  const hub = new URL('../../../' + (lang === 'en' || lang === 'de' ? lang + '/' : '') +
+    'kontrolky-a-vystrazna-hlaseni/', assets);
+  const css = document.createElement('link');
+  css.rel = 'stylesheet';
+  css.href = new URL('advisor.css?v=1', assets);
+
+  const inline = document.querySelector('#warning-search .ask-js');
+  const button = inline || document.createElement('button');
+  button.style.visibility = 'hidden';
+  css.onload = () => button.style.removeProperty('visibility');
+  document.head.append(css);
+  button.type = 'button';
+  button.className = 'ask-js js-assistant';
+  button.setAttribute('aria-label', title);
+  button.setAttribute('aria-haspopup', 'dialog');
+  button.setAttribute('aria-controls', 'advisor');
+  button.innerHTML = '<svg aria-hidden="true" viewBox="0 0 28 24"><path d="M8 2h12a6 6 0 0 1 6 6v5a6 6 0 0 1-6 6h-6l-6 4v-4a6 6 0 0 1-6-6V8a6 6 0 0 1 6-6Z"/><path d="M9 10.5h.01M14 10.5h.01M19 10.5h.01" stroke-width="3"/></svg>' +
+    '<span>' + label + '</span><strong>J&amp;S</strong>';
+  // Move the original control out of the search row, preserving its keyboard behaviour.
+  document.body.append(button);
+  // Leave the reading area free on a phone. Return on upward scroll or at the footer.
+  let previous = scrollY;
+  window.addEventListener('scroll', () => {
+    const y = scrollY;
+    const end = y + innerHeight >= document.documentElement.scrollHeight - 12;
+    if (!end && y > 20 && Math.abs(y - previous) < 8) return;
+    button.classList.toggle('reading', !end && y > 20 && y > previous);
+    previous = y;
+  }, {passive:true});
+  if (inline) return;
+
+  const dialog = document.createElement('dialog');
+  dialog.id = 'advisor';
+  dialog.setAttribute('aria-labelledby', 'advisor-heading');
+  dialog.innerHTML = '<div class="advisor-title"><h2 id="advisor-heading"></h2><button type="button" class="close-advisor">×</button></div><p role="status"></p><a></a>';
+  dialog.querySelector('h2').textContent = title;
+  const heading = dialog.querySelector('.advisor-title');
+  const dismiss = dialog.querySelector('button');
+  dismiss.setAttribute('aria-label', close);
+  dismiss.onclick = () => dialog.close();
+  const status = dialog.querySelector('p');
+  const fallback = dialog.querySelector('a');
+  fallback.href = hub.href;
+  fallback.textContent = advice;
+  document.body.append(dialog);
+
+  // A template keeps the rest of the downloaded page inert. Only the dialog
+  // is displayed. All data, links and translations come from the same hub.
+  async function load() {
+    const [response] = await Promise.all([
+      fetch(hub, {signal: AbortSignal.timeout?.(15000)}),
+      import(new URL('warning-search.js?v=20', assets).href)
+    ]);
+    if (!response.ok || new URL(response.url).origin !== location.origin) throw new Error('Advice unavailable');
+    const template = document.createElement('template');
+    template.innerHTML = await response.text();
+    const source = template.content;
+    const content = source.getElementById('advisor');
+    if (!content || !source.getElementById('warning-search')) throw new Error('Invalid advice page');
+    for (const link of content.querySelectorAll('a[href]')) {
+      link.href = new URL(link.getAttribute('href'), hub).href;
+    }
+    dialog.replaceChildren(...content.childNodes);
+    window.initJSAdvice(source, hub);
+    if (dialog.open) dialog.querySelector('input').focus({preventScroll:true});
+  }
+  let pending;
+  button.onclick = () => {
+    dialog.showModal();
+    status.textContent = loading;
+    if (!pending) pending = load().catch(() => {
+      pending = null;
+      status.textContent = failure;
+      dialog.replaceChildren(heading, status, fallback);
+    });
+  };
+})();

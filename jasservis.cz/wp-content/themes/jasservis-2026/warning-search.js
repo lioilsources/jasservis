@@ -1,5 +1,6 @@
-(() => {
-  const panel = document.getElementById('warning-search');
+window.initJSAdvice = function initJSAdvice(source, hub) {
+  const outsideHub = source !== document;
+  const panel = source.getElementById('warning-search');
   if (!panel) return;
 
   const form = panel.querySelector('form');
@@ -15,13 +16,13 @@
     accident_search: accidentSearch = {},
     symptom_guides: symptomGuides = {},
   } = JSON.parse(panel.querySelector('script[type="application/json"]').textContent);
-  const catalogueLinks = document.querySelectorAll('#najit-kontrolku nav[aria-labelledby="warning-catalogues-title"] a');
-  const vinGuide = document.querySelector('#warning-lights a[href*="/identifikace-vozu-vin/"]');
-  const stopHelp = document.querySelector('[data-warning-stop-help]');
-  const oilPressure = document.querySelector('[data-warning-oil-pressure]');
-  const czechAccidentGuide = document.querySelector('[data-warning-accident-czechia]');
-  const foreignAccidentGuide = document.querySelector('[data-warning-accident-abroad]');
-  const firstStepLinks = new Map(Array.from(document.querySelectorAll('[data-warning-first-step]'), link => {
+  const catalogueLinks = source.querySelectorAll('#najit-kontrolku nav[aria-labelledby="warning-catalogues-title"] a');
+  const vinGuide = source.querySelector('#warning-lights a[href*="/identifikace-vozu-vin/"]');
+  const stopHelp = source.querySelector('[data-warning-stop-help]');
+  const oilPressure = source.querySelector('[data-warning-oil-pressure]');
+  const czechAccidentGuide = source.querySelector('[data-warning-accident-czechia]');
+  const foreignAccidentGuide = source.querySelector('[data-warning-accident-abroad]');
+  const firstStepLinks = new Map(Array.from(source.querySelectorAll('[data-warning-first-step]'), link => {
     const href = link.getAttribute('href');
     return [href.split('#')[0], href];
   }));
@@ -37,14 +38,14 @@
   }
 
   for (const link of catalogueLinks) {
-    const slug = new URL(link.href).searchParams.get('znacka');
+    const slug = new URL(link.getAttribute('href'), hub).searchParams.get('znacka');
     const name = link.textContent.trim();
     if (!slug) continue;
     brandLinks.set(slug, { name, href: link.getAttribute('href') });
     brand.add(new Option(name, slug));
   }
   for (const [name, selector] of Object.entries(guides)) {
-    const link = document.querySelector(selector);
+    const link = source.querySelector(selector);
     if (link) guidesByName.set(fold(name), link);
   }
 
@@ -80,7 +81,7 @@
 
   function loadCatalogue() {
     if (!catalogue) {
-      catalogue = fetch(panel.dataset.index)
+      catalogue = fetch(new URL(panel.dataset.index, hub))
         .then(response => {
           if (!response.ok) throw new Error('Warning cards are unavailable');
           return response.json();
@@ -287,11 +288,38 @@
   }
 
   function guideHref(href, selectedBrand) {
-    const url = new URL(href, location.href);
+    const url = new URL(href, hub);
     // Search links may originate in a different (hidden) topic panel.
     url.searchParams.delete('tema');
     if (selectedBrand) url.searchParams.set('znacka', selectedBrand);
     return href.split(/[?#]/)[0] + url.search + url.hash;
+  }
+
+  // Only read a price from its actual row in this language's price list.
+  // Leave the link usable when that page is offline or its markup changes.
+  let priceList;
+  async function addPrice(rowId, label) {
+    try {
+      const url = new URL('../cenik/', hub);
+      if (!priceList) {
+        priceList = location.pathname === url.pathname ? document : fetch(url).then(async response => {
+          if (!response.ok) throw new Error('Price list unavailable');
+          const template = document.createElement('template');
+          template.innerHTML = await response.text();
+          return template.content;
+        });
+      }
+      const row = (await priceList).getElementById(rowId);
+      const value = row?.querySelector('.approved-price-value')?.textContent.trim();
+      const unit = row?.querySelector('.approved-price-unit')?.textContent.trim();
+      if (!value || !unit || !local.vat) return;
+      const price = document.createElement('span');
+      price.className = 'advice-price';
+      price.textContent = value + ' ' + local.vat + ' / ' + unit;
+      label.append(price);
+    } catch {
+      priceList = undefined;
+    }
   }
 
   function resultLink(href, title, description, image) {
@@ -300,25 +328,26 @@
     const label = document.createElement('span');
     const name = document.createElement('strong');
     const meta = document.createElement('small');
-    link.setAttribute('href', href);
+    link.setAttribute('href', outsideHub ? new URL(href, hub).href : href);
     name.textContent = title;
     meta.textContent = description;
     if (image && /^wp-content\/uploads\/[a-z0-9/_-]+\.(?:svg|png|webp|jpe?g)$/i.test(image)) {
       const icon = new Image(48, 36);
-      icon.src = panel.dataset.site + image;
+      icon.src = new URL(panel.dataset.site + image, hub).href;
       icon.alt = '';
       icon.loading = 'lazy';
       link.append(icon);
     }
     label.append(name, meta);
+    if (href.startsWith('../cenik/#polozka-')) addPrice(href.split('#')[1], label);
     link.append(label);
     item.append(link);
     return item;
   }
 
   // Shared by the regular search and the local assistant. Only the static
-  // catalogue is fetched. A question never becomes a request or URL parameter.
-  const local = JSON.parse(document.getElementById('advisor-data')?.textContent || '{}');
+  // catalogue and price list are fetched. Queries never leave this page.
+  const local = JSON.parse(source.getElementById('advisor-data')?.textContent || '{}');
   const replies = local.answers || {};
   const topics = new Map(Object.entries(local.phrases || {}).map(([slug, text]) =>
     [slug, text.split('|').map(fold)]));
@@ -365,7 +394,7 @@
   if (serviceConfig) {
     for (const [slug, words] of Object.entries(serviceConfig.terms)) {
       const href = '../' + slug + '/';
-      const link = document.querySelector('header a[href="' + href + '"]');
+      const link = source.querySelector('header a[href="' + href + '"]');
       if (!link) continue;
       const title = link.textContent.trim();
       const names = [fold(title), ...words.split('|').filter(Boolean).map(fold)];
@@ -379,6 +408,8 @@
   const standalone = new Set(local.standalone?.split(' '));
   const filler = new Set(local.filler?.split(' ') || []);
   const compact = query => query.split(' ').filter(word => !filler.has(word)).join(' ');
+  const directions = (local.directions || []).map(([title, href, aliases]) =>
+    ({title, href, names:aliases.split('|').map(fold)}));
   function serviceMatches(query, articles, selectedBrand) {
     if (!serviceConfig) return [];
     const c = serviceConfig;
@@ -396,6 +427,12 @@
       if (guide) result.push({score:glass ? 285 : 200,
         title:guide.title,description:ui.guide,href:guideHref('../rady-pro-ridice/' + guide.slug + '/', selectedBrand)});
     }
+    for (const {title, href, names} of directions) {
+      const found = names.some(name => name === query ||
+        ((name.includes(' ') || !/^(telefon|phone|mapa|map|karte|termin|kontakt|book|hours)$/.test(name)) &&
+          containsPhrase(query, name)));
+      if (found) result.push({score:290, title, href, service:true, description:c.label});
+    }
     const priceRow = c.pricing?.filter(([terms, , , needsCost]) =>
       (!needsCost || cost) && terms.split('|').some(term => containsPhrase(query, term))).pop();
     if (priceRow && !calibration) {
@@ -403,6 +440,7 @@
         title:priceRow[2], description:c.label, service:true});
     }
     for (const {href, title, names} of catalogueServices) {
+      if (result.some(item => item.href.split('#')[0] === href)) continue;
       const adas = href === '../serizeni-kalibrace-jizdnich-asistentu/';
       const headlamps = href === '../serizeni-svetlometu/';
       const price = href === '../cenik/';
@@ -417,7 +455,7 @@
         score = lights ? 0 : (glass ? 170 : 278);
       }
       if (adas && score) label = c.assistance;
-      if (headlamps && (generic || (lights && (calibration || matches('adjust'))))) {
+      if (headlamps && ((calibration && !radar && !camera && !glass) || (lights && (calibration || matches('adjust'))))) {
         score = lights ? 278 : 240;
         label = c.lighting;
       }
@@ -425,6 +463,11 @@
         score = cost ? 320 : 125;
         anchor = '#polozka-kalibrace-asistent';
         label = c.price;
+      }
+      if (price && lights && cost && (calibration || matches('adjust'))) {
+        score = 320;
+        anchor = containsPhrase(query, 'matrix') ? '#polozka-svetlomety-matrix' : '#cena-serizeni-svetlometu';
+        label = local.lightPrice;
       }
       if (price && priceRow && !calibration) continue;
       if (score) result.push({score,href:href + anchor,title:label,description:c.label,service:true});
@@ -566,12 +609,98 @@
     }
   }
 
+  // DTCs are identifiers. Only explicit entries can supply an explanation.
+  const codeGuide = source.getElementById('chybove-kody');
+  const diagnosticGuide = codeGuide?.querySelector('[data-code-guide]');
+  const codeEntries = new Map();
+  for (const entry of source.querySelectorAll('[data-dtc]')) {
+    for (const code of entry.dataset.dtc.split(' ')) codeEntries.set(code, entry);
+  }
+  function codeResults(query, selectedBrand) {
+    if (!codeGuide || !diagnosticGuide) return;
+    const codes = [...query.matchAll(/\b([pbcu]) ?(\d[a-z0-9]{2,})(?: (\d|[a-f0-9]{2})\b)?/g)]
+      .map(m => (m[1] + m[2] + (m[3] || '')).toUpperCase());
+    const topic = local.codeTerms.split('|').some(term => containsPhrase(query, term));
+    if (!codes.length && !topic) return;
+    if (stopHelp && containsPhrase(query, 'stop') && !/\bstart stop\b/.test(query)) {
+      return {items:[fromAnchor(stopHelp, selectedBrand)], message:ui.stop_warning};
+    }
+    const guideInfo = fromAnchor(diagnosticGuide, selectedBrand);
+    if (query === fold(guideInfo.title)) return {items:[guideInfo]};
+    const info = {href:outsideHub && selectedBrand ? '?znacka=' + selectedBrand + '#chybove-kody' : '#chybove-kody', title:codeGuide.querySelector('h2').textContent, description:ui.guide};
+    const contact = codeGuide.querySelector('[data-code-contact]');
+    const next = {href:contact.getAttribute('href'), title:contact.textContent, description:serviceConfig.label};
+    if (!codes.length) return {items:[info, guideInfo, next], message:local.codeIntro};
+    if (codes.length > 1) return {items:[info, guideInfo, next], message:local.oneCode};
+    const code = codes[0];
+    const entry = codeEntries.get(code);
+    if (!entry) return {items:[info, guideInfo, next], message:code + ' – ' + local.unknownCode};
+    const guide = fromAnchor(entry.querySelector('a'), selectedBrand);
+    return {items:[guide, info, next], message:code + ' – ' + entry.querySelector('p').textContent};
+  }
+
+  // Broaden ordinary questions only after a direct lookup and spelling check
+  // both fail. Never use similarity to identify a warning or fault code.
+  const ignore = new Set(('jsem dnes auto vozu auta moje prosim poradit potrebuji potrebuju chtel chtela bych mam ' +
+    'problem potize potreba dela nejde nelze nefunguje nejdou neco nejaky nevite proc servis servisu opravu oprava ' +
+    'kontrola kontrolu vymena vymenu kolik stoji cena ceny pomoc vycistit vycisteni cisteni nekdo jste mate zkusenost nekdy ' +
+    'like want need please vehicle help does with have about should could would service repair check what where price cost ' +
+    'bitte fahrzeug habe ' +
+    'mein meine kann nicht ohne hilfe kosten brauche machen lassen').split(' '));
+  function relatedResults(query, articles, selectedBrand) {
+    const words = [...new Set(query.split(' '))];
+    if (readColours(words).length || words.some(w => oilWords.has(w)) ||
+        /\b(stop|kontrolk\w*|blika\w*|sviti|vystrah\w*|warn\w*|leucht\w*|blink\w*|flashing|tlak\w*|pressure|druck|olej\w*|oil|olstand|oldruck|[pbcu]\d\w*)\b/.test(query)) return [];
+    const terms = words.filter(w => w.length >= 4 && /^\p{L}+$/u.test(w) && !ignore.has(w) && !filler.has(w));
+    if (!terms.length) return [];
+    const otherSystem = serviceConfig.otherCalibration?.split('|').some(term => containsPhrase(query, term));
+    if (otherSystem && serviceConfig.calibration.split('|').some(term => containsPhrase(query, term))) {
+      return catalogueServices.filter(item => item.href === '../cenik/' || item.href === '../kontakt/')
+        .map(({title,href}) => ({title,href,description:serviceConfig.label}));
+    }
+    const matches = [];
+    function consider(item, phrases) {
+      const keys = new Set(phrases.join(' ').split(' '));
+      let score = 0;
+      for (const term of terms) {
+        if (keys.has(term)) score += 4;
+        else if (term.length >= 6 && [...keys].some(key => {
+          const stem = Math.max(5, Math.max(term.length, key.length) - 3);
+          return key.length >= stem && key.slice(0, stem) === term.slice(0, stem);
+        })) score += 2;
+      }
+      if (score) matches.push({...item, score});
+    }
+    for (const {title, href, names} of catalogueServices) {
+      consider({title, href, description:serviceConfig.label}, names);
+    }
+    for (const a of articles) {
+      const href = guideHref('../rady-pro-ridice/' + a.slug + '/', selectedBrand);
+      consider({title:a.title, href, description:ui.guide},
+        [a.name, ...a.keywords, ...(topics.get(a.slug) || []), ...a.sections.flatMap(section => section.phrases)]);
+    }
+    return matches.sort((a,b) => b.score - a.score).slice(0, 3);
+  }
+
   async function lookup(raw, selectedBrand) {
     const normalized = raw.replace(/\bad blue\b/g, 'adblue');
+    const codes = codeResults(normalized, selectedBrand);
+    if (codes) {
+      // Keep explicit, urgent warning messages ahead of a code explanation.
+      const warning = normalized.replace(/\b[pbcu] ?\d[a-z0-9]{2,}\b/g, '').trim();
+      if (readColours(warning.split(' ')).length && !containsPhrase(warning, 'stop')) {
+        const urgent = await match(warning, selectedBrand);
+        if (urgent.items.length) return urgent;
+      }
+      return codes;
+    }
     const result = await match(normalized, selectedBrand);
-    if (result.items.length || result.message === ui.more_detail) return result;
+    if (result.items.length || result.message !== ui.zero) return result;
     const corrected = normalized.split(' ').map(word => (Object.hasOwn(local.reword || {}, word) ? local.reword[word] : correct(word))).join(' ');
-    return corrected === normalized ? result : match(corrected, selectedBrand);
+    const retry = corrected === normalized ? result : await match(corrected, selectedBrand);
+    if (retry.items.length || retry.message !== ui.zero) return retry;
+    const items = relatedResults(normalized, (await loadCatalogue()).advice, selectedBrand);
+    return items.length ? {items, message:local.related} : result;
   }
 
   async function match(query, selectedBrand) {
@@ -718,14 +847,24 @@
 
   function setupAssistant() {
     const dialog = document.getElementById('advisor');
-    const toggle = panel.querySelector('.ask-js');
+    const toggle = document.querySelector('.ask-js');
     if (!dialog?.showModal || !toggle) return;
+    if (dialog.parentElement !== document.body) document.body.append(dialog);
     const ask = dialog.querySelector('form');
     const field = ask.querySelector('input');
     const feedback = dialog.querySelector('[role="status"]');
     const links = dialog.querySelector('ul');
     const suggestions = dialog.querySelector('.examples');
     const make = dialog.querySelector('.chosen-make');
+    function selectBrand() {
+      if (outsideHub) {
+        const slug = new URLSearchParams(location.search).get('znacka') ||
+          location.pathname.match(/\/(?:servis-|kontrolky-|kontrolky-a-vystrazna-hlaseni\/)([a-z-]+)\/(?:index[.]html)?$/)?.[1];
+        brand.value = brandLinks.has(slug) ? slug : '';
+      }
+      make.textContent = brandLinks.get(brand.value)?.name || '';
+    }
+    selectBrand();
     let turn = 0;
     function reset() {
       turn++;
@@ -755,21 +894,28 @@
         feedback.textContent = message || (ambiguous ? local.choose : best?.section ? local.found : replies[slug] || summary || local.found);
         suggestions.hidden = !!items.length;
         const shown = items.slice(0, 3);
-        for (const item of shown) {
+        function addResult(item) {
           const row = resultLink(item.href, item.title, item.description, item.image);
           if (!item.image) row.querySelector('small').remove();
           links.append(row);
         }
+        shown.forEach(addResult);
         if (items.length > shown.length) {
           const row = document.createElement('li');
           const more = document.createElement('button');
           more.type = 'button';
           more.textContent = local.more + ' (' + items.length + ')';
           more.onclick = () => {
-            dialog.close();
-            input.value = field.value;
-            input.dispatchEvent(new Event('input'));
-            input.focus();
+            if (outsideHub) {
+              row.remove();
+              items.slice(shown.length).forEach(addResult);
+              links.children[shown.length].querySelector('a').focus();
+            } else {
+              dialog.close();
+              input.value = field.value;
+              input.dispatchEvent(new Event('input'));
+              input.focus();
+            }
           };
           row.append(more);
           links.append(row);
@@ -781,15 +927,29 @@
     toggle.hidden = false;
     toggle.onclick = () => {
       reset();
-      make.textContent = brandLinks.get(brand.value)?.name || '';
+      selectBrand();
       field.value = input.value;
       dialog.showModal();
       if (field.value.trim()) respond();
     };
     dialog.querySelector('.close-advisor').onclick = () => dialog.close();
     dialog.addEventListener('close', reset);
+    dialog.addEventListener('click', event => {
+      const target = event.target.closest('a[href]');
+      if (!target) return;
+      dialog.close();
+      if (!outsideHub && target.hash === '#chybove-kody' && target.hash === location.hash) {
+        input.value = '';
+        input.dispatchEvent(new Event('input'));
+        codeGuide.scrollIntoView();
+      }
+    });
     field.addEventListener('input', reset);
-    ask.addEventListener('submit', event => {event.preventDefault(); respond();});
+    ask.addEventListener('submit', event => {
+      event.preventDefault();
+      if (matchMedia('(pointer: coarse)').matches) field.blur();
+      respond();
+    });
     for (const button of suggestions.querySelectorAll('button')) {
       button.onclick = () => {
         field.value = button.textContent;
@@ -810,6 +970,10 @@
     timer = setTimeout(() => search(query, brand.value, requestedRevision), delay);
   }
 
+  if (outsideHub) {
+    setupAssistant();
+    return;
+  }
   input.addEventListener('input', () => refresh(180));
   brand.addEventListener('change', () => refresh(0));
   form.addEventListener('submit', event => {
@@ -824,4 +988,5 @@
   });
   panel.hidden = false;
   setupAssistant();
-})();
+};
+if (document.getElementById('warning-search')) window.initJSAdvice(document, location.href);

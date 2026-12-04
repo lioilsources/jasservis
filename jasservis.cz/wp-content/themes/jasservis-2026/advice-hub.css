@@ -202,42 +202,29 @@ body:has(#warning-lights.advice-index--choose){display:flex;flex-direction:colum
  #warning-lights .brands-intro{margin:12px auto}
  .find-row{margin-top:12px}
 }
-#advisor{box-sizing:border-box;color:var(--text);background:#202123;max-width:min(94vw,510px);width:100%;border:1px solid #505153;border-radius:12px;padding:24px 28px;box-shadow:0 15px 70px #0008}
-#advisor::backdrop{background:#080809bf}
-#advisor .advisor-title{display:flex;align-items:center;gap:10px;padding-bottom:16px;border-bottom:1px solid #444}
-#advisor h2{font-size:1.4rem}
-#advisor button{background:transparent;color:#fff;border:0;padding:0;min-height:44px;font-weight:600}
-#advisor .close-advisor{margin-left:auto;font-size:1.8rem;line-height:1;font-weight:400;width:44px;margin-right:-10px}
-#advisor label{display:block;margin:18px 0 8px;font-weight:700}
-@media(max-width:620px){
- #advisor{padding:14px 18px}
- #advisor h2{font-size:1.23rem}
-}
-#advisor{max-width:min(94vw,560px);max-height:90dvh}
-#advisor .advisor-title{padding-bottom:10px}
-#advisor .chosen-make{font-size:.95rem;color:#dadada;line-height:1.25}
-#advisor .chosen-make:empty{display:none}
-#advisor .prompt{font-size:1.12rem;letter-spacing:-.015em;margin-top:18px}
-#advisor form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
-#advisor input{font:inherit;width:100%;min-width:0;background:#151617;color:#fff;border:1px solid #626467;border-radius:5px;padding:11px 12px}
-#advisor input:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
-#advisor button[type=submit]{background:var(--orange);border-radius:5px;color:#121212;padding:0 18px;font-weight:700}
-#advisor .examples{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
-#advisor .examples button{color:#eee;border:1px solid #505050;border-radius:6px;padding:0 12px;font-size:.92rem;font-weight:500;min-height:42px}
-#advisor .examples button:hover{border-color:var(--orange)}
-#advisor [role=status]:not(:empty){margin:18px 0 12px;line-height:1.5}
-#advisor ul{list-style:none;margin:0;padding:0}
-#advisor li{border-top:1px solid #45474a}
-#advisor li a{display:flex;align-items:center;gap:12px;padding:13px 0;font-size:1rem;line-height:1.3}
-#advisor li a:after{content:'→';margin-left:auto;color:var(--orange);font-size:1.28rem}
-#advisor li a:hover,#advisor li button{color:var(--orange)}
-#advisor li small{display:block;color:#d4d5d7;margin-top:4px}
-#advisor .privacy{display:block;color:#bfc0c2;font-size:.86rem;line-height:1.4;margin:12px 0 0}
-@media(max-width:620px){
- #advisor .advisor-title{flex-wrap:wrap;gap:7px}
- #advisor .chosen-make:not(:empty){flex-basis:100%;order:1}
- #advisor button[type=submit]{padding-inline:12px}
- #advisor .examples{gap:6px}
- #advisor .examples button{font-size:.89rem;padding:0 9px}
- #advisor input{padding:11px 9px}
+
+.find-row {display:flex;flex-wrap:wrap;align-items:flex-start;gap:12px}
+.find-row .find {flex:1 1 62%;min-width:0}
+.dtc-shortcut {order:1;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:0 18px;background:var(--tile);border:1px solid #56595e;border-radius:6px;font-weight:700}
+.dtc-shortcut svg {width:24px;height:24px;color:var(--orange);stroke-width:1.8}
+.dtc-shortcut:hover {border-color:var(--orange)}
+#chybove-kody {max-width:960px;margin-inline:auto}
+#chybove-kody p {margin:0 0 12px;color:#ddd;max-width:78ch}
+#chybove-kody h3 {margin:22px 0 8px}
+#chybove-kody a:not(.sectiontop a) {display:inline-flex;align-items:center;min-height:40px;font-weight:600;color:#ff9955}
+.dtc-intro a {margin-right:24px}
+#chybove-kody a:hover {text-decoration:underline}
+.dtc-list {display:grid;grid-template-columns:1fr 1fr;gap:0 28px;align-items:start;margin:18px 0}
+.dtc-list details,.dtc-sources {border-top:1px solid var(--edge);padding:0 2px}
+#chybove-kody summary {display:flex;gap:12px;align-items:center;min-height:56px;cursor:pointer;font-weight:600;line-height:1.3;padding:12px 0}
+#chybove-kody summary::-webkit-details-marker {display:none}
+#chybove-kody summary:after {content:'+';margin-left:auto;font-size:1.3rem;color:var(--orange)}
+#chybove-kody details[open] summary:after {content:'−'}
+.dtc-list summary b {font:bold 1.08rem monospace;color:#ff9955}
+.dtc-sources a {margin-right:24px;font-size:.95rem}
+@media(max-width:760px){
+ .find-row .find,.dtc-shortcut {flex-basis:100%}
+ .dtc-shortcut {min-height:46px}
+ .dtc-list {grid-template-columns:1fr}
+ #chybove-kody .sectiontop {flex-wrap:wrap}
 }
