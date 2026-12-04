@@ -186,9 +186,10 @@ const guideKeywords = {
     de: ['DPF', 'GPF', 'OPF', 'Partikelfilter', 'Dieselpartikelfilter', 'Ottopartikelfilter', 'DPF-Warnleuchte', 'DPF-Regeneration'],
   },
   'dopravni-nehoda-v-cesku': {
-    cs: ['dopravní nehoda', 'autonehoda', 'bouračka', 'naboural jsem', 'kdy volat policii'],
-    en: ['road accident in Czechia', 'car accident in the Czech Republic', 'road traffic collision', 'when to call the police'],
-    de: ['Verkehrsunfall in Tschechien', 'Autounfall in Tschechien', 'Unfall in Tschechien', 'wann die Polizei rufen'],
+    cs: ['dopravní nehoda', 'autonehoda', 'bouračka', 'naboural jsem', 'kdy volat policii', 'střet se zvěří', 'potvrzení po střetu se zvěří'],
+    en: ['road accident in Czechia', 'car accident in the Czech Republic', 'road traffic collision', 'when to call the police',
+      'collision with a wild animal', 'wildlife collision confirmation'],
+    de: ['Verkehrsunfall in Tschechien', 'Autounfall in Tschechien', 'Unfall in Tschechien', 'wann die Polizei rufen', 'Wildunfall', 'Bestätigung nach einem Wildunfall'],
   },
   'elektromobil-omezil-vykon': {
     cs: ['elektromobil omezil výkon', 'omezený výkon elektromobilu', 'elektromobil ztrácí výkon', 'želva a omezený výkon elektromobilu',
@@ -200,10 +201,20 @@ const guideKeywords = {
       'Schildkröte', 'gelbe Schildkröte', 'gelbes Schildkrötensymbol',
       'rote Schildkröte leuchtet', 'leuchtet die rote Schildkröte', 'rotes Schildkrötensymbol'],
   },
+  'keyless-nereaguje-na-kliku': {
+    cs: ['vybitá baterie v klíči', 'nouzové odemčení auta', 'zamrzlý zámek auta', 'přimrzlé dveře auta'],
+    en: ['flat key fob battery', 'emergency car unlocking', 'frozen car lock', 'frozen car door'],
+    de: ['Schlüsselbatterie leer', 'Notentriegelung der Autotür', 'Autoschloss vereist', 'Autotür festgefroren'],
+  },
   'klimatizace-prestava-chladit': {
-    cs: ['klimatizace nechladí', 'klima nechladí', 'klimatizace přestala chladit'],
-    en: ['air conditioning not cooling', 'car air conditioning stopped cooling', 'AC not cooling'],
-    de: ['Klimaanlage kühlt nicht', 'Klimaanlage kühlt nicht mehr', 'Klima kühlt nicht'],
+    cs: ['klimatizace nechladí', 'klima nechladí', 'klimatizace přestala chladit', 'zápach z ventilace', 'smrdí klimatizace'],
+    en: ['air conditioning not cooling', 'car air conditioning stopped cooling', 'AC not cooling', 'musty smell from vents', 'car air conditioning smells'],
+    de: ['Klimaanlage kühlt nicht', 'Klimaanlage kühlt nicht mehr', 'Klima kühlt nicht', 'Klimaanlage riecht muffig', 'muffiger Geruch aus der Lüftung'],
+  },
+  'kontrola-auta-pred-delsi-cestou': {
+    cs: ['delší odstavení auta', 'auto stálo několik týdnů'],
+    en: ['car parked for weeks', 'checks after long term car storage'],
+    de: ['Auto stand mehrere Wochen', 'Auto nach langer Standzeit prüfen'],
   },
   'kour-nebo-pozar-auta': {
     cs: ['kouř zpod kapoty', 'kouř z motoru', 'kouří se zpod kapoty', 'hoří auto', 'hoří mi auto',
@@ -238,6 +249,21 @@ const guideKeywords = {
     cs: ['nesvítí potkávací světla', 'nesvítí potkávací světlo', 'nesvítí oba potkávací světlomety', 'výpadek potkávacích světel'],
     en: ['dipped beam not working', 'dipped headlights not working', 'low beam not working', 'low beam headlights not working', 'both low beams stopped working'],
     de: ['Abblendlicht geht nicht', 'Abblendlicht ausgefallen', 'Abblendlicht auf einer Seite ausgefallen', 'beide Abblendlichter ausgefallen'],
+  },
+  'parkovaci-brzda-nejde-uvolnit': {
+    cs: ['přimrzlá ruční brzda', 'zamrzlé lanko ruční brzdy'],
+    en: ['frozen handbrake', 'frozen parking brake cable'],
+    de: ['Handbremse festgefroren', 'Handbremsseil eingefroren'],
+  },
+  'pohonne-hmoty': {
+    cs: ['zimní nafta', 'parafín v naftě', 'filtrovatelnost nafty'],
+    en: ['winter diesel', 'diesel wax crystals', 'cold filter plugging point'],
+    de: ['Winterdiesel', 'Paraffinkristalle im Diesel', 'Filtrierbarkeit von Diesel'],
+  },
+  'pomocny-start-auta': {
+    cs: ['co po pomocném startu', 'dobití baterie po startu přes kabely'],
+    en: ['after a jump start', 'charging the battery after a jump start'],
+    de: ['nach der Starthilfe', 'Batterie nach Starthilfe laden'],
   },
   'porucha-48v-site': {
     en: ['48V system fault'],
