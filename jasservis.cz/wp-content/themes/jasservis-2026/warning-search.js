@@ -296,6 +296,52 @@
     return { href: guideHref(link.getAttribute('href'), make), title: link.textContent.trim(), description: ui.guide };
   }
 
+  // Registration can mean an online account, a battery replacement or a
+  // registration document. Resolve specific questions before broad matches.
+  const registrationWords = local.registration;
+  const appNames = {
+    volkswagen: 'volkswagen id|myvolkswagen|my volkswagen|we connect|vw connect',
+    audi: 'myaudi|my audi|audi id|audi connect',
+    skoda: 'myskoda|my skoda|skoda id|skoda connect',
+    seat: 'myseat|my seat|seat id|seat connect',
+    cupra: 'mycupra|my cupra|cupra id|cupra connect'
+  };
+  if (registrationWords) {
+    for (const key of ['general', 'account', 'papers']) registrationWords[key].split('|').forEach(remember);
+    for (const names of Object.values(appNames)) names.split('|').forEach(remember);
+  }
+
+  function registrationResults(query, selectedBrand) {
+    const r = registrationWords;
+    if (!r || query === 'vin') return;
+    const has = values => values.split('|').some(value => containsPhrase(query, value));
+    const general = has(r.general);
+    const battery = has(r.battery);
+    const papers = has(r.papers);
+    const app = Object.keys(appNames).find(key => has(appNames[key]));
+    const named = general && Object.keys(appNames).find(key => containsPhrase(query, key) ||
+      (key === 'volkswagen' && containsPhrase(query, 'vw')));
+    const account = !!app || has(r.account);
+    if (!general && !app && !r.account.split('|').includes(query) && !r.papers.split('|').includes(query)) return;
+    const requested = app || named;
+    const keepVan = selectedBrand === 'volkswagen-uzitkove-vozy' && requested === 'volkswagen';
+    const brand = keepVan ? selectedBrand : requested || selectedBrand || '';
+    const link = (index, slug, anchor = '') => ({
+      title:r.labels[index], description:ui.guide,
+      href:guideHref(`../rady-pro-ridice/${slug}/${anchor}`, brand)
+    });
+    const online = link(0, 'prihlaseni-online-sluzby', brand ? '#online-panel-' + brand : '');
+    const replacement = link(1, 'slaba-12v-baterie', '#article-battery-technology');
+    const documentLink = link(2, 'identifikace-vozu-vin');
+    if (general && battery) return {items:[replacement], message:r.replacement};
+    if (papers && !account) return {items:[documentLink], message:replies['identifikace-vozu-vin']};
+    if (account || named) {
+      if (brandLinks.has(brand)) online.title += ' – ' + brandLinks.get(brand).name;
+      return {items:[online], message:brand ? r.chosen : r.intro};
+    }
+    return {items:has(r.car) ? [online, documentLink] : [online, replacement, documentLink], message:r.question};
+  }
+
   async function lookup(raw, selectedBrand) {
     const normalized = raw.replace(/\bad blue\b/g, 'adblue');
     const result = await match(normalized, selectedBrand);
@@ -316,6 +362,8 @@
     if (accidents.length) return {items:accidents.map(link => fromAnchor(link, selectedBrand))};
     if (terms.every(word => vagueWords.has(word))) return {items:[], message:ui.more_detail};
 
+    const registration = !requestedColours.length && registrationResults(query, selectedBrand);
+    if (registration) return registration;
     const { warningCards, advice } = await loadCatalogue();
     const text = terms.join(' ');
     const families = matchFamilies(text);
@@ -349,6 +397,19 @@
         const target = symptomMatch && symptom.anchor ? `${href}#${symptom.anchor}` : (firstStepLinks.get(href) ?? href);
         ranked.push({score, href:guideHref(target, selectedBrand), title:article.title,
           description:ui.guide, summary:article.summary});
+      }
+    }
+    // A single meaningful word can occur only inside a longer keyword or
+    // summary. Use this fallback solely when the normal search found nothing.
+    if (!direct && !ranked.length && !requestedColours.length && words.length === 1 &&
+        query.length >= 4 && !fold(local.boilerplate || '').split(' ').includes(query)) {
+      for (const article of advice) {
+        const keyword = article.keywords.some(key => containsPhrase(key, query));
+        const summary = article.summary || '';
+        if (!keyword && (summary.includes(local.boilerplate) || !article.searchableWords.has(query))) continue;
+        const href = `../rady-pro-ridice/${article.slug}/`;
+        ranked.push({score:keyword ? 15 : 10, href:guideHref(firstStepLinks.get(href) ?? href, selectedBrand),
+          title:article.title, description:ui.guide});
       }
     }
     ranked.sort((a, b) => b.score - a.score);
