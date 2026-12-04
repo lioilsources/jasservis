@@ -1,36 +1,80 @@
-// Enhance plain fragment links. With scripts disabled, every topic remains on the page.
+// Without JavaScript the brand links still open the original brand pages.
 (() => {
   const root = document.getElementById('warning-lights');
   if (!root) return;
-  const overview = root.querySelector('#overview');
-  const brands = root.querySelector('#advice-brands-title');
+  const get = id => document.getElementById(id);
+  const brands = get('advice-brands-title');
+  const topics = get('overview');
+  const help = root.querySelector('.help-link');
+  const change = get('change-brand');
+  const all = get('all-topics');
   const panels = [...root.querySelectorAll('.sub')];
-  const input = root.querySelector('#warning-query');
-  const filter = root.querySelector('#specific');
-  const make = root.querySelector('#warning-brand');
-  const reset = root.querySelector('#clear');
+  const input = get('warning-query');
+  const filter = get('specific');
+  const make = get('warning-brand');
+  const reset = get('clear');
   const home = root.querySelector('h1 a');
-  const current = () => document.getElementById(location.hash.slice(1));
+  const feedback = get('zpetna-vazba');
+  const current = () => get(location.hash.slice(1));
+  const links = [...brands.querySelectorAll('[data-index-brand]')];
+  const requested = new URLSearchParams(location.search).get('znacka');
+  const selected = links.find(link => link.dataset.indexBrand === requested);
+  const slug = selected?.dataset.indexBrand || '';
+
+  // A real query string keeps the make when following, sharing or reloading a topic.
+  for (const link of links) {
+    link.setAttribute('href', '?znacka=' + link.dataset.indexBrand + '#temata');
+  }
+  if (selected) {
+    home.textContent = selected.textContent;
+    home.setAttribute('href', '#temata');
+    make.value = slug;
+    const catalogue = get('najit-kontrolku').querySelector('nav a[href*="?znacka=' + slug + '"]');
+    if (catalogue) topics.querySelector('a[href="#najit-kontrolku"]').setAttribute('href', catalogue.getAttribute('href'));
+    for (const link of root.querySelectorAll('#overview a, .sub a')) {
+      const href = link.getAttribute('href');
+      if (!href.startsWith('../rady-pro-ridice/') || href.includes('?')) continue;
+      const [path, anchor] = href.split('#');
+      link.setAttribute('href', path + '?znacka=' + slug + (anchor ? '#' + anchor : ''));
+    }
+    filter.querySelector('label').hidden = true;
+    make.hidden = true;
+  }
+
+  const changeLabel = change.textContent;
+  const backLabel = root.querySelector('.sectiontop a').textContent;
+  const urgentBack = get('rychla-pomoc').querySelector('.sectiontop a');
+  for (const back of root.querySelectorAll('.sectiontop a')) back.setAttribute('href', '#temata');
+
   function render(navigate = false) {
     const target = current();
     const panel = target?.closest('.sub');
     const searching = input.value.trim().length >= 2;
-    filter.hidden = !searching && !make.value;
-    brands.hidden = searching || !!panel;
-    overview.hidden = searching || !!panel;
+    const showTopics = !!selected || target === get('temata') || target === topics;
+    const initial = !showTopics && !panel && !searching;
+    brands.hidden = !initial;
+    help.hidden = !initial;
+    all.hidden = !initial;
+    topics.hidden = !showTopics || searching || !!panel;
+    change.hidden = !selected && !showTopics;
+    change.textContent = selected ? changeLabel : backLabel;
+    filter.hidden = !searching && (!make.value || !!selected);
+    feedback.hidden = !panel;
+    root.classList.toggle('in-panel', !!panel && !searching);
     for (const item of panels) item.hidden = searching || item !== panel;
+    urgentBack.setAttribute('href', selected || target === get('pomoc-temata') ? '#temata' : '#prehled');
     if (searching) return;
     if (panel && target.matches('details')) {
       target.open = true;
       if (navigate) target.querySelector('summary').focus({preventScroll:true});
       target.scrollIntoView({block:'start'});
-    } else if (navigate && (panel || target?.id === 'prehled' || !location.hash)) {
-      (panel?.querySelector('h2') || home).focus({preventScroll:true});
+    } else if (navigate) {
+      (panel?.querySelector('h2') || (showTopics ? get('topic-heading') : home)).focus({preventScroll:true});
       window.scrollTo({top:0, behavior:'instant'});
     }
   }
   function clearSearch() {
-    make.selectedIndex = 0;
+    make.value = slug;
     input.value = '';
     input.dispatchEvent(new Event('input'));
   }
@@ -40,7 +84,7 @@
     if (e.key === 'Escape') {e.preventDefault(); clearSearch();}
   });
   function navigate() {
-    if (input.value || make.value) clearSearch();
+    if (input.value || make.value !== slug) clearSearch();
     render(true);
   }
   root.addEventListener('click', event => {
@@ -51,11 +95,12 @@
     }
   });
   window.addEventListener('hashchange', () => {
-    if (!location.hash || current()?.closest('.sub, .brand-start, #overview') || location.hash === '#prehled') navigate();
+    if (!location.hash || current()?.closest('#warning-lights')) navigate();
   });
-  window.addEventListener('pageshow', event => {
-    if (event.persisted) render();
-    else if (input.value) input.dispatchEvent(new Event('input'));
+  window.addEventListener('pageshow', () => {
+    if (selected) make.value = slug;
+    if (input.value) input.dispatchEvent(new Event('input'));
+    else render();
   });
   root.classList.add('hub-ready');
   render();
