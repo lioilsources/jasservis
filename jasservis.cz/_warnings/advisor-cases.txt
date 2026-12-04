@@ -1,0 +1,83 @@
+#polozka-kodovani-baterie|kolik stoji kodovani baterie|kolik za prihlaseni nove baterky|Kolik stojí přihlášení nové baterky?|co stoji prihlaseni baterie|registrace autobaterie cena|cena nakodovani akumulatoru|potrebuju prihlasit baterku|co stojí adaptace nové 12V baterie|kolik dáme za kódování nové autobaterie
+#polozka-kodovani-klic|cena kodovani klice|kolik za nakodovani klicu|kolik stoji prizpusobeni klice|kolik stoji priuceni klice
+#polozka-diagnostika-odis|kolik stoji diagnostika P0301|cena diagnostiky auta|kolik stoji ODIS diagnostika|kolik stojí diagnostika motoru|cena diagnostiky P200200|cena diagnostiky chyby p0299|diagnostika vozu cena
+#polozka-diagnostika-dsg|kolik stoji diagnostika prevodovky dsg|kolik stoji diagnostika s tronic|kolik stoji diagnostika DSG prevodovky|cena diagnostiky dsg|kolik za diagnostiku stronic|DSG diagnostika cena
+#polozka-diagnostika-pamet|chci jen precist chyby kolik to stoji|kolik stoji vycteni chyb|kolik stoji napichnuti auta|cena vycteni zavad|cena načtení závad|za kolik mi prectete pamet zavad
+#polozka-geometrie-oprava|kontrola geometrie po oprave jedne napravy|kolik stoji geometrie po oprave jedne napravy|kolik stoji kontrola geometrie po oprave jedne napravy|cena kontroly geometrie po opravě jedné nápravy|kontrola geometrie po opravě 1 nápravy cena
+#polozka-geometrie-zadni-rizena|kolik stoji geometrie na auto se zadni riditelnou napravou|cena geometrie s riditelnou zadni napravou|kolik za geometrii s nataceci zadni napravou
+#polozka-geometrie-nastaveni|cena diagnostickeho nastaveni riditelne zadni napravy|nastavení zadní řiditelné nápravy cena
+#polozka-geometrie-standard|kolik stoji geometrie|cena sbihavosti|cena 3d geometrie|kolik za seřízení geometrie
+#polozka-kalibrace-asistent|cena kalibrace|kolik stoji kalibrace predni kamery a radaru|cena kalibrace predni kamery|cena serizeni radaru|kolik stoji zkalibrovat ACC|kalibrce cena|kolik stoji kalibrace kamery po vymene skla|cena kalibrace radaru ACC
+#polozka-svetlomety-matrix|kolik stoji kalibrace svetel matrix|cena seřízení matrix LED|cena kalibrace matrix led
+#polozka-svetlomety-led|cena serizeni led svetel|kolik stojí seřízení LED světlometů?|seridit led svetla cena
+#polozka-svetlomety-xenon|cena serizeni xenonu|kolik stojí seřízení bi-xenonů
+#polozka-svetlomety-mlhovky|co stoji serizeni mlhovek|seridit mlhova svetla cena
+#polozka-svetlomety-laser|cena serizeni laserovych svetel|kolik stoji serizeni laseru audi
+#polozka-svetlomety-halogen|serizeni halogenu cena|cena seřízení halogenových světel
+#polozka-klima-ozon|kolik za vycisteni klimatizace ozonem|cena dezinfekce klimatizace ozonem|ozonovani auta cena
+#polozka-klima-dezinfekce|cena dezinfekce klimy|co stoji desinfekce klimatizace
+#polozka-klima-unik|kolik stoji kontrola tesnosti klimy|klimatizace hledani uniku cena
+#polozka-klima-r744|kolik stoji klimatizace r744|servis klimy co2 cena|cena plneni klimatizace r 744
+#polozka-klima-r134a|servis klimy r134a cena|kolik za klimatizaci r 134a
+#polozka-klima-r1234yf|servis klimatizace r1234yf cena|kolik stoji plneni klimy r 1234 yf
+#polozka-chladivo-r134a|cena za gram r134a|cena chladiva R134a
+#polozka-chladivo-r1234yf|kolik za gram R1234yf|cena chladiva r1234yf
+#polozka-chladivo-r744|gram r744 cena|cena chladiva co2
+#polozka-pneu-uskladneni|cena uskladneni kol|kolik stoji uskladneni pneu
+#polozka-pneu-vyvazeni|cena vyvazeni kola|co stoji vyvazeni kol
+#polozka-pneu-oprava|cena opravy pneu|oprava pneumatiky kolik stoji
+#polozka-pneu-likvidace|cena likvidace pneu|kolik za likvidaci pneumatiky
+#polozka-pneu-18|kolik stoji prezuti pneumatik 17 palcu|cena přezutí pneu 18
+#polozka-kola-vymena-18|kolik stoji vymena kompletnich kol 18|cena výměny celých kol 17
+#polozka-kola-vymena-23|vymena kompletnich kol 17 velke suv cena|cena vymeny celych kol 21
+#polozka-test-brzd|cena testu brzd|kolik za test brzd
+#polozka-test-tlumicu|kolik stoji test tlumicu|cena testu tlumicu
+#polozka-mereni-laku|cena kontroly tloustky laku|mereni laku cena
+#polozka-kontrola-endoskop|cena endoskopie|kolik stoji kontrola endoskopem
+#polozka-stk-kontrola|kolik stoji kontrola pred stk|cena predprohlidky stk
+#polozka-stk-vyrizeni|kolik stoji vyrizeni stk|cena za zajištění stk
+#polozka-rozvody-tdi|cena rozvodu 2.0 tdi|vymena rozvodu tdi cena
+#polozka-rozvody-tsi|kolik stoji rozvody 1.4 tsi|cena vymeny rozvodu tsi
+#polozka-baterie-2032|cena baterie cr2032|kolik za baterku 2032
+#polozka-baterie-2025|cena baterky do klice cr2025
+#cenik-hodinove-sazby|kolik stoji prace na audi a8|hodinovka Phaeton|hodinová sazba Octavia|cena za hodinu prace golf|kolik za hodinu na superbu
+#cenik-uzitkove|hodinovka crafter|hodinová sazba VW Transporter
+#cenik-elektromobily|hodinovka enyaq|hodinová sazba id.4
+#cenik-prace-kontroly|cena diagnostiky podvozku
+#cenik-pneuservis|kolik stoji prezuti|cena pneuservisu
+#cenik-klimatizace|kolik stoji plneni klimy|cena servisu klimatizace
+/kontakt/#kontakt-kancelar~VIN|cena kalibrace dsg|kolik stoji vymena oleje v dsg|na kolik vyjde vymena oleje v automatu|cena diagnostiky automatu|kolik stoji diagnostika prevodovky|cena výměny oleje s tronic|kolik stoji oprava P200200|cena opravy P0301|co stoji oprava chyby P0299|cena výměny oleje v motoru|kolik stoji vymena rozvodu|co stojí oprava DSG|kolik stojí výměna autobaterie
+/autoservis/~CUPRA|delate i fordy|opravujete bmw|servisujete renault|vezmete mi mercedes|děláte Peugeoty|servisujete i toyotu|opravite mi forda|máte servis i na Opel|delate i hyundai|Jaké značky servisujete|které vozy opravujete|berete taky Škodovky|děláte i VW|servisujete vozy Audi|opravujete také vozy seat|servisujete i Cupru
+/kontakt/#kontakt-kancelar|mate pristi tyden volno|jak se k vam objednam|muze se u vas platit kartou|berete karty|můžu přijet zítra|kdy máte volný termín|jak vas kontaktovat|kam mám zavolat|chci se objednat|potřebuji termín|jaký máte telefon|máte zítra volno
+#oteviraci-doba|kdy mate otevreno v sobotu|otevírací doba|do kolika mate|v kolik otvirate|pracujete v sobotu
+#adresa-provozovny|kde vás najdu|jak se k vam dostanu|adresa provozovny|kde sídlíte
+/auto-ztraci-vykon/|skoda octavia nejede do kopce|bliká mi spirálka a auto netáhne|blikaj mi zhavicky a auto nema tah|sviti zhaveni auto nejede do kopce|blika spirala a nema to vykon|tdi blikaji zhavice a netahne|auto ztratilo tah
+/motor-za-jizdy-zhasl/|auto mi za jizdy zdechlo|zhaslo mi auto|zdechl mi motor za jizdy
+/auto-nestartuje/|skodovka mi nechce chytnout|starter toci ale motor nechytne|točí a nechytá|auto nechce chytit
+/prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/|pise to chybu prevodovky muzu jet|hlasí to závadu převodovky můžu jet|dsg neradi zpatecku|muzu jet kdyz mi pise prevodovka v nouzovem rezimu|chyba prevodovky|DSG hlasi poruchu|nejde zaradit zpatecka DSG|B116229
+/vymena-celniho-skla-a-kalibrace-kamery/|po vymene skla nefunguje lane assist|vymenili mi celni sklo a nefunguje kamera
+/nezavisle-topeni-nefunguje/|nezavisle topeni pres aplikaci funguje ale pres ovladac ne
+/spatne-natankovane-palivo/|co mam delat kdyz jsem dal benzin do dieselu|natankoval jsem benzin misto nafty|dal jsem naftu do benzinu
+/cervena-vystraha-tlaku-oleje/~vypněte|rozsvitila se mi cervena olejnicka muzu jet dal|blika cervena olejnicka|sviti cerveny mazani|P200200 cervena kontrolka oleje|P0301 svítí červeně olejnička|sviti tlak oleje
+/kour-nebo-pozar-auta/~112|horí mi auto|auto mi hori|hoří motor P0301|z auta šlehají plameny
+/nesviti-brzdova-svetla-auta/|nesviti mi brzdovy svetla|nesvítí brzdovky
+/kontrolka-dobijeni-za-jizdy/|sviti baterka za jizdy|za jizdy se rozsvitil akumulator
+/co-znamena-chybovy-kod/|chtel bych smazat chyby|mazani chyb|pise mi to chybu p0299|P0301 a P0302|chyba B1903F0|P030101
+/co-znamena-chybovy-kod/~protokolu|P12000|co znamena chyba P12000|p03010|P0301000
+/auto-ztraci-vykon/~jízd|P200200 muzu s tim jet|muzu pokracovat v jizde P0401
+/kontakt/#kontakt-kancelar~VIN|cena opravy klimatizace r744|kolik stoji registrace trakcni baterie|cena opravy radaru|kolik stoji vymena brzdove kapaliny|cena vymeny oleje v haldexu|cena diagnostiky motoru a DSG|cena serizeni svetel a radaru|kolik stojí výměna čelního skla a kalibrace kamery|co stoji serizeni matrix led a mlhovek|kolik stoji diagnostika a vymena baterie|kolik stoji klimatizace a geometrie|kolik stojí vyčtení závad a oprava|cena vymena oleje v dsg a motoru|chci se objednat na diagnostiku P0301|P200200 chci termin
+/auto-ztraci-vykon/~zastavte|blika kontrolka motoru auto netahne muzu jet
+/sviti-nebo-blika-kontrolka-motoru/~zastavte|P0301 bliká motor a auto cuká můžu jet
+/kour-nebo-pozar-auta/~112|z auta se kouří a pise to P0301
+/cervena-vystraha-tlaku-oleje/~vypněte|chci se objednat sviti cervena olejnicka|olej cervena výstraha svítí P12000
+/cervena-vystraha-tlaku-oleje/~barvu|sviti mazani|mazani|sviti olejnicka co ted
+#article-oil-differences|sviti oranzova kontrolka oleje
+#cenik-geometrie|cena geometrie po vymene ramen
+#polozka-pneu-23|cena přezutí pneumatik 18 Touareg|cena přezutí pneu 17 pro Audi Q7
+#polozka-baterie-2032~označení|cena vymeny baterie v klici
+#cenik-elektromobily|hodinova sazba golf gte
+#cenik-hodinove-sazby~A8|kolik stoji hodina na audi a8
+#cenik-hodinove-sazby~Tiguan Allspace|hodinova sazba tiguan allspace
+#cenik-hodinove-sazby~Passat|kolik stoji hodina na passatu
+/kontakt/#kontakt-kancelar~VIN|registrace trakcni baterie|cena oleje do DSG|kolik stojí výměna spojky|cena montáže tažného zařízení
+#polozka-kalibrace-asistent~skla|cena kalibrace kamery po výměně čelního skla
