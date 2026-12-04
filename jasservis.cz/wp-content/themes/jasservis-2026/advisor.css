@@ -1,0 +1,122 @@
+/* The control is shared by the home page, services and all driver guides. */
+body > .js-assistant {
+  --size: 86px;
+  position: fixed;
+  z-index: 90;
+  right: max(22px, env(safe-area-inset-right, 0px));
+  bottom: calc(22px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: var(--size);
+  height: var(--size);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid #ffb565;
+  background: linear-gradient(155deg, #ffad38 2%, #ff801e 55%, #ff6a11);
+  color: #161616;
+  font: 700 15px/1.05 Arial, Helvetica, sans-serif;
+  letter-spacing: -.025em;
+  text-align: center;
+  box-shadow: 0 0 0 2px #171717, 0 5px 18px #0008, 0 0 18px #ff791a44;
+  isolation: isolate;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+body > .js-assistant svg {
+  width: 25px;
+  height: 22px;
+  margin: 0 0 3px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+body > .js-assistant strong {font-size: 1.16em; font-weight: 900; letter-spacing: -.04em; margin-top: 2px}
+body > .js-assistant:hover {background: #ffa332}
+body > .js-assistant:active {background: #ff7821}
+body > .js-assistant:focus-visible, #advisor :focus-visible {outline: 3px solid #fff; outline-offset: 3px}
+body:has(#mobile-nav:not([hidden]), .languages[open], dialog[open]) > .js-assistant,
+body > .js-assistant[hidden] {display: none}
+html:has(#advisor[open]) {overflow: hidden}
+html:has(.js-assistant) {scroll-padding-bottom: 108px}
+@media(max-width: 1500px) {
+  body:has(> .js-assistant) {padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px))}
+}
+@media(max-width: 700px), (max-height: 530px) {
+  body > .js-assistant {
+    --size: 74px;
+    font-size: 13px;
+    bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+    right: max(13px, env(safe-area-inset-right, 0px));
+  }
+  body > .js-assistant.reading:not(:focus-visible) {opacity: 0; pointer-events: none}
+  body > .js-assistant svg {width: 22px; height: 19px; margin-bottom: 2px}
+  body:has(> .js-assistant) {padding-bottom: calc(94px + env(safe-area-inset-bottom, 0px))}
+}
+body > #advisor {
+  box-sizing: border-box;
+  position: fixed;
+  inset: 0;
+  width: min(92vw, 540px);
+  max-width: none;
+  max-height: 90vh;
+  max-height: 90dvh;
+  margin: auto;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 20px 24px;
+  background: #202225;
+  border: 1px solid #515357;
+  border-radius: 16px;
+  color: #fafafa;
+  font: 16px/1.45 Arial, Helvetica, sans-serif;
+  text-align: left;
+  box-shadow: 0 16px 72px #0009;
+}
+#advisor::backdrop {background: #08090ad1}
+#advisor [hidden], #advisor :is(ul, [role=status], .chosen-make):empty {display: none}
+#advisor .advisor-title {display: flex; align-items: center; gap: 10px; padding-bottom: 12px; border-bottom: 1px solid #45474b}
+#advisor .friend {display: block; width: 27px; height: 27px; fill: none; stroke: #ff852e; stroke-width: 1.8}
+#advisor h2 {font: 700 1.34rem/1.2 Arial, Helvetica, sans-serif; letter-spacing: -.025em; margin: 0; color: inherit}
+#advisor button {background: transparent; color: inherit; border: 0; padding: 0; min-height: 44px; font: inherit; font-weight: 700; cursor: pointer}
+#advisor .close-advisor {margin: 0 -9px 0 auto; font-size: 1.85rem; line-height: 1; font-weight: 400; width: 44px; border-radius: 50%}
+#advisor .close-advisor:hover {background: #34363a}
+#advisor .chosen-make {font-size: .9rem; color: #d2d4d8; line-height: 1.25; overflow-wrap: anywhere}
+#advisor label {display: block; margin: 18px 0 9px; font-weight: 700; font-size: 1.08rem}
+#advisor form {display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; margin: 0}
+#advisor input {box-sizing: border-box; font: inherit; width: 100%; min-width: 0; margin: 0; height: 48px; background: #141517; color: white; border: 1px solid #727479; border-radius: 7px; padding: 10px 12px}
+#advisor input:focus {outline: 2px solid #ff852e; outline-offset: 1px}
+#advisor input::placeholder {color: #bcbfc4; opacity: 1}
+#advisor button[type=submit] {background: #ff8126; border-radius: 7px; color: #161616; padding: 0 17px}
+#advisor .examples {display: flex; gap: 8px; flex-wrap: wrap; margin: 16px 0}
+#advisor .examples button {color: #f4f5f6; border: 1px solid #56595f; border-radius: 7px; padding: 6px 12px; font-size: .92rem; font-weight: 500; text-align: left}
+#advisor .examples button:hover {border-color: #ff852e}
+#advisor [role=status] {margin: 16px 0 12px; line-height: 1.5}
+#advisor ul {list-style: none; margin: 0; padding: 0}
+#advisor li {margin: 0; border-top: 1px solid #45474a}
+#advisor li a {display: flex; align-items: center; gap: 12px; padding: 13px 0; font-size: 1rem; line-height: 1.35; color: inherit; overflow-wrap: anywhere}
+#advisor li a:after {content: '→'; margin-left: auto; color: #ff903f; font-size: 1.28rem}
+#advisor li a:hover, #advisor li button, #advisor > a {color: #ff994f}
+#advisor li img {flex: none; object-fit: contain}
+#advisor li small {display: block; color: #d4d5d7; margin-top: 4px}
+#advisor .advisor-shortcuts {display: flex; align-items: center; gap: 0 18px; flex-wrap: wrap; margin-top: 14px; border-top: 1px solid #45474a; padding-top: 5px}
+#advisor .advisor-shortcuts a {display: flex; align-items: center; min-height: 44px; color: #ff9b55; font-size: .91rem; font-weight: 700}
+#advisor .advisor-shortcuts a:hover {text-decoration: underline}
+#advisor .privacy {display: block; color: #bfc0c2; font-size: .84rem; line-height: 1.4; margin: 8px 0 0}
+@media(max-width: 600px) {
+  body > #advisor {padding: 12px 16px 16px}
+  #advisor .advisor-title {flex-wrap: wrap; gap: 7px; padding-bottom: 9px}
+  #advisor h2 {font-size: 1.2rem}
+  #advisor .chosen-make:not(:empty) {flex-basis: 100%; order: 1}
+  #advisor button[type=submit] {padding-inline: 12px}
+  #advisor .examples {gap: 6px}
+  #advisor .examples button {font-size: .89rem; padding: 6px 9px}
+  #advisor .advisor-shortcuts {display: grid; grid-template-columns: 1fr 1fr; gap: 0 8px}
+  #advisor input {padding: 10px 9px}
+}
+#advisor .advice-price, #results .advice-price {display:block; margin-top:4px; color:#ffab70; font-weight:700}

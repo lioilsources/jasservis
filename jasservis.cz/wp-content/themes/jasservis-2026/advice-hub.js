@@ -10,6 +10,9 @@
   const all = get('all-topics');
   const panels = [...root.querySelectorAll('.sub')];
   const input = get('warning-query');
+  const placeholder = input.placeholder;
+  const codes = get('chybove-kody');
+  const codeLink = root.querySelector('.dtc-shortcut');
   const filter = get('specific');
   const make = get('warning-brand');
   const reset = get('clear');
@@ -57,6 +60,8 @@
     const searching = input.value.trim().length >= 2;
     const showTopics = !!selected || target === get('temata') || target === topics;
     const initial = !showTopics && !panel && !searching;
+    codeLink.hidden = !!panel || searching;
+    input.placeholder = panel === codes ? codes.dataset.placeholder : placeholder;
     brands.hidden = !initial;
     help.hidden = !initial;
     all.hidden = !initial;
