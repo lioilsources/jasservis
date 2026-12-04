@@ -185,11 +185,21 @@ const guideKeywords = {
     en: ['DPF', 'GPF', 'OPF', 'particulate filter', 'diesel particulate filter', 'petrol particulate filter', 'DPF warning', 'DPF regeneration'],
     de: ['DPF', 'GPF', 'OPF', 'Partikelfilter', 'Dieselpartikelfilter', 'Ottopartikelfilter', 'DPF-Warnleuchte', 'DPF-Regeneration'],
   },
+  'co-delat-po-neuspesne-stk': {
+    cs: ['neúspěšná STK', 'auto neprošlo STK', 'vážná závada na STK', 'nebezpečná závada na STK', 'opakovaná STK', 'STK B', 'STK C'],
+    en: ['failed Czech vehicle inspection', 'failed Czech STK', 'major defect at Czech STK', 'dangerous defect at Czech STK', 'Czech STK retest'],
+    de: ['tschechische STK nicht bestanden', 'STK nicht bestanden', 'gefährlicher Mangel bei der STK', 'erheblicher Mangel bei der STK', 'STK Nachprüfung'],
+  },
   'dopravni-nehoda-v-cesku': {
     cs: ['dopravní nehoda', 'autonehoda', 'bouračka', 'naboural jsem', 'kdy volat policii', 'střet se zvěří', 'potvrzení po střetu se zvěří'],
     en: ['road accident in Czechia', 'car accident in the Czech Republic', 'road traffic collision', 'when to call the police',
       'collision with a wild animal', 'wildlife collision confirmation'],
     de: ['Verkehrsunfall in Tschechien', 'Autounfall in Tschechien', 'Unfall in Tschechien', 'wann die Polizei rufen', 'Wildunfall', 'Bestätigung nach einem Wildunfall'],
+  },
+  'dopravni-nehoda-v-zahranici': {
+    cs: ['dopravní nehoda v zahraničí', 'nehoda v zahraničí', 'bouračka v zahraničí', 'dopravní nehoda v Německu', 'nehoda v Rakousku', 'evropský záznam o nehodě v zahraničí'],
+    en: ['road accident abroad', 'car accident abroad', 'road traffic collision abroad', 'car accident in Germany', 'road accident in Austria', 'European accident statement abroad'],
+    de: ['Unfall im Ausland', 'Verkehrsunfall im Ausland', 'Autounfall im Ausland', 'Verkehrsunfall in Österreich', 'Autounfall in Deutschland', 'Europäischer Unfallbericht im Ausland'],
   },
   'elektromobil-omezil-vykon': {
     cs: ['elektromobil omezil výkon', 'omezený výkon elektromobilu', 'elektromobil ztrácí výkon', 'želva a omezený výkon elektromobilu',
@@ -200,6 +210,16 @@ const guideKeywords = {
     de: ['Elektroauto hat weniger Leistung', 'Elektroauto Leistung reduziert', 'Elektroauto verliert Leistung während der Fahrt', 'Schildkröte und reduzierte Fahrleistung beim Elektroauto',
       'Schildkröte', 'gelbe Schildkröte', 'gelbes Schildkrötensymbol',
       'rote Schildkröte leuchtet', 'leuchtet die rote Schildkröte', 'rotes Schildkrötensymbol'],
+  },
+  'jizda-s-manualem-a-dsg': {
+    cs: ['jízda s DSG', 'popojíždění s DSG', 'jak jezdit s DSG v koloně', 'DSG na semaforu', 'rozjezd do kopce s manuálem', 'parkování s automatem'],
+    en: ['driving with DSG', 'how to drive DSG in traffic', 'DSG at traffic lights', 'hill start with a manual gearbox', 'parking with an automatic gearbox'],
+    de: ['mit DSG fahren', 'DSG im Stau', 'DSG an der Ampel', 'Anfahren am Berg mit Schaltgetriebe', 'Parken mit Automatik'],
+  },
+  'jizda-s-privesem-nebo-karavanem': {
+    cs: ['jízda s přívěsem', 'jaký řidičák na přívěs', 'přívěs a karavan', 'řidičák na karavan', 'B96', 'svislé zatížení koule'],
+    en: ['towing a trailer', 'towing a caravan', 'Czech trailer driving licence', 'B96', 'towball noseweight'],
+    de: ['Anhänger ziehen', 'Wohnwagen ziehen', 'tschechischer Führerschein für Anhänger', 'B96', 'Stützlast'],
   },
   'keyless-nereaguje-na-kliku': {
     cs: ['vybitá baterie v klíči', 'nouzové odemčení auta', 'zamrzlý zámek auta', 'přimrzlé dveře auta'],
@@ -250,15 +270,20 @@ const guideKeywords = {
     en: ['dipped beam not working', 'dipped headlights not working', 'low beam not working', 'low beam headlights not working', 'both low beams stopped working'],
     de: ['Abblendlicht geht nicht', 'Abblendlicht ausgefallen', 'Abblendlicht auf einer Seite ausgefallen', 'beide Abblendlichter ausgefallen'],
   },
+  'odtah-nepojizdneho-vozu': {
+    cs: ['porucha auta na dálnici', 'pomoc při poruše na cestě'],
+    en: ['roadside breakdown', 'motorway breakdown', 'broken down on the motorway', 'breakdown on the road'],
+    de: ['Panne auf der Autobahn', 'Autopanne', 'Pannenhilfe unterwegs'],
+  },
   'parkovaci-brzda-nejde-uvolnit': {
     cs: ['přimrzlá ruční brzda', 'zamrzlé lanko ruční brzdy'],
     en: ['frozen handbrake', 'frozen parking brake cable'],
     de: ['Handbremse festgefroren', 'Handbremsseil eingefroren'],
   },
   'pohonne-hmoty': {
-    cs: ['zimní nafta', 'parafín v naftě', 'filtrovatelnost nafty'],
-    en: ['winter diesel', 'diesel wax crystals', 'cold filter plugging point'],
-    de: ['Winterdiesel', 'Paraffinkristalle im Diesel', 'Filtrierbarkeit von Diesel'],
+    cs: ['E10', 'zimní nafta', 'parafín v naftě', 'filtrovatelnost nafty'],
+    en: ['E10', 'winter diesel', 'diesel wax crystals', 'cold filter plugging point'],
+    de: ['E10', 'Winterdiesel', 'Paraffinkristalle im Diesel', 'Filtrierbarkeit von Diesel'],
   },
   'pomocny-start-auta': {
     cs: ['co po pomocném startu', 'dobití baterie po startu přes kabely'],
@@ -269,8 +294,18 @@ const guideKeywords = {
     en: ['48V system fault'],
     de: ['48-V-Bordnetz'],
   },
+  'poskozene-celni-sklo': {
+    cs: ['kamínek v čelním skle', 'kamínek do čelního skla', 'odštěpek v čelním skle', 'prasklé čelní sklo'],
+    en: ['stone chip in my windscreen', 'stone chip in windscreen', 'cracked windscreen', 'cracked windshield'],
+    de: ['Stein in der Frontscheibe', 'Steinschlag in der Windschutzscheibe', 'Riss in der Frontscheibe'],
+  },
   'spaliny-v-kabine': {
     en: ['exhaust fumes in the cabin'],
+  },
+  'svetlomet-se-mlzi-zevnitr': {
+    cs: ['kapky ve světlometu', 'kapky vody ve světlometu', 'voda ve světlometu'],
+    en: ['water droplets inside the headlight', 'water in the headlamp', 'water inside the headlight'],
+    de: ['Wassertropfen im Scheinwerfer', 'Wasser im Scheinwerfer'],
   },
   'voda-v-interieru-a-elektricke-zavady': {
     cs: ['voda v kabině', 'mokrý koberec v autě', 'zatéká do auta'],
