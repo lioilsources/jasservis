@@ -282,11 +282,96 @@
     return suggestion || word;
   }
 
-  function mappedScore(slug, query, colours) {
+  // Resolve service names against this language's own navigation. Never send
+  // the question to a server. Keep the warning light and stop rules first.
+  const catalogueServices = [];
+  const serviceConfig = local.services;
+  for (const field of ['otherCalibration', 'calibration', 'lights', 'adjust', 'camera', 'radar', 'glass', 'cost']) {
+    (serviceConfig?.[field] || '').split('|').forEach(remember);
+  }
+  if (serviceConfig) {
+    for (const [slug, words] of Object.entries(serviceConfig.terms)) {
+      const href = '../' + slug + '/';
+      const link = document.querySelector('header a[href="' + href + '"]');
+      if (!link) continue;
+      const title = link.textContent.trim();
+      const names = [fold(title), ...words.split('|').filter(Boolean).map(fold)];
+      names.forEach(remember);
+      catalogueServices.push({href, title, names});
+    }
+  }
+  const browse = new Map(Object.entries(local.browse || {}).flatMap(([words, targets]) =>
+    words.split('|').map(word => [word, targets])));
+  const filler = new Set(local.filler?.split(' ') || []);
+  const compact = query => query.split(' ').filter(word => !filler.has(word)).join(' ');
+  function serviceMatches(query, articles, selectedBrand) {
+    if (!serviceConfig) return [];
+    const c = serviceConfig;
+    const matches = field => c[field].split('|').some(x => containsPhrase(query, x));
+    const calibration = matches('calibration') && !(c.otherCalibration && matches('otherCalibration'));
+    const lights = matches('lights');
+    const glass = matches('glass');
+    const cost = matches('cost');
+    const camera = matches('camera');
+    const radar = matches('radar');
+    const generic = calibration && !lights && !radar && !camera && !glass && !cost;
+    const result = [];
+    if (generic || (calibration && (glass || camera) && !radar && !lights && !cost)) {
+      const guide = articles.find(a => a.slug === 'vymena-celniho-skla-a-kalibrace-kamery');
+      if (guide) result.push({score:glass ? 285 : 200,
+        title:guide.title,description:ui.guide,href:guideHref('../rady-pro-ridice/' + guide.slug + '/', selectedBrand)});
+    }
+    const priceRow = c.pricing?.filter(([terms, , , needsCost]) =>
+      (!needsCost || cost) && terms.split('|').some(term => containsPhrase(query, term))).pop();
+    if (priceRow && !calibration) {
+      result.push({score:cost ? 310 : 155, href:'../cenik/#polozka-' + priceRow[1],
+        title:priceRow[2], description:c.label, service:true});
+    }
+    for (const {href, title, names} of catalogueServices) {
+      const adas = href === '../serizeni-kalibrace-jizdnich-asistentu/';
+      const headlamps = href === '../serizeni-svetlometu/';
+      const price = href === '../cenik/';
+      let score = 0;
+      let label = title;
+      let anchor = '';
+      for (const name of names) {
+        if (name === query) score = Math.max(score, 270);
+        else if (name.includes(' ') && containsPhrase(query, name)) score = Math.max(score, 165 + Math.min(name.length,30));
+      }
+      if (adas && (calibration || (radar && matches('adjust')))) {
+        score = lights ? 0 : (glass ? 170 : 278);
+      }
+      if (adas && score) label = c.assistance;
+      if (headlamps && (generic || (lights && (calibration || matches('adjust'))))) {
+        score = lights ? 278 : 240;
+        label = c.lighting;
+      }
+      if (price && calibration && !lights) {
+        score = cost ? 320 : 125;
+        anchor = '#polozka-kalibrace-asistent';
+        label = c.price;
+      }
+      if (price && priceRow && !calibration) continue;
+      if (score) result.push({score,href:href + anchor,title:label,description:c.label,service:true});
+    }
+    return result;
+  }
+
+  function mappedScore(slug, query, colours, shortQuery) {
     if (colours.length) return 0;
     let best = 0;
     for (const phrase of topics.get(slug) || []) {
-      if (!containsPhrase(query, phrase)) continue;
+      if (!containsPhrase(query, phrase)) {
+        if (!shortQuery || !phrase.includes(' ')) continue;
+        // A different word order is useful for symptoms. Require all the
+        // terms of a full phrase and keep exact wording ahead of this match.
+        const parts = phrase.split(' ');
+        if (containsPhrase(shortQuery, phrase) ||
+            (parts.length >= 3 && parts.every(term => containsPhrase(shortQuery, term)))) {
+          best = Math.max(best, 198 + Math.min(30, phrase.length));
+        }
+        continue;
+      }
       best = Math.max(best, (phrase === query ? 290 : 200) + Math.min(30, phrase.length));
     }
     return best;
@@ -346,7 +431,7 @@
     const normalized = raw.replace(/\bad blue\b/g, 'adblue');
     const result = await match(normalized, selectedBrand);
     if (result.items.length || result.message === ui.more_detail) return result;
-    const corrected = normalized.split(' ').map(correct).join(' ');
+    const corrected = normalized.split(' ').map(word => (Object.hasOwn(local.reword || {}, word) ? local.reword[word] : correct(word))).join(' ');
     return corrected === normalized ? result : match(corrected, selectedBrand);
   }
 
@@ -360,11 +445,32 @@
     }
     const accidents = accidentGuidesFor(query);
     if (accidents.length) return {items:accidents.map(link => fromAnchor(link, selectedBrand))};
-    if (terms.every(word => vagueWords.has(word))) return {items:[], message:ui.more_detail};
+    if (!browse.has(query) && terms.every(word => vagueWords.has(word))) return {items:[], message:ui.more_detail};
 
     const registration = !requestedColours.length && registrationResults(query, selectedBrand);
     if (registration) return registration;
+    const shortQuery = filler.size ? compact(query) : '';
     const { warningCards, advice } = await loadCatalogue();
+    const services = requestedColours.length ? [] : serviceMatches(query, advice, selectedBrand);
+    const topicsForQuery = browse.get(query);
+    if (topicsForQuery) {
+      const items = [];
+      for (const target of topicsForQuery) {
+        if (target === '#najit-kontrolku') {
+          items.push({title:local.warningLabel,href:brandLinks.get(selectedBrand)?.href || target,description:ui.guide});
+          continue;
+        }
+        const article = advice.find(entry => entry.slug === target);
+        if (article) {
+          items.push({title:article.title,href:guideHref(`../rady-pro-ridice/${target}/`, selectedBrand),description:ui.guide});
+        } else {
+          const page = catalogueServices.find(entry => entry.href === '../' + target + '/');
+          if (page) items.push({title:page.title,href:page.href,description:serviceConfig.label});
+        }
+      }
+      items.push(...services.filter(service => !items.some(item => item.href === service.href)));
+      if (items.length) return {items,message:items.length > 1 ? local.browseLabel : ''};
+    }
     const text = terms.join(' ');
     const families = matchFamilies(text);
     const ranked = warningCards
@@ -391,7 +497,7 @@
       if (gearbox && article.slug === 'kdy-menit-motorovy-olej' && article.name !== query) continue;
       const symptom = symptomMatches.get(article.slug);
       const symptomMatch = symptom?.phrases.some(phrase => containsPhrase(query, phrase));
-      const score = symptomMatch ? 250 : Math.max(mappedScore(article.slug, query, requestedColours),
+      const score = symptomMatch ? 250 : Math.max(mappedScore(article.slug, query, requestedColours, shortQuery),
         rankArticle(article, query, articleWords, requestedColours));
       if (score > 0) {
         const target = symptomMatch && symptom.anchor ? `${href}#${symptom.anchor}` : (firstStepLinks.get(href) ?? href);
@@ -412,10 +518,16 @@
           title:article.title, description:ui.guide});
       }
     }
+    for (const service of services) {
+      const existing = ranked.find(item => item.href === service.href);
+      if (existing) existing.score = Math.max(existing.score, service.score);
+      else ranked.push(service);
+    }
     ranked.sort((a, b) => b.score - a.score);
     if (direct) ranked.unshift({href:guideHref(direct.href, selectedBrand), title:direct.title, description:ui.guide});
     const emptyStatus = requestedColours.length ? (ui.no_colour_match ?? ui.zero) : ui.zero;
-    return {items:ranked, message:ranked.length ? '' : emptyStatus};
+    const message = ranked[0]?.service && ranked.length > 1 ? local.services.choose : '';
+    return {items:ranked, message:ranked.length ? message : emptyStatus};
   }
 
   async function search(query, selectedBrand, requestedRevision) {

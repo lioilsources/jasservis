@@ -13,16 +13,14 @@
 .help-link svg{width:23px;height:23px;stroke-width:1.9}
 #change-brand,.sectiontop a{color:var(--orange)}
 #change-brand:before,.sectiontop a:before{content:'←';font-size:1.25rem}
-#warning-lights :is(.brand-start,#overview) h2{font-size:clamp(1.14rem,1.55vw,1.35rem);margin:30px 0 16px;font-weight:500;color:#dedede;letter-spacing:-.012em}
-#odborne-rady,.choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-#odborne-rady a,.choice{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px clamp(16px,2vw,28px);min-height:clamp(78px,7.6vw,96px);background:var(--tile);border:1px solid var(--edge);border-radius:5px;font-weight:700;letter-spacing:-.02em;font-size:clamp(1.12rem,1.55vw,1.4rem);line-height:1.22;transition:border-color .15s,background .15s}
+#warning-lights #overview h2{font-size:clamp(1.14rem,1.55vw,1.35rem);margin:30px 0 16px;font-weight:500;color:#dedede;letter-spacing:-.012em}
+.choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.choice{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px clamp(16px,2vw,28px);min-height:clamp(78px,7.6vw,96px);background:var(--tile);border:1px solid var(--edge);border-radius:5px;font-weight:700;letter-spacing:-.02em;font-size:clamp(1.12rem,1.55vw,1.4rem);line-height:1.22;transition:border-color .15s,background .15s}
 .urgent a:after{content:'';flex:none;width:10px;height:10px;border:solid var(--orange);border-width:0 2px 2px 0;transform:rotate(-45deg);margin-right:3px}
 #odborne-rady a:is(:hover,:focus-visible),.choice:is(:hover,:focus-visible),.sub nav a:hover{border-color:var(--orange);background:#2b2927}
-.find-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 36px;margin-top:28px}
-.find{display:contents}
+.find{display:block}
 .find form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;grid-column:1}
 #all-topics:hover,.help-link:hover{color:#ffa462}
-.find-row:has(.find[hidden]){display:block}
 #warning-search-label{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 .field{display:flex;align-items:center;gap:12px;border:1px solid #55575a;border-radius:4px;padding:0 17px;color:#ccc}
 .field svg{width:21px;height:21px;flex:none}
@@ -68,14 +66,13 @@
 .groups .rows a{font-weight:400}
 @media(max-height:720px) and (min-width:801px){
  #warning-lights{padding-block:24px 40px}
- #warning-lights :is(.brand-start,#overview) h2{margin:22px 0 14px}
- #odborne-rady a,.choice{min-height:74px;padding-block:14px}
+ #warning-lights #overview h2{margin:22px 0 14px}
+ .choice{min-height:74px;padding-block:14px}
  .find-row{margin-top:22px}
 }
 @media(max-width:880px){
- #odborne-rady,.choices,.sub nav{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .choices,.sub nav{grid-template-columns:repeat(2,minmax(0,1fr))}
  .rows,.groups{grid-template-columns:1fr}
- .find-row{column-gap:18px}
  .signals a{flex-direction:column;gap:6px}
 }
 @media(max-width:620px){
@@ -84,14 +81,12 @@
  .start-heading,.sectiontop{gap:8px;flex-wrap:wrap}
  .help-link,#change-brand,.sectiontop a{font-size:.94rem;gap:6px}
  .help-link svg{width:19px;height:19px}
- #warning-lights :is(.brand-start,#overview) h2{font-size:1.05rem;margin:16px 0 14px}
- #odborne-rady,.choices,.sub nav{gap:9px}
- #odborne-rady a,.choice{font-size:1.04rem;min-height:69px;padding:10px 12px;gap:5px}
- #odborne-rady a:last-child{font-size:.96rem}
+ #warning-lights #overview h2{font-size:1.05rem;margin:16px 0 14px}
+ .choices,.sub nav{gap:9px}
+ .choice{font-size:1.04rem;min-height:69px;padding:10px 12px;gap:5px}
  #odborne-rady a:after,.choice:after,.urgent a:after{width:7px;height:7px}
  .choices{grid-template-columns:1fr;gap:8px}
  .choice{min-height:52px;padding:12px 15px}
- .find-row{display:block;margin-top:20px}
  .find form{gap:7px}
  .field{padding:0 10px;gap:8px}
  .field svg{width:18px;height:18px}
@@ -111,8 +106,6 @@
  .lower{text-align:left}
 }
 @media(max-width:380px){
- #odborne-rady a{font-size:1rem;padding-inline:10px}
- #odborne-rady a:last-child{font-size:.88rem}
  .help-link,#change-brand{font-size:.87rem}
  
 }
@@ -121,38 +114,105 @@
 @media(max-width:620px){#warning-lights .choice{font-size:1.03rem}}
 @media(max-width:360px){#odborne-rady a{min-height:60px}#odborne-rady a:after{display:none}}
 
-/* First choose a make, then a topic. Keep the search controls together. */
-#warning-lights{max-width:1160px}
-#warning-lights .make-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:24px 0 12px}
-#warning-lights .make-heading h2{margin:0}
-#all-topics{gap:10px;color:#ddd;font-size:1rem}
-#all-topics:after{content:'→';font-size:1.2em;color:var(--orange)}
-#odborne-rady{grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
-#odborne-rady a{background:linear-gradient(155deg,#292a2c,#202123);border-color:#3b3c3f;flex-direction:column;justify-content:center;gap:14px;text-align:center;font-size:clamp(.98rem,1.34vw,1.15rem);min-height:156px;padding:19px 4px 9px;border-radius:8px}
-#odborne-rady a>span{min-height:2.45em}
-#odborne-rady a>span span{display:block;font-size:.83em;font-weight:500;color:#d3d4d7;margin-top:1px}
-#odborne-rady svg,.start-heading h1 svg{width:54px;height:54px;fill:currentColor;stroke:none}
-#odborne-rady [data-index-brand=audi] svg{width:88px;height:54px}
-#odborne-rady [data-index-brand=seat] svg{width:50px}
-#odborne-rady [data-index-brand=cupra] svg{width:62px}
+/* Keep the brand picker and search aligned with the site's header. */
+body:has(#warning-lights.advice-index--choose){display:flex;flex-direction:column;min-height:100vh;min-height:100svh}
+#obsah:has(#warning-lights.advice-index--choose){margin-block:0;flex:1 0 auto}
+#warning-lights{--gutter:clamp(10px,1.15vw,18px);max-width:none;padding-block:clamp(26px,5vh,64px) clamp(24px,5vh,64px)}
+#warning-lights .make-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0 12px}
+#warning-lights .make-heading h2{margin:0;color:#d1d2d5;font-size:clamp(1rem,1.5vw,1.24rem)}
+.start-heading h1 a{display:flex;align-items:center;gap:14px}
+.start-heading .help-link{padding:0 15px;border:1px solid #815136;border-radius:5px;background:#251e1a;color:#ff9857;gap:9px}
+.start-heading .help-link:hover{background:#39271c;border-color:var(--orange)}
+#all-topics{gap:9px;color:var(--text);font-size:1rem;margin:0}
+#all-topics:after{content:'→';font-size:1.35em;color:var(--orange)}
+#all-topics:hover{color:var(--orange)}
+#odborne-rady{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--gutter)}
+#odborne-rady a{display:grid;border:1px solid #404347;font-weight:700;letter-spacing:-.015em;transition:border-color .15s;grid-template-rows:var(--mark) 2.42em;align-content:center;justify-content:stretch;justify-items:center;--mark:clamp(44px,4.4vw,60px);gap:15px;padding:24px 4px 11px;font-size:clamp(.98rem,1.35vw,1.17rem);border-radius:7px;text-align:center;background:linear-gradient(160deg,#292c30,#202225);border-color:#404347;line-height:1.2}
+#odborne-rady a>span{align-self:start}
+#odborne-rady a>span span{display:block;color:#cdced1;font-weight:500;font-size:.83em;margin-top:2px}
+#odborne-rady svg,.start-heading h1 svg{width:var(--mark);height:var(--mark);fill:currentColor;stroke:none}
+#odborne-rady [data-index-brand=audi] svg{transform:scale(1.52)}
+#odborne-rady [data-index-brand=seat] svg{transform:scale(.92)}
+#odborne-rady [data-index-brand=cupra] svg{width:calc(var(--mark)*1.16)}
 #odborne-rady a:is(:hover,:focus-visible){background:#302821;border-color:var(--orange)}
-.start-heading h1 a{display:inline-flex;align-items:center;gap:14px}
-.start-heading h1 svg{width:1.35em;height:1.35em}
+.start-heading h1 svg{width:1.3em;height:1.3em}
 #warning-lights .choice{justify-content:flex-start;gap:14px;line-height:1.25}
 .choice svg{width:42px;height:42px;stroke-width:3}
 .choice:last-child svg{width:32px;margin-inline:5px;stroke-width:1.8;color:var(--orange)}
 .choice .hot{stroke:var(--orange)}
-.find-row{gap:0 26px;align-items:start;margin-top:26px}
-.find-row:not(:has(.help-link:not([hidden]))){grid-template-columns:minmax(0,1fr)}
-.help-link{min-height:56px;grid-column:2;grid-row:1;padding:0 4px}
-.field{background:#1c1d1f;border-color:#525357;border-radius:6px;padding:0 14px 0 0;gap:14px}
-.field input{height:54px}
-.find button[type=submit]{border-radius:6px}
-.find button.ask-js{display:flex;align-items:center;gap:9px;min-height:48px;align-self:center;color:#fff;padding:0 17px;border-radius:5px;white-space:nowrap;position:relative}
-.find button.ask-js:after{content:'';height:26px;width:1px;background:#48494b;position:absolute;right:0}
-#warning-lights .friend{display:block;width:32px;height:32px;fill:#ff802f;stroke:none}
-#warning-lights .friend .smile{stroke:#1b1b1b;stroke-width:2.2;fill:none}
-.ask-js:hover span{color:var(--orange)}
+.find-row{display:block;margin-top:clamp(18px,3vh,30px)}
+.find form{grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--gutter);align-items:stretch}
+.field{grid-column:2/6;min-width:0;background:#1e1f21;border-color:#56595e;border-radius:6px;padding:0 16px}
+.field input{height:52px;padding:0}
+.find form:not(:has(.ask-js:not([hidden]))) .field{grid-column:1/6}
+.find button[type=submit]{border-radius:6px;padding-inline:12px;font-size:1rem}
+.find button.ask-js{display:flex;align-items:center;justify-content:center;gap:9px;background:#232528;border:1px solid #515458;color:var(--text);border-radius:6px;padding:0 6px;min-height:50px;white-space:nowrap;font-size:clamp(.9rem,1.3vw,1.05rem)}
+.find button.ask-js:hover{border-color:var(--orange);background:#31261f}
+#warning-lights .friend{display:block;width:25px;height:25px;fill:none;stroke:var(--orange);stroke-width:1.75}
+#specific{justify-content:flex-start}
+#specific select{flex:0 1 285px}
+#specific #clear{margin-left:auto}
+#results ul{margin-top:16px}
+#results li a{padding:16px 4px}
+#results li a:after{content:'→';margin-left:auto;color:var(--orange);font-size:1.3rem}
+#results small{font-size:.88rem}
+@media(max-height:700px) and (min-width:921px){
+ #warning-lights{padding-block:16px 6px}
+ #warning-lights .make-heading{margin:2px 0 7px}
+ #odborne-rady a{--mark:46px;padding-block:16px 5px;gap:11px}
+ .find-row{margin-top:18px}
+ .field input{height:48px}
+}
+@media(max-width:920px){
+ #odborne-rady{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #odborne-rady a{--mark:44px;gap:10px;padding:16px 4px 5px}
+ .find form{grid-template-columns:auto minmax(0,1fr) auto}
+ .find button.ask-js{padding-inline:13px}
+ .field{grid-column:2}
+ .find form:not(:has(.ask-js:not([hidden]))) .field{grid-column:1/3}
+ .find button[type=submit]{padding-inline:22px}
+}
+@media(max-width:620px){
+ #warning-lights{padding-block:20px 8px}
+ #warning-lights .make-heading{margin:4px 0 7px}
+ #warning-lights .make-heading h2{font-size:.94rem}
+ #all-topics{font-size:.88rem;gap:5px}
+ .start-heading .help-link{min-height:40px;border:0;padding:0;background:transparent;font-size:.9rem;gap:5px}
+ #odborne-rady{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #odborne-rady a{--mark:40px;font-size:1rem;gap:9px;padding:14px 3px 3px}
+ #warning-lights .choice{min-height:54px;padding:8px 14px}
+ .choice svg{width:34px;height:34px}
+ .choice:last-child svg{width:26px;margin-inline:4px}
+ .find-row{margin-top:16px}
+ .find form{grid-template-columns:minmax(0,1fr) auto;gap:9px}
+ .find button.ask-js{grid-column:1/-1;font-size:1rem;min-height:46px}
+ .field,.find form:not(:has(.ask-js:not([hidden]))) .field{grid-column:1;padding-inline:10px}
+ .field input{height:46px}
+ .field input::placeholder{font-size:.9rem}
+ .find button[type=submit]{padding-inline:16px}
+ #specific select{flex:1}
+ #specific #clear{margin:0}
+ #specific{flex-wrap:nowrap}
+ #results li a{padding:12px 1px}
+}
+@media(max-width:370px){
+ #warning-lights .make-heading h2,#all-topics,.start-heading .help-link{font-size:.81rem}
+ #warning-lights .make-heading{flex-wrap:nowrap}
+ #all-topics{flex-shrink:0}
+ #warning-lights h1{font-size:1.33rem}
+ #odborne-rady a{font-size:.94rem}
+}
+@media(min-width:921px) and (max-height:505px){
+ #warning-lights{padding-block:14px 4px}
+ .find-row{margin-top:15px}
+ #warning-lights .make-heading{margin:0 0 5px}
+}
+@media(max-width:620px) and (max-height:730px){
+ #warning-lights{padding-top:12px}
+ #odborne-rady a{--mark:35px;gap:7px;padding:10px 3px 2px}
+ #warning-lights .make-heading{margin:0 0 5px}
+ .find-row{margin-top:12px}
+}
 #advisor{box-sizing:border-box;color:var(--text);background:#202123;max-width:min(94vw,510px);width:100%;border:1px solid #505153;border-radius:12px;padding:24px 28px;box-shadow:0 15px 70px #0008}
 #advisor::backdrop{background:#080809bf}
 #advisor .advisor-title{display:flex;align-items:center;gap:10px;padding-bottom:16px;border-bottom:1px solid #444}
@@ -160,54 +220,10 @@
 #advisor button{background:transparent;color:#fff;border:0;padding:0;min-height:44px;font-weight:600}
 #advisor .close-advisor{margin-left:auto;font-size:1.8rem;line-height:1;font-weight:400;width:44px;margin-right:-10px}
 #advisor label{display:block;margin:18px 0 8px;font-weight:700}
-@media(max-height:720px) and (min-width:801px){
- #warning-lights .make-heading{margin:12px 0 8px}
- #odborne-rady a{min-height:142px;padding:16px 4px 6px;gap:12px}
- .find-row{margin-top:21px}
-}
-@media(max-width:920px){
- #odborne-rady{grid-template-columns:repeat(3,minmax(0,1fr))}
- #odborne-rady a{min-height:125px;gap:9px;padding:14px 2px 4px}
- #odborne-rady svg,#odborne-rady [data-index-brand] svg{width:45px;height:45px}
- #odborne-rady [data-index-brand=audi] svg{width:75px}
- .find-row{gap:0 14px}
- .find button[type=submit]{padding-inline:18px}
-}
-@media(max-width:760px){
- .find-row{display:flex;flex-direction:column;gap:8px}
- .find-row form,#results{width:100%}
- .help-link{min-height:44px;align-self:center}
-}
 @media(max-width:620px){
- #warning-lights .make-heading{margin:10px 0 7px;gap:5px;flex-wrap:wrap}
- #warning-lights .make-heading h2{font-size:1rem}
- #all-topics{font-size:.87rem;gap:5px;margin:0}
- #odborne-rady{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
- #odborne-rady a{font-size:1rem;min-height:112px;padding:14px 3px 5px;gap:8px}
- #odborne-rady svg,#odborne-rady [data-index-brand] svg{width:41px;height:41px}
- #odborne-rady [data-index-brand=audi] svg{width:69px}
- #odborne-rady [data-index-brand=cupra] svg{width:49px}
- #warning-lights .choice{min-height:54px;padding:8px 14px}
- .choice svg{width:34px;height:34px}
- .choice:last-child svg{width:26px;margin-inline:4px}
- .field{gap:8px;padding-right:4px}
- .field input{height:48px}
- .find-row{margin-top:16px}
- .find button.ask-js{padding:0 10px;min-width:49px}
- .find button.ask-js span{display:none}
- .find button[type=submit]{padding-inline:13px}
  #advisor{padding:14px 18px}
  #advisor h2{font-size:1.23rem}
- .help-link{font-size:1rem}
 }
-@media(max-width:370px){
- #warning-lights .make-heading h2,#all-topics{font-size:.82rem}
- #odborne-rady a{font-size:.92rem}
-}
-.find button.ask-js{flex:none}
-#odborne-rady [data-index-brand=audi] svg{transform:scale(1.38)}
-@media(max-width:620px){.field input::placeholder{font-size:.89rem}}
-
 #advisor{max-width:min(94vw,560px);max-height:90dvh}
 #advisor .advisor-title{padding-bottom:10px}
 #advisor .chosen-make{font-size:.95rem;color:#dadada;line-height:1.25}
