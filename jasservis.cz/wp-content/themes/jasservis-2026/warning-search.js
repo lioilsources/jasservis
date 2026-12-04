@@ -658,9 +658,37 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
   // Match whole identifiers, keeping any failure type. A matching shape
   // alone never proves the code exists. Do not guess missing digits.
   const dtcPattern = /\b[pbcu] ?\d[a-f0-9]{2,}(?: (?:[a-f0-9]{2}|\d)\b)?\b/g;
+  function faultCodes(query) {
+    const codes = (query.match(dtcPattern) || []).map(value => value.replaceAll(' ', '').toUpperCase());
+    // Group only spellings explicitly documented on the very same card.
+    const unique = new Map();
+    for (const code of codes) {
+      const key = codeEntries.get(code) || code;
+      if (!unique.has(key) || code.length > unique.get(key).length) unique.set(key, code);
+    }
+    return [...unique.values()];
+  }
+
+  function multipleCodes(codes) {
+    const lang = document.documentElement.lang.slice(0, 2);
+    const [missing, more, note] = {
+      cs:['význam neověřen, zkontrolujte zápis', 'Další kódy ověřte jednotlivě.', 'Význam závisí na provedení vozu. Samotné kódy nepotvrzují společnou příčinu. Pro servis uschovejte celý protokol.'],
+      de:['Bedeutung nicht bestätigt, Schreibweise prüfen', 'Weitere Codes bitte einzeln prüfen.', 'Die Bedeutung hängt von der Fahrzeugvariante ab. Eine gemeinsame Ursache ist damit nicht belegt. Bitte das vollständige Protokoll aufbewahren.'],
+      en:['meaning unverified, check the entry', 'Look up any remaining codes individually.', 'Meanings vary by vehicle. These codes do not establish a common cause. Keep the complete report for the workshop.']
+    }[lang] || [];
+    if (!note) return local.oneCode;
+    const names = codes.slice(0, 4).map(code => {
+      const entry = codeEntries.get(code);
+      const title = entry?.querySelector('summary').textContent.replace(/^\S+\s+/, '');
+      return code + ' – ' + (title || missing) + '.';
+    });
+    if (codes.length > 4) names.push(more);
+    return names.join(' ') + ' ' + note;
+  }
+
   function codeResults(query, selectedBrand) {
     if (!codeGuide || !diagnosticGuide) return;
-    const codes = [...new Set((query.match(dtcPattern) || []).map(value => value.replaceAll(' ', '').toUpperCase()))];
+    const codes = faultCodes(query);
     const topic = local.codeTerms.split('|').some(term => containsPhrase(query, term));
     if (!codes.length && !topic) return;
     if (stopHelp && containsPhrase(query, 'stop') && !/\bstart stop\b/.test(query)) {
@@ -676,23 +704,15 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       return {items:explain ? [guideInfo, info, service] : [info, guideInfo, service], message:local.codeIntro};
     }
     const items = [guideInfo, service, next];
-    if (codes.length > 1) return {items, message:local.oneCode};
+    if (codes.length > 1) return {items, multiple:true, message:multipleCodes(codes)};
     const code = codes[0];
     if (!/^[PBCU][0-3][0-9A-F]{3}(?:[0-9A-F]{2})?$/.test(code)) {
       return {items, message:help.check || local.unknownCode};
     }
     const entry = codeEntries.get(code);
-    if (!entry) {
-      // This code is an exact search keyword for the DSG guide, without
-      // a standalone definition. Keep the guide but do not infer a cause.
-      if (code === 'B116229') {
-        const selector = source.querySelector('a[href*="/prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/"]');
-        if (selector) items[0] = fromAnchor(selector, selectedBrand);
-      }
-      return {items, message:code + ' – ' + local.unknownCode};
-    }
+    if (!entry) return {items, message:code + ' – ' + local.unknownCode};
     const guide = fromAnchor(entry.querySelector('a'), selectedBrand);
-    return {items:[guide, service, next], message:code + ' – ' + entry.querySelector('p').textContent};
+    return {items:[guide, service, next], area:entry.dataset.area, message:code + ' – ' + entry.querySelector('p').textContent};
   }
 
   // Broaden ordinary questions only after a direct lookup and spelling check
@@ -800,14 +820,15 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       return answer('Při této kombinaci výstrahy a potíží s chodem motoru bezpečně zastavte, dál nejeďte a zavolejte asistenci. Samotná kontrolka neurčuje vadný díl.',
         guide(loss ? 'auto-ztraci-vykon' : 'sviti-nebo-blika-kontrolka-motoru'), diagnosticService);
     }
-    if (loss && /\b(ztratil\w* tah|nejede do kopce|nema (?:to )?tah)\b/.test(q) && !/\b(nahod\w*|obcas|nekdy|elektromobil\w*)\b/.test(q)) {
+    const explicitCode = faultCodes(q).length > 0;
+    if (loss && !explicitCode && /\b(ztratil\w* tah|nejede do kopce|nema (?:to )?tah)\b/.test(q) && !/\b(nahod\w*|obcas|nekdy|elektromobil\w*)\b/.test(q)) {
       return answer('Zaznamenejte, kdy vůz ztrácí výkon a co přesně hlásí displej. Pokud nelze vůz bezpečně ovládat, bezpečně zastavte a volejte asistenci.', guide('auto-ztraci-vykon'), diagnosticService);
     }
-    if (/\b(vymenili|vymene|vymeneno)\b/.test(q) && /\bskl[ao]\b/.test(q) && /\b(kamer\w*|lane assist)\b/.test(q) && /\b(nefunguje|nejde|nedostupn\w*)\b/.test(q)) {
+    if (!explicitCode && /\b(vymenili|vymene|vymeneno)\b/.test(q) && /\bskl[ao]\b/.test(q) && /\b(kamer\w*|lane assist)\b/.test(q) && /\b(nefunguje|nejde|nedostupn\w*)\b/.test(q)) {
       return answer('Po výměně skla ověřte, zda výrobce požaduje kalibraci přední kamery a zda byla provedena. Připravte přesné hlášení z displeje.',
         guide('vymena-celniho-skla-a-kalibrace-kamery'), serviceLink('serizeni-kalibrace-jizdnich-asistentu'));
     }
-    if (gearboxWords.test(q) && /\b(chyb[auy]|zavad[auy]|poruch[auy]|nouzov\w*|neradi|nejde zaradit|vypadl pohon|zpatecka neni)\b/.test(q) &&
+    if (gearboxWords.test(q) && (!explicitCode || /\b(neradi|nejde zaradit|vypadl pohon|zpatecka neni|nouzov\w*|jet|dojet|pokracovat)\b/.test(q)) && /\b(chyb[auy]|zavad[auy]|poruch[auy]|nouzov\w*|neradi|nejde zaradit|vypadl pohon|zpatecka neni)\b/.test(q) &&
         (!costWords.test(q) || /\b(jet|jizd\w*|pokracovat|neradi|vypadl pohon)\b/.test(q))) {
       return answer('Co přesně píše displej? Při pokynu k zastavení nebo výpadku pohonu bezpečně zastavte, dál nejeďte a volejte asistenci. V ostatních případech se řiďte celým hlášením a návodem vozu.',
         guide('prevodovka-dsg-nebo-s-tronic-hlasi-zavadu'), diagnosticService);
@@ -823,12 +844,21 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       return answer('Pro objednání si připravte VIN a celý výpis závad. Termín potvrdí kancelář servisu.', booking, service, guide);
     }
     if (!costWords.test(q) || quantityQuestion.test(q)) return codes;
+    if (codes.multiple) {
+      return answer('Pro cenu diagnostiky více závad potřebujeme VIN a celý výpis včetně názvů řídicích jednotek. ' + codes.message, booking, service, guide);
+    }
+    if (['camera', 'alignment', 'radar'].includes(codes.area) && /\b(kalibr\w*|seriz\w*)\b/.test(q) && !/\b(oprav\w*|vymen\w*)\b/.test(q)) {
+      return answer('Jde o cenu kalibrace jednoho systému. Potřebu kalibrace ověříme podle vozu a výpisu závad. ' + codes.message,
+        rate('kalibrace-asistent', 'Kalibrace asistenčního systému'), guide, serviceLink('serizeni-kalibrace-jizdnich-asistentu'));
+    }
     if (/\b(oprav\w*|vymen\w*)\b/.test(q) || !/\b(diagnostik\w*|vycteni|nacteni)\b/.test(q)) {
       return answer('Samotný kód k určení ceny opravy nestačí. Pro nabídku připravte VIN a celý výpis závad včetně názvu řídicí jednotky a přesného znění chyby.', booking, service, guide);
     }
     if (/\b(vycteni|nacteni)\b/.test(q)) return answer('Jde pouze o načtení paměti závad.', readoutRate(), guide, service);
-    return answer('Cena platí pro základní diagnostiku. Cenu opravy lze určit až po ověření příčiny. ' + codes.message,
-      dualClutch.test(q) ? rate('diagnostika-dsg','Základní diagnostika DSG / S tronic') : diagnosticRate(), guide, service);
+    const gearbox = dualClutch.test(q) || ['clutch','dq250'].includes(codes.area);
+    const scope = gearbox ? 'Cena platí pro základní diagnostiku převodovky DSG nebo S tronic.' : 'Cena platí pro základní diagnostiku.';
+    return answer(scope + ' Cenu opravy lze určit až po ověření příčiny. ' + codes.message,
+      gearbox ? rate('diagnostika-dsg','Základní diagnostika DSG / S tronic') : diagnosticRate(), guide, service);
   }
 
   function serviceQuestion(q, make) {
@@ -1229,18 +1259,42 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     if (!target || (!drivingAdvice && /zastavte|opusťte|nevyjíždějte|nepokračujte|nestartujte/i.test(message)) ||
         readColours(q.split(' ')).length || /\b(stop|hor[ií]|nehoda)\b/.test(q)) return;
 
-    const codes = q.match(dtcPattern) || [];
-    const code = codes.length === 1 ? codes[0].replaceAll(' ', '').toUpperCase() : '';
+    const codes = faultCodes(q);
+    const code = codes.length === 1 ? codes[0] : '';
     const faultDetails = ['Přesné hlášení a řídicí jednotka', 'Kdy se závada projevuje', 'Dosavadní opravy'];
     if (codes.length) {
-      const known = codeEntries.has(code);
+      const known = codeEntries.get(code);
+      const area = known?.dataset.area;
+      const relevant = {
+        power:'Kdy klesá výkon a při jakém zatížení',
+        fuel:'Potíže při startu nebo zrychlování',
+        misfire:'Studený či zahřátý motor a případné cukání',
+        cylinder:'Označení motoru a potíže po startu',
+        filter:'Další kontrolky a případné omezení výkonu',
+        exhaust:'Další uložené závady motoru',
+        scr:'Přesné hlášení AdBlue, zbývající kilometry a poslední doplnění',
+        clutch:'Označení převodovky, číslo symptomu a potíže při řazení',
+        dq250:'Zda po startu zabraly polohy D a R',
+        selector:'Zda vůz potvrdil polohu P',
+        radar:'Počasí a četnost výpadků ACC',
+        alignment:'Číslo symptomu a předchozí zásahy do přední části vozu',
+        camera:'Číslo symptomu a předchozí výměna skla, kamery nebo držáku'
+      }[area];
+      if (relevant) faultDetails.push(relevant);
       const topic = {codeTopic:true, label:known ? code : 'Výpis závad',
         request:'diagnostiku vozu' + (known ? ' s kódem ' + code : ''),
         fields:faultDetails, note:'Přiložte celý výpis z diagnostiky.'};
       if (drivingAdvice) return {...topic, quiet:true};
+      if (codes.length > 1) {
+        const verified = codes.slice(0, 4).filter(id => codeEntries.has(id));
+        if (verified.length) topic.request += (verified.length === 1 ? ' s kódem ' : ' s kódy ') + verified.join(', ');
+        return {...topic, choices:verified.map(id => [id, id]),
+          clarify:'Vyberte konkrétní kód pro podrobnosti. Pro cenu opravy potřebujeme VIN a celý výpis závad.'};
+      }
       if (!known) return {...topic, clarify:'Bez ověřeného kódu a kontroly vozu cenu opravy neurčíme. Pro nabídku připravte VIN a původní výpis závad.'};
       return {...topic, choices:[
         ['Cena diagnostiky', 'Cena diagnostiky ' + code, /^(?:cena )?diagnostik[ayu]$/],
+        ...(['alignment','camera'].includes(area) ? [['Cena kalibrace', 'Cena kalibrace ' + code, /^(?:cena )?kalibrac[ei]$/]] : []),
         ['Cena opravy', 'Cena opravy ' + code, /^(?:cena )?oprav[ayu]$/],
         ['Můžu jet dál?', 'Můžu pokračovat v jízdě s kódem ' + code + '?', /^(?:muzu|mohu|da se)(?: s tim)? (?:jet|dojet|jezdit|pokracovat)(?: dal| domu| v jizde)?$/]
       ], clarify:'U kódu ' + code + ' vás zajímá cena diagnostiky, nebo samotné opravy?'};

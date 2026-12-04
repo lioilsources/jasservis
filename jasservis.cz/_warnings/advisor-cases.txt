@@ -62,7 +62,7 @@
 /kour-nebo-pozar-auta/~112|horí mi auto|auto mi hori|hoří motor P0301|z auta šlehají plameny
 /nesviti-brzdova-svetla-auta/|nesviti mi brzdovy svetla|nesvítí brzdovky
 /kontrolka-dobijeni-za-jizdy/|sviti baterka za jizdy|za jizdy se rozsvitil akumulator
-/co-znamena-chybovy-kod/|chtel bych smazat chyby|mazani chyb|pise mi to chybu p0299|P0301 a P0302|chyba B1903F0|P030101
+/co-znamena-chybovy-kod/|chtel bych smazat chyby|mazani chyb|pise mi to chybu p029901|P0301 a P0302|chyba B1903F0|P030101
 /co-znamena-chybovy-kod/~protokolu|P12000|co znamena chyba P12000|p03010|P0301000
 /auto-ztraci-vykon/~jízd|P200200 muzu s tim jet|muzu pokracovat v jizde P0401
 /kontakt/#kontakt-kancelar~VIN|cena opravy klimatizace r744|kolik stoji registrace trakcni baterie|cena opravy radaru|kolik stoji vymena brzdove kapaliny|cena vymeny oleje v haldexu|cena diagnostiky motoru a DSG|cena serizeni svetel a radaru|kolik stojí výměna čelního skla a kalibrace kamery|co stoji serizeni matrix led a mlhovek|kolik stoji diagnostika a vymena baterie|kolik stoji klimatizace a geometrie|kolik stojí vyčtení závad a oprava|cena vymena oleje v dsg a motoru|chci se objednat na diagnostiku P0301|P200200 chci termin
@@ -81,3 +81,24 @@
 #cenik-hodinove-sazby~Passat|kolik stoji hodina na passatu
 /kontakt/#kontakt-kancelar~VIN|registrace trakcni baterie|cena oleje do DSG|kolik stojí výměna spojky|cena montáže tažného zařízení
 #polozka-kalibrace-asistent~skla|cena kalibrace kamery po výměně čelního skla
+/auto-ztraci-vykon/~plnicí tlak|pise mi to chybu p0299|Octavia TDI P0299 00|P0299 a P029900
+/auto-ztraci-vykon/~elektrický signál|P0237 na golfu|P0238-00
+/auto-ztraci-vykon/~palivové soustavě|VW Golf P008700|P0088 00
+/prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/~spojky 1|DSG hlasi chybu P173500|P1735 00
+/prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/~spojky 2|Audi S tronic P173600
+/prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/~potvrdil|Audi Q3 B1162 29
+/acc-front-assist-nedostupny/~omezený výhled|ACC nefunguje C110B F0|C110BF0
+/acc-front-assist-nedostupny/~791|audi q8 c110300
+/vymena-celniho-skla-a-kalibrace-kamery/~662|po vymene skla nefunguje kamera C1106F0
+/adblue-a-odpocet-do-zakazu-startu/~tlak|sviti adblue P20E800|p20e8-00
+/adblue-a-odpocet-do-zakazu-startu/~SCR|hlasi mi to P20EE00
+/co-znamena-chybovy-kod/~nemáme ověřené|P1735|C110B|C1106F1|B116200|P173501
+/co-znamena-chybovy-kod/~neověřen|P0201 P12000|P0299 a P12000
+/co-znamena-chybovy-kod/~protokolu|P02990|P17350|C11030|C110BF00
+/co-znamena-chybovy-kod/~společnou příčinu|P173500 P173600|P0401 + P200200|P0299 a P0234
+#polozka-diagnostika-dsg|cena diagnostiky P173500|kolik stoji diagnostika P2711
+#polozka-kalibrace-asistent|kolik stoji kalibrace C110300|cena kalibrace C1106F0
+/kontakt/#kontakt-kancelar~VIN|cena opravy P173600|co stoji oprava P20E800|kolik stoji vymena radaru C110300
+/cervena-vystraha-tlaku-oleje/~vypněte|P029900 P023400 sviti cervena olejnicka
+/kour-nebo-pozar-auta/~112|P173500 a hori auto
+/kontakt/#kontakt-kancelar~VIN|cena diagnostiky P173500 P0301|cena opravy P0299 P0234
