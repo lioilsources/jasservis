@@ -90,6 +90,89 @@ def check(page, origin, question, expected):
         assert all('#polozka-' not in url for url in urls), urls
 
 
+def check_dialog(page, origin):
+    """Verify short replies in sequence, including price qualifiers and reset."""
+    dialog = page.locator('#advisor')
+    choices = dialog.locator('.advisor-choices')
+    request = dialog.locator('.advisor-request')
+    field = dialog.locator('#ask-text')
+    total = 0
+
+    def ask(question, expected):
+        nonlocal total
+        check(page, origin, question, expected)
+        assert dialog.evaluate('e => e.scrollWidth <= e.clientWidth + 1'), question
+        total += 1
+
+    def choose(label, target):
+        nonlocal total
+        choices.get_by_role('button', name=label, exact=True).click(timeout=2000)
+        dialog.locator('li:first-child a').wait_for(timeout=2000)
+        assert target in dialog.locator('li:first-child a').get_attribute('href'), label
+        total += 1
+
+    def draft(*terms):
+        body = request.locator('textarea').input_value(timeout=1500)
+        assert all(term in body for term in ('VIN', 'nájezd', *terms)), body
+        assert 'PRIVATE' not in body and 'P12000' not in body, body
+        assert request.locator('a,form').count() == 0
+
+    page.set_viewport_size({'width': 320, 'height': 690})
+    ask('P0301 PRIVATE', '/motor-po-startu-vynechava/')
+    ask('A kolik to stojí?', '/kompletni-diagnostika-vaseho-vozu/~samotné opravy')
+    choose('Cena diagnostiky', '#polozka-diagnostika-odis')
+    ask('A co oprava?', '#kontakt-kancelar~VIN')
+    draft('P0301', 'řídicí jednotka')
+    ask('A můžu s tím jet?', '/motor-po-startu-vynechava/~bezpečnosti')
+    assert request.locator('details').count() == 0
+    ask('Co vám mám poslat?', '#kontakt-kancelar~VIN')
+    draft('P0301')
+    assert request.locator('details[open]').count() == 1
+    ask('P12000', '/co-znamena-chybovy-kod/~protokolu')
+    draft('diagnostiku vozu')
+    assert not choices.locator('button').count()
+    ask('Svítí mazání', '/cervena-vystraha-tlaku-oleje/~barvu')
+    ask('Je červená', '/cervena-vystraha-tlaku-oleje/~vypněte')
+    assert not request.locator('details').count()
+    ask('sviti olejnicka', '/cervena-vystraha-tlaku-oleje/~barvu')
+    choose('Žlutá nebo oranžová', '#article-oil-differences')
+    ask('Cena kalibrace', '#polozka-kalibrace-asistent')
+    ask('přední kamery', '#polozka-kalibrace-asistent')
+    ask('a oboji', '#polozka-kalibrace-asistent~jeden systém')
+    draft('kamery a radaru', 'skla')
+    choose('Světlomety', '#cena-serizeni-svetlometu')
+    ask('Matrix', '#polozka-svetlomety-matrix')
+    choose('LED', '#polozka-svetlomety-led')
+    ask('cena diagnostiky automatu', '#kontakt-kancelar~VIN')
+    ask('S tronic', '#polozka-diagnostika-dsg')
+    ask('a výměna oleje', '#kontakt-kancelar~VIN')
+    draft('S tronic', 'Poslední výměna oleje')
+    ask('Kdy měnit olej v DSG?', '/udrzba-dsg-s-tronic/')
+    ask('Kolik by to stálo?', '#kontakt-kancelar~VIN')
+    draft('DSG')
+    ask('cena klimatizace', '#cenik-klimatizace')
+    ask('r1234yf', '#polozka-klima-r1234yf~nezahrnuje')
+    draft('R1234YF')
+    ask('cena geometrie', '#polozka-geometrie-standard')
+    ask('po opravě 1 nápravy', '#polozka-geometrie-oprava')
+    ask('P0301', '/motor-po-startu-vynechava/')
+    ask('Hoří mi auto', '/kour-nebo-pozar-auta/~112')
+    assert not request.locator('details').count()
+    ask('P246300', '/auto-ztraci-vykon/')
+    draft('P246300')
+    dialog.locator('.advisor-new').click()
+    assert field.input_value() == '' and not request.locator('details').count()
+    ask('chci se objednat', '#kontakt-kancelar')
+    assert 'P246300' not in request.locator('textarea').input_value()
+    ask('P0301', '/motor-po-startu-vynechava/')
+    dialog.locator('.close-advisor').click()
+    page.locator('.js-assistant').click()
+    assert field.input_value() == '' and not request.locator('details').count()
+    ask('Co vám mám poslat?', '/kompletni-diagnostika-vaseho-vozu/')
+    assert 'P0301' not in dialog.inner_text()
+    print(f'{total} conversation steps verified')
+
+
 class QuietHandler(SimpleHTTPRequestHandler):
     def log_message(self, *args):
         pass
@@ -113,6 +196,7 @@ def main():
                 check(page, origin, question, expected)
             except AssertionError as error:
                 errors.append(f'{question}: {error}')
+        check_dialog(page, origin)
         browser.close()
         server.shutdown()
         print(f'{len(questions)} queries, {len(errors)} errors')
