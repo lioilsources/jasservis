@@ -431,6 +431,11 @@ const guideKeywords = {
     en: ['frozen handbrake', 'frozen parking brake cable'],
     de: ['Handbremse festgefroren', 'Handbremsseil eingefroren'],
   },
+  'kontrola-ojetiny-pred-koupi': {
+    cs: ['úprava softwaru motoru', 'chiptuning u ojetiny', 'upravená řídicí jednotka ojetiny'],
+    en: ['engine software modifications', 'used car remap', 'tuned used car'],
+    de: ['Änderungen an der Motorsoftware', 'Chiptuning beim Gebrauchtwagen', 'Gebrauchtwagen mit geänderter Software'],
+  },
   'pohonne-hmoty': {
     cs: ['E10', 'zimní nafta', 'parafín v naftě', 'filtrovatelnost nafty',
       'zápach plynu CNG', 'únik plynu CNG'],
@@ -440,9 +445,9 @@ const guideKeywords = {
       'Gasgeruch CNG', 'CNG Gasleck'],
   },
   'pomocny-start-auta': {
-    cs: ['co po pomocném startu', 'dobití baterie po startu přes kabely'],
-    en: ['after a jump start', 'charging the battery after a jump start'],
-    de: ['nach der Starthilfe', 'Batterie nach Starthilfe laden'],
+    cs: ['co po pomocném startu', 'dobití baterie po startu přes kabely', 'kostřicí bod', 'černý startovací kabel'],
+    en: ['after a jump start', 'charging the battery after a jump start', 'jump start ground point', 'black jump lead'],
+    de: ['nach der Starthilfe', 'Batterie nach Starthilfe laden', 'Massepunkt für Starthilfe', 'schwarzes Starthilfekabel'],
   },
   'porucha-48v-site': {
     en: ['48V system fault'],
