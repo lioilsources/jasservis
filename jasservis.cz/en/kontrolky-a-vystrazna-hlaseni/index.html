@@ -26,7 +26,7 @@
 <link rel="stylesheet" href="../../wp-content/themes/jasservis-2026/site.css?v=19">
 <link rel="stylesheet" href="../../wp-content/themes/jasservis-2026/unified.css?v=8">
 <link rel="stylesheet" href="../../wp-content/themes/jasservis-2026/polish.css?v=22">
-<link rel="stylesheet" href="../../wp-content/themes/jasservis-2026/advice-hub.css?v=4">
+<link rel="stylesheet" href="../../wp-content/themes/jasservis-2026/advice-hub.css?v=5">
 </head><body><a class="skip" href="#obsah">Skip to content</a><header class="header" id="nahoru">
  <div class="wrap header-inner">
   <a class="logo" href="../" aria-label="J&amp;S SERVIS – Home"><img src="../../wp-content/uploads/jasservis-2026/logo.svg?v=3" width="356" height="158" alt="J&amp;S SERVIS"></a>
@@ -99,23 +99,19 @@
 <a class="help-link" href="#rychla-pomoc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.4 4a1.85 1.85 0 0 1 3.2 0l8.2 14a1.8 1.8 0 0 1-1.6 2.7H3.8a1.8 1.8 0 0 1-1.6-2.7zM12 9v5m0 3v.1"/></svg>Urgent advice</a>
 </div>
 </div>
-<dialog id="advisor" aria-labelledby="advisor-heading" data-mode="preview">
-  <div class="advisor-title"><svg class="friend" aria-hidden="true" viewBox="0 0 40 40"><path d="M10.6 32.2C3.3 31.7.1 22 6.4 17.2a8 8 0 0 1 8.1-9.4c4.2-5 12.8-3.9 15.1 2.4 5.6.5 9.2 6.9 6.1 12.1 1.2 5.6-3.8 11.2-9.3 10-3.6 4.8-11.8 4.9-15.8-.1Z"/><path class="smile" d="M11.9 19.9q1.8-4.9 4.2 0m7.8 0q2-4.9 4.3 0m-11.6 4q3.4 4.1 6.8 0"/></svg><h2 id="advisor-heading">J&S assistant</h2><button type="button" aria-label="Close" class="close-advisor">×</button></div>
-  <div class="sample">
-    <p class="example-question">Where can I find the VIN?</p>
-    <h3>Sample answer</h3><p>Look in field E of the vehicle registration certificate. On some cars, the VIN is also visible through the windscreen.</p>
-    <a class="advisor-source" href="../rady-pro-ridice/identifikace-vozu-vin/">Identifying my vehicle – VIN</a>
-    <small>Preview without a live Claude connection</small>
-  </div>
-  <form hidden data-busy="Searching J&S advice…" data-error="The assistant is unavailable. Try searching the guides." data-personal="Omit personal details and vehicle identifiers.">
-    <label for="ask-text">What would you like to know?</label>
-    <textarea id="ask-text" name="question" required minlength="3" maxlength="320" placeholder="Where can I find the VIN?"></textarea>
-    <small>Anthropic’s Claude processes your question. Omit personal details, number plates and full VINs.</small>
-    <button type="submit">Ask</button>
-    <p role="status"></p><a class="advisor-source" href="#temata" hidden></a><small hidden>Check this AI answer against the linked article.</small>
+<dialog id="advisor" aria-labelledby="advisor-heading">
+  <div class="advisor-title"><svg class="friend" aria-hidden="true" viewBox="0 0 40 40"><path d="M10.6 32.2C3.3 31.7.1 22 6.4 17.2a8 8 0 0 1 8.1-9.4c4.2-5 12.8-3.9 15.1 2.4 5.6.5 9.2 6.9 6.1 12.1 1.2 5.6-3.8 11.2-9.3 10-3.6 4.8-11.8 4.9-15.8-.1Z"/><path class="smile" d="M11.9 19.9q1.8-4.9 4.2 0m7.8 0q2-4.9 4.3 0m-11.6 4q3.4 4.1 6.8 0"/></svg><h2 id="advisor-heading">J&S assistant</h2><span class="chosen-make"></span><button type="button" aria-label="Close" class="close-advisor">×</button></div>
+  <label class="prompt" for="ask-text">What do you need help with?</label>
+  <form>
+    <input id="ask-text" type="search" autofocus required minlength="2" maxlength="100" autocomplete="off" enterkeyhint="search" placeholder="Type your question">
+    <button type="submit">Search</button>
   </form>
-  <button type="button" class="local-search">Search for other advice</button>
+  <p role="status"></p>
+  <ul aria-label="All results"></ul>
+  <div class="examples"><button type="button">Where is the VIN?</button><button type="button">My car won’t start</button><button type="button">When to change DSG oil?</button></div>
+  <small class="privacy">The assistant searches J&S guides. Your question stays on your device.</small>
 </dialog>
+<script id="advisor-data" type="application/json">{"phrases":{"identifikace-vozu-vin":"vin|chassis number|vehicle identification number|frame number","auto-nestartuje":"won t start|wont start|doesn t start|will not start|cannot start|starter clicks|not starting|can t start","udrzba-dsg-s-tronic":"dsg|s tronic|dsg service|dsg oil|transmission fluid|gearbox oil|service dsg|s tronic service","prevodovka-dsg-nebo-s-tronic-hlasi-zavadu":"gearbox fault|dsg fault|dsg not shifting|transmission fault","kdy-menit-motorovy-olej":"oil change|change the engine oil|change engine oil|change my oil","kdy-menit-rozvody":"timing belt|timing chain|cambelt","klimatizace-prestava-chladit":"air conditioning|ac not cooling|ac not working|aircon","slaba-12v-baterie":"dead battery|flat battery|weak battery|12v battery","kontrolka-dobijeni-za-jizdy":"battery light|charging warning","spatne-natankovane-palivo":"wrong fuel|misfuelled|gasoline in diesel|petrol in diesel|diesel in petrol","auto-ztraci-vykon":"loss of power|losing power|limp mode","motor-se-prehriva":"engine overheating|engine is overheating","sviti-nebo-blika-kontrolka-motoru":"check engine|engine warning light|engine light","brzdovy-pedal-ztvrdl-nebo-se-propada":"brake pedal hard|brakes not working|brake pedal sinks","brzdy-hluci-nebo-vibruji":"squeaky brakes|brake noise","udrzba-pohonu-4x4":"haldex|quattro|4motion","cisteni-vyfukovych-plynu":"dpf|gpf|particulate filter","adblue-a-odpocet-do-zakazu-startu":"adblue|ad blue","pomocny-start-auta":"jump start|jumper cables","aktivace-android-auto-apple-carplay":"carplay|car play|android auto|androidauto|app connect","navigace-aktivace-a-aktualizace-map":"navigation update|update maps","ubyva-chladici-kapalina":"losing coolant|coolant leak","chladici-kapaliny":"coolant|antifreeze","tlak-pneumatik":"tyre pressure|tire pressure","defekt-pneumatiky":"flat tire|flat tyre|puncture","motor-spotrebovava-olej":"burning oil|oil consumption","nezavisle-topeni-nefunguje":"auxiliary heater|parking heater","opakovane-zamlzena-skla":"windows fog up|foggy windows","co-znamena-chybovy-kod":"fault code|dtc","svolavaci-akce":"recall","servisni-intervaly":"service interval","auto-netopi-ventilator-fouka":"heater blows cold|no heat in car","motor-za-jizdy-zhasl":"engine stalled|engine died while driving","kuna-pod-kapotou":"marten|chewed wires","parkovaci-brzda-nejde-uvolnit":"handbrake stuck|parking brake stuck","odtah-nepojizdneho-vozu":"tow truck|breakdown"},"answers":{"identifikace-vozu-vin":"The VIN identifies your vehicle. Look in field E of the registration certificate. On some cars you can also read the VIN through the windscreen.","auto-nestartuje":"Is there silence, a click, or does the engine crank without starting? Choose the matching symptom in the guide.","udrzba-dsg-s-tronic":"The DSG name and number of gears alone do not determine the interval. Check the exact gearbox type and when its oil was last changed.","kdy-menit-rozvody":"Check your exact engine variant and timing system history. The guide explains how to verify the manufacturer’s requirements.","klimatizace-prestava-chladit":"Does cooling fail from the start or only after a longer drive? Note whether the airflow also gets weaker.","kdy-menit-motorovy-olej":"The guide explains how to check the oil change date for your service schedule. Topping up does not replace an oil change."},"choose":"Which result best matches your question?","found":"See the related advice below.","more":"All results","boilerplate":"Applicability depends"}</script>
 <div class="hub-panels">
 <section class="sub" id="rychla-pomoc" aria-labelledby="advice-urgent-title">
 <div id="pomoc-temata" class="sectiontop"><h2 id="advice-urgent-title" tabindex="-1">Urgent advice</h2><a href="#prehled">Back to overview</a></div>
@@ -359,6 +355,6 @@
 </div>
 </div></div>
 </main><footer class="wrap footer"><div><strong>J&amp;S SERVIS © 2026</strong></div><a href="#nahoru" class="top-link">Back to top <svg viewbox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-5 5 5-5 5 5"></path></svg></a></footer>
-<script src="../../wp-content/themes/jasservis-2026/site.js?v=9"></script><script defer src="../../wp-content/themes/theme53985/js/advice-index.js" data-routes="advice-routes.json"></script><script defer src="../../wp-content/themes/jasservis-2026/warning-search.js?v=11"></script>
-<script defer src="../../wp-content/themes/jasservis-2026/advice-hub.js?v=4"></script>
+<script src="../../wp-content/themes/jasservis-2026/site.js?v=9"></script><script defer src="../../wp-content/themes/theme53985/js/advice-index.js" data-routes="advice-routes.json"></script><script defer src="../../wp-content/themes/jasservis-2026/warning-search.js?v=12"></script>
+<script defer src="../../wp-content/themes/jasservis-2026/advice-hub.js?v=5"></script>
 </body></html>
