@@ -183,10 +183,11 @@ const guideKeywords = {
   },
   'auto-ztraci-vykon': {
     cs: ['vířivé klapky sání', 'závada klapek v sání TDI', 'EGR nebo DPF', 'zanesené sání TDI',
-      'ztráta výkonu TDI EGR DPF'],
-    en: ['intake swirl flaps', 'TDI intake flap fault', 'EGR or DPF', 'blocked TDI intake', 'TDI power loss EGR DPF'],
+      'ztráta výkonu TDI EGR DPF', 'klapky sání 2.0 TSI', 'závada klapek v sání TFSI'],
+    en: ['intake swirl flaps', 'TDI intake flap fault', 'EGR or DPF', 'blocked TDI intake', 'TDI power loss EGR DPF',
+      '2.0 TSI intake manifold flaps', 'TFSI intake flap fault'],
     de: ['Drallklappen im Ansaugtrakt', 'TDI Saugrohrklappen Fehler', 'AGR oder DPF', 'TDI Ansaugtrakt zugesetzt',
-      'TDI Leistungsverlust AGR DPF'],
+      'TDI Leistungsverlust AGR DPF', '2.0 TSI Saugrohrklappen', 'TFSI Saugrohrklappen Fehler'],
   },
   'brzdeni-v-dlouhem-sjezdu': {
     cs: ['dlouhý sjezd', 'jak brzdit v dlouhém sjezdu', 'brzdění z kopce', 'brzdění motorem z kopce',
@@ -218,9 +219,10 @@ const guideKeywords = {
       'OCU Notruf Störung'],
   },
   'chladici-kapaliny': {
-    cs: ['G13', 'G12evo', 'G12 evo', 'G13 nebo G12evo', 'mohu smíchat G13 a G12evo'],
-    en: ['G13', 'G12evo', 'G12 evo', 'G13 or G12evo', 'can I mix G13 and G12evo'],
-    de: ['G13', 'G12evo', 'G12 evo', 'G13 oder G12evo', 'G13 und G12evo mischen'],
+    cs: ['G13', 'G12evo', 'G12 evo', 'G13 nebo G12evo', 'mohu smíchat G13 a G12evo',
+      'dolil jsem jinou chladicí kapalinu', 'špatná chladicí kapalina po dolití'],
+    en: ['G13', 'G12evo', 'G12 evo', 'G13 or G12evo', 'can I mix G13 and G12evo', 'topped up with the wrong coolant'],
+    de: ['G13', 'G12evo', 'G12 evo', 'G13 oder G12evo', 'G13 und G12evo mischen', 'falsches Kühlmittel nachgefüllt'],
   },
   'cisteni-vyfukovych-plynu': {
     cs: ['DPF', 'GPF', 'OPF', 'filtr pevných částic', 'kontrolka filtru pevných částic', 'kontrolka DPF', 'regenerace DPF'],
@@ -343,6 +345,11 @@ const guideKeywords = {
     en: ['marten in the engine bay', 'marten under the hood', 'marten damage to car', 'marten chewed the cable', 'animal chewed car wiring', 'protect car from martens'],
     de: ['Marderbiss', 'Marderschaden', 'Marder im Motorraum', 'Marder hat Kabel angefressen', 'Marderschutz fürs Auto'],
   },
+  'motor-po-startu-vynechava': {
+    cs: ['2.0 TSI vynechává po studeném startu', 'nepravidelný volnoběh TFSI za studena', 'karbon v sání 2.0 TSI'],
+    en: ['2.0 TFSI cold start misfire', '2.0 TSI rough idle when cold', 'intake valve carbon buildup'],
+    de: ['2.0 TSI Kaltstart Aussetzer', 'TFSI unruhiger Leerlauf nach Kaltstart', 'Verkokung an Einlassventilen'],
+  },
   'motor-za-jizdy-zhasl': {
     cs: ['motor zhasl za jízdy', 'auto chcíplo za jízdy', 'motor se vypnul za jízdy'],
     en: ['engine stalled while driving', 'car stopped running while driving', 'engine cut out while driving'],
@@ -406,9 +413,12 @@ const guideKeywords = {
       'Eintrag im digitalen Serviceheft'],
   },
   'slaba-12v-baterie': {
-    cs: ['AGM', 'EFB', 'registrace 12V baterie', 'nakódování 12V baterie', 'registrace AGM baterie'],
-    en: ['AGM', 'EFB', '12V battery registration', 'coding a new 12V battery', 'AGM battery registration'],
-    de: ['AGM', 'EFB', '12V Batterie anlernen', 'Batterieregistrierung', 'AGM Batterie anlernen'],
+    cs: ['AGM', 'EFB', 'registrace 12V baterie', 'nakódování 12V baterie', 'registrace AGM baterie',
+      'kódování autobaterie', 'potíže po výměně 12V baterie'],
+    en: ['AGM', 'EFB', '12V battery registration', 'coding a new 12V battery', 'AGM battery registration',
+      'battery warning after 12V battery replacement'],
+    de: ['AGM', 'EFB', '12V Batterie anlernen', 'Batterieregistrierung', 'AGM Batterie anlernen',
+      'Batteriewarnung nach 12V Batteriewechsel'],
   },
   'spaliny-v-kabine': {
     en: ['exhaust fumes in the cabin'],
