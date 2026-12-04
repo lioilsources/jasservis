@@ -219,8 +219,15 @@ body:has(#warning-lights.advice-index--choose){display:flex;flex-direction:colum
 #chybove-kody summary {display:flex;gap:12px;align-items:center;min-height:56px;cursor:pointer;font-weight:600;line-height:1.3;padding:12px 0}
 #chybove-kody summary::-webkit-details-marker {display:none}
 #chybove-kody summary:after {content:'+';margin-left:auto;font-size:1.3rem;color:var(--orange)}
-#chybove-kody details[open] summary:after {content:'−'}
-.dtc-list summary b {font:bold 1.08rem monospace;color:#ff9955}
+#chybove-kody details[open] > summary:after {content:'−'}
+.dtc-group {border-top:1px solid var(--edge)}
+#chybove-kody .dtc-group > summary {font-size:1.08rem;padding:15px 2px}
+#chybove-kody .dtc-group > summary:hover, #chybove-kody .dtc-group[open] > summary {color:var(--orange)}
+.dtc-group > summary small {display:block;font:500 .89rem/1.6 monospace;color:var(--quiet);margin-top:4px;overflow-wrap:normal}
+.dtc-list summary b {flex:none;font:bold 1.02rem monospace;color:#ff9955}
+.dtc-alias {display:block;margin:0 0 9px;color:var(--quiet);font-size:.91rem}
+.dtc-alias b {color:#ffb781;font-family:monospace}
+#chybove-kody .dtc-sources a {overflow-wrap:anywhere;max-width:100%}
 .dtc-sources a {margin-right:24px;font-size:.95rem}
 @media(max-width:760px){
  .find-row .find,.dtc-shortcut {flex-basis:100%}
