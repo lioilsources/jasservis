@@ -104,6 +104,7 @@
               return {
                 slug: article.slug,
                 title: article.title,
+                summary: article.summary,
                 name,
                 colours: readColours(nameWords),
                 nameWords: new Set(nameWords),
@@ -111,6 +112,7 @@
                 keywords: (article.keywords ?? []).map(fold),
               };
             });
+          for (const item of advice) remember(item.name);
           return { warningCards, advice };
         })
         .catch(error => {
@@ -241,90 +243,214 @@
     return item;
   }
 
-  async function search(query, selectedBrand, requestedRevision) {
-    if (query === 'vin' && vinGuide) {
-      const href = guideHref(vinGuide.getAttribute('href'), selectedBrand);
-      results.replaceChildren(resultLink(href, vinGuide.textContent.trim(), ui.guide));
-      results.hidden = false;
-      setStatus(ui.count.replace('{shown}', '1').replace('{total}', '1'));
-      return;
+  // Shared by the regular search and the local assistant. Only the static
+  // catalogue is fetched. A question never becomes a request or URL parameter.
+  const local = JSON.parse(document.getElementById('advisor-data')?.textContent || '{}');
+  const replies = local.answers || {};
+  const topics = new Map(Object.entries(local.phrases || {}).map(([slug, text]) =>
+    [slug, text.split('|').map(fold)]));
+  const dictionary = new Set();
+  function remember(text) {
+    for (const word of text.split(' ')) if (word.length >= 5 && /^\p{L}+$/u.test(word)) dictionary.add(word);
+  }
+  for (const group of topics.values()) group.forEach(remember);
+  for (const key of guidesByName.keys()) remember(key);
+  for (const {phrases} of symptomMatches.values()) phrases.forEach(remember);
+  for (const key of oilSymbolNames) remember(key);
+
+  // Accept one insertion, omission, replacement or adjacent transposition.
+  // Leave codes, short words, colours and ambiguous corrections alone.
+  function nearby(a, b) {
+    if (Math.abs(a.length - b.length) > 1) return false;
+    if (a.length > b.length) return nearby(b, a);
+    let i = 0;
+    while (i < a.length && a[i] === b[i]) i++;
+    if (a.length !== b.length) return a.slice(i) === b.slice(i + 1);
+    return a.slice(i + 1) === b.slice(i + 1) ||
+      (a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2));
+  }
+
+  function correct(word) {
+    if (word.length < 5 || word.length > 32 || dictionary.has(word) || colourWords.has(word) ||
+        !/^\p{L}+$/u.test(word)) return word;
+    let suggestion;
+    for (const entry of dictionary) {
+      if (!nearby(word, entry)) continue;
+      if (suggestion) return word;
+      suggestion = entry;
     }
+    return suggestion || word;
+  }
+
+  function mappedScore(slug, query, colours) {
+    if (colours.length) return 0;
+    let best = 0;
+    for (const phrase of topics.get(slug) || []) {
+      if (!containsPhrase(query, phrase)) continue;
+      best = Math.max(best, (phrase === query ? 290 : 200) + Math.min(30, phrase.length));
+    }
+    return best;
+  }
+
+  function fromAnchor(link, make) {
+    return { href: guideHref(link.getAttribute('href'), make), title: link.textContent.trim(), description: ui.guide };
+  }
+
+  async function lookup(raw, selectedBrand) {
+    const normalized = raw.replace(/\bad blue\b/g, 'adblue');
+    const result = await match(normalized, selectedBrand);
+    if (result.items.length || result.message === ui.more_detail) return result;
+    const corrected = normalized.split(' ').map(correct).join(' ');
+    return corrected === normalized ? result : match(corrected, selectedBrand);
+  }
+
+  async function match(query, selectedBrand) {
     const words = query.split(' ');
+    if (query === 'vin' && vinGuide) return {items:[fromAnchor(vinGuide, selectedBrand)]};
     const requestedColours = readColours(words);
     const terms = words.filter(word => !colourWords.has(word) && (!requestedColours.length || !prefixes.has(word)));
     if (stopHelp && terms.includes('stop') && terms.every(word => stopContext.has(word))) {
-      const href = guideHref(stopHelp.getAttribute('href'), selectedBrand);
-      results.replaceChildren(resultLink(href, stopHelp.textContent.trim(), ui.guide));
-      results.hidden = false;
-      setStatus(ui.stop_warning);
-      return;
+      return {items:[fromAnchor(stopHelp, selectedBrand)], message:ui.stop_warning};
     }
-    const accidentGuides = accidentGuidesFor(query);
-    if (accidentGuides.length) {
-      const links = accidentGuides.map(link =>
-        resultLink(guideHref(link.getAttribute('href'), selectedBrand), link.textContent.trim(), ui.guide),
-      );
-      results.replaceChildren(...links);
-      results.hidden = false;
-      setStatus(ui.count.replace('{shown}', String(links.length)).replace('{total}', String(links.length)));
-      return;
-    }
-    if (terms.every(word => vagueWords.has(word))) {
-      setStatus(ui.more_detail);
-      return;
-    }
+    const accidents = accidentGuidesFor(query);
+    if (accidents.length) return {items:accidents.map(link => fromAnchor(link, selectedBrand))};
+    if (terms.every(word => vagueWords.has(word))) return {items:[], message:ui.more_detail};
 
+    const { warningCards, advice } = await loadCatalogue();
+    const text = terms.join(' ');
+    const families = matchFamilies(text);
+    const ranked = warningCards
+      .filter(card => !selectedBrand || selectedBrand === card.brand)
+      .map(card => ({ card, score: rank(card, text, terms, families, requestedColours) }))
+      .filter(({ score }) => score > 0)
+      .map(({ card, score }) => {
+        const source = brandLinks.get(card.brand);
+        return {
+          score,
+          href: source.href + '#' + encodeURIComponent(card.id),
+          title: card.title,
+          description: [source.name, card.signal].filter(Boolean).join(' · '),
+          image: card.image,
+        };
+      });
+    const direct = findOilGuide(terms, requestedColours) ?? findDirectGuide(query, text, requestedColours);
+    const directPath = direct?.href.split(/[?#]/)[0];
+    const articleWords = [...new Set(words)];
+    const gearbox = /\b(dsg|s tronic|prevodovce|prevodovky|prevodovku|automatu|gearbox|transmission|getriebe|getriebeol|getriebeolwechsel)\b/.test(query);
+    for (const article of advice) {
+      const href = `../rady-pro-ridice/${article.slug}/`;
+      if (href === directPath) continue;
+      if (gearbox && article.slug === 'kdy-menit-motorovy-olej' && article.name !== query) continue;
+      const symptom = symptomMatches.get(article.slug);
+      const symptomMatch = symptom?.phrases.some(phrase => containsPhrase(query, phrase));
+      const score = symptomMatch ? 250 : Math.max(mappedScore(article.slug, query, requestedColours),
+        rankArticle(article, query, articleWords, requestedColours));
+      if (score > 0) {
+        const target = symptomMatch && symptom.anchor ? `${href}#${symptom.anchor}` : (firstStepLinks.get(href) ?? href);
+        ranked.push({score, href:guideHref(target, selectedBrand), title:article.title,
+          description:ui.guide, summary:article.summary});
+      }
+    }
+    ranked.sort((a, b) => b.score - a.score);
+    if (direct) ranked.unshift({href:guideHref(direct.href, selectedBrand), title:direct.title, description:ui.guide});
+    const emptyStatus = requestedColours.length ? (ui.no_colour_match ?? ui.zero) : ui.zero;
+    return {items:ranked, message:ranked.length ? '' : emptyStatus};
+  }
+
+  async function search(query, selectedBrand, requestedRevision) {
     setStatus(ui.loading);
     try {
-      const { warningCards, advice } = await loadCatalogue();
+      const {items,message} = await lookup(query, selectedBrand);
       if (revision !== requestedRevision) return;
-
-      const text = terms.join(' ');
-      const families = matchFamilies(text);
-      const ranked = warningCards
-        .filter(card => !selectedBrand || selectedBrand === card.brand)
-        .map(card => ({ card, score: rank(card, text, terms, families, requestedColours) }))
-        .filter(({ score }) => score > 0)
-        .map(({ card, score }) => {
-          const source = brandLinks.get(card.brand);
-          return {
-            score,
-            href: source.href + '#' + encodeURIComponent(card.id),
-            title: card.title,
-            description: [source.name, card.signal].filter(Boolean).join(' · '),
-            image: card.image,
-          };
-        });
-
-      const direct = findOilGuide(terms, requestedColours) ?? findDirectGuide(query, text, requestedColours);
-      const directPath = direct?.href.split(/[?#]/)[0];
-      const articleWords = [...new Set(words)];
-      for (const article of advice) {
-        const href = `../rady-pro-ridice/${article.slug}/`;
-        if (href === directPath) continue;
-        const symptom = symptomMatches.get(article.slug);
-        const symptomMatch = symptom?.phrases.some(phrase => containsPhrase(query, phrase));
-        const score = symptomMatch ? 250 : rankArticle(article, query, articleWords, requestedColours);
-        if (score > 0) {
-          const target = symptomMatch && symptom.anchor ? `${href}#${symptom.anchor}` : (firstStepLinks.get(href) ?? href);
-          ranked.push({ score, href: guideHref(target, selectedBrand), title: article.title, description: ui.guide });
-        }
-      }
-      ranked.sort((a, b) => b.score - a.score);
-
-      const total = ranked.length + Number(Boolean(direct));
-      const limit = 10;
-      const displayed = [];
-      if (direct) displayed.push(resultLink(guideHref(direct.href, selectedBrand), direct.title, ui.guide));
-      for (const { href, title, description, image } of ranked.slice(0, limit - displayed.length)) {
-        displayed.push(resultLink(href, title, description, image));
-      }
-      results.replaceChildren(...displayed);
-      results.hidden = !displayed.length;
-      const emptyStatus = requestedColours.length ? (ui.no_colour_match ?? ui.zero) : ui.zero;
-      setStatus(total ? ui.count.replace('{shown}', String(displayed.length)).replace('{total}', String(total)) : emptyStatus, total === 0);
+      const shown = items.slice(0,10).map(item => resultLink(item.href, item.title, item.description, item.image));
+      results.replaceChildren(...shown);
+      results.hidden = !shown.length;
+      setStatus(message || ui.count.replace('{shown}', String(shown.length)).replace('{total}', String(items.length)),
+        !shown.length && message !== ui.more_detail);
     } catch {
       if (revision === requestedRevision) setStatus(ui.error);
+    }
+  }
+
+  function setupAssistant() {
+    const dialog = document.getElementById('advisor');
+    const toggle = panel.querySelector('.ask-js');
+    if (!dialog?.showModal || !toggle) return;
+    const ask = dialog.querySelector('form');
+    const field = ask.querySelector('input');
+    const feedback = dialog.querySelector('[role="status"]');
+    const links = dialog.querySelector('ul');
+    const suggestions = dialog.querySelector('.examples');
+    const make = dialog.querySelector('.chosen-make');
+    let turn = 0;
+    function reset() {
+      turn++;
+      feedback.textContent = '';
+      links.replaceChildren();
+      suggestions.hidden = false;
+    }
+    async function respond() {
+      reset();
+      const query = fold(field.value);
+      if (query.length < 2) {
+        feedback.textContent = ui.more_detail;
+        return;
+      }
+      const current = turn;
+      suggestions.hidden = true;
+      feedback.textContent = ui.loading;
+      try {
+        const {items,message} = await lookup(query, brand.value);
+        if (current !== turn) return;
+        const best = items[0];
+        const slug = best?.href.match(/\/rady-pro-ridice\/([a-z0-9-]+)\//)?.[1];
+        // Never present a generic oil-pressure summary for a level warning.
+        const summary = best?.summary && !best.href.includes('#') && !best.summary.includes(local.boilerplate)
+          ? best.summary : '';
+        const ambiguous = items.length > 1 && best.score !== undefined && best.score === items[1].score;
+        feedback.textContent = message || (ambiguous ? local.choose : replies[slug] || summary || local.found);
+        suggestions.hidden = !!items.length;
+        const shown = items.slice(0, 3);
+        for (const item of shown) {
+          const row = resultLink(item.href, item.title, item.description, item.image);
+          if (!item.image) row.querySelector('small').remove();
+          links.append(row);
+        }
+        if (items.length > shown.length) {
+          const row = document.createElement('li');
+          const more = document.createElement('button');
+          more.type = 'button';
+          more.textContent = local.more + ' (' + items.length + ')';
+          more.onclick = () => {
+            dialog.close();
+            input.value = field.value;
+            input.dispatchEvent(new Event('input'));
+            input.focus();
+          };
+          row.append(more);
+          links.append(row);
+        }
+      } catch {
+        if (current === turn) feedback.textContent = ui.error;
+      }
+    }
+    toggle.hidden = false;
+    toggle.onclick = () => {
+      reset();
+      make.textContent = brandLinks.get(brand.value)?.name || '';
+      field.value = input.value;
+      dialog.showModal();
+      if (field.value.trim()) respond();
+    };
+    dialog.querySelector('.close-advisor').onclick = () => dialog.close();
+    dialog.addEventListener('close', reset);
+    field.addEventListener('input', reset);
+    ask.addEventListener('submit', event => {event.preventDefault(); respond();});
+    for (const button of suggestions.querySelectorAll('button')) {
+      button.onclick = () => {
+        field.value = button.textContent;
+        respond();
+      };
     }
   }
 
@@ -353,4 +479,5 @@
     refresh(0);
   });
   panel.hidden = false;
+  setupAssistant();
 })();

@@ -27,6 +27,7 @@
   }
   if (selected) {
     home.textContent = selected.textContent;
+    home.prepend(selected.querySelector('svg').cloneNode(true));
     home.setAttribute('href', '#temata');
     make.value = slug;
     const catalogue = get('najit-kontrolku').querySelector('nav a[href*="?znacka=' + slug + '"]');
