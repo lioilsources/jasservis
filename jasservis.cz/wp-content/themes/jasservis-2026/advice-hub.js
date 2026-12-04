@@ -107,10 +107,12 @@
   window.addEventListener('hashchange', () => {
     if (!location.hash || current()?.closest('#warning-lights')) navigate();
   });
-  window.addEventListener('pageshow', () => {
+  window.addEventListener('pageshow', event => {
     if (selected) make.value = slug;
     if (input.value) input.dispatchEvent(new Event('input'));
     else render();
+    // The code lookup field sits directly above the linked section.
+    if (!event.persisted && current() === codes) window.scrollTo({top:0, behavior:'instant'});
   });
   root.classList.add('hub-ready');
   render();
