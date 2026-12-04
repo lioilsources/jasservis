@@ -84,8 +84,26 @@ document.addEventListener('click',event=>{if(event.target.closest('[data-guide-b
   document.body.append(button);
   // Leave the reading area free on a phone. Return on upward scroll or at the footer.
   let previous = scrollY;
+  let scrolling = false;
+  function resetLauncher() {
+    scrolling = false;
+    button.classList.remove('reading');
+  }
+  function startScrolling() {
+    if (scrolling || document.querySelector('dialog[open]')) return;
+    scrolling = true;
+  }
+  // An anchor jump or a browser restoring its scroll position is not a swipe.
+  window.addEventListener('pageshow', resetLauncher);
+  window.addEventListener('hashchange', resetLauncher);
+  window.addEventListener('touchmove', startScrolling, {passive:true});
+  window.addEventListener('wheel', startScrolling, {passive:true});
   window.addEventListener('scroll', () => {
     const y = scrollY;
+    if (!scrolling) {
+      previous = y;
+      return;
+    }
     const end = y + innerHeight >= document.documentElement.scrollHeight - 12;
     if (!end && y > 20 && Math.abs(y - previous) < 8) return;
     button.classList.toggle('reading', !end && y > 20 && y > previous);
