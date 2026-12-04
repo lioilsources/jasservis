@@ -120,3 +120,19 @@ body > #advisor {
   #advisor input {padding: 10px 9px}
 }
 #advisor .advice-price, #results .advice-price {display:block; margin-top:4px; color:#ffab70; font-weight:700}
+
+/* A clarification belongs to the current answer, above its related links. */
+#advisor .advisor-choices:empty, #advisor .advisor-request:empty {display: none}
+#advisor .advisor-choices {margin: 8px 0 15px}
+#advisor .advisor-choices button {border-color: #97603d; background: #312921}
+#advisor .advisor-new {float: right; margin: 7px 0 0 10px; padding: 0 3px; color: #ffab70; font-size: .9rem}
+#advisor .advisor-new + .prompt {margin-top: 0; padding-top: 17px}
+#advisor form {clear: both}
+#advisor .advisor-request {margin-top: 12px; border: 1px solid #575a60; border-radius: 10px; background: #292b2e}
+#advisor .advisor-request summary {padding: 12px; cursor: pointer; font-weight: 700; color: #ffab70; line-height: 1.35}
+#advisor .advisor-request p, #advisor .advisor-request span {display: block; margin: 0 12px 12px; font-size: .9rem; line-height: 1.45; color: #e1e2e4}
+#advisor .advisor-request span:empty {display: none}
+#advisor .advisor-request textarea {display: block; margin: 0 12px; box-sizing: border-box; width: calc(100% - 24px); height: 10rem; padding: 10px; color: #f7f7f7; background: #191b1d; border: 1px solid #62666d; border-radius: 6px; resize: vertical; font: 1rem/1.4 Arial, Helvetica, sans-serif}
+#advisor .advisor-request button {margin: 10px 12px; padding: 7px 12px; color: #181818; background: #ff903f; border-radius: 7px; font-size: .95rem}
+#advisor .advisor-request summary:focus-visible {outline-offset: -3px}
+#advisor [role=status]:focus {outline: none}

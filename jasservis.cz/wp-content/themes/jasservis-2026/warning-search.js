@@ -817,7 +817,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
   function codeQuestion(q, codes) {
     const [guide, service, contact] = codes.items;
     if (/\b(jet|dojet|jezdit|pokracovat|jizde)\b/.test(q)) {
-      return answer('Samotný kód nestačí k posouzení bezpečnosti jízdy. Řiďte se výstrahou na displeji a návodem vozu. Při pokynu k zastavení bezpečně zastavte a nepokračujte v jízdě. ' + codes.message, guide, service, contact);
+      return {drivingAdvice:true, ...answer('Samotný kód nestačí k posouzení bezpečnosti jízdy. Řiďte se výstrahou na displeji a návodem vozu. Při pokynu k zastavení bezpečně zastavte a nepokračujte v jízdě. ' + codes.message, guide, service, contact)};
     }
     if (/\b(objedn\w*|termin\w*|rezerv\w*)\b/.test(q) && !costWords.test(q)) {
       return answer('Pro objednání si připravte VIN a celý výpis závad. Termín potvrdí kancelář servisu.', booking, service, guide);
@@ -1040,6 +1040,10 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       }
       return czech ? codeQuestion(normalized, codes) : codes;
     }
+    if (czech && /^(?:sviti |blika )?(?:zluta|oranzova) olejnicka$/.test(normalized)) {
+      const result = lubricationResults(['mazani'], ['amber'], selectedBrand);
+      if (result) return {...result, message:'Jakmile to bude bezpečné, zastavte a ověřte přesné hlášení v návodu vozu. Žlutá olejnička může upozorňovat na hladinu oleje nebo závadu snímače.'};
+    }
     if (czech && /\bcerven\w*\b/.test(normalized) && /\b(kontrolk\w*|vystrah\w*)\b/.test(normalized) &&
         normalized.split(' ').every(word => /^(cerven\w*|kontrolk\w*|vystrah\w*|sviti|blika|mi|a|cena|diagnostiky|jet|dal|muzu|mohu|co|mam|delat)$/.test(word))) {
       return answer('Jaký symbol svítí a co přesně píše displej? Při pokynu k zastavení bezpečně zastavte a dál nejeďte.', fromAnchor(stopHelp, selectedBrand), diagnosticService);
@@ -1210,6 +1214,129 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     }
   }
 
+  // Only a closed set of short answers can continue the last topic. A full
+  // question always goes through lookup on its own, including all warnings.
+  function nextTopic(q, {items, message = '', drivingAdvice}) {
+    const target = items[0]?.href || '';
+    const matches = value => target.includes(value);
+    if (message === lubrication.question) return {
+      label:'Kontrolka oleje', choices:[
+        ['Červená', 'Svítí červená olejnička', /^(?:(?:sviti|blika|je) )?cerven[aye](?: sviti| blika)?$/],
+        ['Žlutá nebo oranžová', 'Svítí žlutá olejnička', /^(?:(?:sviti|blika|je) )?(?:zlut|oranzov)[aye](?: sviti| blika)?$/]
+      ]
+    };
+    // Never put a commercial prompt ahead of an urgent message.
+    if (!target || (!drivingAdvice && /zastavte|opusťte|nevyjíždějte|nepokračujte|nestartujte/i.test(message)) ||
+        readColours(q.split(' ')).length || /\b(stop|hor[ií]|nehoda)\b/.test(q)) return;
+
+    const codes = q.match(dtcPattern) || [];
+    const code = codes.length === 1 ? codes[0].replaceAll(' ', '').toUpperCase() : '';
+    const faultDetails = ['Přesné hlášení a řídicí jednotka', 'Kdy se závada projevuje', 'Dosavadní opravy'];
+    if (codes.length) {
+      const known = codeEntries.has(code);
+      const topic = {codeTopic:true, label:known ? code : 'Výpis závad',
+        request:'diagnostiku vozu' + (known ? ' s kódem ' + code : ''),
+        fields:faultDetails, note:'Přiložte celý výpis z diagnostiky.'};
+      if (drivingAdvice) return {...topic, quiet:true};
+      if (!known) return {...topic, clarify:'Bez ověřeného kódu a kontroly vozu cenu opravy neurčíme. Pro nabídku připravte VIN a původní výpis závad.'};
+      return {...topic, choices:[
+        ['Cena diagnostiky', 'Cena diagnostiky ' + code, /^(?:cena )?diagnostik[ayu]$/],
+        ['Cena opravy', 'Cena opravy ' + code, /^(?:cena )?oprav[ayu]$/],
+        ['Můžu jet dál?', 'Můžu pokračovat v jízdě s kódem ' + code + '?', /^(?:muzu|mohu|da se)(?: s tim)? (?:jet|dojet|jezdit|pokracovat)(?: dal| domu| v jizde)?$/]
+      ], clarify:'U kódu ' + code + ' vás zajímá cena diagnostiky, nebo samotné opravy?'};
+    }
+    if (matches('/cervena-vystraha-tlaku-oleje/')) return;
+    if (matches('#polozka-kalibrace-asistent') || matches('/serizeni-kalibrace-jizdnich-asistentu/') ||
+        matches('/vymena-celniho-skla-a-kalibrace-kamery/')) {
+      const camera = /\b(kamer\w*|lane assist)\b/.test(q);
+      const radar = /\b(radar\w*|acc)\b/.test(q);
+      const part = camera && radar ? 'přední kamery a radaru' : camera ? 'přední kamery' : radar ? 'radaru' : 'asistenčního systému';
+      return {label:'Kalibrace', request:'kalibraci ' + part, price:'Cena kalibrace ' + part,
+        fields:['Systém a hlášení na displeji', 'Předchozí zásah do skla, podvozku nebo snímače'], choices:[
+          ['Radar ACC', 'Cena kalibrace radaru ACC', /^(?:predni(?:ho)? )?(?:radar[u]?|acc)(?: acc)?$/],
+          ['Přední kamera', 'Cena kalibrace přední kamery', /^(?:predni )?kamer[ayu]$/],
+          ['Obojí', 'Cena kalibrace přední kamery a radaru', /^(?:oboji|oba systemy|kamera a radar|radar a kamera)$/],
+          ['Světlomety', 'Cena seřízení světlometů', /^(?:svetla|svetel|svetlomet[yu]?)$/]
+        ]};
+    }
+    if (matches('#cena-serizeni-svetlometu') || matches('/serizeni-svetlometu/') || matches('#polozka-svetlomety-')) {
+      const type = matches('#polozka-svetlomety-') ? items[0].title : '';
+      return {label:'Seřízení světel', request:'seřízení světel' + (type ? ' (' + type + ')' : ''),
+        fields:['Typ světel', 'Potíže a předchozí opravy'], choices:[
+          ['Halogen', 'Cena seřízení halogenů', /^halogen\w*$/],
+          ['LED', 'Cena seřízení LED světel', /^(?:full )?led(?: svetla)?$/],
+          ['Matrix LED', 'Cena seřízení Matrix LED', /^matrix(?: led)?$/],
+          ['Xenon', 'Cena seřízení xenonů', /^(?:bi ?)?xenon\w*$/],
+          ['Laser', 'Cena seřízení laserových světel', /^laser\w*$/],
+          ['Mlhovky', 'Cena seřízení mlhovek', /^mlhov(?:ky|ek|a svetla)$/]
+        ]};
+    }
+    if (matches('#cenik-klimatizace') || matches('#polozka-klima-r') || matches('/opravy-diagnostika-plneni-klimatizaci/')) {
+      const gas = target.match(/#polozka-klima-(r134a|r1234yf|r744)$/)?.[1];
+      return {label:'Servis klimatizace', request:'servis klimatizace' + (gas ? ' (' + gas.toUpperCase() + ')' : ''),
+        fields:['Chladivo podle štítku, pokud ho znáte', 'Co potřebujete vyřešit'], choices:[
+          ['R134a', 'Cena servisu klimatizace R134a', /^r? ?134 ?a$/],
+          ['R1234yf', 'Cena servisu klimatizace R1234yf', /^r? ?1234 ?yf$/],
+          ['R744 / CO₂', 'Cena servisu klimatizace R744', /^(?:r? ?744|co ?2)$/]
+        ]};
+    }
+    if (matches('/udrzba-dsg-s-tronic/') || matches('/prevodovky-dsg-s-tronic/') || matches('#polozka-diagnostika-dsg') ||
+        (matches('#kontakt-kancelar') && gearboxWords.test(q))) {
+      const oil = /\bolej\w*/.test(q) || matches('/udrzba-dsg-s-tronic/');
+      const transmission = dualClutch.test(q) ? (/\bs ?tronic\b/.test(q) ? 'S tronic' : 'DSG') : 'převodovky';
+      const topic = {label:'Převodovka', request:oil ? 'výměnu oleje v převodovce' : /\bdiagnostik\w*/.test(q) ? 'diagnostiku převodovky' : 'servis převodovky',
+        fields:['Typ převodovky, pokud ho znáte', 'Poslední výměna oleje a nájezd při výměně', 'Případné potíže a kdy se projevují']};
+      if (transmission !== 'převodovky') topic.request += ' ' + transmission;
+      const oilPrice = dualClutch.test(q) ? 'Cena výměny oleje v převodovce ' + transmission : 'Cena výměny oleje v převodovce';
+      if (oil) topic.price = oilPrice;
+      else if (/\bdiagnostik\w*/.test(q)) topic.price = 'Cena diagnostiky ' + transmission;
+      if (!dualClutch.test(q) && /\bdiagnostik\w*/.test(q)) {
+        topic.choices = [['DSG', 'Cena diagnostiky DSG'], ['S tronic', 'Cena diagnostiky S tronic', /^s ?tronic$/]];
+      } else {
+        topic.choices = [['Výměna oleje', oilPrice, /^(?:cena )?vymen[ayu] oleje$/],
+          ['Diagnostika', 'Cena diagnostiky ' + transmission, /^(?:cena )?diagnostik[ayu]$/]];
+      }
+      return topic;
+    }
+    if (matches('#polozka-diagnostika-odis') || matches('#polozka-diagnostika-pamet') || matches('/kompletni-diagnostika-vaseho-vozu/')) {
+      return {label:'Diagnostika', request:'diagnostiku vozu', fields:faultDetails, choices:[
+        ['Vyčtení závad', 'Cena vyčtení závad'], ['Diagnostika ODIS', 'Cena základní diagnostiky ODIS'],
+        ['DSG / S tronic', 'Cena diagnostiky DSG', /^(?:dsg|s ?tronic)$/]
+      ]};
+    }
+    if (matches('#polozka-geometrie-') || matches('#cenik-geometrie') || matches('/geometrie-vozidla/')) {
+      return {label:'Geometrie', request:'kontrolu geometrie', fields:['Co bylo na podvozku opraveno', 'Které nápravy se oprava týkala'], choices:[
+        ['Standardní geometrie', 'Cena standardní geometrie'],
+        ['Po opravě jedné nápravy', 'Cena kontroly geometrie po opravě jedné nápravy', /^po oprave (?:1|jedne) napravy$/],
+        ['Řiditelná zadní náprava', 'Cena geometrie s řiditelnou zadní nápravou']
+      ]};
+    }
+    if (matches('#polozka-rozvody-') || matches('/vymena-rozvodu/') || (matches('#kontakt-kancelar') && /\brozvod\w*/.test(q))) {
+      return {label:'Rozvody', request:'nabídku výměny rozvodů', fields:['Poslední výměna rozvodů, pokud je známa', 'Nájezd při výměně']};
+    }
+    if (matches('#polozka-kodovani-baterie')) return {label:'Baterie', request:'kódování 12V baterie', fields:['Typ a kapacita nové baterie', 'Je baterie již namontovaná?']};
+    if (matches('#kontakt-kancelar') && /\b(objedn\w*|termin|nabidk\w*|poptavk\w*|volno)\b/.test(q)) {
+      return {label:'Objednání', request:'termín v servisu', fields:['Požadované práce nebo popis závady', 'Kdy se závada projevuje']};
+    }
+  }
+
+  function continuation(topic, query) {
+    if (!topic) return;
+    const reply = query.replace(/^(?:a |tak )?(?:co |jen |prosim )?/, '').replace(/ prosim$/, '');
+    const choice = topic.choices?.find(([label, , pattern]) => reply === fold(label) || pattern?.test(reply));
+    if (choice) return {query:choice[1]};
+    if (!topic.request) return;
+    if (/^(?:kolik|kolik (?:to |by to |me to )?(?:stoji|stalo|vyjde|bude stat)|na kolik (?:to )?(?:vyjde|prijde)|cena|za kolik)$/.test(reply)) {
+      if (topic.price) return {query:topic.price};
+      if (topic.rate) return {rate:topic.rate};
+      if (topic.clarify) return {message:topic.clarify};
+      return {message:topic.choices?.length ? 'Upřesněte prosím, o kterou variantu máte zájem.' : help.quote};
+    }
+    if (/^(?:(?:vam |si )?(?:mam )?(?:poslat|dodat|pripravit)|mam si pripravit|potrebujete|jake (?:udaje|podklady)|chci (?:nabidku|poptavku)|jak se (?:mam )?objednat|chci se objednat)$/.test(reply)) {
+      return {prepare:true};
+    }
+  }
+
   function setupAssistant() {
     const dialog = document.getElementById('advisor');
     const toggle = document.querySelector('.ask-js');
@@ -1230,16 +1357,113 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       make.textContent = brandLinks.get(brand.value)?.name || '';
     }
     selectBrand();
+    // Keep only a recognised topic in this open dialog. No raw question,
+    // customer details or search history is saved or sent with a link.
+    let topic;
+    const options = document.createElement('div');
+    options.className = 'advisor-choices examples';
+    options.setAttribute('role', 'group');
+    const request = document.createElement('div');
+    request.className = 'advisor-request';
+    const fresh = document.createElement('button');
+    fresh.className = 'advisor-new';
+    fresh.type = 'button';
+    fresh.textContent = 'Nový dotaz';
+    fresh.hidden = true;
+    if (czech) {
+      feedback.after(options);
+      links.after(request);
+      dialog.querySelector('.prompt').before(fresh);
+      feedback.tabIndex = -1;
+    }
+    function clearTopic() {
+      topic = undefined;
+      fresh.hidden = true;
+      request.replaceChildren();
+      options.replaceChildren();
+    }
+    fresh.onclick = () => {
+      clearTopic();
+      reset();
+      field.value = '';
+      field.focus();
+      dialog.scrollTop = 0;
+    };
+    function showTopic(openRequest = false) {
+      fresh.hidden = !topic;
+      if (!topic || (topic.quiet && !openRequest)) return;
+      options.setAttribute('aria-label', topic.label + ' – upřesnění');
+      for (const [label, question] of topic.choices || []) {
+        if (openRequest || fold(question) === fold(field.value)) continue;
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = label;
+        button.onclick = () => {
+          // These are complete questions, independent of any previous answer.
+          clearTopic();
+          field.value = question;
+          respond(true);
+        };
+        options.append(button);
+      }
+      if (!topic.request) return;
+      const panel = document.createElement('details');
+      const summary = document.createElement('summary');
+      summary.textContent = 'Připravit poptávku pro servis';
+      const hint = document.createElement('p');
+      hint.textContent = 'Text zkopírujte a údaje doplňte až v e-mailu. Nic se automaticky neodesílá.' + (topic.note ? ' ' + topic.note : '');
+      const body = document.createElement('textarea');
+      body.readOnly = true;
+      body.rows = 6;
+      body.setAttribute('aria-label', 'Text poptávky');
+      const fields = ['Vůz, rok a motor', 'VIN', 'Aktuální nájezd', ...topic.fields];
+      body.value = ['Dobrý den,', 'mám zájem o ' + topic.request + '.', '',
+        ...fields.map(name => name + ' – …'), '',
+        'Prosím o návrh dalšího postupu, orientační cenu a možný termín.', 'Děkuji.'].join('\n');
+      const copy = document.createElement('button');
+      copy.type = 'button';
+      copy.textContent = 'Zkopírovat poptávku';
+      const copied = document.createElement('span');
+      copied.setAttribute('aria-live', 'polite');
+      copy.onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(body.value);
+          copied.textContent = 'Zkopírováno. Doplňte údaje v e-mailu.';
+        } catch {
+          body.focus();
+          body.select();
+          copied.textContent = 'Vybraný text zkopírujte ručně.';
+        }
+        if (panel.open && panel.isConnected) copied.scrollIntoView({block:'nearest'});
+      };
+      panel.append(summary, hint, body, copy, copied);
+      panel.addEventListener('toggle', () => {
+        if (panel.open && panel.isConnected && !openRequest) panel.scrollIntoView({block:'nearest'});
+      });
+      panel.open = openRequest;
+      request.append(panel);
+    }
+
     let turn = 0;
     function reset() {
       turn++;
       feedback.textContent = '';
       links.replaceChildren();
+      options.replaceChildren();
+      request.replaceChildren();
       suggestions.hidden = false;
     }
-    async function respond() {
+    async function respond(fromButton = false) {
       reset();
-      const query = fold(field.value);
+      let query = fold(field.value);
+      const next = continuation(topic, query);
+      if (!next && czech && /^(?:chci |prosim o |potrebuji )?(?:nabidku|nabidka|poptavka|poptavku|cenovou nabidku|objednat se)$/.test(query)) {
+        query = 'chci se objednat';
+      }
+      if (next?.query) {
+        field.value = next.query;
+        query = fold(next.query);
+      }
       if (query.length < 2) {
         feedback.textContent = ui.more_detail;
         return;
@@ -1248,11 +1472,28 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       suggestions.hidden = true;
       feedback.textContent = ui.loading;
       try {
-        let {items,message} = await lookup(query, brand.value);
+        let result;
+        if (next?.prepare) {
+          result = answer('K poptávce připojte VIN a aktuální nájezd. Další údaje najdete v připraveném textu. Termín potvrdí kancelář servisu.', booking);
+        } else if (next?.message) {
+          result = answer(next.message, topic.codeTopic ? diagnosticService : serviceLink('cenik'), booking);
+        } else if (next?.rate) {
+          result = answer(next.rate.message, next.rate.item, booking);
+        } else {
+          clearTopic();
+          result = await lookup(query, brand.value);
+        }
+        let {items,message} = result;
         if (current !== turn) return;
         if (!items.length && message === ui.zero && help.miss) {
           message = help.miss;
           items = [diagnosticService, booking].filter(Boolean);
+        }
+        if (czech && !next?.prepare && !next?.message && !next?.rate && message !== help.miss && message !== local.related) {
+          topic = nextTopic(query, result);
+          if (topic && items[0]?.href.startsWith('../cenik/#polozka-')) {
+            topic.rate = {item:items[0], message:message || 'Cena podle ceníku J&S SERVIS.'};
+          }
         }
         const best = items[0];
         const slug = best?.href.match(/\/rady-pro-ridice\/([a-z0-9-]+)\//)?.[1];
@@ -1269,6 +1510,11 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
           links.append(row);
         }
         shown.forEach(addResult);
+        if (czech) {
+          showTopic(next?.prepare);
+          if (fromButton) feedback.focus({preventScroll:true});
+          dialog.scrollTop = 0;
+        }
         if (items.length > shown.length) {
           const row = document.createElement('li');
           const more = document.createElement('button');
@@ -1302,7 +1548,11 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       if (field.value.trim()) respond();
     };
     dialog.querySelector('.close-advisor').onclick = () => dialog.close();
-    dialog.addEventListener('close', reset);
+    dialog.addEventListener('close', () => {
+      clearTopic();
+      field.value = '';
+      reset();
+    });
     dialog.addEventListener('click', event => {
       const target = event.target.closest('a[href]');
       if (!target) return;
@@ -1313,7 +1563,12 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         codeGuide.scrollIntoView();
       }
     });
-    field.addEventListener('input', reset);
+    field.addEventListener('input', () => {
+      reset();
+      // Keep context while the user replaces text. The dedicated button
+      // and closing the dialog always start a separate conversation.
+      if (topic) suggestions.hidden = true;
+    });
     ask.addEventListener('submit', event => {
       event.preventDefault();
       if (matchMedia('(pointer: coarse)').matches) field.blur();
@@ -1321,8 +1576,9 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     });
     for (const button of suggestions.querySelectorAll('button')) {
       button.onclick = () => {
+        clearTopic();
         field.value = button.textContent;
-        respond();
+        respond(true);
       };
     }
   }
