@@ -43,7 +43,7 @@
 #results li span{min-width:0}
 #results small{color:var(--quiet);display:block;font-size:.94rem;margin-top:2px}
 #warning-lights.in-panel{padding-block:25px}
-.in-panel .find-row{display:none}
+.in-panel .find-row{margin-top:12px}
 #warning-lights:not(.hub-ready) .sub{margin-top:44px}
 .sectiontop{margin:24px 0 15px}
 .sectiontop a{flex-shrink:0}

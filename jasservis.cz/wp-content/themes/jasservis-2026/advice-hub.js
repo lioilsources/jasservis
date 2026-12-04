@@ -31,14 +31,19 @@
     make.value = slug;
     const catalogue = get('najit-kontrolku').querySelector('nav a[href*="?znacka=' + slug + '"]');
     if (catalogue) topics.querySelector('a[href="#najit-kontrolku"]').setAttribute('href', catalogue.getAttribute('href'));
-    for (const link of root.querySelectorAll('#overview a, .sub a')) {
-      const href = link.getAttribute('href');
-      if (!href.startsWith('../rady-pro-ridice/') || href.includes('?')) continue;
-      const [path, anchor] = href.split('#');
-      link.setAttribute('href', path + '?znacka=' + slug + (anchor ? '#' + anchor : ''));
-    }
     filter.querySelector('label').hidden = true;
     make.hidden = true;
+  }
+
+  // Carry only the topic ID and the make. Search text stays on this page.
+  for (const link of root.querySelectorAll('#overview a, .sub a')) {
+    const href = link.getAttribute('href');
+    if (!href.startsWith('../rady-pro-ridice/') || href.includes('?')) continue;
+    const url = new URL(href, location.href);
+    const topic = link.closest('details[name="topic"], .sub');
+    if (slug) url.searchParams.set('znacka', slug);
+    if (topic?.id) url.searchParams.set('tema', topic.id);
+    link.setAttribute('href', href.split(/[?#]/)[0] + url.search + url.hash);
   }
 
   const changeLabel = change.textContent;
@@ -67,7 +72,7 @@
     if (panel && target.matches('details')) {
       target.open = true;
       if (navigate) target.querySelector('summary').focus({preventScroll:true});
-      target.scrollIntoView({block:'start'});
+      if (!input.matches(':focus')) target.scrollIntoView({block:'start'});
     } else if (navigate) {
       (panel?.querySelector('h2') || (showTopics ? get('topic-heading') : home)).focus({preventScroll:true});
       window.scrollTo({top:0, behavior:'instant'});
