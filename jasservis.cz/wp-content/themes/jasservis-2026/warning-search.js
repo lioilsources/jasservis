@@ -30,7 +30,10 @@
 
   function fold(value) {
     return value.normalize('NFD').toLowerCase().replace(/\p{M}/gu, '').replace(/đ/g, 'd')
-      .replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+      .replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
+      // Keep model codes and voltages identical in queries, titles and aliases.
+      .replace(/\b(dq|ea|mib) (\d{1,3})\b/g, '$1$2')
+      .replace(/\b12 v\b/g, '12v');
   }
 
   for (const link of catalogueLinks) {
@@ -175,6 +178,19 @@
   // Only reduce modifiers inside symptom phrases, never a general query.
   function symptomText(query) {
     const has = pattern => pattern.test(query);
+    if (has(/\b(kabel\w*|konektor\w*|zastrck\w*)\b/) &&
+        has(/\b(zasek\w*|zablok\w*|nejde|nelze|nemuzu|zamcen\w*|uviz\w*)\b/) &&
+        has(/\b(nabij\w*|vyndat|odpojit|vytahnout|odjistit|wallbox\w*|stojan\w*)\b/)) return 'zaseknuty kabel';
+    if (has(/\b(olej|oleje|oleji)\b/) && !has(/\b(tlak\w*|prevodov\w*|dsg|haldex)\b/)) {
+      if (has(/\b(stoupa|pribyva|roste|redeni|naredeny|zredeny|prelity|nad max\w*)\b/) ||
+          has(/\b(nafta|benzin|palivo) (v|do) (motoroveho |motorovem )?olej\w*/)) return 'redeni oleje';
+    }
+    if (has(/\b(phev|gte|ehybrid|plug in|hybrid\w*|tfsi e)\b/) &&
+        has(/\b(netopi|topeni|predehrev\w*|chladno|zima)\b/)) return 'hybrid netopi';
+    if (has(/\b(agm|efb|bateri\w*|baterk\w*|12v)\b/) &&
+        has(/\b(vybij\w*|vybit\w*)\b/) && has(/\b(pres noc|po noci|do rana|pres vikend)\b/)) return 'baterie se vybiji';
+    if (has(/\b(nabi[tj]\w*|dobij\w*|dobit)\b/) && has(/\b(agm|efb|autobater\w*|12v)\b/) &&
+        !has(/\b(kontrolk\w*|porucha|zavada|jizdy|sviti|nenabiji)\b/)) return 'nabijeni 12v baterie';
     if (has(/\bkolo\b/) && has(/\b(horke|rozpalene|prehriva|prehrate)\b/)) return 'horke kolo';
     if (has(/\bbrzda\b/) && has(/\b(horka|rozpalena|prehrata)\b/)) return 'horka brzda';
     if (has(/\b(smrdi|zapacha|citim|citit|zapach)\b/) &&
@@ -210,9 +226,11 @@
       for (const phrase of section.phrases) {
         if (query === phrase || symptomQuery === phrase) return {section, score: 295};
         if (/^(start stop|start stopp|stop start)$/.test(phrase)) continue;
-        if (!(phrase.includes(' ') || /^(dcc|egr|agr|pdc|dmf|zms|readiness|afs|epc|parkpilot|p0401|p2015|bixenon|trommelbremsen|ruckfahrkamera)$/.test(phrase))) continue;
+        if (!(phrase.includes(' ') || /^(dcc|egr|agr|pdc|dmf|zms|readiness|afs|epc|parkpilot|p0401|p2015|bixenon|trommelbremsen|ruckfahrkamera|dq\d{3}|ea\d{3}|mib3|ptc|gvo|kulanc[ei]|kulanz|travelassist|emergencyassist|kolona|phev|ehybrid|mobilita)$/.test(phrase))) continue;
         if (!containsPhrase(query, phrase) && !containsPhrase(symptomQuery, phrase)) continue;
-        const score = 220 + Math.min(28, phrase.length);
+        // A code inside a symptom report identifies the car, not the fault.
+        const model = /^(?:dq\d{3}|ea\d{3}(?: evo\d?)?|\d \d (?:tsi|tdi|tfsi)|phev|ehybrid|tfsi e|(?:octavia|superb) iv|(?:golf|passat) gte)$/.test(phrase);
+        const score = model ? 85 : 220 + Math.min(28, phrase.length);
         if (!best || best.score < score) best = {section, score};
       }
     }
@@ -524,7 +542,7 @@
     if (accidents.length) return {items:accidents.map(link => fromAnchor(link, selectedBrand))};
     if (!browse.has(query) && terms.every(word => vagueWords.has(word))) return {items:[], message:ui.more_detail};
 
-    const oil = lubricationResults(terms, requestedColours, selectedBrand);
+    const oil = lubricationResults(terms.filter(t => !/^ea\d{3}$/.test(t)), requestedColours, selectedBrand);
     if (oil) return oil;
     const registration = !requestedColours.length && registrationResults(query, selectedBrand);
     if (registration) return registration;
@@ -576,6 +594,17 @@
           image: card.image,
         };
       });
+    const cs = document.documentElement.lang.startsWith('cs');
+    let reportedFault;
+    if (cs && /\b12v\b/.test(text) && requestedColours.includes('red') && /\b(kontrolk\w*|sviti|blika|vystrah\w*|dobijeni)\b/.test(text)) {
+      reportedFault = 'kontrolka-dobijeni-za-jizdy';
+    } else if (cs && !requestedColours.length && /\b(dq\d{3}|dsg|s tronic)\b/.test(text)) {
+      if (/\b(nejede|neradi|nezaradi|nouzov\w*|zavad\w*|poruch\w*|chyba|blika)\b/.test(text)) {
+        reportedFault = 'prevodovka-dsg-nebo-s-tronic-hlasi-zavadu';
+      } else if (/\b(cuk\w*|skub\w*|trh\w*)\b/.test(text) && /\brozjez\w*/.test(text)) {
+        reportedFault = 'auto-pri-rozjezdu-cuka';
+      }
+    }
     const direct = findOilGuide(terms, requestedColours) ?? findDirectGuide(query, text, requestedColours);
     const directPath = direct?.href.split(/[?#]/)[0];
     const articleWords = [...new Set(words)];
@@ -583,11 +612,14 @@
     for (const article of advice) {
       const href = `../rady-pro-ridice/${article.slug}/`;
       if (href === directPath) continue;
+      if (article.slug === 'auto-netopi-ventilator-fouka' && symptomQuery === 'hybrid netopi') continue;
       if (gearbox && article.slug === 'kdy-menit-motorovy-olej' && article.name !== query) continue;
       const topic = !requestedColours.length && article.name !== query && matchSection(article, query, symptomQuery);
       const symptom = symptomMatches.get(article.slug);
       const symptomMatch = symptom?.phrases.some(phrase => containsPhrase(query, phrase));
-      const score = Math.max(topic?.score || 0, symptomMatch ? 250 : 0, mappedScore(article.slug, query, requestedColours, shortQuery),
+      const generalHeating = cs && article.slug === 'auto-netopi-ventilator-fouka' &&
+        /\b(octavia|superb) iv\b/.test(query) && /\b(netopi|topeni)\b/.test(query) && symptomQuery !== 'hybrid netopi';
+      const score = Math.max(generalHeating && !requestedColours.length ? 215 : 0, article.slug === reportedFault ? 297 : 0, topic?.score || 0, symptomMatch ? 250 : 0, mappedScore(article.slug, query, requestedColours, shortQuery),
         rankArticle(article, query, articleWords, requestedColours));
       if (score > 0) {
         const section = topic && (!symptomMatch || topic.score >= 250 || topic.section.id === symptom.anchor)
