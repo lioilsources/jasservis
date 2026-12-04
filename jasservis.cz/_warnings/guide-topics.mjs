@@ -1,5 +1,115 @@
 // The first term is also the result label. A guide can have several independently searchable sections.
 export const guideTopics = {
+  'motor-spotrebovava-olej': {
+    'article-chapter-6': [
+      "Měření spotřeby oleje|test spotřeby oleje|zkouška spotřeby oleje|jak měřit spotřebu oleje",
+      "Measuring oil consumption|oil consumption test",
+      "Ölverbrauch messen|Ölverbrauchsmessung"
+    ],
+  },
+  'oleje': {
+    'article-rising-oil': [
+      "Hladina oleje stoupá nebo je nad maximem|přibývá olej|přibývá oleje|přibývá mi olej|stoupá hladina oleje|hladina oleje stoupá|hladina oleje roste|roste hladina oleje|vysoká hladina oleje|příliš mnoho oleje|moc oleje|vyšší hladina oleje|olej nad maximem|olej nad max|přelitý olej|přeplněný motor olejem|ředění oleje|nafta v oleji|benzín v oleji|palivo v oleji|olej smrdí naftou|olej je cítit benzínem|zředěný olej|rostoucí hladina oleje",
+      "Oil level rising or above maximum|oil level rising|rising oil level|fuel in oil|oil dilution|oil above max|too much oil",
+      "Steigender oder zu hoher Ölstand|Ölstand steigt|Ölverdünnung|Ölstand zu hoch|Diesel im Öl|Benzin im Öl|zu viel Öl"
+    ],
+  },
+  'zaruka-mobilita-kulance': {
+    'article-diagnosis': [
+      "Čekání na náhradní díly|čekání na díly|čekám na díl|čeká se na díly|dlouhá oprava|zpoždění opravy|termín opravy|auto stojí v servisu|nedostupný díl",
+      "Waiting for spare parts|parts delay|repair delay",
+      "Warten auf Ersatzteile|Lieferverzug|Lieferzeit Ersatzteile"
+    ],
+    'article-observe': [
+      "Reklamace, záruka, kulance a servisní historie|kulance|kulanci|kulanz|pozáruční oprava|servisní historie|záruka|reklamace|bloková výjimka|GVO|uznání záruky|servis v záruce|ztráta záruky|servisní knížka|servisní kniha",
+      "Warranty, goodwill and service records|goodwill|warranty claim|service history|GVO",
+      "Garantie, Kulanz und Wartungsnachweise|Kulanz|Serviceheft|Garantie|Gewährleistung|GVO"
+    ],
+    'article-now': [
+      "Záruka mobility a náhradní vůz|záruka mobility|mobilita|náhradní vůz|náhradní auto|náhradní vozidlo|auto zdarma|asistenční služba|zapůjčení auta|zapůjčení vozu|mobilita Škoda",
+      "Mobility cover and replacement cars|mobility guarantee|replacement car|courtesy car",
+      "Mobilitätsgarantie und Ersatzwagen|Mobilitätsgarantie|Ersatzwagen|Leihwagen"
+    ],
+  },
+  'plug-in-hybrid-topeni-a-palivo': {
+    'article-diagnosis': [
+      "Starý benzín v nádrži hybridu|starý benzín|starý benzín v nádrži|benzin v hybridu|stárnutí benzínu|stárnutí paliva|obměna paliva|benzín v nádrži|staré palivo|stáří benzínu|čerstvý benzín",
+      "Petrol left in a hybrid tank|old petrol|stale fuel|fuel ageing",
+      "Älteres Benzin im Hybrid|altes Benzin|Kraftstoffalterung|Benzin im Tank"
+    ],
+    'article-observe': [
+      "Elektrické topení PTC|vysokonapěťové topení|elektrické topení|PTC topení|elektrický ohřívač|PTC",
+      "PTC cabin heating|electric heater|PTC",
+      "PTC-Heizung|Hochvoltheizer|PTC"
+    ],
+    'article-now': [
+      "Plug-in hybrid netopí na elektřinu|plug-in hybrid netopí|netopí na elektřinu|hybrid netopí|netopí hybrid|nejde předehřev kabiny|topení v elektrickém režimu|PHEV|eHybrid|TFSI e|Golf GTE|Passat GTE|Octavia iV|Superb iV",
+      "Plug-in hybrid has no heat|plug-in hybrid heating|no heat in EV mode|PHEV|eHybrid|TFSI e|Golf GTE|Passat GTE|Octavia iV|Superb iV",
+      "Plug-in-Hybrid heizt nicht|Heizung im Elektromodus|PHEV|eHybrid|TFSI e|Golf GTE|Passat GTE|Octavia iV|Superb iV"
+    ],
+  },
+  'elektromobil-nenabiji': {
+    'article-locked-plug': [
+      "Nabíjecí kabel nejde odpojit|nejde vytáhnout nabíjecí kabel|nejde odpojit kabel|zaseknutý kabel|zaseknutý konektor|odjištění kabelu|nejde odpojit nabíječka|nejde vyndat kabel|nejde vytáhnout konektor|nejde odpojit nabíjecí kabel|zamčený kabel|nejde ukončit nabíjení|kabel nejde vytáhnout|kabel nejde odpojit|odblokovat kabel",
+      "Charging cable stuck|cannot unplug|charging connector locked|cannot release charging cable",
+      "Ladekabel steckt fest|Ladestecker verriegelt|Ladekabel entriegeln|Ladekabel lässt sich nicht lösen"
+    ],
+  },
+  'slaba-12v-baterie': {
+    'opakovane-vybijeni-pres-noc': [
+      "Vybíjení baterie přes noc|vybíjí se baterie přes noc|baterie se vybíjí|baterka přes noc",
+      "Battery drains overnight|battery drain",
+      "Batterie über Nacht leer|Batterie entlädt sich"
+    ],
+    'article-battery-technology': [
+      "AGM, EFB a výměna baterie|kódování baterie|registrace baterie|přizpůsobení baterie|AGM|EFB",
+      "AGM, EFB and battery replacement|battery registration|AGM|EFB",
+      "AGM, EFB und Batteriewechsel|Batterie anlernen|AGM|EFB"
+    ],
+    'article-charging-12v': [
+      "Dobíjení 12V baterie ve voze|nabíjení 12V baterie|dobíjení 12V baterie|nabíjení autobaterie|nabít baterii|připojit nabíječku|nabíjení AGM|nabíjení EFB|jak nabít autobaterii|kostřicí bod pro nabíjení|nabíjení baterky|nabít autobaterii|klidový odběr|správa energie|J367|IBS",
+      "Charging the 12 V battery|12V battery charging|charging AGM|charging EFB|battery charger|J367|IBS",
+      "12-Volt-Batterie laden|12V Batterie laden|Autobatterie laden|AGM laden|EFB laden|J367|IBS"
+    ],
+  },
+  'acc-front-assist-nedostupny': {
+    'article-travel-assist': [
+      "Travel Assist nebo Emergency Assist není dostupný|asistent jízdy není dostupný|snímač rukou|ruce na volantu|držím volant|převezměte řízení|Travel Assist|Emergency Assist|TravelAssist|EmergencyAssist",
+      "Travel Assist or Emergency Assist unavailable|hands on detection|Travel Assist|Emergency Assist|TravelAssist|EmergencyAssist",
+      "Travel Assist oder Emergency Assist nicht verfügbar|Lenkrad berühren|Lenkraderkennung|Travel Assist|Emergency Assist|TravelAssist|EmergencyAssist"
+    ],
+  },
+  'jizda-s-manualem-a-dsg': {
+    'article-popojizdeni': [
+      "Popojíždění v koloně|jízda v koloně|popojíždění|v koloně|kolona|DSG v koloně|couvání s DSG",
+      "Creeping in traffic|stop and go traffic|DSG in traffic",
+      "Rangieren und Stop-and-go|DSG im Stau|Kriechen im Stau"
+    ],
+  },
+  'udrzba-dsg-s-tronic': {
+    'article-dsg-families': [
+      "Suché a mokré spojky DSG|suché DSG|mokré DSG|suchá DSG|mokrá DSG|jaké mám DSG|typ DSG|suchá spojka DSG|mokré spojky|suché spojky|DSG se suchou spojkou|olej v mechatronice|DQ200|DQ250|DQ381|DQ500",
+      "Dry and wet DSG clutches|wet DSG|dry DSG|DSG type|DQ200|DQ250|DQ381|DQ500",
+      "Trockene und nasse DSG-Kupplungen|DSG trocken|DSG nass|Trockenkupplung|Nasskupplung|DQ200|DQ250|DQ381|DQ500"
+    ],
+  },
+  'jak-poznat-motor-tsi-tdi': {
+    'article-diagnosis': [
+      "Generace motorů TDI|rozvody TDI|EA189|EA288|EA288 evo|2.0 TDI|1.6 TDI",
+      "TDI engine families|EA189|EA288|EA288 evo|2.0 TDI|1.6 TDI",
+      "TDI-Motorenfamilien|EA189|EA288|EA288 evo|2.0 TDI|1.6 TDI"
+    ],
+    'article-observe': [
+      "Generace motorů TSI|rozvody TSI|TSI řemen nebo řetěz|odpojování válců|EA111|EA211|EA211 evo|EA211 evo2|EA888|EA888 evo4|1.4 TSI|1.5 TSI|2.0 TSI|ACTplus",
+      "TSI engine families|TSI belt or chain|EA111|EA211|EA211 evo|EA211 evo2|EA888|EA888 evo4|1.4 TSI|1.5 TSI|2.0 TSI|ACTplus",
+      "TSI-Motorenfamilien|TSI Riemen oder Kette|EA111|EA211|EA211 evo|EA211 evo2|EA888|EA888 evo4|1.4 TSI|1.5 TSI|2.0 TSI|ACTplus"
+    ],
+    'article-now': [
+      "Kde najdu kód motoru nebo převodovky|kód motoru|typ motoru|číslo motoru|označení motoru|kód převodovky|jaký mám motor|jak zjistit motor|generace motoru|kódy motorů|štítek motoru|datový štítek|kde najdu kód převodovky",
+      "Engine and gearbox codes|engine code|gearbox code|engine type|vehicle data sticker",
+      "Motor- und Getriebekennbuchstaben|Motorkennbuchstabe|Motorcode|Getriebecode|Getriebekennbuchstabe|Fahrzeugdatenträger"
+    ],
+  },
   'ubyva-chladici-kapalina': {
     'article-now-title': [
       "Únik chladicí kapaliny a vodní pumpa|únik chladicí kapaliny|teče vodní pumpa|vodní pumpa teče|teče pumpa chlazení|teče vodní čerpadlo|teče chladicí kapalina|uniká chladicí kapalina|netěsná vodní pumpa|kape vodní pumpa|únik vody z pumpy",
@@ -56,6 +166,11 @@ export const guideTopics = {
     ]
   },
   'infotainment-nefunguje-spravne': {
+    'article-mib3': [
+      "Restarty infotainmentu MIB3|MIB3|zamrzl displej|restart infotainmentu|restart MIB3|aktualizace MIB3|infotainment se restartuje|zamrzá infotainment|restart rádia|černý displej infotainmentu|zamrzla navigace",
+      "MIB3 reboots or freezes|MIB3|infotainment restart|frozen infotainment",
+      "MIB3 startet neu oder friert ein|MIB3|Infotainment Neustart|Infotainment hängt"
+    ],
     'article-parking-assist': [
       "Parkovací asistent, čidla a kamera|parkovací asistent|park assist|asistent parkování|auto samo nezaparkuje",
       "Parking assistant, sensors and camera|park assist|parking assistant",
