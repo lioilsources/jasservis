@@ -109,10 +109,16 @@
                 colours: readColours(nameWords),
                 nameWords: new Set(nameWords),
                 searchableWords: new Set(`${name} ${summary}`.split(' ')),
+                sections: (article.sections ?? []).map(({id, terms}) => ({
+                  id, label: terms[0], phrases: terms.map(fold),
+                })),
                 keywords: (article.keywords ?? []).map(fold),
               };
             });
-          for (const item of advice) remember(item.name);
+          for (const item of advice) {
+            remember(item.name);
+            for (const section of item.sections) section.phrases.forEach(remember);
+          }
           return { warningCards, advice };
         })
         .catch(error => {
@@ -165,6 +171,23 @@
     ].filter(Boolean);
   }
 
+  // Prefer the most specific section. Standalone short words do not override
+  // unrelated longer questions (for instance STK in a failed inspection).
+  function matchSection(article, query) {
+    let best;
+    for (const section of article.sections) {
+      for (const phrase of section.phrases) {
+        if (query === phrase) return {section, score: 295};
+        if (/^(start stop|start stopp|stop start)$/.test(phrase)) continue;
+        if (!(phrase.includes(' ') || /^(dcc|egr|agr|pdc|dmf|zms|readiness)$/.test(phrase))) continue;
+        if (!containsPhrase(query, phrase)) continue;
+        const score = 220 + Math.min(28, phrase.length);
+        if (!best || best.score < score) best = {section, score};
+      }
+    }
+    return best;
+  }
+
   function rankArticle(article, query, words, requestedColours) {
     const hasNamedColour = article.colours.length > 0;
     if (requestedColours.length && hasNamedColour && !article.colours.some(colour => requestedColours.includes(colour))) return 0;
@@ -215,9 +238,10 @@
   }
 
   function guideHref(href, selectedBrand) {
-    if (!selectedBrand) return href;
     const url = new URL(href, location.href);
-    url.searchParams.set('znacka', selectedBrand);
+    // Search links may originate in a different (hidden) topic panel.
+    url.searchParams.delete('tema');
+    if (selectedBrand) url.searchParams.set('znacka', selectedBrand);
     return href.split(/[?#]/)[0] + url.search + url.hash;
   }
 
@@ -435,7 +459,7 @@
   const oilWords = new Set(lubrication?.terms.split(' '));
   const oilModifiers = new Set(lubrication?.context.split(' '));
   function lubricationResults(terms, colours, make) {
-    if (!oilPressure || !terms.some(word => oilWords.has(word)) ||
+    if (!oilPressure || (!terms.some(word => oilWords.has(word)) && !oilSymbolNames.has(terms.join(' '))) ||
         !terms.every(word => oilWords.has(word) || oilModifiers.has(word) ||
           oilContextWords.has(word) || filler.has(word))) return;
     if (colours.some(c => c !== 'red' && c !== 'amber')) return;
@@ -519,14 +543,19 @@
       const href = `../rady-pro-ridice/${article.slug}/`;
       if (href === directPath) continue;
       if (gearbox && article.slug === 'kdy-menit-motorovy-olej' && article.name !== query) continue;
+      const topic = !requestedColours.length && article.name !== query && matchSection(article, query);
       const symptom = symptomMatches.get(article.slug);
       const symptomMatch = symptom?.phrases.some(phrase => containsPhrase(query, phrase));
-      const score = symptomMatch ? 250 : Math.max(mappedScore(article.slug, query, requestedColours, shortQuery),
+      const score = Math.max(topic?.score || 0, symptomMatch ? 250 : 0, mappedScore(article.slug, query, requestedColours, shortQuery),
         rankArticle(article, query, articleWords, requestedColours));
       if (score > 0) {
-        const target = symptomMatch && symptom.anchor ? `${href}#${symptom.anchor}` : (firstStepLinks.get(href) ?? href);
-        ranked.push({score, href:guideHref(target, selectedBrand), title:article.title,
-          description:ui.guide, summary:article.summary});
+        const section = topic && (!symptomMatch || topic.score >= 250 || topic.section.id === symptom.anchor)
+          ? topic.section : null;
+        const anchor = section?.id || (symptomMatch && symptom.anchor);
+        const target = anchor ? `${href}#${anchor}` : (firstStepLinks.get(href) ?? href);
+        ranked.push({score, href:guideHref(target, selectedBrand), title:section?.label || article.title,
+          description:section && section.label !== article.title ? article.title : ui.guide,
+          section:!!anchor, summary:article.summary});
       }
     }
     // A single meaningful word can occur only inside a longer keyword or
@@ -551,7 +580,8 @@
     ranked.sort((a, b) => b.score - a.score);
     if (direct) ranked.unshift({href:guideHref(direct.href, selectedBrand), title:direct.title, description:ui.guide});
     const emptyStatus = requestedColours.length ? (ui.no_colour_match ?? ui.zero) : ui.zero;
-    const message = ranked[0]?.service && ranked.length > 1 ? local.services.choose : '';
+    let message = ranked[0]?.service && ranked.length > 1 ? local.services.choose : '';
+    if (ranked[0]?.section && ranked.length > 1) message = local.choose;
     return {items:ranked, message:ranked.length ? message : emptyStatus};
   }
 
@@ -606,7 +636,7 @@
         const summary = best?.summary && !best.href.includes('#') && !best.summary.includes(local.boilerplate)
           ? best.summary : '';
         const ambiguous = items.length > 1 && best.score !== undefined && best.score === items[1].score;
-        feedback.textContent = message || (ambiguous ? local.choose : replies[slug] || summary || local.found);
+        feedback.textContent = message || (ambiguous ? local.choose : best?.section ? local.found : replies[slug] || summary || local.found);
         suggestions.hidden = !!items.length;
         const shown = items.slice(0, 3);
         for (const item of shown) {

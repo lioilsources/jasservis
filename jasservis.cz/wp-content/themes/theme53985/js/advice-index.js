@@ -7,8 +7,6 @@
  var params=new URLSearchParams(location.search),key=params.get('kapitola'),hash='';try{hash=decodeURIComponent(location.hash.slice(1));}catch(e){}
  // Brand pages contain real, scoped links and remain usable without JavaScript.
  if(root.dataset.adviceBrand)return;
- var brandLink=root.querySelector('[data-index-brand="'+selected()+'"]');
- if(brandLink&&!key&&(!hash||hash==='odborne-rady')){location.replace(brandLink.href+(hash?'#'+hash:''));return;}
  // Normal overview links do not need the legacy routing map.
  if(!key&&(!hash||(document.getElementById(hash)&&hash.indexOf('rada-')!==0)))return;
  fetch(routeSource).then(function(r){if(!r.ok)throw Error('routes');return r.json();}).then(function(routes){

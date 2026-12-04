@@ -1,9 +1,11 @@
 import { existsSync, lstatSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { guideTopics } from './guide-topics.mjs';
 
 // Run with node jasservis.cz/_warnings/generate-warning-search.mjs.
 // Add --check to verify that all public indexes match their source pages.
+
 const site = fileURLToPath(new URL('../', import.meta.url));
 const locales = ['', 'de', 'en'];
 const brands = ['volkswagen', 'audi', 'skoda', 'seat', 'cupra', 'volkswagen-uzitkove-vozy'];
@@ -140,6 +142,11 @@ function families(card) {
 
 const catalogueSlugs = new Set(brands.map(brand => `kontrolky-${brand}`));
 const guideKeywords = {
+  'kapaliny-do-ostrikovacu': {
+    cs: ['ostřikovače', 'kapalina do ostřikovačů', 'směs do ostřikovačů'],
+    en: ['washer fluid', 'screenwash'],
+    de: ['Wischwasser', 'Scheibenreiniger'],
+  },
   'acc-front-assist-nedostupny': {
     cs: ['Travel Assist není dostupný', 'Travel Assist pořád žádá držet volant'],
     en: ['Travel Assist unavailable', 'Travel Assist keeps asking to hold the steering wheel'],
@@ -272,7 +279,7 @@ const guideKeywords = {
     de: ['Verkehrsunfall in Tschechien', 'Autounfall in Tschechien', 'Unfall in Tschechien', 'wann die Polizei rufen', 'Wildunfall', 'Bestätigung nach einem Wildunfall'],
   },
   'dopravni-nehoda-v-zahranici': {
-    cs: ['dopravní nehoda v zahraničí', 'nehoda v zahraničí', 'bouračka v zahraničí', 'dopravní nehoda v Německu', 'nehoda v Rakousku', 'evropský záznam o nehodě v zahraničí'],
+    cs: ['ťukanec v zahraničí', 'dopravní nehoda v zahraničí', 'nehoda v zahraničí', 'bouračka v zahraničí', 'dopravní nehoda v Německu', 'nehoda v Rakousku', 'evropský záznam o nehodě v zahraničí'],
     en: ['road accident abroad', 'car accident abroad', 'road traffic collision abroad', 'car accident in Germany', 'road accident in Austria', 'European accident statement abroad'],
     de: ['Unfall im Ausland', 'Verkehrsunfall im Ausland', 'Autounfall im Ausland', 'Verkehrsunfall in Österreich', 'Autounfall in Deutschland', 'Europäischer Unfallbericht im Ausland'],
   },
@@ -467,7 +474,7 @@ const guideKeywords = {
     de: ['48-V-Bordnetz'],
   },
   'poskozene-celni-sklo': {
-    cs: ['kamínek v čelním skle', 'kamínek do čelního skla', 'odštěpek v čelním skle', 'prasklé čelní sklo'],
+    cs: ['ťukanec', 'ťukanec do skla', 'ťukanec od kamínku', 'kamínek v čelním skle', 'kamínek do čelního skla', 'odštěpek v čelním skle', 'prasklé čelní sklo'],
     en: ['stone chip in my windscreen', 'stone chip in windscreen', 'cracked windscreen', 'cracked windshield'],
     de: ['Stein in der Frontscheibe', 'Steinschlag in der Windschutzscheibe', 'Riss in der Frontscheibe'],
   },
@@ -577,7 +584,17 @@ function readGuide(file, slug, locale) {
   if (titles.length !== 1 || descriptions.length !== 1 || !title || !summary) {
     throw new Error(`Incomplete driver guide title or description in ${file}`);
   }
-  return { slug, title, summary, keywords: guideKeywords[slug]?.[language] ?? [] };
+  const guide = { slug, title, summary, keywords: guideKeywords[slug]?.[language] ?? [] };
+  if (guideTopics[slug]) {
+    guide.sections = Object.entries(guideTopics[slug]).map(([id, labels]) => {
+      const terms = labels[['cs', 'en', 'de'].indexOf(language)]?.split('|');
+      if (!terms?.length || terms.some(term => !term.trim()) || !main.includes(`id="${id}"`)) {
+        throw new Error(`Missing section or search terms: ${file}#${id}`);
+      }
+      return { id, terms };
+    });
+  }
+  return guide;
 }
 
 function readGuides(locale) {
@@ -596,6 +613,9 @@ const key = ({ brand, id }) => `${brand}#${id}`;
 const czech = brands.flatMap(brand => readCatalogue('', brand));
 const czechGuides = readGuides('');
 if (!czechGuides.length) throw new Error('No public driver guides found');
+for (const slug of Object.keys(guideTopics)) {
+  if (!czechGuides.some(guide => guide.slug === slug)) throw new Error(`Unknown guide: ${slug}`);
+}
 const catalogueKeys = new Set(czech.map(key));
 const controlLabel = 'Ovládací znak (nikoli výstraha)';
 const searchableCzech = czech.filter(({ statuses }) =>

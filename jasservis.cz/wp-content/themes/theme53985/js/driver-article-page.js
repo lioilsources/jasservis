@@ -11,6 +11,12 @@
   overview.addEventListener('click',function(){queueMicrotask(updateOverviewLinks);});
   window.addEventListener('popstate',updateOverviewLinks);updateOverviewLinks();return;
  }
+ // Return to the originating topic, including when switching makes within a guide.
+ var topic=new URLSearchParams(location.search).get('tema')||'';
+ var destination=/^[a-z0-9-]{1,64}$/.test(topic)?topic:'temata';
+ document.querySelectorAll('.guide-article__back a').forEach(function(link){
+  link.setAttribute('href','../../kontrolky-a-vystrazna-hlaseni/#'+destination);
+ });
  var variants=Array.from(article.querySelectorAll('[data-advice-brands]'));
  var buttons=Array.from(article.querySelectorAll('[data-guide-brand]'));
  var contextual=Array.from(document.querySelectorAll('.language-switcher a, .guide-article a[href]')).filter(function(link){var path=new URL(link.getAttribute('href'),location.href).pathname;return path.indexOf('/rady-pro-ridice/')!==-1||path.indexOf('/kontrolky-a-vystrazna-hlaseni/')!==-1;});
