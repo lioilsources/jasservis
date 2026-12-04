@@ -3,6 +3,7 @@
   const root = document.getElementById('warning-lights');
   if (!root) return;
   const overview = root.querySelector('#overview');
+  const brands = root.querySelector('#advice-brands-title');
   const panels = [...root.querySelectorAll('.sub')];
   const input = root.querySelector('#warning-query');
   const filter = root.querySelector('#specific');
@@ -15,6 +16,7 @@
     const panel = target?.closest('.sub');
     const searching = input.value.trim().length >= 2;
     filter.hidden = !searching && !make.value;
+    brands.hidden = searching || !!panel;
     overview.hidden = searching || !!panel;
     for (const item of panels) item.hidden = searching || item !== panel;
     if (searching) return;
@@ -49,7 +51,7 @@
     }
   });
   window.addEventListener('hashchange', () => {
-    if (!location.hash || current()?.closest('.sub') || location.hash === '#prehled') navigate();
+    if (!location.hash || current()?.closest('.sub, .brand-start, #overview') || location.hash === '#prehled') navigate();
   });
   window.addEventListener('pageshow', event => {
     if (event.persisted) render();

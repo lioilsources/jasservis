@@ -16,6 +16,7 @@
     symptom_guides: symptomGuides = {},
   } = JSON.parse(panel.querySelector('script[type="application/json"]').textContent);
   const catalogueLinks = document.querySelectorAll('#najit-kontrolku nav[aria-labelledby="warning-catalogues-title"] a');
+  const vinGuide = document.querySelector('#warning-lights a[href*="/identifikace-vozu-vin/"]');
   const stopHelp = document.querySelector('[data-warning-stop-help]');
   const oilPressure = document.querySelector('[data-warning-oil-pressure]');
   const czechAccidentGuide = document.querySelector('[data-warning-accident-czechia]');
@@ -167,6 +168,8 @@
     if (requestedColours.length && hasNamedColour && !article.colours.some(colour => requestedColours.includes(colour))) return 0;
     if (article.name === query) return 300;
     if (article.keywords.includes(query)) return 190;
+    // Whole words only, so short names such as STK, DSG and DPF can match titles.
+    if (query.length === 3 && article.nameWords.has(query)) return 175;
     const matchesKeyword = article.keywords.some(keyword => {
       if (!keyword.includes(' ') || !containsPhrase(query, keyword)) return false;
       if (!requestedColours.length || hasNamedColour) return true;
@@ -185,7 +188,7 @@
     const guide = exact ?? guidesByName.get(text);
     if (!guide) return;
 
-    const title = guide.textContent.trim();
+    const title = guide.getAttribute('aria-label') || guide.textContent.trim();
     const guideColours = readColours(fold(title).split(' '));
     if (!requestedColours.length || guideColours.some(colour => requestedColours.includes(colour)) || (exact && !guideColours.length)) {
       return { href: guide.getAttribute('href'), title };
@@ -201,7 +204,7 @@
     const href = oilPressure.getAttribute('href');
     if (requestedColours.length && requestedColours.every(colour => colour === 'red') &&
         (namesOilSymbol || oilPressureNames.has(name))) {
-      return { href, title: oilPressure.textContent.trim() };
+      return { href, title: oilPressure.getAttribute('aria-label') || oilPressure.textContent.trim() };
     }
     if (requestedColours.every(colour => colour === 'amber') &&
         (oilLevelNames.has(name) || (requestedColours.length && namesOilSymbol))) {
@@ -239,6 +242,13 @@
   }
 
   async function search(query, selectedBrand, requestedRevision) {
+    if (query === 'vin' && vinGuide) {
+      const href = guideHref(vinGuide.getAttribute('href'), selectedBrand);
+      results.replaceChildren(resultLink(href, vinGuide.textContent.trim(), ui.guide));
+      results.hidden = false;
+      setStatus(ui.count.replace('{shown}', '1').replace('{total}', '1'));
+      return;
+    }
     const words = query.split(' ');
     const requestedColours = readColours(words);
     const terms = words.filter(word => !colourWords.has(word) && (!requestedColours.length || !prefixes.has(word)));
@@ -334,6 +344,12 @@
   brand.addEventListener('change', () => refresh(0));
   form.addEventListener('submit', event => {
     event.preventDefault();
+    // Only an explicit submit opens the article. Keep typing and filtering in place.
+    if (fold(input.value) === 'vin' && vinGuide) {
+      clearTimeout(timer);
+      location.assign(guideHref(vinGuide.getAttribute('href'), brand.value));
+      return;
+    }
     refresh(0);
   });
   panel.hidden = false;
