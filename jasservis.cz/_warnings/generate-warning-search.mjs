@@ -140,6 +140,11 @@ function families(card) {
 
 const catalogueSlugs = new Set(brands.map(brand => `kontrolky-${brand}`));
 const guideKeywords = {
+  'acc-front-assist-nedostupny': {
+    cs: ['Travel Assist není dostupný', 'Travel Assist pořád žádá držet volant'],
+    en: ['Travel Assist unavailable', 'Travel Assist keeps asking to hold the steering wheel'],
+    de: ['Travel Assist nicht verfügbar', 'Travel Assist fordert ständig Hände ans Lenkrad'],
+  },
   aquaplaning: {
     cs: ['aquaplaning', 'akvaplaning', 'auto plave na vodě', 'auto klouže po vodě', 'auto nereaguje na řízení na mokru'],
     en: ['aquaplaning', 'hydroplaning', 'car loses grip on a wet road', 'car skids on standing water', 'steering feels light in the rain'],
@@ -427,9 +432,12 @@ const guideKeywords = {
     de: ['Handbremse festgefroren', 'Handbremsseil eingefroren'],
   },
   'pohonne-hmoty': {
-    cs: ['E10', 'zimní nafta', 'parafín v naftě', 'filtrovatelnost nafty'],
-    en: ['E10', 'winter diesel', 'diesel wax crystals', 'cold filter plugging point'],
-    de: ['E10', 'Winterdiesel', 'Paraffinkristalle im Diesel', 'Filtrierbarkeit von Diesel'],
+    cs: ['E10', 'zimní nafta', 'parafín v naftě', 'filtrovatelnost nafty',
+      'zápach plynu CNG', 'únik plynu CNG'],
+    en: ['E10', 'winter diesel', 'diesel wax crystals', 'cold filter plugging point',
+      'CNG gas smell', 'CNG gas leak'],
+    de: ['E10', 'Winterdiesel', 'Paraffinkristalle im Diesel', 'Filtrierbarkeit von Diesel',
+      'Gasgeruch CNG', 'CNG Gasleck'],
   },
   'pomocny-start-auta': {
     cs: ['co po pomocném startu', 'dobití baterie po startu přes kabely'],
@@ -489,6 +497,11 @@ const guideKeywords = {
       'Matrix LED Kondenswasser', 'Matrix Scheinwerfer beschlägt', 'Feuchtigkeit im Matrix LED Scheinwerfer',
       'LED Scheinwerfer beschlagen innen', 'LED Scheinwerfer beschlägt'],
   },
+  'udrzba-pohonu-4x4': {
+    cs: ['Golf R Torque Vectoring', 'XDS+ Golf GTI'],
+    en: ['Golf R torque vectoring', 'XDS+ Golf GTI'],
+    de: ['Golf R Torque Vectoring', 'XDS+ Golf GTI'],
+  },
   'voda-v-interieru-a-elektricke-zavady': {
     cs: ['voda v kabině', 'mokrý koberec v autě', 'zatéká do auta'],
     en: ['water inside car', 'wet carpet in car', 'water in footwell'],
@@ -512,9 +525,12 @@ const guideKeywords = {
       'Sitzheizung', 'Sitzheizung kalt'],
   },
   'zimni-cesta-elektromobilem': {
-    cs: ['rekuperace na kluzku', 'rekuperace na ledu', 'elektromobil na sněhu', 'zimní cesta elektromobilem'],
-    en: ['regenerative braking on ice', 'regeneration on slippery roads', 'electric car on snow', 'winter EV trip'],
-    de: ['Rekuperation bei Glätte', 'Rekuperation auf Eis', 'Elektroauto auf Schnee', 'Winterfahrt mit dem Elektroauto'],
+    cs: ['rekuperace na kluzku', 'rekuperace na ledu', 'elektromobil na sněhu', 'zimní cesta elektromobilem',
+      'pomalé DC nabíjení', 'nabíjení 800 V na 400 V'],
+    en: ['regenerative braking on ice', 'regeneration on slippery roads', 'electric car on snow', 'winter EV trip',
+      'slow DC charging', '800 V car at a 400 V charger'],
+    de: ['Rekuperation bei Glätte', 'Rekuperation auf Eis', 'Elektroauto auf Schnee', 'Winterfahrt mit dem Elektroauto',
+      'DC Laden zu langsam', '800 Volt Auto an 400 Volt Ladesäule'],
   },
 };
 
