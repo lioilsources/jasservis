@@ -140,6 +140,11 @@ function families(card) {
 
 const catalogueSlugs = new Set(brands.map(brand => `kontrolky-${brand}`));
 const guideKeywords = {
+  aquaplaning: {
+    cs: ['aquaplaning', 'akvaplaning', 'auto plave na vodě', 'auto klouže po vodě', 'auto nereaguje na řízení na mokru'],
+    en: ['aquaplaning', 'hydroplaning', 'car loses grip on a wet road', 'car skids on standing water', 'steering feels light in the rain'],
+    de: ['Aquaplaning', 'Wasserglätte', 'Auto schwimmt auf Wasser auf', 'Lenkung reagiert bei Starkregen nicht'],
+  },
   'auto-se-houpe-nebo-je-nestabilni': {
     cs: ['tlumiče', 'opotřebované tlumiče', 'auto se houpe', 'auto plave', 'nestabilní auto'],
     en: ['shock absorbers', 'worn shock absorbers', 'car keeps bouncing', 'car feels unstable'],
@@ -154,6 +159,13 @@ const guideKeywords = {
     cs: ['auto v hluboké vodě', 'průjezd hlubokou vodou', 'auto po průjezdu hlubokou vodou', 'auto zhaslo ve vodě', 'zatopené auto'],
     en: ['car in deep water', 'drove through deep water', 'car stalled in water', 'flooded car'],
     de: ['Auto im tiefen Wasser', 'durch tiefes Wasser gefahren', 'Auto im Wasser ausgegangen', 'Auto im Hochwasser', 'Auto nach Wasserdurchfahrt'],
+  },
+  'brzdeni-v-dlouhem-sjezdu': {
+    cs: ['dlouhý sjezd', 'jak brzdit v dlouhém sjezdu', 'brzdění z kopce', 'brzdění motorem z kopce',
+      'přehřáté brzdy z kopce', 'přehřátí brzd při sjezdu'],
+    en: ['braking downhill', 'engine braking downhill', 'braking on a long descent', 'brakes overheating downhill', 'brake fade on a descent'],
+    de: ['Bremsen bei langem Gefälle', 'Bremsen bei langer Bergabfahrt', 'bergab bremsen', 'Motorbremse bergab',
+      'überhitzte Bremsen bei der Bergabfahrt'],
   },
   'brzdovy-pedal-ztvrdl-nebo-se-propada': {
     cs: ['brzdový pedál jde až na podlahu', 'auto vůbec nebrzdí', 'pedál jde až na zem',
