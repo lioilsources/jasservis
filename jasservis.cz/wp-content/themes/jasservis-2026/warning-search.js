@@ -13,6 +13,7 @@
     colour_prefixes: colourPrefixes = [], detail_terms: detailTerms = [], stop_terms: stopTerms = [],
     oil_symbols: oilSymbols = [], oil_context: oilContext = [],
     accident_search: accidentSearch = {},
+    symptom_guides: symptomGuides = {},
   } = JSON.parse(panel.querySelector('script[type="application/json"]').textContent);
   const catalogueLinks = document.querySelectorAll('#najit-kontrolku nav[aria-labelledby="warning-catalogues-title"] a');
   const stopHelp = document.querySelector('[data-warning-stop-help]');
@@ -60,6 +61,10 @@
   const phrases = Object.entries(aliases).flatMap(([family, entries]) =>
     entries.map(entry => ({ family, phrase: fold(entry) }))
   ).sort((a, b) => b.phrase.length - a.phrase.length);
+  const symptomMatches = new Map(Object.entries(symptomGuides).map(([target, entries]) => {
+    const [slug, anchor] = target.split('#');
+    return [slug, { anchor, phrases: entries.map(fold) }];
+  }));
 
   let catalogue;
   let timer;
@@ -191,7 +196,8 @@
     if (!oilPressure) return;
 
     const name = terms.filter(word => !oilContextWords.has(word)).join(' ');
-    const namesOilSymbol = oilSymbolNames.has(name);
+    const namesOilSymbol = oilSymbolNames.has(name) || (requestedColours.length > 0 &&
+      [...oilSymbolNames].some(symbol => containsPhrase(name, symbol)));
     const href = oilPressure.getAttribute('href');
     if (requestedColours.length && requestedColours.every(colour => colour === 'red') &&
         (namesOilSymbol || oilPressureNames.has(name))) {
@@ -286,9 +292,12 @@
       for (const article of advice) {
         const href = `../rady-pro-ridice/${article.slug}/`;
         if (href === directPath) continue;
-        const score = rankArticle(article, query, articleWords, requestedColours);
+        const symptom = symptomMatches.get(article.slug);
+        const symptomMatch = symptom?.phrases.some(phrase => containsPhrase(query, phrase));
+        const score = symptomMatch ? 250 : rankArticle(article, query, articleWords, requestedColours);
         if (score > 0) {
-          ranked.push({ score, href: guideHref(firstStepLinks.get(href) ?? href, selectedBrand), title: article.title, description: ui.guide });
+          const target = symptomMatch && symptom.anchor ? `${href}#${symptom.anchor}` : (firstStepLinks.get(href) ?? href);
+          ranked.push({ score, href: guideHref(target, selectedBrand), title: article.title, description: ui.guide });
         }
       }
       ranked.sort((a, b) => b.score - a.score);
