@@ -1,5 +1,19 @@
 // The first term is also the result label. A guide can have several independently searchable sections.
 export const guideTopics = {
+  'spojkovy-pedal-se-nevraci': {
+    'article-now': [
+      "Spojkový pedál zůstal dole|propadlý spojkový pedál u manuálu|spojka zůstala na podlaze|spojkovej pedál zůstává dole",
+      "Clutch pedal stays down|clutch pedal on the floor|clutch pedal dropped to the floor|cluch pedal stuck on the floor",
+      "Kupplungspedal bleibt unten|Kupplungspedal durchgefallen|Kupplungspedal bleibt am Boden|Kuplungspedal kommt nicht mehr hoch"
+    ],
+  },
+  'auto-nahodne-ztraci-vykon': {
+    'article-boost-p0234': [
+      "Výpadek výkonu v kopci a návrat po restartu|spadlo mi auto do nouzáku do kopce a po restartu jede|nouzák do kopce|po restartu zase táhne|turbo přetlačuje v zátěži",
+      "Power loss uphill that clears after a restart|limp mode uphill|power returns after a restart|overboost under load",
+      "Notlauf am Berg und normale Leistung nach Neustart|Notlauf am Berg|nach Neustart wieder Leistung|Ladedruck zu hoch unter Last"
+    ],
+  },
   'auto-netopi-ventilator-fouka': {
     'article-heating-one-side': [
       "Topení hřeje jen na jedné straně|vpravo topi vlevo ne|vlevo topi vpravo ne|u spolujezdce fouka zima|jedna strana netopi|spolujezdec mrzne",
@@ -15,6 +29,11 @@ export const guideTopics = {
     ],
   },
   'motor-spotrebovava-olej': {
+    'article-tsi-oil-rings': [
+      "Spotřeba oleje u TSI a TFSI a ověření pístních kroužků|proč mi žere olej 1.8 TSI|moje 1.8 TSI žere volej|TSI bere olej|stírací kroužky TSI",
+      "Oil consumption in TSI and TFSI engines|1.8 TSI burns oil|1.8 TSI eats oil|TSI oil control rings",
+      "Ölverbrauch bei TSI und TFSI|1.8 TSI frisst Öl|hoher Ölverbrauch beim TSI|Ölabstreifringe TFSI"
+    ],
     'article-chapter-6': [
       "Měření spotřeby oleje|test spotřeby oleje|zkouška spotřeby oleje|jak měřit spotřebu oleje",
       "Measuring oil consumption|oil consumption test",
@@ -291,7 +310,22 @@ export const guideTopics = {
     'article-washers': ['Stěrače pracují, ostřikovače nestříkají|nefungují ostřikovače|nejdou ostřikovače|nestříkají ostřikovače|ostřikovače nefungují|ostřik zadní kamery|ostřik kamery|nejde ostřikovač|ostřikovače|nefunguje zadní ostřikovač|nestříká zadní ostřikovač|nestříká ostřikovač','Washers do not spray|washers not working|rear camera washer|windscreen washer not working','Waschanlage sprüht nicht|Wischwasser kommt nicht|Heckscheibenwaschanlage|Kamerareinigung']
   },
   'voda-v-interieru-a-elektricke-zavady': {
-    'article-sunroof-drains': ['Panoramatická střecha a odtoky|panoramatická střecha|čištění odtoků|odtoky střechy|ucpané odtoky|panoráma|zatéká střechou|zatéká panoramou|střešní okno|odtokové kanálky','Panoramic roof drains|panoramic roof|sunroof drains|sunroof leak|blocked drains','Panoramadach und Wasserabläufe|Panoramadach|Wasserabläufe|Schiebedach undicht|Abläufe reinigen']
+    'article-ac-condensate-inside': [
+      "Mokrý koberec po jízdě s klimatizací|voda při zapnuté klimatizaci|mokrý koberec po klimatizaci",
+      "Wet footwell after using the air conditioning|condensate in the footwell|water under the dashboard after using the AC",
+      "Nasser Fußraum nach Betrieb der Klimaanlage|Kondenswasser im Beifahrerfußraum|nasser Teppich nach Klimabetrieb"
+    ],
+    'article-water-from-windscreen-cowl': [
+      "Voda v kabině od prostoru pod stěrači|voda pod stěrači|zatéká pod čelním sklem|ucpané torpédo a mokrý koberec",
+      "Water from the windscreen cowl|windscreen cowl leak|water from the scuttle panel",
+      "Wasser aus dem Wasserkasten|Wasserkasten undicht|Wasser unter den Scheibenwischern"
+    ],
+    'article-section-2': [
+      "Mokrý koberec v kabině|mokrý koberec u spolujezdce Octavia|voda u nohou spolujezdce",
+      "Wet carpet in the cabin|wet passenger carpet|water in the passenger footwell",
+      "Nasser Teppich im Innenraum|Wasser im Beifahrerfußraum|nasser Teppich auf der Beifahrerseite"
+    ],
+    'article-sunroof-drains': ['Panoramatická střecha a odtoky|panoramatická střecha|čištění odtoků|odtoky střechy|ucpané odtoky|panoráma|zatéká střechou|zatéká panoramou|zatéká střešním oknem|střešní okno|odtokové kanálky','Panoramic roof drains|panoramic roof|sunroof drains|sunroof leak|blocked drains','Panoramadach und Wasserabläufe|Panoramadach|Wasserabläufe|Schiebedach undicht|Abläufe reinigen']
   },
   'pred-stk-a-merenim-emisi': {
     'article-stk-service': ['Jak probíhá příprava a vyřízení STK|jak probiha priprava na stk|co zahrnuje vyrizeni stk|co kontrolujete pred stk|zajistite mi stk','How we prepare for and arrange the Czech STK|what does arranging the STK include|what do you check before the STK','Vorabcheck und Organisation der STK|was pruefen sie vor der STK|was umfasst die Organisation der STK'],

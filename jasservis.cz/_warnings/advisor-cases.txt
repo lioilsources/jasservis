@@ -240,3 +240,9 @@
 /auto-netopi-ventilator-fouka/|auto mi v zimě netopí|auto v zimě netopí|topení fouká studeně|topí jen na jedné straně|auto topí jen na jednu stranu|u spolujezdce fouká studený vzduch|netopí u spolujezdce|netopí u řidiče|vlevo topí vpravo ne|ucpaný radiátor topení|na jedné straně netopí|netopi v zime
 /ubyva-chladici-kapalina/|mizí chladicí kapalina bez louže|ubývá chladicí kapalina bez louže|mizí voda a nikde nic neteče|ztrácí se voda bez louže|ztráta chladicí kapaliny bez úniku|mizí voda z chladiče|únik chladicí kapaliny bez louže|teče domeček termostatu|netěsný chladič EGR
 /slaba-12v-baterie/|vybíjí se mi baterka přes noc|vybíjení autobaterie přes noc|auto přes noc vybije baterku|ráno je baterka vybitá|vybíjí se autobaterie|přizpůsobení baterie start stop|kódování baterie start stop|přihlášení nové AGM baterie|registrace baterie start stop
+/motor-spotrebovava-olej/#article-tsi-oil-rings|proč mi žere olej 1.8 tsi|moje 1,8 TSI zere volej
+/auto-nahodne-ztraci-vykon/#article-boost-p0234|spadlo mi auto do nouzáku do kopce a po restartu jede|po vypnuti klicku zase tahne ale do kopce padne do nouzaku
+/spojkovy-pedal-se-nevraci/#article-now~dál nejeďte|propadly spojkovy pedal u manualu|spojka zůstala na podlaze
+/voda-v-interieru-a-elektricke-zavady/|mokrý koberec u spolujezdce octavia
+/voda-v-interieru-a-elektricke-zavady/#article-water-from-windscreen-cowl|voda z prostoru pod steraci po desti do kabiny
+/voda-v-interieru-a-elektricke-zavady/#article-sunroof-drains|zateka panoramou na sloupek a koberec je mokry|zatéká střešním oknem a mám mokrý strop

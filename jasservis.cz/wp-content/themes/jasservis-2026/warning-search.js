@@ -1975,6 +1975,64 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     return {...answer(message, fromAnchor(link,make)), noIntake:true};
   }
 
+  // Match a symptom reported in the driver's own words. Keep DTC decoding,
+  // urgent warnings and the distinction between an observation and a cause.
+  function reportedWorkshopSymptom(input, make) {
+    const lang = document.documentElement.lang.slice(0, 2);
+    const q = input.replace(/ß/g,'ss').replace(/\bcluch\b/g,'clutch').replace(/\bkuplungs/g,'kupplungs')
+      .replace(/\bspojkvo\w*/g,'spojkovy').replace(/\bpadal\b(?= se nevraci)/g,'pedal');
+    const has = r => r.test(q);
+    const t = (cs,en,de) => ({cs,en,de})[lang];
+    function topic(slug, fragment, message) {
+      const path = '../rady-pro-ridice/'+slug+'/';
+      const a = source.querySelector('a[href="'+path+'"]') || source.querySelector('a[href^="'+path+'"]');
+      if (a) return {...answer(message, {...fromAnchor(a,make), href:guideHref(path+fragment,make)}),noIntake:true};
+    }
+    const clutch = has(/\b(?:spojk\w*|clutch|kupplung\w*)\b/);
+    if (clutch && !has(/\b(?:dsg|s tronic|automatic|automatik|automat\w*)\b/) &&
+        !has(/\b(?:nezust\w*|nepropad\w*|neni (?:zasek\w*|propadl\w*)|not (?:stuck|on the floor)|isn t stuck|nicht (?:unten|am boden|durchgefallen))\b/) && (
+        has(/\b(?:propadl\w*|spadl\w*|zustal\w*|zustav\w*|lezi|zasekl\w*|nevraci|nejde zvednout)\b/) && has(/\b(?:pedal|padal|podlaz\w*|podlah\w*|dole)\b/) ||
+        has(/\bclutch(?: pedal)?\b/) && has(/\b(?:stuck|stay\w*|remain\w*|drop\w*|fell|won t (?:return|come back)|doesn t (?:return|come back))\b/) && has(/\b(?:down|floor|return|come back|pedal)\b/) ||
+        has(/\bkupplung(?:spedal)?\b/) && has(/\b(?:durchgefallen|bleibt (?:ganz )?(?:unten|am boden)|kommt nicht (?:mehr )?(?:hoch|zuruck|zurueck))\b/))) {
+      return topic('spojkovy-pedal-se-nevraci','#article-now',t('Pokud spojkový pedál zůstal dole, bezpečně zastavte a dál nejeďte. Vůz nerozjíždějte a zavolejte asistenci.',
+        'If the clutch pedal stays down, stop safely and do not drive on. Do not try to move off. Call roadside assistance.',
+        'Bleibt das Kupplungspedal unten, halten Sie sicher an und fahren Sie nicht weiter. Nicht anfahren. Rufen Sie die Pannenhilfe.'));
+    }
+    if (has(/\b(?:cen[auy]|cenik|kolik (?:stoji|za)|objedn\w*|price|quote|how much|book(?:ing)?|costs?|kosten|termin|angebot)\b/)) return;
+    if (has(/\b(?:tsi|tfsi|ea888)\b/) && has(/\b(?:v?olej\w*|oil|oel\w*|ol\w*)\b/) &&
+        has(/\b(?:zer[eu]|bere|spotreb\w*|doleva\w*|stiraci krouz\w*|oil control rings?|burn(?:s|ing)?|eats?|using|uses|consumption|frisst|verbrauch\w*|olverbrauch|oelverbrauch|oelabstreifring\w*|olabstreifring\w*)\b/) &&
+        !has(/\b(?:nezere|nebere|nespotreb\w*|not (?:burn(?:ing)?|use|using)|doesn t (?:burn|use)|no oil consumption|kein\w* (?:oel|ol|oelverbrauch|olverbrauch)|nicht (?:mehr )?verbrauch\w*)\b/)) {
+      return topic('motor-spotrebovava-olej','#article-tsi-oil-rings',t(
+        'Kolik oleje doléváte a na kolik kilometrů? Uveďte motor a nájezd. Samotná spotřeba nepotvrzuje závadu pístních kroužků.',
+        'How much oil do you add, and over what distance? Give the engine and mileage. Oil consumption alone does not establish a piston ring fault.',
+        'Wie viel Öl füllen Sie auf welcher Strecke nach? Nennen Sie Motor und Kilometerstand. Der Verbrauch allein belegt keinen Defekt der Kolbenringe.'));
+    }
+    const limp = has(/\b(?:nouz(?:ak|ov)\w*|limp(?: home)? mode|notlauf\w*|loses? boost|ztrac\w* (?:tah|vykon))\b/);
+    const load = has(/\b(?:do kopce|pri zatizeni|pri akceleraci|uphill|on (?:a )?hills?|under load|(?:am|auf dem) berg|unter last|beschleunig\w*)\b/);
+    const ignition = has(/\b(?:restart\w*|vypnuti (?:a zapnuti |motoru|klicku)|switch(?:ing|ed)? off and on|neustart\w*|zundung aus|zuendung aus)\b/);
+    const high = has(/\b(?:pretlak turba|turbo pretlac\w*|overboost|ladedruck (?:zu hoch|uberschritten|ueberschritten))\b/);
+    if ((limp && ignition || high && (ignition || load)) && !has(/\b(?:nespad\w*|nepad\w*|kein\w* notlauf|not in limp mode|no overboost)\b/)) {
+      return topic('auto-nahodne-ztraci-vykon','#article-boost-p0234',t(
+        'Napište, při jaké zátěži výkon vypadl a zda se po opětovném nastartování vrátil. Samotný projev neurčuje, jestli byl plnicí tlak příliš vysoký, nebo nízký.',
+        'Note the load when power dropped and whether it returned after restarting. The symptom alone cannot show whether boost pressure was too high or too low.',
+        'Nennen Sie die Last beim Leistungseinbruch und ob die Leistung nach dem Neustart zurückkam. Das allein zeigt nicht, ob der Ladedruck zu hoch oder zu niedrig war.'));
+    }
+    const wet = has(/\b(?:mokr\w*|promac\w*|zat[eiy]k\w*|voda|vodu|water|wet|soak\w*|leak\w*|damp|nass\w*|feucht\w*|wasser|undicht)\b/);
+    const inside = has(/\b(?:koberec|koberc\w*|koberce\w*|spolujez\w*|v kabine|do kabiny|u nohou|strop\w*|carpet\w*|footwell|headlin\w*|beifahrer\w*|fussraum|teppich\w*|dachhimmel\w*)\b/);
+    if (wet && inside && !has(/\b(?:neni mokr\w*|not wet|kein wasser|nicht nass)\b/)) {
+      const noRoof = has(/\b(?:bez (?:panoram\w*|stresniho okna)|nema (?:panoram\w*|stresni okno)|no (?:panoramic roof|sunroof)|without (?:a )?(?:sunroof|panoramic roof)|kein(?:em?|en)? (?:panoramadach|schiebedach)|ohne (?:panoramadach|schiebedach))\b/);
+      const roof = !noRoof && has(/\b(?:panoram\w*|stresni(?:m|ho)? okn\w*|sunroof|schiebedach\w*)\b/);
+      const cowl = has(/\b(?:pod sterac\w*|pod celnim sklem|torpedo|plenum|cowl|scuttle|wasserkasten|unter den scheibenwischern)\b/);
+      const ac = has(/\b(?:klimatizac\w*|air conditioning|condensate|klimaanlage|kondenswasser)\b/);
+      const count = Number(roof)+Number(cowl)+Number(ac);
+      const anchor = count !== 1 ? '' : roof ? '#article-sunroof-drains' : cowl ? '#article-water-from-windscreen-cowl' : '#article-ac-condensate-inside';
+      return topic('voda-v-interieru-a-elektricke-zavady',anchor,t(
+        'Kde jste vodu našli a kdy se objevila? Uveďte, zda to bylo po dešti, mytí, nebo při používání klimatizace. Mokrý koberec sám neukazuje místo zatékání.',
+        'Where and when did you find the water? Note whether it followed rain, a car wash or use of the air conditioning. A wet carpet alone does not identify the source.',
+        'Wo und wann haben Sie das Wasser bemerkt? War es nach Regen, einer Wäsche oder bei laufender Klimaanlage? Ein nasser Teppich allein verrät die Eintrittsstelle nicht.'));
+    }
+  }
+
   async function lookup(raw, selectedBrand) {
     const base = raw.replace(/\bad blue\b/g, 'adblue');
     const safety = criticalDrivingWarning(normalizeCustomerQuery(raw), selectedBrand);
@@ -2005,6 +2063,8 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       }
       return czech ? codeQuestion(normalized, codes) : codes;
     }
+    const symptom = reportedWorkshopSymptom(normalized, selectedBrand);
+    if (symptom) return symptom;
     const coolantRequest = coolantColourQuestion(normalized, selectedBrand);
     if (coolantRequest) return coolantRequest;
     if (!czech) {
