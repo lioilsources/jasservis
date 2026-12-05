@@ -152,6 +152,10 @@ body > #advisor {
 #advisor [role=option]:hover, #advisor [role=option][aria-selected=true] {background:#323438; color:#ffb27b}
 #advisor .advisor-extra {border-top:1px solid #45474a; margin-top:12px; color:#c8cbd0}
 #advisor .advisor-extra > summary {min-height:44px; padding:11px 1px 5px; box-sizing:border-box; cursor:pointer; font-size:.9rem}
+#advisor .advisor-extra > summary {display:flex; align-items:center; justify-content:space-between; gap:8px; list-style:none}
+#advisor .advisor-extra > summary::-webkit-details-marker {display:none}
+#advisor .advisor-extra > summary::after {content:''; width:7px; height:7px; border-right:2px solid currentColor; border-bottom:2px solid currentColor; transform:rotate(45deg); margin-right:4px}
+#advisor .advisor-extra[open] > summary::after {transform:rotate(225deg)}
 #advisor .advisor-extra .advisor-shortcuts {margin-top:4px; border:0}
 #advisor .examples:not(.advisor-choices) button:nth-child(1),
 #advisor .examples:not(.advisor-choices) button:nth-child(3) {display:none}

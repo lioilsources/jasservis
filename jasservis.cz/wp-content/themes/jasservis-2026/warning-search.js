@@ -3231,7 +3231,8 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     function drawHints(value) {
       closeHints();
       if (!dialog.open || value.length > maxQuestionLength) return;
-      const q = words(value);
+      const pricePhrase = {cs:/^(?:kolik (?:to )?stoji|co stoji|kolik stoj[iy]|za kolik)(?= |$)/,en:/^(?:how much (?:is|are)|price of|cost of)(?= |$)/,de:/^(?:was kostet|wie viel kostet|preis fur)(?= |$)/}[language];
+      const q = words(value).replace(pricePhrase,priceWord);
       if (!q || q.length > 64) return;
       if (/^[pbcu][0-9a-f]{1,6}$/.test(q)) {
         // Require an explicit selection. Never complete an unknown suffix or

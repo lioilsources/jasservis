@@ -62,6 +62,7 @@ def run(origin, engine):
                 expect(d.locator('[role=status]')).to_contain_text('zastavte')
                 assert not d.locator('.advisor-request details').count()
                 f.fill('cena kal');expect(opts.first).to_contain_text('kalibrace')
+                f.fill('kolik stoji dia');expect(opts.filter(has_text='ODIS')).to_be_visible()
                 f.fill('Cena prezuti');f.press('Enter')
                 d.get_by_role('button',name='Přezout pneumatiky',exact=True).tap()
                 expect(f).to_have_value('');f.press_sequentially('17');f.press('Enter')
