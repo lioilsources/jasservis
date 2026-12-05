@@ -148,3 +148,12 @@
 #kontakt-kancelar~aktuální nájezd|chci se objednat na pondeli|můžu se objednat na pátek
 /kompletni-diagnostika-vaseho-vozu/~+420 605 399 448|zxqwvbnm
 /prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/~zastavte|blbne mi automat DSG a vypadl pohon|cuka s tronic a nejde zaradit
+
+/autoservis/~neservisujeme|Chci objednat čištění sání na Mazdě CX-5|cena diagnostiky na mazde cx5 P0301|Mechanické čištění sání Mazda CX-5 2.2 SKYACTIV-D
+/autoservis/~Pro kterou značku|Kolik stojí diagnostika na Mazdě a na Golfu?
+/rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/~dál nejeďte|Nebrzdi mi Mazda
+#polozka-kalibrace-asistent|kalibrece kamery po vymene skla cena
+#polozka-diagnostika-odis|diangostika odis cena|djagnostika odis cena
+/kontakt/#kontakt-kancelar~VIN|Rozvdy s pumpou na oktávku cena
+/kompletni-diagnostika-vaseho-vozu/~trvale nebo bliká|sviti kure
+/serizeni-svetlometu/~nebo je chcete seřídit|svtla
