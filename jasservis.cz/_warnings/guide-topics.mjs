@@ -218,9 +218,9 @@ export const guideTopics = {
   },
   'klepani-na-volnobeh-a-pri-vypnuti-motoru': {
     'article-now': [
-      'Klepání na volnoběh nebo při vypnutí motoru|dvouhmota|rachot při chcípnutí|rachot při zhasnutí|zarachotí při vypnutí|dvouhmotu|dvouhmotový setrvačník|dvouhmotný setrvačník|setrvačník|DMF|klepe při vypnutí motoru|klepe po vypnutí motoru|rána při vypnutí|rána při zhasnutí motoru|rachot při vypnutí|klepání při vypnutí|klepání na volnoběh|vibrace na volnoběh|vibruje na volnoběh|klepe na volnoběh|chrastí na volnoběh|na volnoběh klepe|na volnoběh vibruje|motor na volnoběh klepe',
-      'Rattle at idle or at shutdown|dual mass flywheel|DMF|rattling at idle|vibration at idle|knock when switching off|engine rattles at idle',
-      'Klappern im Leerlauf oder beim Abstellen|Zweimassenschwungrad|ZMS|Vibrationen im Leerlauf|Schlagen beim Abstellen|Klappern beim Abstellen|Motor klappert im Leerlauf'
+      'Klepání na volnoběh nebo při vypnutí motoru|rachot při chcípnutí|rachot při zhasnutí|zarachotí při vypnutí|klepe při vypnutí motoru|klepe po vypnutí motoru|rána při vypnutí|rána při zhasnutí motoru|rachot při vypnutí|klepání při vypnutí|klepání na volnoběh|vibrace na volnoběh|vibruje na volnoběh|klepe na volnoběh|chrastí na volnoběh|na volnoběh klepe|na volnoběh vibruje|motor na volnoběh klepe',
+      'Rattle at idle or at shutdown|rattling at idle|vibration at idle|knock when switching off|engine rattles at idle',
+      'Klappern im Leerlauf oder beim Abstellen|Vibrationen im Leerlauf|Schlagen beim Abstellen|Klappern beim Abstellen|Motor klappert im Leerlauf'
     ]
   },
   'louze-pod-autem': {

@@ -1172,11 +1172,13 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
           clarify:'Pro cenu potřebujeme znát typ převodovky a rozsah práce. Připravte si VIN.',
           choices:[['Diagnostika DSG','Cena diagnostiky DSG',/^dsg(?:cko)?$/],['Diagnostika S tronic','Cena diagnostiky S tronic',/^s ?troni[ck]$/]]}};
     }
-    if (/^(?:dekarbonizac[ei](?: motoru)?|karbon|zakarbonovan(?:y|ej) motor|(?:mechanicke |chemicke )?cisteni (?:sani|karbonu|egr|vstriku|vstrikovacu))(?: (?:tdi|tsi|diesel|benzin))?$/.test(term)) {
+    if (/^(?:dekarbonizac[ei](?: motoru)?|karbon(?! tsi$)|zakarbonovan(?:y|ej) motor|(?:mechanicke |chemicke )?cisteni (?:sani|karbonu|egr|vstriku|vstrikovacu))(?: (?:tdi|tsi|diesel|benzin))?$/.test(term)) {
       const prompt = /sani/.test(term) ? 'U sání rozlišujeme chemické a mechanické čištění. Vhodný postup závisí na konkrétním motoru a stavu sání.' :
         /egr|vstrik/.test(term) ? 'Pro posouzení vhodnosti čištění uveďte motor a projevy závady.' :
         'Jde o sání, EGR, nebo vstřikování? Způsob čištění i cena závisí na motoru a výsledku kontroly.';
-      return {...answer(prompt + (cost ? ' Pro nabídku pošlete servisu VIN a nájezd.' : ''), carbon, section('dalsi-prace','Ceny jednotlivých způsobů čištění'), booking),
+      return {...answer(prompt + (cost ? ' Pro nabídku pošlete servisu VIN a nájezd.' : ''), carbon,
+          ...(/egr|vstrik|tdi|diesel/.test(term) || cost ? [] : [guide('karbonovani-motoru-tsi', 'Karbon na sacích ventilech TSI a TFSI')]),
+          section('dalsi-prace','Ceny jednotlivých způsobů čištění'), booking),
         intake:{label:'Čištění motoru',request:'posouzení vhodného způsobu čištění motoru', fields:['Co potřebujete vyčistit', 'Projevy závady a dosavadní kontroly'], price:/sani/.test(term) ? 'Cena čištění sání' : 'Cena dekarbonizace motoru'}};
     }
     if (/^(?:vstriky|vstrikovace|egr)$/.test(term)) {
@@ -1194,7 +1196,10 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       return answer('Samostatné vyvážení účtujeme za jedno kolo.', ...(cost ? [rate('pneu-vyvazeni','Samostatné vyvážení kola')] : []), tyres, booking);
     }
     if (/^(?:(?:(?:servis |plneni |doplneni )?(?:klimy |klimatizace )?)?r ?(?:134 ?a|1234 ?yf)|ozon)$/.test(term) && !cost) {
-      return answer('Pro plnění ověřte označení chladiva na štítku vozu. Dezinfekci ozonem najdete v ceníku samostatně.', serviceLink('opravy-diagnostika-plneni-klimatizaci'), section('klimatizace','Ceník klimatizací'));
+      return answer(term === 'ozon' ? 'Dezinfekci ozonem najdete v ceníku samostatně.' : 'Pro plnění ověřte označení chladiva na štítku vozu.',
+        serviceLink('opravy-diagnostika-plneni-klimatizaci'),
+        ...(term === 'ozon' ? [] : [guide('klimatizace-chladivo-r134a-r1234yf', 'Jak poznat R134a, R1234yf a R744?')]),
+        section('klimatizace','Ceník klimatizací'));
     }
     if (/^(?:emise|mereni emisi|zajisteni emisi|zaridit emise)$/.test(term)) {
       return answer('Potřebujete zajistit měření emisí, nebo i STK? Napište, kdy současná technická prohlídka končí.', serviceLink('priprava-a-realizace-stk'), section('stk','Příprava a zajištění STK'), booking);
@@ -1213,7 +1218,8 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     if (part) {
       const [,slug,label,prompt] = part;
       const page = serviceLink(slug);
-      const related = /kotouc/.test(term) ? serviceLink('oprava-brzdovych-kotoucu') : page === chassis ? null : chassis;
+      const related = /bubn/.test(term) ? guide('zadni-bubnove-brzdy-elektromobily-meb', 'Zadní bubnové brzdy elektromobilů na platformě MEB') :
+        /kotouc/.test(term) ? serviceLink('oprava-brzdovych-kotoucu') : page === chassis ? null : chassis;
       return {...(cost ? quote(prompt, page) : answer(prompt, page, related, booking)),
         intake:{label:'Kontrola vozu',request:'posouzení stavu ' + label, fields:['Náprava a strana vozu', 'Potíže nebo požadovaná práce']}};
     }
@@ -1520,7 +1526,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     [/^(?:maz|maza|mazan)$/, 'Mazání motoru', 'rady-pro-ridice/cervena-vystraha-tlaku-oleje', 'rady-pro-ridice/oleje'],
     [/^(?:adbl|adblu|ad blue|adblu[e]?cko|adblucko|edblu|adblju)$/, 'AdBlue', 'rady-pro-ridice/adblue-a-odpocet-do-zakazu-startu'],
     [/^(?:brzdovka|brzdovku|brzdovky kapalina)$/, 'Brzdová kapalina', 'rady-pro-ridice/brzdova-kapalina'],
-    [/^(?:dvouhmot\w*|dvou hmot\w*|setrvak\w*)$/, 'Dvouhmotový setrvačník', 'rady-pro-ridice/klepani-na-volnobeh-a-pri-vypnuti-motoru', 'rady-pro-ridice/auto-pri-rozjezdu-cuka'],
+    [/^(?:dvouhmot\w*|dvou hmot\w*|setrvak\w*)$/, 'Dvouhmotový setrvačník', 'rady-pro-ridice/dvouhmotovy-setrvacnik-priznaky', 'rady-pro-ridice/klepani-na-volnobeh-a-pri-vypnuti-motoru'],
     [/^(?:filtr pevnejch castic|dpfko|de pe ef|depeefko|depeef|dp ef)$/, 'Filtr pevných částic', 'rady-pro-ridice/cisteni-vyfukovych-plynu', 'rady-pro-ridice/auto-ztraci-vykon'],
     [/^(?:dsgcko|de es ge|deesge|automaticka prevodovka|automat)$/, 'Převodovka', 'prevodovky-dsg-s-tronic', 'rady-pro-ridice/udrzba-dsg-s-tronic'],
     [/^(?:altik|altak|alternator)$/, 'Dobíjení', 'rady-pro-ridice/kontrolka-dobijeni-za-jizdy', 'rady-pro-ridice/slaba-12v-baterie'],
@@ -1538,6 +1544,9 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       const article = advice.find(a => a.slug === path.split('/')[1]);
       if (article) return {title:article.title,href:guideHref('../' + path + '/', make),description:ui.guide};
     });
+    if (paths[0] === 'rady-pro-ridice/dvouhmotovy-setrvacnik-priznaky') {
+      return answer(replies['dvouhmotovy-setrvacnik-priznaky'], ...links);
+    }
     return answer('Hledáte téma „' + label + '“?', ...links);
   }
 
