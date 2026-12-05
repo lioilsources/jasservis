@@ -63,6 +63,9 @@ def run(origin, engine):
                           'Cena přezutí pěti zimních pneumatik R17','Cena přezutí 5 kompletních kol R17',
                           'Cena přezutí pneumatik R17 5 ks','Cena přezutí pneumatik 5x R17',
                           'Cena přezutí 5xpneu R17',
+                          'Můžete mi přezout 4 pneu R17 a k tomu ještě rezervu? Kolik to bude?',
+                          'Cena přezutí pneumatik R17, mám jich pět.','Cena přezutí pneumatik R17, včetně rezervy.',
+                          'Cena přezutí pneumatik R17, jen přední náprava.','Kolik stojí přezutí páru pneumatik R17?',
                           'Cena přezutí 2ks pneumatik R17','Cena přezutí pneumatik R17 pro 1 kolo',
                           'Cena přezutí pneumatik 17 kusů','Cena přezutí pneumatik R17 a R24',
                           'Cena přezutí pneumatik R24 a R17','Cena přezutí 2 pneumatik R17 na Audi Q7']:
@@ -72,12 +75,19 @@ def run(origin, engine):
                     start(q); expect(status,q).to_contain_text('průměr ráfku')
                     expect(d.locator('.advice-price'),q).to_have_count(0)
                 for q in ['Cena přezutí čtyř zimních pneumatik R17','Cena přezutí 4x pneu R17',
-                          'Cena přezutí pneumatik R17 pro 4x4']:
+                          'Cena přezutí pneumatik R17 pro 4x4','Cena přezutí čtyř pneumatik R17 bez rezervy',
+                          'Cena přezutí pneumatik R17, mám jich čtyři','Cena přezutí pneumatik R17, dvě vpředu a dvě vzadu']:
                     start(q); expect(cards.first,q).to_have_attribute('href',re.compile('#polozka-pneu-18$'))
                 start('Cena přezutí pneumatik R17 v 17:30')
                 expect(cards.first).to_have_attribute('href',re.compile('#polozka-pneu-18$'))
                 expect(f).to_have_value(''); f.press_sequentially('jen 2 kusy'); f.press('Enter')
                 expect(status).to_contain_text('pro čtyři kola');expect(d.locator('.advice-price')).to_have_count(0)
+                for reply in ['vlastně jich mám pět','včetně rezervy','jen na přední nápravě']:
+                    start('Cena přezutí pneumatik R17')
+                    expect(cards.first).to_have_attribute('href',re.compile('#polozka-pneu-18$'))
+                    f.fill(reply); f.press('Enter')
+                    expect(status,reply).to_contain_text('pro čtyři kola')
+                    expect(d.locator('.advice-price'),reply).to_have_count(0)
                 for question, reply, anchor in [
                     ('Svítí olejnička','červená','cervena-vystraha-tlaku-oleje'),
                     ('Cena seřízení světlometů','Matrix LED','polozka-svetlomety-matrix'),
