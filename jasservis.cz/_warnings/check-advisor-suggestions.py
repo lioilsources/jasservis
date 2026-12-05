@@ -90,7 +90,7 @@ def run(origin, engine):
         browser.close()
 
 if __name__=='__main__':
-    root=Path(__file__).resolve().parents[1]
+    root = Path(os.environ.get('ADVISOR_WEBROOT') or Path(__file__).resolve().parents[1]).resolve()
     with ThreadingHTTPServer(('127.0.0.1',0),partial(Quiet,directory=str(root))) as srv:
         Thread(target=srv.serve_forever,daemon=True).start()
         try: run((sys.argv[2] if len(sys.argv)>2 else f'http://127.0.0.1:{srv.server_port}').rstrip('/')+'/',sys.argv[1] if len(sys.argv)>1 else 'chromium')

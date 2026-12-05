@@ -18,7 +18,7 @@ from urllib.parse import urlparse
 from lxml import html
 from playwright.sync_api import sync_playwright
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(os.environ.get('ADVISOR_WEBROOT') or Path(__file__).resolve().parents[1]).resolve()
 HUB = 'kontrolky-a-vystrazna-hlaseni/'
 RATES = html.parse(str(ROOT / 'cenik/index.html'))
 
