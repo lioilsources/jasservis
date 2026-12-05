@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';import {readFileSync as read,existsSync} from 'node:fs';import{gunzipSync}from'node:zlib';
-import worker from '../_worker.js';import{rank,termsFor,api,production,preview}from'../wp-content/themes/jasservis-2026/topic-search/catalog.mjs';
+import worker from '../_worker.js';import{rank,termsFor,strongLocal,api,production,preview}from'../wp-content/themes/jasservis-2026/topic-search/catalog.mjs';
 let n=0;function check(x){assert.ok(x);++n;}const root=new URL('../',import.meta.url), catalogs={};
 const doc=new Map();const cases={cs:[['V kabine jako sauna','klimatizace-prestava-chladit'],['ráno nefunguje nezávislé topení','nezavisle-topeni'],['Dvířka u nádrže zůstala zavřená','dvirka-palivove'],['Jak poznám opotřebený dvouhmotový setrvačník','dvouhmot'],['pada mi spojkový pedál','spojkovy'],['Android Auto bez kabelu','aktivace-android'],['telefon se nespoji s autem','infotainment-nefunguje']],en:[['My auxiliary heater no longer starts','nezavisle-topeni'],['The fuel filler flap stays shut','dvirka-palivove'],['The doors will not unlock','dvere'],['My phone no longer pairs','infotainment-nefunguje']],de:[['Mein Zuheizer startet nicht','nezavisle-topeni'],['Mein Tankdeckel geht nicht auf','dvirka-palivove'],['Mein Handy verbindet sich nicht mehr','infotainment-nefunguje']]};
 for(const lang of Object.keys(cases)){
@@ -13,6 +13,9 @@ for(const lang of Object.keys(cases)){
 }
 for(const [q,expected] of [['V kabine jako sauna','klimatizace-prestava-chladit'],['telefon se nespoji s autem','infotainment-nefunguje-spravne']]){
  const c=catalogs.cs;check(rank(c,termsFor(q,c)).length===1&&c.records[rank(c,termsFor(q,c))[0]].path.includes(expected));
+}
+for(const q of ['V kabine jako sauna','telefon se nespoji s autem']){
+ const c=catalogs.cs,ids=termsFor(q,c);check(strongLocal(c,ids,rank(c,ids))===rank(c,ids)[0]);check(strongLocal(c,ids.slice(0,1),rank(c,ids))===null);
 }
 let calls=0,mode='A';const env={ASSETS:{async fetch(req){const p=new URL(req.url).pathname.slice(1);return new Response(read(new URL(p,root)));}},AI:{async run(name,obj){calls++;check(name==='@cf/meta/llama-3.3-70b-instruct-fp8-fast'&&obj.max_tokens<=32);if(mode==='error')throw Error('quota');return {response:mode};}}};
 const lang='cs',c=catalogs.cs;function input(q){return {lang,v:c.version,ids:termsFor(q,c)};}

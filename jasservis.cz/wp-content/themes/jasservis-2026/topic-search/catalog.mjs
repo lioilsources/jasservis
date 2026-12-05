@@ -64,6 +64,13 @@ export function rank(cat,ids){
  const cut=Math.max(6,(ordered[0]?.[1]||0)*0.68);
  return ordered.filter(x=>x[1]>=cut).slice(0,5).map(([i])=>i);
 }
+// When the model abstains, label an independently strong catalogue link
+// separately. Require two different supported words and no competing target.
+export function strongLocal(c,ids,list){
+ if(list.length!==1)return null;const top=list[0];let evidence=0,score=0;
+ for(const id of ids){const pairs=c.hits[id]||[];for(let i=0;i<pairs.length;i+=2){if(pairs[i]===top&&pairs[i+1]>=100){evidence++;score+=pairs[i+1]/100;break;}}}
+ return evidence>=2 && score>=35 ? top : null;
+}
 export async function loadCatalog(fn,client=false){
  const r=await fn('tema-v1.bin');if(!r.ok||!r.body)throw Error('catalog unavailable');
  const data=await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).json();
