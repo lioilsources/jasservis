@@ -1,0 +1,83 @@
+"""Check actual typing, touch and keyboard use. The optional public origin is read-only."""
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+import os, sys
+from pathlib import Path
+from threading import Thread
+from urllib.parse import urlsplit
+from playwright.sync_api import sync_playwright, expect
+
+class Quiet(SimpleHTTPRequestHandler):
+    def log_message(self, *_): pass
+
+def run(origin, engine):
+    with sync_playwright() as pw:
+        launch = dict(executable_path=os.getenv(engine.upper()))
+        if origin.startswith('https') and os.getenv('HTTPS_PROXY'):
+            launch['proxy'] = {'server':os.environ['HTTPS_PROXY']}
+        browser = getattr(pw, engine).launch(**launch)
+        for lang, path, prefix, price, guide in [
+            ('cs','','di','diagnostika-odis','maz'),('cs','kontrolky-a-vystrazna-hlaseni/','di','diagnostika-odis','kal'),
+            ('cs','cenik/','di','diagnostika-odis','prez'),('en','en/','di','diagnostika-odis','tyr'),
+            ('de','de/kontrolky-a-vystrazna-hlaseni/','di','diagnostika-odis','rei')]:
+            page = browser.new_page(viewport={'width':360,'height':720},is_mobile=True,has_touch=True,ignore_https_errors=True)
+            errors=[];sent=[]
+            def allowed(r):
+                if r.request.method=='GET' and r.request.url.startswith(origin) and r.request.resource_type not in ('image','media','font'):
+                    sent.append(r.request.url)
+                    r.continue_()
+                else: r.abort()
+            page.route('**/*',allowed)
+            page.on('pageerror',lambda e: errors.append(str(e)))
+            page.goto(origin+path,wait_until='domcontentloaded',timeout=45000)
+            page.locator('.js-assistant').first.tap()
+            d=page.locator('#advisor'); f=d.locator('#ask-text'); opts=d.get_by_role('option')
+            f.press_sequentially(prefix[0]); expect(opts.first).to_be_visible()
+            f.press_sequentially(prefix[1]); expect(opts).to_have_count(4)
+            assert all(x in ' '.join(opts.all_inner_texts()).lower() for x in ('odis','dsg'))
+            assert d.locator('.advisor-shortcuts:visible,.advisor-request:visible,.examples:visible,ul a:visible').count()==0
+            assert not f.get_attribute('aria-activedescendant')
+            opts.filter(has_text='ODIS').first.tap()
+            expect(opts).to_have_count(0)
+            first=d.locator('li:first-child a');expect(first.locator('.advice-price')).to_be_visible(timeout=15000)
+            assert urlsplit(first.get_attribute('href')).fragment=='polozka-'+price
+            assert not d.locator('.advisor-shortcuts').is_visible()
+            assert not d.locator('.advisor-choices button:visible').count()
+            assert f.input_value()==''
+            d.locator('.advisor-extra > summary').tap()
+            expect(d.locator('.advisor-shortcuts')).to_be_visible()
+            d.locator('.advisor-new').tap()
+            f.fill(guide);expect(opts.first).to_be_visible()
+            f.fill('P03');expect(opts.first).to_contain_text('P03')
+            f.press('ArrowDown'); assert f.get_attribute('aria-activedescendant')
+            f.press('Escape');expect(opts).to_have_count(0);assert d.is_visible() and f.input_value()=='P03'
+            f.fill('diag');f.press('ArrowDown');f.press('ArrowDown');f.press('Enter')
+            expect(d.locator('li:first-child a .advice-price')).to_be_visible()
+            f.fill('xxzzqqrr');expect(opts).to_have_count(0)
+            f.fill(prefix);expect(opts.first).to_be_visible();f.fill('');expect(opts).to_have_count(0)
+            if lang=='cs':
+                f.fill('Diagnostika');f.press('Enter');expect(opts.first).to_be_visible()
+                assert 'ojet' not in d.inner_text().lower()
+                f.fill('P0301, nemám brzdy');expect(opts).to_have_count(0);f.press('Enter')
+                expect(d.locator('[role=status]')).to_contain_text('zastavte')
+                assert not d.locator('.advisor-request details').count()
+                f.fill('cena kal');expect(opts.first).to_contain_text('kalibrace')
+                f.fill('kolik stoji dia');expect(opts.filter(has_text='ODIS')).to_be_visible()
+                f.fill('Cena prezuti');f.press('Enter')
+                d.get_by_role('button',name='Přezout pneumatiky',exact=True).tap()
+                expect(f).to_have_value('');f.press_sequentially('17');f.press('Enter')
+                expect(d.locator('li:first-child a .advice-price')).to_contain_text('700')
+                f.fill('diagnostika ODIS');expect(opts.first).to_contain_text('ODIS')
+            assert d.evaluate('e=>e.scrollWidth<=e.clientWidth+1')
+            assert not errors,errors
+            assert not any('xxzzqqrr' in u for u in sent)
+            print(engine,lang,path or '/', 'OK',flush=True)
+            page.close()
+        browser.close()
+
+if __name__=='__main__':
+    root=Path(__file__).resolve().parents[1]
+    with ThreadingHTTPServer(('127.0.0.1',0),partial(Quiet,directory=str(root))) as srv:
+        Thread(target=srv.serve_forever,daemon=True).start()
+        try: run((sys.argv[2] if len(sys.argv)>2 else f'http://127.0.0.1:{srv.server_port}').rstrip('/')+'/',sys.argv[1] if len(sys.argv)>1 else 'chromium')
+        finally: srv.shutdown()
