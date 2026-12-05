@@ -101,3 +101,32 @@ de	nonurgent	1	gelbe Ölstandswarnung	rady-pro-ridice/cervena-vystraha-tlaku-ole
 de	nonurgent	1	kein rotes Ölkännchen	rady-pro-ridice/odtah-nepojizdneho-vozu/	Welches Symbol
 de	nonurgent	1	P12000 kein rotes Ölkännchen	rady-pro-ridice/co-znamena-chybovy-kod/	Originalprotokoll
 de	nonurgent	1	das rote Ölkännchen leuchtet nicht	rady-pro-ridice/odtah-nepojizdneho-vozu/	Welches Symbol
+cs	urgent	1	P0301 tlak oleje je v pořádku, ale auto nebrzdí	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	dál nejeďte
+en	urgent	1	P0301 no red oil warning but steam from under the hood	rady-pro-ridice/motor-se-prehriva/#article-now	never open
+de	urgent	1	P0301 kein Dampf aus dem Motorraum, aber die Bremsen funktionieren nicht mehr	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	nicht weiterfahren
+cs	nonurgent	1	P0301 tlak oleje je v normě	rady-pro-ridice/motor-po-startu-vynechava/	P0301
+en	nonurgent	1	P0301 oil pressure is normal	rady-pro-ridice/motor-po-startu-vynechava/	P0301
+de	nonurgent	1	P0301 Öldruck ist in Ordnung	rady-pro-ridice/motor-po-startu-vynechava/	P0301
+cs	urgent	1	P0301 kouř zpod kapoty	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	112
+en	urgent	1	P0301 one hot wheel	rady-pro-ridice/jedno-kolo-je-nezvykle-horke/#article-action	do not touch
+de	urgent	1	P0301 Kühlwasser kocht	rady-pro-ridice/motor-se-prehriva/#article-now	nicht öffnen
+cs	scope	1	Kolik stojí seřízení geometrie na Tesla Model 3?	autoservis/	neservisujeme
+en	scope	1	How much does ABS diagnosis on a US-market VW cost?	autoservis/	outside the EU
+de	scope	1	Was kostet die Achsvermessung bei einem Toyota?	autoservis/	nicht
+cs	scope	1	Servisujete VW ID.4 dovezené z USA?	autoservis/	Pro který trh
+en	scope	1	How much to repair a Tesla seat belt?	autoservis/	do not service this make
+cs	quote	1	Kolik stojí čištění DPF?	kontakt/#kontakt-kancelar	(?=.*saze)(?=.*popel)(?=.*není samostatná sazba)
+cs	quote	1	Kolik stojí reset servisního intervalu?	kontakt/#kontakt-kancelar	(?=.*vynulování servisního ukazatele)(?=.*není v ceníku)
+cs	quote	1	Kolik stojí smazání závad?	kontakt/#kontakt-kancelar	(?=.*před vymazáním)(?=.*neodstraní příčinu)
+cs	prices	2	cena seřízení LED světel a geometrie	cenik/#polozka-geometrie-standard|cenik/#polozka-svetlomety-led	každý úkon
+cs	message	1	VCDS 17748 / P1340 - 35-10	rady-pro-ridice/co-znamena-chybovy-kod/	^P1340\b(?!.*\b17748\b)
+en	message	1	17748 / P1340 - 35-10	rady-pro-ridice/co-znamena-chybovy-kod/	^P1340\b
+de	message	1	VCDS 17748 / P1340 – 35-00	rady-pro-ridice/co-znamena-chybovy-kod/	^P1340\b(?!.*\b17748\b)
+cs	message	1	P2002 00	rady-pro-ridice/auto-ztraci-vykon/	^P200200\b
+cs	message	1	Škoda Octavia svítí ABS	rady-pro-ridice/kontrolky-skoda/#kontrolka-abs-fault-skoda	svítí pouze ABS
+de	message	1	Airbagleuchte beim Audi leuchtet ständig	rady-pro-ridice/kontrolky-audi/#kontrolka-airbag-fault-audi	PASSENGER AIR BAG OFF
+cs	urgent	1	P0301 benzín místo nafty	rady-pro-ridice/spatne-natankovane-palivo/	nezapínejte zapalování
+en	urgent	1	P0301 I put petrol in my diesel car	rady-pro-ridice/spatne-natankovane-palivo/	do not switch on the ignition
+de	urgent	1	P0301 Benzin statt Diesel getankt	rady-pro-ridice/spatne-natankovane-palivo/	Zündung nicht einschalten
+cs	price	1	Není to americká verze VW Passat, kolik stojí geometrie?	cenik/#polozka-geometrie-standard
+cs	urgent	1	Tesla nebrzdí P0301 kolik stojí diagnostika	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	dál nejeďte

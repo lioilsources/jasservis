@@ -131,7 +131,7 @@ document.addEventListener('click',event=>{if(event.target.closest('[data-guide-b
   async function load() {
     const [response] = await Promise.all([
       fetch(hub, {signal: AbortSignal.timeout?.(15000)}),
-      import(new URL('warning-search.js?v=37', assets).href)
+      import(new URL('warning-search.js?v=38', assets).href)
     ]);
     if (!response.ok || new URL(response.url).origin !== location.origin) throw new Error('Advice unavailable');
     const template = document.createElement('template');
