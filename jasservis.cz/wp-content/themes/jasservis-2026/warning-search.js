@@ -832,10 +832,16 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
   function criticalDrivingWarning(input, make) {
     const lang = document.documentElement.lang.slice(0, 2);
     // Keep an unrelated red object, a denied warning, workshop work and a separate symptom distinct.
-    const fragments = input.split(/\b(?:ale|av[cs]ak|zato|but|however|aber|jedoch|sondern)\b/);
+    // Normalise the named oil-can symbol before stripping denied warnings.
+    // These words alone do not describe an oil pressure warning without a red colour.
+    const warningInput = input.replace(/\b(?:ol|oel)k(?:a|ae)nnchen\b/g, 'olkanne')
+      .replace(/\boilcan\b/g, 'oil can').replace(/\bkonvick\w* (?:s olejem|oleje)\b/g, 'olejnicka')
+      .replace(/\b(?:ol|oel)kanne (?:leuchtet |blinkt |ist )?rot\b/g, 'rote olkanne')
+      .replace(/\boil can (?:is )?(?:(?:flashing|glowing|lit) )?red\b/g, 'red oil can');
+    const fragments = warningInput.split(/\b(?:ale|av[cs]ak|zato|but|however|aber|jedoch|sondern)\b/);
     const denied = /\b(?:no|without|neither|kein(?:e|en|er)?|ohne|zadn[aeouy]|bez|nesviti(?: mi)?(?: zadn[aeouy])?|neblika(?: mi)?|isn t|is not|not|neni(?: to)?|neni to|nicht)\s+(?:(?:a|the|eine?|ein|mi|zadn[aeouy])\s+)?(?:red|rot(?:e|er|es|en)?|cerven\w*)\b(?:\s+(?:engine|oil|pressure|coolant|cooling|temperature|brake|system|warn\w*|light|signal|symbol|lampe|kontrolk\w*|vystrah\w*|olej\w*|mazani|tlak\w*|brzd\w*|chlad\w*|teplom\w*|oel\w*|ol\w*|kuehl\w*|kuhl\w*|brems\w*)){0,6}|\b(?:motor se neprehriva|engine (?:is not|isn t) overheating|motor (?:ist )?nicht (?:u|ue)berhitzt)\b/g;
     let removed = false;
-    const deniedAfter = /\b(?:red|rot(?:e|en|es|er)?|cerven\w*)\s+(?:(?:warning|light|engine|oil|pressure|coolant|cooling|temperature|brake|system|warn\w*|leucht\w*|kontrolk\w*|vystrah\w*|olej\w*|brzd\w*|chlad\w*|oel\w*|ol\w*|kuehl\w*|kuhl\w*|brems\w*)\s+){1,6}(?:is (?:not on|off)|isn t on|does not (?:light up|come on)|leuchtet nicht|blinkt nicht|nesviti|neblika)\b/g;
+    const deniedAfter = /\b(?:red|rot(?:e|en|es|er)?|cerven\w*)\s+(?:(?:warning|light|engine|oil(?: can)?|pressure|coolant|cooling|temperature|brake|system|warn\w*|leucht\w*|kontrolk\w*|vystrah\w*|olej\w*|brzd\w*|chlad\w*|oel\w*|ol\w*|kuehl\w*|kuhl\w*|brems\w*)\s+){1,6}(?:is (?:not on|not lit|not flashing|off)|isn t (?:on|lit|flashing)|does not (?:light up|come on)|leuchtet nicht|blinkt nicht|nesviti|neblika)\b/g;
     const sections = fragments.map(part => part.replace(deniedAfter, () => {removed = true; return ' ';}).replace(denied, () => {removed = true; return ' ';}).trim()).filter(Boolean);
     const q = sections.join(' ').replace(/\s+/g,' ').trim();
     const texts = {
@@ -906,7 +912,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       }[lang];
       return {query:q,result:{message,noIntake:true,items:stopHelp ? [fromAnchor(stopHelp,make)] : []}};
     }
-    if (removed && !q) return {query:q,result:{message:texts.clarify,noIntake:true,items:stopHelp ? [fromAnchor(stopHelp,make)] : []}};
+    if (removed && (!q || /^(?:the|an?|das|der|die|ein|eine|mi|mir)$/.test(q))) return {query:q,result:{message:texts.clarify,noIntake:true,items:stopHelp ? [fromAnchor(stopHelp,make)] : []}};
     return {query:removed ? q : input};
   }
 

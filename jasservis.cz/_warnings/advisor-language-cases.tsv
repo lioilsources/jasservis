@@ -79,3 +79,25 @@ de	quote	1	Was kosten die neue Batterie samt Einbau und Codierung?	kontakt/#kont
 cs	nonurgent	1	P12000 nesvítí žádná kontrolka oleje	rady-pro-ridice/co-znamena-chybovy-kod/	zápis|neúpln
 en	nonurgent	1	P12000 no red oil pressure warning	rady-pro-ridice/co-znamena-chybovy-kod/	incomplete|original report
 de	nonurgent	1	P12000 keine rote Öldruckwarnung	rady-pro-ridice/co-znamena-chybovy-kod/	unvollständig|Schreibweise
+cs	urgent	1	cervena olejnicka	rady-pro-ridice/cervena-vystraha-tlaku-oleje/#article-now	vypněte motor
+cs	urgent	1	bliká červená konvička s olejem	rady-pro-ridice/cervena-vystraha-tlaku-oleje/#article-now	vypněte motor
+cs	urgent	1	olejnička svítí červeně	rady-pro-ridice/cervena-vystraha-tlaku-oleje/#article-now	vypněte motor
+cs	urgent	1	P12000 a cervena kontrolka mazani	rady-pro-ridice/cervena-vystraha-tlaku-oleje/#article-now	vypněte motor
+cs	nonurgent	1	mazani	rady-pro-ridice/cervena-vystraha-tlaku-oleje/#article-now	barvu
+cs	nonurgent	1	červená olejnička nesvítí	rady-pro-ridice/odtah-nepojizdneho-vozu/	Jaký symbol
+en	urgent	1	red oil can warning	rady-pro-ridice/cervena-vystraha-tlaku-oleje/#article-now	switch off the engine
+en	urgent	1	red oilcan light on	rady-pro-ridice/cervena-vystraha-tlaku-oleje/#article-now	switch off the engine
+en	urgent	1	oil can is flashing red	rady-pro-ridice/cervena-vystraha-tlaku-oleje/#article-now	switch off the engine
+en	urgent	1	P12000 and red oil can light	rady-pro-ridice/cervena-vystraha-tlaku-oleje/#article-now	switch off the engine
+en	nonurgent	1	yellow oil level warning	rady-pro-ridice/cervena-vystraha-tlaku-oleje/#article-oil-differences
+en	nonurgent	1	red oil can is off	rady-pro-ridice/odtah-nepojizdneho-vozu/	Which symbol
+en	nonurgent	1	P12000 no red oil can warning	rady-pro-ridice/co-znamena-chybovy-kod/	original report
+de	urgent	1	rotes Ölkännchen	rady-pro-ridice/cervena-vystraha-tlaku-oleje/#article-now	Motor abstellen
+de	urgent	1	rotes Oelkaennchen blinkt	rady-pro-ridice/cervena-vystraha-tlaku-oleje/#article-now	Motor abstellen
+de	urgent	1	Ölkännchen leuchtet rot	rady-pro-ridice/cervena-vystraha-tlaku-oleje/#article-now	Motor abstellen
+de	urgent	1	P12000 und rotes Ölkännchen	rady-pro-ridice/cervena-vystraha-tlaku-oleje/#article-now	Motor abstellen
+de	urgent	1	rote Ölkanne	rady-pro-ridice/cervena-vystraha-tlaku-oleje/#article-now	Motor abstellen
+de	nonurgent	1	gelbe Ölstandswarnung	rady-pro-ridice/cervena-vystraha-tlaku-oleje/#article-oil-differences
+de	nonurgent	1	kein rotes Ölkännchen	rady-pro-ridice/odtah-nepojizdneho-vozu/	Welches Symbol
+de	nonurgent	1	P12000 kein rotes Ölkännchen	rady-pro-ridice/co-znamena-chybovy-kod/	Originalprotokoll
+de	nonurgent	1	das rote Ölkännchen leuchtet nicht	rady-pro-ridice/odtah-nepojizdneho-vozu/	Welches Symbol
