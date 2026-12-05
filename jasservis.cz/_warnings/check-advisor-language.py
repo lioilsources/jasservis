@@ -22,7 +22,7 @@ from lxml import html
 from playwright.sync_api import expect, sync_playwright
 
 HERE = Path(__file__).resolve().parent
-ROOT = HERE.parent
+ROOT = Path(os.environ.get('ADVISOR_WEBROOT') or Path(__file__).resolve().parents[1]).resolve()
 VAT = {'cs': 'vč. DPH', 'en': 'incl. VAT', 'de': 'inkl. MwSt.'}
 STOP = {'cs': r'bezpečně zastavte|bezpečně odstavte',
         'en': r'stop safely|pull over safely|stop the vehicle',

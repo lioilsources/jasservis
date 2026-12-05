@@ -14,7 +14,7 @@ from urllib.request import urlopen
 from lxml import html
 from playwright.sync_api import sync_playwright, expect
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(os.environ.get('ADVISOR_WEBROOT') or Path(__file__).resolve().parents[1]).resolve()
 
 
 def run(origin, engine, executable, path):
