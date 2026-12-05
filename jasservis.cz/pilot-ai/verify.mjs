@@ -15,8 +15,8 @@ if(typeof document!=='undefined'){
  const row=document.createElement('li');list.append(row);row.textContent=lang+' · '+q+' …';
  try{const clean=safeQuestion(q);if(!clean)throw Error('lokální filtr');
  const r=await fetch(api,{method:'POST',credentials:'same-origin',redirect:'error',headers:{'content-type':'application/json'},cache:'no-store',body:JSON.stringify({lang,q:clean}),signal:AbortSignal.timeout(18000)});
- if(!r.ok){const info=await r.json().catch(()=>({}));throw Error('HTTP '+r.status+' · '+(info.stage||'služba'));}const v=await r.json();if(v.source!=='workers-ai')throw Error('bez odpovědi modelu');
- calls++;if(v.id===want)pass++;row.textContent=lang+' · '+q+' — '+v.id+' / očekáváno '+want+(v.id===want?' ✓':' ✗');
+ if(!r.ok){const info=await r.json().catch(()=>({}));throw Error('HTTP '+r.status+' · '+(info.stage||'služba'));}const v=await r.json();const live=v.source==='workers-ai'; if(!live && !(v.source==='local' && v.id==='other'))throw Error('bez výsledku');
+ if(live)calls++;if(v.id===want)pass++;row.textContent=lang+' · '+q+' — '+v.id+(live?' (model)':' (místní filtr)')+' / očekáváno '+want+(v.id===want?' ✓':' ✗');
  }catch(e){row.textContent=lang+' · '+q+' — '+e.message;}
  status.textContent='Dokončeno '+list.children.length+'/'+cases.length+'. Správně '+pass+'/'+cases.length+'. Odpovědí modelu '+calls+'.';
  } b.disabled=false;};
