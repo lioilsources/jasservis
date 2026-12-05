@@ -327,14 +327,18 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     }
   }
 
+  async function publishedPrice(rowId) {
+    const row = (await approvedPrices())?.getElementById(rowId);
+    const value = row?.querySelector('.approved-price-value')?.textContent.trim();
+    const unit = row?.querySelector('.approved-price-unit')?.textContent.trim();
+    return value && unit && local.vat ? {value,unit} : null;
+  }
+
   async function addPrice(rowId, label) {
     try {
-      const list = await approvedPrices();
-      if (!list) return;
-      const row = list.getElementById(rowId);
-      const value = row?.querySelector('.approved-price-value')?.textContent.trim();
-      const unit = row?.querySelector('.approved-price-unit')?.textContent.trim();
-      if (!value || !unit || !local.vat) return;
+      const published = await publishedPrice(rowId);
+      if (!published) return;
+      const {value,unit} = published;
       const price = document.createElement('span');
       price.className = 'advice-price';
       price.textContent = value + ' ' + local.vat + ' / ' + unit;
@@ -1435,7 +1439,28 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     }
   }
 
-  const tyreSizes = /(?:\b|\b\d{3} \d{2}r)(?:r ?)?(1[3-9]|2[0-3])\b/g;
+  // The keyboard may join a tyre name and a size. Split only tyre words;
+  // never split arbitrary letters and digits in a model name or fault code.
+  function tyreSizeText(q) {
+    return q.replace(/\b(pneu(?:matik[a-z]*?|servis[a-z]*?)?|gum[a-z]*?|kol(?:a|o|ech)?|raf(?:ek|ku|ky)|prezuti)(?=(?:z?r ?)?\d)/g, '$1 ')
+      .replace(/(\b\d{3} \d{2}) *(z?r) *(?=\d)/g, '$1 $2')
+      .replace(/\b(1[3-9]|2[0-3])(?=palc[a-z]*\b|ky\b)/g, '$1 ');
+  }
+  function rimSizes(q) {
+    const sizes = new Set();
+    let lastSizeEnd = -1;
+    for (const match of q.matchAll(/\b(?:z?r *)?(1[3-9]|2[0-3])\b/g)) {
+      const before = q.slice(0, match.index), after = q.slice(match.index + match[0].length);
+      // A time, year or count by itself does not identify a rim diameter.
+      if (/^(?:z?r)/.test(match[0]) || /^ (?:palc[a-z]*|ky)\b/.test(after) ||
+          /\b(?:pneu(?:matik[a-z]*)?|gum[a-z]*|kol[a-z]*|raf[a-z]*|prezu[a-z]*|pneuservis[a-z]*|rozmer[a-z]*) $/.test(before) ||
+          (lastSizeEnd >= 0 && /^ (?:a |nebo |vzadu |vpredu |zadni |predni )?$/.test(q.slice(lastSizeEnd, match.index)))) {
+        sizes.add(Number(match[1]));
+        lastSizeEnd = match.index + match[0].length;
+      }
+    }
+    return sizes;
+  }
   function tyreQuery(mode, size, category = '') {
     const task = mode === 'kola' ? 'výměny kompletních kol' : mode === 'pneu' ? 'přezutí pneumatik' : 'přezutí';
     return 'Cena ' + task + (size ? ' R' + size : '') + (category ? ' ' + category : '');
@@ -1443,12 +1468,13 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
   const largeSUV = /\b(velk\w* suv|q7|q8|q9|touareg\w*)\b/;
   function tyreQuestion(q) {
     if (!costWords.test(q) && !orderWords.test(q)) return;
+    q = tyreSizeText(q);
     if (!/\b(prezu\w*|pneuservis\w*|pneu r?\d{2}|kola za kola|(?:cela|celych|kompletn\w*) kol\w*|vymen\w* (?:pneu\w*|kol|gum\w*))\b/.test(q) ||
         /\b(oprav\w*|defekt\w*|likvidac\w*|disku kol|lozisk\w*|snimac\w*)\b/.test(q)) return;
     const wheels = /\b((?:kompletn\w*|cel\w*) kol\w*|kola za kola|na (?:vlastnich |druhych )(?:discich|rafcich))\b/.test(q);
     const tyres = /\b(?:pneu(?:matik\w*)?|gum\w*)\b/.test(q) && /\b(prezu\w*|vymen\w*)\b/.test(q);
     const mode = wheels ? 'kola' : tyres ? 'pneu' : '';
-    const sizes = new Set([...q.matchAll(tyreSizes)].map(m => Number(m[1])));
+    const sizes = rimSizes(q);
     const size = sizes.size === 1 ? [...sizes][0] : 0;
     const large = largeSUV.test(q);
     const suv = !large && /\bsuv\b/.test(q);
@@ -1463,6 +1489,10 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       intake.fields.push('Počet kol a další služby, které chcete zahrnout do ceny');
       return {...quote('Ceníkové sazby platí pro čtyři kola. Pro tuto kombinaci ověříme cenu podle počtu kol, rozměrů a rozsahu práce.', link), intake};
     }
+    if (mode && !size && !large && !suv) {
+      intake.awaitTyreSize = true;
+      for (const diameter of [16,17,18]) intake.choices.push(['R' + diameter, tyreQuery(mode, diameter)]);
+    }
     if (!wheels) intake.choices.push(['Celá kola', 'Cena výměny kompletních kol' + suffix, /^(?:(?:cela|kompletni|cele|komplet) kola|kola za kola|(?:uz )?na (?:discich|rafcich))$/]);
     if (!tyres || wheels) intake.choices.push(['Přezout pneumatiky', 'Cena přezutí pneumatik' + suffix, /^(?:pneu|pneumatiky|gumy|jen gumy|stejne (?:disky|rafky)|bez disku)$/]);
     if (!large) intake.choices.push(['Velké SUV', tyreQuery(mode, size, 'velké SUV')]);
@@ -1470,7 +1500,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     if (!mode || (!size && !large) || suv) {
       const prompt = !mode ? 'Máte druhou sadu kompletních kol, nebo potřebujete přezout pneumatiky na stejných ráfcích?' :
         suv ? 'U velkých SUV (Audi Q7, Q8, Q9 a VW Touareg) platí samostatná sazba. Vyberte kategorii vozu.' :
-        'Jaký je průměr ráfku? Stačí napsat například R17 nebo 225/45 R17. U velkého SUV zvolte jeho kategorii.';
+        'Jaký je průměr ráfku? Vyberte rozměr nebo napište jen číslo, třeba 17. Můžete zadat i celý rozměr, např. 225/45 R17.';
       return {...answer(prompt, link, booking), intake:{...intake, clarify:prompt}};
     }
     const band = large ? 23 : [16,18,20,23].find(max => size <= max);
@@ -2695,6 +2725,13 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     }
     if (czech && !readColours(normalized.split(' ')).length) {
       const direct = serviceQuestion(normalized, selectedBrand) || await priceQuestion(normalized);
+      if (direct?.intake?.tyres && direct.items[0]?.href.startsWith('../cenik/#polozka-')) {
+        const id = direct.items[0].href.split('#')[1];
+        const price = await publishedPrice(id).catch(() => null);
+        const lead = price ? 'Cena za ' + price.unit + ' je ' + price.value + ' ' + local.vat + '.' :
+          'Částku se nepodařilo načíst. Otevřete odkaz na příslušnou položku ceníku.';
+        return {...direct, message:lead + ' ' + direct.message};
+      }
       if (direct) return direct;
     }
     const result = await match(normalized, selectedBrand);
@@ -3035,7 +3072,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     }
     if (topic.tyres) {
       const {mode,large,suv} = topic.tyres;
-      const size = detail.match(/^(?:rozmer )?(?:\d{3} \d{2} ?)?r? ?(1[3-9]|2[0-3])(?: palcu| ky|ky)?$/)?.[1];
+      const size = tyreSizeText(detail).match(/^(?:rozmer )?(?:\d{3} \d{2} )?(?:z?r *)?(1[3-9]|2[0-3])(?: palc[a-z]*| ky)?(?: \d{2,3}[a-z](?: xl)?)?$/)?.[1];
       if (size) return {query:tyreQuery(mode, size, large ? 'velké SUV' : suv ? 'SUV' : '')};
       if (/^(?:(?:audi |vw |volkswagen )?(?:q[789]|touareg\w*)|velke suv)$/.test(detail)) {
         return {query:tyreQuery(mode, topic.tyres.size, 'velké SUV')};
@@ -3102,6 +3139,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     // Keep only a recognised topic in this open dialog. No raw question,
     // customer details or search history is saved or sent with a link.
     let topic;
+    const defaultPlaceholder = field.placeholder;
     const options = document.createElement('div');
     options.className = 'advisor-choices examples';
     options.setAttribute('role', 'group');
@@ -3120,6 +3158,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     }
     function clearTopic() {
       topic = undefined;
+      field.placeholder = defaultPlaceholder;
       request.replaceChildren();
       options.replaceChildren();
     }
@@ -3198,6 +3237,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       suggestions.hidden = false;
     }
     async function respond(fromButton = false) {
+      if (topic?.awaitTyreSize && !field.value.trim()) { field.focus(); return; }
       reset();
       if (field.value.length > maxQuestionLength) {
         clearTopic();
@@ -3285,6 +3325,10 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         shown.forEach(addResult);
         if (czech) {
           showTopic(next?.prepare);
+          if (topic?.awaitTyreSize && !next?.prepare && !next?.message) {
+            field.value = '';
+            field.placeholder = 'Např. 17 nebo 225/45 R17';
+          }
           if (fromButton) feedback.focus({preventScroll:true});
           dialog.scrollTop = 0;
         }

@@ -246,3 +246,8 @@
 /voda-v-interieru-a-elektricke-zavady/|mokrý koberec u spolujezdce octavia
 /voda-v-interieru-a-elektricke-zavady/#article-water-from-windscreen-cowl|voda z prostoru pod steraci po desti do kabiny
 /voda-v-interieru-a-elektricke-zavady/#article-sunroof-drains|zateka panoramou na sloupek a koberec je mokry|zatéká střešním oknem a mám mokrý strop
+#polozka-pneu-18|Cena přezutí pneumatik17|cena prezuti pneumatik17|Cena přezutí pneumatikR17|cena prezuti pneu17|cena přezutí pneu17palců|cena prezuti pneumatik17ky|cena prezuti pneumatik225/45ZR17 94W|cena přezutí pneu 225/45R17 94V XL
+#polozka-kola-vymena-18|cena výměny kompletních kol17|cena výměny celých kolR17
+#polozka-pneu-23|cena přezutí pneumatik17 Audi Q7
+#cenik-pneuservis~průměr|cena přezutí pneumatik na Octavii rok 2017|cena přezutí pneumatik v 17 hodin
+#kontakt-kancelar~čtyři kola|cena přezutí pneumatik17 a 19|cena přezutí pneumatik R17 a R19|cena přezutí 2 pneumatik17|cena přezutí pneumatik17/19
