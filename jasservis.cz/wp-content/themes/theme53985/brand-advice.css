@@ -37,7 +37,7 @@ main#obsah > #main-content.source-content .brand-advice .brand-advice__detail-bo
 main#obsah > #main-content.source-content .brand-advice .brand-advice__detail-body h2{font-size:22px!important;line-height:1.35!important;margin:18px 0 12px!important}
 main#obsah > #main-content.source-content .brand-advice .brand-advice__detail-body h3{font-size:19px!important;line-height:1.4!important}
 main#obsah > #main-content.source-content .brand-advice .guide-article__back{margin:20px 0 0!important}
-main#obsah > #main-content.source-content .brand-advice .guide-article__back a{display:inline-flex;align-items:center;min-height:44px;font-size:14px!important}
+main#obsah > #main-content.source-content .brand-advice .guide-article__back a{display:inline-flex;align-items:center;gap:.4em;min-height:44px;font-size:14px!important}
 @media(max-width:640px){
  body.infotainment-guide main#obsah > #main-content.source-content h1.title-header{font-size:28px!important;line-height:1.2!important;letter-spacing:-.4px!important}
  body.infotainment-guide main#obsah > #main-content.source-content .title-section{padding:8px 0!important;margin-bottom:8px!important}
