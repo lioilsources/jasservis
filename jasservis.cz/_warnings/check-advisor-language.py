@@ -4,7 +4,9 @@ Requires Playwright for Python, Chromium and lxml. Run with
 CHROMIUM=/path/to/chromium python _warnings/check-advisor-language.py.
 All requests stay on localhost. No enquiry is sent. The sibling TSV specifies
 permitted locale-relative targets, maximum rank and optional message checks.
+Use --regressions-only for the safety, diagnostic and reset regression cases.
 """
+import argparse
 import csv
 import json
 import os
@@ -83,6 +85,9 @@ def check(page, origin, case):
             raise ValueError(f'expected {expected}, got {paths}')
         if case['message_regex'] and not re.search(case['message_regex'], text, re.I | re.S):
             raise ValueError(f'unexpected message: {text}')
+        forbidden = case.get('forbidden_message')
+        if forbidden and re.search(forbidden, text, re.I | re.S):
+            raise ValueError(f'forbidden claim: {text}')
         if kind == 'urgent':
             if not re.search(STOP[lang], text, re.I) or dialog.locator('.advisor-request details:visible').count():
                 raise ValueError(f'missing immediate stop instruction or unexpected enquiry: {text}')
@@ -162,9 +167,65 @@ def check_paste_limits(page, origin, surface):
             expect(panel.locator('.advisor-request details, .advisor-choices button')).to_have_count(0)
 
 
+def check_new_question(page, origin, lang, hub):
+    prefix = '/' if lang == 'cs' else f'/{lang}/'
+    page.goto(origin + prefix + ('kontrolky-a-vystrazna-hlaseni/' if hub else ''))
+    launcher = page.locator('button.js-assistant')
+    launcher.focus()
+    launcher.press('Enter')
+    dialog = page.locator('#advisor[open]')
+    field = dialog.locator('#ask-text')
+    fresh = dialog.locator('.advisor-new')
+    label = {'cs': 'Nový dotaz', 'de': 'Neue Frage', 'en': 'New question'}[lang]
+    expect(field).to_be_focused()
+    expect(fresh).to_be_hidden()
+    field.fill('P0301')
+    field.press('Enter')
+    expect(dialog.locator('[role=status]')).to_contain_text('P0301')
+    expect(fresh).to_have_accessible_name(label)
+    field.focus()
+    field.press('Shift+Tab')
+    expect(fresh).to_be_focused()
+    fresh.press('Space')
+    expect(field).to_be_focused()
+    expect(field).to_have_value('')
+    expect(fresh).to_be_hidden()
+    expect(dialog.locator('ul a, .advisor-request details, .advisor-choices button')).to_have_count(0)
+    expect(dialog.locator('[role=status]')).to_be_empty()
+    # Cancelling an in-flight lookup must never restore the old response.
+    # Both events occur in the same task, before the lookup promise resolves.
+    field.fill('P0301')
+    dialog.evaluate("""d => {
+        d.querySelector('form').requestSubmit();
+        d.querySelector('.advisor-new').click();
+    }""")
+    # Start another query immediately. Its final result must be independent.
+    field.fill('P0302')
+    field.press('Enter')
+    expect(dialog.locator('[role=status]')).to_contain_text('P0302')
+    expect(dialog.locator('[role=status]')).not_to_contain_text('P0301')
+    page.keyboard.press('Escape')
+    # Chromium may use the first Escape to clear a populated native search field.
+    # In that case the next Escape must dismiss the dialog from the empty field.
+    if dialog.count():
+        expect(field).to_have_value('')
+        page.keyboard.press('Escape')
+    expect(dialog).to_have_count(0)
+    expect(launcher).to_be_focused()
+
+
 def main():
-    with HERE.joinpath('advisor-language-cases.tsv').open(encoding='utf-8', newline='') as f:
-        cases = list(csv.DictReader(f, delimiter='\t'))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--regressions-only', action='store_true',
+                        help='run the incident regressions and the new-question controls')
+    args = parser.parse_args()
+    files = ['advisor-regressions.tsv']
+    if not args.regressions_only:
+        files.insert(0, 'advisor-language-cases.tsv')
+    cases = []
+    for name in files:
+        with HERE.joinpath(name).open(encoding='utf-8', newline='') as f:
+            cases.extend(csv.DictReader(f, delimiter='\t'))
     failed, passed = [], Counter()
     with ThreadingHTTPServer(('127.0.0.1', 0), partial(Quiet, directory=ROOT)) as srv, sync_playwright() as pw:
         Thread(target=srv.serve_forever, daemon=True).start()
@@ -184,7 +245,14 @@ def main():
                         passed[lang] += 1
                     except Exception as exc:
                         failed.append((lang, case['question'], str(exc)))
-                if lang == 'cs':
+                for hub in (False, True):
+                    surface = 'hub' if hub else 'homepage'
+                    try:
+                        check_new_question(page, origin, lang, hub)
+                        print(f'new question OK: {lang} {surface}')
+                    except Exception as exc:
+                        failed.append((lang, 'new question: ' + surface, str(exc)))
+                if lang == 'cs' and not args.regressions_only:
                     for surface in ('external dialog', 'hub dialog', 'inline search'):
                         try:
                             check_paste_limits(page, origin, surface)
