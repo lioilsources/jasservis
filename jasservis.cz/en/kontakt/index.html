@@ -94,7 +94,7 @@
 <div class="kontakt-prehled__heading"><p class="kontakt-prehled__uvod">Independent workshop specialising in Volkswagen Group vehicles.</p><p class="contact-price-overview"><a href="../cenik/">Service price list</a></p></div>
 <p id="contact-booking-details">For a quicker discussion, have the VIN, current mileage and a brief description of the requested work or fault ready.</p>
 <div class="kontakt-prehled__karty">
-<section class="kontakt-prehled__karta" aria-labelledby="kontakt-kancelar">
+<section id="poptavka" class="kontakt-prehled__karta" aria-labelledby="kontakt-kancelar">
 <h2 id="kontakt-kancelar">Office and bookings</h2>
 <p><a class="kontakt-prehled__tel" href="tel:+420605399448">+420 605 399 448</a></p>
 <p><a href="mailto:admin@jasservis.cz">admin@jasservis.cz</a></p>
@@ -115,18 +115,6 @@
 <div class="kontakt-prehled__stav" role="status" aria-live="polite" aria-atomic="true"></div>
 </section>
 </div>
-<details id="poptavka" class="js-request">
-<summary>Prepare an email enquiry</summary>
-<p>Prepare your message in this browser and send it from your own email account to admin@jasservis.cz. Our office will confirm the appointment.</p>
-<form id="js-inquiry" hidden autocomplete="off" data-hello="Hello," data-subject="Service enquiry" data-request="Please send me a quote for the following service.
-" data-thanks="Thank you." data-fallback="If your mail app did not open, copy the message into an email to admin@jasservis.cz." data-manual="Copy the selected text manually." data-copied="Copied. Paste the text into an email to admin@jasservis.cz.">
-<label>Service<select id="js-service"><option value="servis">Routine service</option><option value="uzitkove">Vans and campers</option><option value="elektro">Electric and hybrid vehicles</option><option value="diagnostika">ODIS diagnostics</option><option value="mereni">Specialist diagnostics</option><option value="kalibrace">Driver assistance calibration</option><option value="pneuservis">Tyre service</option><option value="geometrie">Wheel alignment</option><option value="klimatizace">Air conditioning</option><option value="podvozek">Brake and suspension check</option><option value="kontrola-stk">Pre-STK check</option><option value="stk">Arranging the Czech STK</option><option value="kotouce">Brake discs</option><option value="svetla">Headlight adjustment</option><option value="rozvody">Timing belt or chain replacement</option><option value="dekarbonizace">Engine decarbonisation</option><option value="ulozeni">Subframe and control arm bushes</option><option value="dsg">DSG and S tronic</option><option value="bubny">EV rear drum brakes</option><option value="skoda">Accident damage</option><option value="gvo">Maintenance under warranty</option><option value="material">Fluids and materials</option><option value="jine">Other enquiry</option></select></label>
-<div><label>VIN for a more precise quote (optional)<input id="js-vin" type="text" spellcheck="false" autocapitalize="characters" pattern="[A-HJ-NPR-Z0-9]{17}" aria-describedby="js-vin-help" data-error="Enter 17 letters and digits, excluding I, O and Q."></label>
-<small id="js-vin-help">Enter 17 letters and digits, excluding I, O and Q. <a href="../rady-pro-ridice/identifikace-vozu-vin/">Look for VIN in field E of the registration certificate or by the windscreen.</a></small></div>
-<label>Model, mileage and details<textarea id="js-note" maxlength="500" rows="3"></textarea></label>
-<label>Message preview<textarea id="js-preview" readonly rows="6"></textarea></label>
-<div class="js-actions"><button type="submit">Open in my email app</button><button type="button" id="js-copy">Copy message</button></div>
-<p id="js-result" role="status"></p></form></details>
 <section class="kontakt-prehled__udaje" aria-label="Workshop address and opening hours">
 <div>
 <h2 id="adresa-provozovny">Workshop address</h2>
@@ -160,4 +148,4 @@
 	</div>
 
 </div>		</main><footer class="wrap footer"><div><strong>J&amp;S SERVIS © 2026</strong></div><a href="#nahoru" class="top-link">Back to top <svg viewbox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-5 5 5-5 5 5"></path></svg></a></footer>
-<script src="../../wp-content/themes/jasservis-2026/site.js?v=9"></script><script src="../../wp-content/themes/jasservis-2026/inquiry.js?v=1"></script></body></html>
+<script src="../../wp-content/themes/jasservis-2026/site.js?v=9"></script></body></html>

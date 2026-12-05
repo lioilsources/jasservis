@@ -66,7 +66,7 @@ document.addEventListener('click',event=>{if(event.target.closest('[data-guide-b
     'kontrolky-a-vystrazna-hlaseni/', assets);
   const css = document.createElement('link');
   css.rel = 'stylesheet';
-  css.href = new URL('advisor.css?v=2', assets);
+  css.href = new URL('advisor.css?v=3', assets);
 
   const inline = document.querySelector('#warning-search .ask-js');
   const button = inline || document.createElement('button');
@@ -131,7 +131,7 @@ document.addEventListener('click',event=>{if(event.target.closest('[data-guide-b
   async function load() {
     const [response] = await Promise.all([
       fetch(hub, {signal: AbortSignal.timeout?.(15000)}),
-      import(new URL('warning-search.js?v=40', assets).href)
+      import(new URL('warning-search.js?v=41', assets).href)
     ]);
     if (!response.ok || new URL(response.url).origin !== location.origin) throw new Error('Advice unavailable');
     const template = document.createElement('template');

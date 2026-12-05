@@ -112,10 +112,10 @@ def check_dialog(page, origin):
         total += 1
 
     def draft(*terms):
-        body = request.locator('textarea').input_value(timeout=1500)
+        body = request.locator('.advisor-draft').text_content(timeout=1500)
         assert all(term in body for term in ('VIN', 'nájezd', *terms)), body
         assert 'PRIVATE' not in body and 'P12000' not in body, body
-        assert request.locator('a,form').count() == 0
+        assert request.locator('a,form,input,select,textarea').count() == 0
 
     page.set_viewport_size({'width': 320, 'height': 690})
     ask('blbne mi automat dsg', '/prevodovky-dsg-s-tronic/')
@@ -137,7 +137,7 @@ def check_dialog(page, origin):
     ask('objednat na středu', '#kontakt-kancelar~na středu')
     draft('termín v servisu na středu')
     ask('objednat na sobotu', '#kontakt-kancelar~zavřeno')
-    assert 'sobotu' not in request.locator('textarea').input_value()
+    assert 'sobotu' not in request.locator('.advisor-draft').text_content()
     ask('zxqwvbnm', '/kompletni-diagnostika-vaseho-vozu/~+420 605 399 448')
     assert calls.count() == 1 and calls.first.get_attribute('href') == 'tel:+420605399448'
     assert not request.locator('details').count()
@@ -209,7 +209,7 @@ def check_dialog(page, origin):
     ask('jak se k vám objednám', '#kontakt-kancelar~VIN')
     draft('motorového oleje a filtrů', 'v převodovce DSG')
     ask('cena výměny motorového oleje u VW Golf DSG', '#kontakt-kancelar~VIN')
-    assert 'v převodovce DSG' not in request.locator('textarea').input_value()
+    assert 'v převodovce DSG' not in request.locator('.advisor-draft').text_content()
     ask('cena geometrie + kalibrace radaru', '#kontakt-kancelar~VIN')
     draft('kontrolu geometrie', 'kalibraci radaru')
     ask('chci se objednat na kalibraci radaru', '#kontakt-kancelar')
@@ -263,7 +263,7 @@ def check_dialog(page, origin):
     dialog.locator('.advisor-new').click()
     assert field.input_value() == '' and not request.locator('details').count()
     ask('chci se objednat', '#kontakt-kancelar')
-    assert 'P246300' not in request.locator('textarea').input_value()
+    assert 'P246300' not in request.locator('.advisor-draft').text_content()
     ask('P0301', '/motor-po-startu-vynechava/')
     dialog.locator('.close-advisor').click()
     page.locator('.js-assistant').click()

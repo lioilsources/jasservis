@@ -3149,29 +3149,32 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       if (!topic.request) return;
       const panel = document.createElement('details');
       const summary = document.createElement('summary');
-      summary.textContent = 'Připravit poptávku pro servis';
+      summary.textContent = 'Vzor e-mailu pro kancelář';
       const hint = document.createElement('p');
       hint.textContent = 'Text zkopírujte a údaje doplňte až v e-mailu. Nic se automaticky neodesílá.' + (topic.note ? ' ' + topic.note : '');
-      const body = document.createElement('textarea');
-      body.readOnly = true;
-      body.rows = 6;
-      body.setAttribute('aria-label', 'Text poptávky');
+      const body = document.createElement('p');
+      body.className = 'advisor-draft';
       const fields = ['Vůz, rok a motor', 'VIN', 'Aktuální nájezd', ...topic.fields];
-      body.value = ['Dobrý den,', 'mám zájem o ' + topic.request + '.', '',
+      body.textContent = ['Dobrý den,', 'mám zájem o ' + topic.request + '.', '',
         ...fields.map(name => name + ' – …'), '',
         'Prosím o návrh dalšího postupu, orientační cenu a možný termín.', 'Děkuji.'].join('\n');
       const copy = document.createElement('button');
       copy.type = 'button';
-      copy.textContent = 'Zkopírovat poptávku';
+      copy.textContent = 'Zkopírovat text';
       const copied = document.createElement('span');
       copied.setAttribute('aria-live', 'polite');
       copy.onclick = async () => {
         try {
-          await navigator.clipboard.writeText(body.value);
+          await navigator.clipboard.writeText(body.textContent);
           copied.textContent = 'Zkopírováno. Doplňte údaje v e-mailu.';
         } catch {
-          body.focus();
-          body.select();
+          const selection = window.getSelection();
+          if (selection) {
+            const range = document.createRange();
+            range.selectNodeContents(body);
+            selection.removeAllRanges();
+            selection.addRange(range);
+          }
           copied.textContent = 'Vybraný text zkopírujte ručně.';
         }
         if (panel.open && panel.isConnected) copied.scrollIntoView({block:'nearest'});
