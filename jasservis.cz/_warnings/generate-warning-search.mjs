@@ -584,8 +584,11 @@ function readGuide(file, slug, locale) {
   const refresh = meta.find(tag => tag['http-equiv']?.toLowerCase() === 'refresh');
   if (refresh) {
     // The static host serves a tiny redirect page. Only real guides belong in search.
-    const dest = /^0;\s*url=\.\.\/([a-z0-9-]+)\/$/i.exec(refresh.content || '')?.[1];
-    if (!dest || dest === slug || !existsSync(resolve(dirname(dirname(file)), dest, 'index.html')) ||
+    const match = /^0;\s*url=\.\.\/([a-z0-9-]+)\/(?:#([a-z0-9-]+))?$/i.exec(refresh.content || '');
+    const dest = match?.[1], anchor = match?.[2];
+    const destFile = dest && resolve(dirname(dirname(file)), dest, 'index.html');
+    if (!dest || dest === slug || !existsSync(destFile) ||
+        (anchor && !readFileSync(destFile, 'utf8').includes(`id="${anchor}"`)) ||
         attributes(htmlTag).lang !== language || canonicals.length !== 1 ||
         canonicals[0].href !== `https://jasservis.cz/${localePath}rady-pro-ridice/${dest}/`) {
       throw new Error(`Invalid guide redirect: ${file}`);
