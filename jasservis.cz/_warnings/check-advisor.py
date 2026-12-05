@@ -118,6 +118,29 @@ def check_dialog(page, origin):
         assert request.locator('a,form').count() == 0
 
     page.set_viewport_size({'width': 320, 'height': 690})
+    ask('blbne mi automat dsg', '/prevodovky-dsg-s-tronic/')
+    draft('diagnostiku převodovky DSG')
+    ask('a kolik to stojí?', '#polozka-diagnostika-dsg')
+    ask('cuká to při řazení S-tronic', '/prevodovky-dsg-s-tronic/')
+    draft('diagnostiku převodovky S tronic')
+    ask('potrebuju seridit geometrii a svetla', '#kontakt-kancelar')
+    draft('seřízení geometrie a světel')
+    assert [url.split('/')[-2] for url in dialog.locator('li a').evaluate_all('links => links.map(a => a.href)')][1:] == ['geometrie-vozidla', 'serizeni-svetlometu']
+    ask('potrebuju technickou a emise', '/priprava-a-realizace-stk/')
+    ask('kolik to stojí?', '#polozka-stk-vyrizeni')
+    ask('mate otevreno v sobotu', '#oteviraci-doba~Po–Pá 9:00–18:00')
+    ask('kde vas najdu a kam mam zavolat', '#adresa-provozovny~Statenice')
+    calls = dialog.locator('[role=status] a')
+    assert calls.evaluate_all('links => links.map(a => a.href)') == ['tel:+420605399448', 'tel:+420608313437']
+    ask('chci se objednat na pondeli', '#kontakt-kancelar~VIN, aktuální nájezd a stručný popis závady')
+    draft('termín v servisu na pondělí', 'popis závady')
+    ask('objednat na středu', '#kontakt-kancelar~na středu')
+    draft('termín v servisu na středu')
+    ask('objednat na sobotu', '#kontakt-kancelar~zavřeno')
+    assert 'sobotu' not in request.locator('textarea').input_value()
+    ask('zxqwvbnm', '/kompletni-diagnostika-vaseho-vozu/~+420 605 399 448')
+    assert calls.count() == 1 and calls.first.get_attribute('href') == 'tel:+420605399448'
+    assert not request.locator('details').count()
     ask('P0301 PRIVATE', '/motor-po-startu-vynechava/')
     ask('A kolik to stojí?', '/kompletni-diagnostika-vaseho-vozu/~samotné opravy')
     choose('Cena diagnostiky', '#polozka-diagnostika-odis')

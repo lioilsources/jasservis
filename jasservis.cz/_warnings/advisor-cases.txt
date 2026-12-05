@@ -133,3 +133,18 @@
 /kontrolka-dobijeni-za-jizdy/|altik
 /cisteni-vyfukovych-plynu/|dé pé ef|dpfko
 /adblue-a-odpocet-do-zakazu-startu/|adbl|edblu
+/kontakt/#kontakt-kancelar~Škoda Octavia|kolik stoji vymena rozvodu na oktavku|výměna rozvodů na Octavii cena
+/kontakt/#kontakt-kancelar~seřízení geometrie a světel|potrebuju seridit geometrii a svetla|chci seřídit světla a geometrii
+#cenik-klimatizace~chladiva|doplneni klimosky cena|kolik stoji doplneni klimacky
+#polozka-diagnostika-odis~diagnostiky ODIS|diagnostyka ODIS kolik stoji
+/vymena-celniho-skla-a-kalibrace-kamery/~kamery|kalibrace jizdnich asistentu po vymene skla
+/prevodovky-dsg-s-tronic/~diagnostiku|blbne mi automat dsg|cuka to pri razeni s-tronic|škube mi DSG|zlobí mi S tronic|stronic kope pri rozjezdu
+/opravy-diagnostika-plneni-klimatizaci/~proud vzduchu|nejde mi klima nechladí|klimoška nechladí|nechladí mi klimatizace|klimatizace mi nechladi|klimatizace fouká teplý vzduch
+/priprava-a-realizace-stk/~měření emisí|potrebuju technickou a emise|zařídíte mi STK i emise|chci na technickou
+/servis-novych-vozu-v-zaruce-gvo/~pravidelnou údržbu|mam nove auto v zaruce muzu k vam|mohu k vám s vozem v záruce
+/autoservis/~neservisujeme|delate i renault nebo peugeot|mám Renault v záruce můžu k vám
+#oteviraci-doba~zavřeno|mate otevreno v sobotu|pracujete o víkendu
+#adresa-provozovny~Kralupská 90|kde vas najdu a kam mam zavolat
+#kontakt-kancelar~aktuální nájezd|chci se objednat na pondeli|můžu se objednat na pátek
+/kompletni-diagnostika-vaseho-vozu/~+420 605 399 448|zxqwvbnm
+/prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/~zastavte|blbne mi automat DSG a vypadl pohon|cuka s tronic a nejde zaradit
