@@ -3139,7 +3139,182 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     // Keep only a recognised topic in this open dialog. No raw question,
     // customer details or search history is saved or sent with a link.
     let topic;
+    // Build the menu from this edition's own navigation, guides and verified codes.
+    // Typing only filters in memory. An answer or navigation needs an explicit choice.
+    const copy = {
+      cs:['Návrhy','Kontakty a další možnosti','Služba','Rada','Cena','Cena podle ceníku J&S SERVIS.','Začněte psát, např. „diag“','Vyčtení paměti závad','Diagnostika ODIS','Diagnostika převodovky DSG / S tronic','Chybový kód','Kontakt'],
+      en:['Suggestions','Contact and more options','Service','Guide','Price','J&S SERVIS price list.','Start typing, e.g. “diag”','Fault memory readout','ODIS diagnostics','DSG / S tronic diagnostics','Fault code','Contact'],
+      de:['Vorschläge','Kontakt und weitere Optionen','Service','Ratgeber','Preis','Preis laut J&S SERVIS Preisliste.','Tippen Sie z. B. „Diag“','Fehlerspeicher auslesen','ODIS-Basisdiagnose','DSG- / S tronic-Diagnose','Fehlercode','Kontakt']
+    }[language];
+    const hintBox = document.createElement('div');
+    hintBox.className = 'advisor-hints';
+    const caption = document.createElement('div');
+    caption.className = 'advisor-hint-label';
+    caption.textContent = copy[0];
+    const list = document.createElement('div');
+    list.id = 'advisor-suggestions';
+    list.setAttribute('role','listbox');
+    list.setAttribute('aria-label',copy[0]);
+    hintBox.append(caption,list);
+    hintBox.hidden = true;
+    ask.after(hintBox);
+    field.setAttribute('role','combobox');
+    field.setAttribute('aria-autocomplete','list');
+    field.setAttribute('aria-controls',list.id);
+    field.setAttribute('aria-expanded','false');
+    field.placeholder = copy[6];
     const defaultPlaceholder = field.placeholder;
+    const extra = document.createElement('details');
+    extra.className = 'advisor-extra';
+    const summary = document.createElement('summary');
+    summary.textContent = copy[1];
+    extra.append(summary);
+    const shortcuts = dialog.querySelector('.advisor-shortcuts');
+    shortcuts.before(extra);
+    extra.append(shortcuts,dialog.querySelector('.privacy'));
+    const words = s => fold(s).replace(/ß/g,'ss');
+    const entries = [];
+    function add(label, kind, aliases, action, priority = 0) {
+      entries.push({label,kind,action,priority,names:[...new Set([label,...aliases].map(words).filter(Boolean))]});
+    }
+    const diagNames = {cs:['diagnostika','diagnostiky','diagnostyka','diagnoza'],en:['diagnostics','diagnosis','diagnostic'],de:['diagnose','diagnostik','fahrzeugdiagnose']}[language];
+    const priceWord = {cs:'cena',en:'price',de:'preis'}[language];
+    const priceNames = [...diagNames,...diagNames.map(s=>priceWord+' '+s)];
+    ['diagnostika-pamet','diagnostika-odis','diagnostika-dsg'].forEach((id,i)=>{
+      const label = copy[7+i];
+      add(label,copy[4],[...priceNames,priceWord+' '+label,...(serviceConfig.pricing.find(row=>row[1]===id)?.[0] || '').split('|'),...(i===0?['OBD']:i===1?['ODIS']:['DSG','S tronic'])],
+        {item:rate(id,label)},30);
+    });
+    if (czech) {
+      for (const [label,query,aliases] of [
+        ['Cena přezutí pneumatik','Cena přezutí pneumatik',['přezout','pneuservis','pneumatiky','gumy','cena pneu']],
+        ['Výměna kompletních kol','Cena výměny kompletních kol',['přezutí kol','přehodit kola','kola za kola']],
+        ['Cena kalibrace radaru','Cena kalibrace radaru',['kalibrace radaru','radar','ACC']],
+        ['Cena kalibrace přední kamery','Cena kalibrace přední kamery',['kalibrace kamery','kamera']],
+        ['Cena geometrie náprav','Cena geometrie',['geometrie','cena geometrie']],
+        ['Kontrolka mazání','Svítí mazání',['mazání','olejnička','kontrolka oleje']]
+      ]) add(label,label.startsWith('Kontrolka')?copy[3]:copy[4],aliases,{query},18);
+    }
+    for (const service of catalogueServices) {
+      const diagnostic = service === diagnosticService;
+      const title = diagnostic ? {cs:'Jak probíhá diagnostika',en:'How vehicle diagnostics work',de:'Ablauf der Fahrzeugdiagnose'}[language] : service.title;
+      add(title,copy[2],service.names,{href:service.href},diagnostic ? 12 : 6);
+    }
+    for (const row of directions) add(row.title,copy[11],row.names,{href:row.href},4);
+    const seenGuides = new Set();
+    for (const link of source.querySelectorAll('#warning-lights a[href*="/rady-pro-ridice/"]')) {
+      const match = link.getAttribute('href').match(/^\.\.\/rady-pro-ridice\/([a-z0-9-]+)\/(?:[?#].*)?$/);
+      if (!match || seenGuides.has(match[1])) continue;
+      const title = link.textContent.trim();
+      if (!title) continue;
+      seenGuides.add(match[1]);
+      add(title,copy[3],topics.get(match[1]) || [],{guide:'../rady-pro-ridice/'+match[1]+'/'});
+    }
+    let visibleHints = [], activeHint = -1;
+    function closeHints() {
+      visibleHints = [];
+      activeHint = -1;
+      hintBox.hidden = true;
+      list.replaceChildren();
+      field.setAttribute('aria-expanded','false');
+      field.removeAttribute('aria-activedescendant');
+    }
+    function rankHint(entry,q) {
+      let best = 0;
+      for (const name of entry.names) {
+        const score = name === q ? 100 : name.startsWith(q) ? 70 :
+          q.length > 1 && name.includes(' '+q) ? 40 : 0;
+        if (score > best) best = score;
+      }
+      return best && best+entry.priority;
+    }
+    function drawHints(value) {
+      closeHints();
+      if (!dialog.open || value.length > maxQuestionLength) return;
+      const q = words(value);
+      if (!q || q.length > 64) return;
+      if (/^[pbcu][0-9a-f]{1,6}$/.test(q)) {
+        // Require an explicit selection. Never complete an unknown suffix or
+        // change what Enter submits when no suggestion has been highlighted.
+        const seen = new Set();
+        for (const [code,entry] of codeEntries) {
+          if (!code.toLowerCase().startsWith(q) || seen.has(entry)) continue;
+          seen.add(entry);
+          visibleHints.push({label:code+' · '+entry.querySelector('summary').textContent.trim().replace(/^\S+\s*/,''),kind:copy[10],action:{query:code}});
+          if (visibleHints.length === 4) break;
+        }
+      } else {
+        const choices = (topic?.choices || []).map(([label,query])=>({label,kind:'',action:{query},names:[words(label)],priority:140}));
+        const ranked = [...choices,...entries].map(entry=>({entry,score:rankHint(entry,q)}))
+          .filter(x=>x.score).sort((a,b)=>b.score-a.score);
+        const used = new Set();
+        for (const {entry} of ranked) {
+          const key = words(entry.label);
+          if (used.has(key)) continue;
+          visibleHints.push(entry); used.add(key);
+          if (visibleHints.length === 4) break;
+        }
+      }
+      if (!visibleHints.length) return;
+      visibleHints.forEach(({label,kind},i)=>{
+        const option=document.createElement('div');
+        option.id=list.id+'-'+i;
+        option.setAttribute('role','option');
+        option.setAttribute('aria-selected','false');
+        const title=document.createElement('span');
+        title.textContent=label;
+        const type=document.createElement('small');
+        type.textContent=kind;
+        option.append(title,type);
+        option.onmousedown=e=>e.preventDefault();
+        option.onclick=()=>pickHint(i);
+        list.append(option);
+      });
+      hintBox.hidden=false;
+      field.setAttribute('aria-expanded','true');
+    }
+    function pickHint(i) {
+      const row = visibleHints[i];
+      if (!row) return;
+      const {action,label} = row;
+      closeHints();
+      if (action.href || action.guide) {
+        const href = action.href || guideHref(action.guide,brand.value);
+        dialog.close();
+        location.assign(new URL(href,hub).href);
+        return;
+      }
+      clearTopic();
+      field.value = action.query || label;
+      if (matchMedia('(pointer: coarse)').matches) field.blur();
+      respond(true,action.item ? answer(copy[5],action.item) : undefined);
+    }
+    // On phones the software keyboard may resize the visual viewport only.
+    const viewport = window.visualViewport;
+    function fitKeyboard() {
+      if (viewport) dialog.style.setProperty('--advisor-height',viewport.height+'px');
+    }
+    fitKeyboard();
+    viewport?.addEventListener('resize',fitKeyboard);
+    field.addEventListener('keydown',e=>{
+      if (e.isComposing || e.keyCode === 229 || !visibleHints.length) return;
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        const length=visibleHints.length;
+        activeHint=activeHint < 0 ? (e.key==='ArrowDown'?0:length-1) : (activeHint+(e.key==='ArrowDown'?1:-1)+length)%length;
+        Array.from(list.children).forEach((n,i)=>n.setAttribute('aria-selected',String(i===activeHint)));
+        field.setAttribute('aria-activedescendant',list.children[activeHint].id);
+        list.children[activeHint].scrollIntoView({block:'nearest'});
+      } else if (e.key === 'Enter' && activeHint >= 0) {
+        e.preventDefault(); pickHint(activeHint);
+      } else if (e.key === 'Escape') {
+        e.preventDefault(); e.stopPropagation(); closeHints();
+      } else if (e.key === 'Tab') closeHints();
+    });
+    // Mouse and touch selections must survive the input losing focus.
+    dialog.addEventListener('pointerdown',e=>{
+      if (e.target!==field && !hintBox.contains(e.target)) closeHints();
+    });
     const options = document.createElement('div');
     options.className = 'advisor-choices examples';
     options.setAttribute('role', 'group');
@@ -3150,11 +3325,15 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     fresh.type = 'button';
     fresh.textContent = {cs: 'Nový dotaz', de: 'Neue Frage', en: 'New question'}[language] || 'New question';
     fresh.hidden = true;
-    dialog.querySelector('.prompt').before(fresh);
+    const labelRow = document.createElement('div');
+    labelRow.className = 'advisor-query-label';
+    const prompt = dialog.querySelector('.prompt');
+    prompt.before(labelRow);
+    labelRow.append(prompt,fresh);
+    feedback.tabIndex = -1;
     if (czech) {
       feedback.after(options);
-      links.after(request);
-      feedback.tabIndex = -1;
+      extra.insertBefore(request,shortcuts);
     }
     function clearTopic() {
       topic = undefined;
@@ -3229,6 +3408,9 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     let turn = 0;
     function reset() {
       turn++;
+      closeHints();
+      extra.open = false;
+      extra.hidden = false;
       fresh.hidden = !field.value.trim() && !topic;
       feedback.textContent = '';
       links.replaceChildren();
@@ -3236,7 +3418,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       request.replaceChildren();
       suggestions.hidden = false;
     }
-    async function respond(fromButton = false) {
+    async function respond(fromButton = false, pickedAnswer) {
       if (topic?.awaitTyreSize && !field.value.trim()) { field.focus(); return; }
       reset();
       if (field.value.length > maxQuestionLength) {
@@ -3246,6 +3428,14 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         return;
       }
       let query = foldSearchInput(field.value);
+      if (!pickedAnswer && diagNames.includes(query)) {
+        clearTopic();
+        suggestions.hidden = true;
+        extra.hidden = true;
+        drawHints(field.value);
+        field.focus({preventScroll:true});
+        return;
+      }
       const next = continuation(topic, query) || (czech && topic && continuation(topic, normalizeCustomerQuery(query)));
       if (!next && czech && /^(?:chci |prosim o |potrebuji )?(?:nabidku|nabidka|poptavka|poptavku|cenovou nabidku|objednat se)$/.test(query)) {
         query = 'chci se objednat';
@@ -3274,7 +3464,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
           result = answer(next.rate.message, next.rate.item, booking);
         } else {
           clearTopic();
-          result = await lookup(query, brand.value, field.value);
+          result = pickedAnswer || await lookup(query, brand.value, field.value);
         }
         let {items,message} = result;
         if (current !== turn) return;
@@ -3324,14 +3514,20 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         }
         shown.forEach(addResult);
         if (czech) {
+          if (pickedAnswer && topic) topic.quiet = true;
           showTopic(next?.prepare);
           if (topic?.awaitTyreSize && !next?.prepare && !next?.message) {
             field.value = '';
             field.placeholder = 'Např. 17 nebo 225/45 R17';
           }
-          if (fromButton) feedback.focus({preventScroll:true});
-          dialog.scrollTop = 0;
+          if (next?.prepare) extra.open = true;
         }
+        if (pickedAnswer) {
+          field.value = '';
+          field.placeholder = {cs:'Napište další dotaz',en:'Type another question',de:'Weitere Frage eingeben'}[language];
+        }
+        if (fromButton) feedback.focus({preventScroll:true});
+        dialog.scrollTop = 0;
         if (items.length > shown.length) {
           const row = document.createElement('li');
           const more = document.createElement('button');
@@ -3380,12 +3576,16 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         codeGuide.scrollIntoView();
       }
     });
-    field.addEventListener('input', () => {
+    function typing(composing) {
       reset();
-      // Keep context while the user replaces text. The dedicated button
-      // and closing the dialog always start a separate conversation.
-      if (topic) suggestions.hidden = true;
-    });
+      const writing = !!field.value.trim();
+      suggestions.hidden = writing || !!topic;
+      fresh.hidden = !topic;
+      extra.hidden = writing;
+      if (!composing) drawHints(field.value);
+    }
+    field.addEventListener('input',e=>typing(e.isComposing));
+    field.addEventListener('compositionend',()=>typing(false));
     ask.addEventListener('submit', event => {
       event.preventDefault();
       if (matchMedia('(pointer: coarse)').matches) field.blur();
