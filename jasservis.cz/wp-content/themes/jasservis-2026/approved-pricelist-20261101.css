@@ -56,6 +56,16 @@ main#obsah > #main-content.source-content .approved-pricelist :is(a:focus-visibl
  main#obsah > #main-content.source-content .approved-pricelist .approved-model-table td.approved-models{grid-column:1 / -1}
  main#obsah > #main-content.source-content .approved-pricelist .approved-model-table .approved-price-value{grid-column:2}
 }
+/* Mobile cards hide the column headers. Keep the VAT status with each amount. */
+@media screen and (max-width:760px){
+ .approved-pricelist:lang(cs){--price-vat-note:"vč. DPH"}
+ .approved-pricelist:lang(en){--price-vat-note:"incl. VAT"}
+ .approved-pricelist:lang(de){--price-vat-note:"inkl. MwSt."}
+ .approved-pricelist .approved-price-value:has(> .approved-price-amount)::after{
+  content:var(--price-vat-note);display:block;color:var(--muted,#b4b6bb);
+  font-size:0.8125rem;font-weight:500;line-height:1.35;white-space:nowrap
+ }
+}
 @media print{
  main#obsah > #main-content.source-content .approved-pricelist{color:#111!important}
  main#obsah > #main-content.source-content .approved-pricelist .approved-price-nav,
