@@ -708,7 +708,11 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     // punctuation is folded, "P1340 - 35-10" would look like "P1340 35".
     // Keep an actual failure-type byte ("P2002 00") and all symptom text.
     const vcdsStatus = /(\b(?:chyba|k[oó]d|dtc|code|fehlercode)?[pbcu][ \t]?[0-3][a-f0-9]{3}(?:[ \t]?[a-f0-9]{2})?\b)[ \t]*(?:[-–—:/][ \t]*)?\d{2}[ \t]*[-–—][ \t]*\d{2}\b/gi;
-    return fold(value.replace(vcdsStatus, '$1'));
+    // A written time loses its colon when folded. Keep it separate from
+    // wheel diameters while retaining any explicit R17 elsewhere in the question.
+    const text = value.replace(vcdsStatus, '$1');
+    return fold(/pneu|přez|prez|kol[aoy]?\b|gum[ay]/iu.test(text)
+      ? text.replace(/\b(?:[01]?\d|2[0-3]):[0-5]\d\b/g, ' čas ') : text);
   }
   // Exclude only a DTC that is explicitly denied, immediately before or after
   // that identifier. “P0301, no brakes” still reports P0301 and a hazard.
@@ -1446,11 +1450,25 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       .replace(/(\b\d{3} \d{2}) *(z?r) *(?=\d)/g, '$1 $2')
       .replace(/\b(1[3-9]|2[0-3])(?=palc[a-z]*\b|ky\b)/g, '$1 ');
   }
+  // Published tyre operations are priced per set of four. A count is
+  // never a rim diameter, and we cannot prorate a set on the customer's behalf.
+  const tyreCount = /\b(\d{1,3}|jedn\w*|dv[aeiou]\w*|tri|tremi|ctyr\w*|pet\w*|sest\w*|sedm\w*|osm\w*|devet\w*|deset\w*) *(?:x *)?(?:(?:letni\w*|zimni\w*|celorocni\w*|kompletn\w*|cel[aye]\w*|nov[aye]\w*) +)*(?:kus\w*|ks|kol(?:a|o|em|y)?|pneu(?:matik\w*)?|gum\w*)\b/g;
+  const tyrePair = /\b(?:par (?:kol|pneu\w*|gum\w*)|(?:jediny|jedinou) (?:kolo|pneu\w*|gumu))\b/g;
+  // Also accept “pneumatiky 5x R17”. Do not interpret 4x4 as a quantity.
+  const timesCount = /\b(\d{1,3}) *x(?= |$)(?! *\d{1,2}\b)/g;
+  function nonStandardTyreCount(q) {
+    return [...q.matchAll(tyreCount), ...q.matchAll(timesCount)].some(m => !/^(?:4|ctyr(?:i|ech|mi)?)$/.test(m[1])) ||
+      q.search(tyrePair) !== -1;
+  }
   function rimSizes(q) {
     const sizes = new Set();
+    // An explicit diameter outside the common range must not disappear
+    // next to another axle's R17. The last tariff has no upper limit.
+    for (const m of q.matchAll(/\bz?r *(\d{2})\b/g)) sizes.add(Number(m[1]));
     let lastSizeEnd = -1;
     for (const match of q.matchAll(/\b(?:z?r *)?(1[3-9]|2[0-3])\b/g)) {
       const before = q.slice(0, match.index), after = q.slice(match.index + match[0].length);
+      if (!/^(?:z?r)/.test(match[0]) && /^ *(?:ks|kus\w*|hod\w*|min(?:ut\w*)?)\b/.test(after)) continue;
       // A time, year or count by itself does not identify a rim diameter.
       if (/^(?:z?r)/.test(match[0]) || /^ (?:palc[a-z]*|ky)\b/.test(after) ||
           /\b(?:pneu(?:matik[a-z]*)?|gum[a-z]*|kol[a-z]*|raf[a-z]*|prezu[a-z]*|pneuservis[a-z]*|rozmer[a-z]*) $/.test(before) ||
@@ -1482,7 +1500,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const request = (wheels ? 'výměnu kompletních kol' : tyres ? 'přezutí pneumatik na ráfcích' : 'přezutí') + suffix;
     const intake = {label:'Pneuservis', request, tyres:{mode,size,large,suv}, fields:['Rozměr pneumatik na obou nápravách', 'Jsou pneumatiky již na druhé sadě ráfků?'], choices:[]};
     const link = section('pneuservis','Pneuservis');
-    if (sizes.size > 1 || /\b(1|2|3|jedno|dve|dva|dvou|tri) (?:kol\w*|pneu\w*|gum\w*)\b/.test(q) || /\b(uskladn\w*|tpms|myti|vyvaz\w*|geometri\w*|diagnostik\w*)\b/.test(q)) {
+    if (sizes.size > 1 || (size && (size < 10 || size > 35)) || nonStandardTyreCount(q) || /\b(uskladn\w*|tpms|myti|vyvaz\w*|geometri\w*|diagnostik\w*)\b/.test(q)) {
       delete intake.tyres;
       if (/\buskladn\w*/.test(q)) intake.request += ' a uskladnění';
       if (geometry.test(q)) intake.request += ' a kontrolu geometrie';
@@ -1503,7 +1521,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         'Jaký je průměr ráfku? Vyberte rozměr nebo napište jen číslo, třeba 17. Můžete zadat i celý rozměr, např. 225/45 R17.';
       return {...answer(prompt, link, booking), intake:{...intake, clarify:prompt}};
     }
-    const band = large ? 23 : [16,18,20,23].find(max => size <= max);
+    const band = large || size >= 21 ? 23 : [16,18,20].find(max => size <= max);
     const item = rate((wheels ? 'kola-vymena-' : 'pneu-') + band,
       (wheels ? 'Výměna kompletních kol' : 'Přezutí pneumatik') + suffix);
     const scope = wheels ? 'Pneumatiky zůstávají na ráfcích. Případné vyvážení a mytí se domlouvá zvlášť.' :
@@ -3072,6 +3090,13 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     }
     if (topic.tyres) {
       const {mode,large,suv} = topic.tyres;
+      if (nonStandardTyreCount(detail)) {
+        // Only a count and optional size continue the tyre conversation.
+        // Leave any other words, including new symptoms, to the full lookup.
+        const rest = detail.replace(tyreCount,'').replace(tyrePair,'').replace(timesCount,'')
+          .replace(/\b(?:jen|pouze|pro|mam|z?r *\d{2})\b/g,'').trim();
+        if (!rest) return {query:tyreQuery(mode, topic.tyres.size, large ? 'velké SUV' : suv ? 'SUV' : '')+' '+detail};
+      }
       const size = tyreSizeText(detail).match(/^(?:rozmer )?(?:\d{3} \d{2} )?(?:z?r *)?(1[3-9]|2[0-3])(?: palc[a-z]*| ky)?(?: \d{2,3}[a-z](?: xl)?)?$/)?.[1];
       if (size) return {query:tyreQuery(mode, size, large ? 'velké SUV' : suv ? 'SUV' : '')};
       if (/^(?:(?:audi |vw |volkswagen )?(?:q[789]|touareg\w*)|velke suv)$/.test(detail)) {
@@ -3275,7 +3300,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       const q = (czech ? typed.replace(/^proc /,'') : typed).replace(pricePhrase,priceWord);
       if (!q || q.length > 64) return;
       const rawPrefix = q===typed ? value.trim().toLowerCase().normalize('NFC') : '';
-      if (/^[pbcu][0-9a-f]{1,6}$/.test(q)) {
+      if (/^[pbcu][0-3][0-9a-f]{0,5}$/.test(q)) {
         // Require an explicit selection. Never complete an unknown suffix or
         // change what Enter submits when no suggestion has been highlighted.
         const seen = new Set();
@@ -3461,7 +3486,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       suggestions.hidden = false;
     }
     async function respond(fromButton = false, pickedAnswer) {
-      if (topic?.awaitTyreSize && !field.value.trim()) { field.focus(); return; }
+      if (topic?.choices?.length && !field.value.trim() && feedback.textContent) { field.focus(); return; }
       reset();
       if (field.value.length > maxQuestionLength) {
         clearTopic();
@@ -3491,6 +3516,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         return;
       }
       const current = turn;
+      const submitted = field.value;
       suggestions.hidden = true;
       feedback.textContent = ui.loading;
       try {
@@ -3558,9 +3584,9 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         if (czech) {
           if (pickedAnswer && topic) topic.quiet = true;
           showTopic(next?.prepare);
-          if (topic?.awaitTyreSize && !next?.prepare && !next?.message) {
+          if (topic?.choices?.length && !topic.quiet && !next?.prepare && !next?.message) {
             field.value = '';
-            field.placeholder = 'Např. 17 nebo 225/45 R17';
+            if (topic.awaitTyreSize) field.placeholder = 'Např. 17 nebo 225/45 R17';
           }
           if (next?.prepare) extra.open = true;
         }
@@ -3582,7 +3608,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
               links.children[shown.length].querySelector('a').focus();
             } else {
               dialog.close();
-              input.value = field.value;
+              input.value = submitted;
               input.dispatchEvent(new Event('input'));
               input.focus();
             }

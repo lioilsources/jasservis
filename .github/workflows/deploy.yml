@@ -15,7 +15,13 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  assistant-checks:
+    uses: ./.github/workflows/assistant-checks.yml
+    permissions:
+      contents: read
+
   build:
+    needs: assistant-checks
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
