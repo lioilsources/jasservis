@@ -1946,6 +1946,35 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         costWords.test(base) || orderWords.test(base) ? 'rozvody ' + part : phrase) : base;
   }
 
+  // Colour may describe the fluid or bodywork. Require an explicit selection or test request.
+  function coolantColourQuestion(q, make) {
+    if (!/\b(?:barv\w*|colou?r\w*|farb\w*|cerven\w*|ruzov\w*|zelen\w*|fialov\w*|modr\w*|red|pink|green|purple|violet|blue|rot(?:e|en|em|es|er)?|rosa\w*|gr(?:u|ue)n\w*|violett\w*|blau\w*)\b/.test(q) ||
+        !/\b(?:chladic\w* (?:kapalin\w*|okruh\w*|soustav\w*)|chlazeni|fridex\w*|nemrznouc\w*|coolant|antifreeze|cooling system|ku(?:e)?hl(?:mittel|wasser|flussigkeit|kreislauf|system)\w*)\b/.test(q) ||
+        /\b(?:stop|kontrolk\w*|vystrah\w*|displej\w*|sviti|blika\w*|warn\w*|dashboard|display|overheat\w*|(?:u|ue)berhitz\w*|leucht\w*|blink\w*|flashing|steam|par[ay]|dampf|unik\w*|netesn\w*|leak\w*|undicht\w*|ub[iy]v\w*|verlier\w*|kles\w*|prehr\w*|[pbcu]\d\w*)\b/.test(q)) return;
+    const lang = document.documentElement.lang.slice(0,2);
+    const cost = /\b(?:cen\w*|kolik (?:to )?stoji|how much|cost\w*|price|quote|preis\w*|kost\w*|wie teuer)\b/.test(q);
+    const test = /\b(?:tlakov\w* (?:zkous\w*|test\w*)|zkousk\w* tesnosti|(?:pressure|coolant|cooling system) (?:test\w*|check\w*)|druckpr(?:u|ue)f\w*|drucktest\w*|pr(?:u|ue)fung|abdr(?:u|ue)ck\w*)\b/.test(q);
+    const choice = /\b(?:jak(?:a|ou|y|e)|muzu (?:pouzit|dol\w*)|vhodn\w*|dol[iy]\w*|dopl\w*|dolit|smich\w*|mich\w*|which|what colou?r|can i (?:use|add|mix)|top(?:ping)? up|welch\w*|nachfu(?:e)?ll\w*|misch\w*|geeignet)\b/.test(q);
+    if (cost && test && !otherMake.test(q) && !/\b(?:tesla|suzuki|co2|compression|klimatiz\w*|air conditioning|klimaanlage)\b/.test(q)) {
+      const message = {
+        cs:'Pro cenu kontroly chlazení pošlete VIN a důvod měření. Podle toho ověříme rozsah a cenu tlakové zkoušky. Měření CO₂ je jiný úkon.',
+        en:'For a cooling-system test quote, send the VIN and tell us why you want the test. We can then confirm the scope and price of a pressure test. A CO₂ test is a separate service.',
+        de:'Für einen Preis zur Prüfung des Kühlsystems nennen Sie bitte die FIN und den Anlass. Danach können wir Umfang und Preis der Druckprüfung bestätigen. Eine CO₂-Messung ist eine eigene Leistung.'
+      }[lang];
+      return {...answer(message, booking, serviceLink('specializovana-diagnostika')), noIntake:true};
+    }
+    if (!choice || cost) return;
+    const path = '../rady-pro-ridice/chladici-kapaliny/';
+    const link = source.querySelector('a[href^="'+path+'"]:not([aria-label])');
+    if (!link) return;
+    const message = {
+      cs:'Barva kapaliny nestačí k určení její normy ani mísitelnosti. Ověřte předpis v návodu pro svůj vůz. Pro ověření v servisu nám pošlete VIN a označení kapaliny, kterou chcete dolít.',
+      en:'Colour alone does not identify a coolant specification or establish whether two coolants can be mixed. Check your vehicle handbook. To have us check it, send the VIN and the label of the product you intend to add.',
+      de:'Die Farbe allein gibt weder die Kühlmittelspezifikation noch die Mischbarkeit an. Prüfen Sie die Vorgabe in der Betriebsanleitung Ihres Fahrzeugs. Für eine Prüfung durch uns senden Sie bitte die FIN und die Bezeichnung des vorgesehenen Kühlmittels.'
+    }[lang];
+    return {...answer(message, fromAnchor(link,make)), noIntake:true};
+  }
+
   async function lookup(raw, selectedBrand) {
     const base = raw.replace(/\bad blue\b/g, 'adblue');
     const safety = criticalDrivingWarning(normalizeCustomerQuery(raw), selectedBrand);
@@ -1976,6 +2005,8 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       }
       return czech ? codeQuestion(normalized, codes) : codes;
     }
+    const coolantRequest = coolantColourQuestion(normalized, selectedBrand);
+    if (coolantRequest) return coolantRequest;
     if (!czech) {
       const intent = await foreignDriverIntent(normalized, selectedBrand);
       if (intent) return intent;
