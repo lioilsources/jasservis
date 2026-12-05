@@ -16,7 +16,7 @@ from threading import Thread
 from urllib.parse import urlsplit
 
 from lxml import html
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -77,20 +77,66 @@ def check(page, origin, case):
         elif kind == 'quote':
             if any('#polozka-' in p for p in paths):
                 raise ValueError(f'bound a multi-item quote to a single price: {paths}')
-        elif kind == 'price':
-            row_id = expected[0].split('#')[1]
-            row, = document(prefix + 'cenik/').xpath('//tr[@id=$id]', id=row_id)
-            amount, unit = [row.xpath(f'.//*[@class="approved-price-{cls}"]')[0].text_content().strip()
-                            for cls in ('value', 'unit')]
-            expected_price = f'{amount} {VAT[lang]} / {unit}'
-            shown = cards.first.locator('.advice-price').inner_text(timeout=3000)
-            if shown.split() != expected_price.split():
-                raise ValueError(f'expected {expected_price}, got {shown}')
+        elif kind == 'scope':
+            if (any(p.startswith('cenik/') or p == 'kontakt/#kontakt-kancelar' for p in paths) or
+                    dialog.locator('.advisor-request details:visible').count()):
+                raise ValueError(f'out-of-scope request produced a service offer: {paths}')
+        elif kind in ('price', 'prices'):
+            # A combined request must show each listed operation with its own published rate.
+            required = expected if kind == 'prices' else [paths[0]]
+            for target in required:
+                if target not in paths[:int(case['rank'])]:
+                    raise ValueError(f'missing individual rate: {target}, got {paths}')
+                row_id = target.split('#')[1]
+                row, = document(prefix + 'cenik/').xpath('//tr[@id=$id]', id=row_id)
+                amount, unit = [row.xpath(f'.//*[@class="approved-price-{cls}"]')[0].text_content().strip()
+                                for cls in ('value', 'unit')]
+                expected_price = f'{amount} {VAT[lang]} / {unit}'
+                shown = cards.nth(paths.index(target)).locator('.advice-price').inner_text(timeout=3000)
+                if shown.split() != expected_price.split():
+                    raise ValueError(f'expected {expected_price}, got {shown}')
         elif kind not in ('link', 'message'):
             raise ValueError(f'unknown check: {kind}')
     finally:
         dialog.locator('.close-advisor').click()
         dialog.wait_for(state='hidden')
+
+
+def check_paste_limits(page, origin, surface):
+    # The final symptom after character 100 was silently lost with maxlength=100.
+    # keyboard.insert_text goes through the browser's real insertion path.
+    question = ('Na Octavii mi v servisu vyčetli P0301, motor se někdy třese a kontrolka motoru '
+                'za jízdy několikrát blikla. Teď navíc auto nebrzdí.')
+    assert len(question) == 130 and question.index('nebrzdí') >= 100
+    page.goto(origin + ('/' if surface == 'external dialog' else '/kontrolky-a-vystrazna-hlaseni/'))
+    if surface == 'inline search':
+        panel = page.locator('#warning-search')
+    else:
+        page.locator('button.js-assistant').click()
+        panel = page.locator('#advisor')
+    field = panel.locator('input')
+    results = panel.locator('ul a')
+    status = panel.locator('[role=status]')
+
+    def paste(text):
+        field.focus()
+        field.press('ControlOrMeta+a')
+        page.keyboard.insert_text(text)
+        if field.input_value() != text:
+            raise ValueError(f'paste silently changed: supplied {len(text)}, retained {len(field.input_value())}')
+        field.press('Enter')
+
+    for size in (130, 2000, 2001, 130):
+        # Keep the decisive symptom at the end even for the boundary cases.
+        text = question.replace('Teď navíc', ' ' * (size - len(question)) + 'Teď navíc')
+        paste(text)
+        if size <= 2000:
+            expect(status).to_contain_text(re.compile(STOP['cs'], re.I))
+            expect(results.first).to_have_attribute('href', re.compile(r'/brzdovy-pedal-ztvrdl-nebo-se-propada/(?:[?][^#]*)?#article-action$'))
+        else:
+            expect(status).to_contain_text(re.compile(r'2[ \u00a0]000.*nebyl vyhodnocen.*zkraťte', re.I))
+            expect(results).to_have_count(0)
+            expect(panel.locator('.advisor-request details, .advisor-choices button')).to_have_count(0)
 
 
 def main():
@@ -115,6 +161,13 @@ def main():
                         passed[lang] += 1
                     except Exception as exc:
                         failed.append((lang, case['question'], str(exc)))
+                if lang == 'cs':
+                    for surface in ('external dialog', 'hub dialog', 'inline search'):
+                        try:
+                            check_paste_limits(page, origin, surface)
+                            print(f'paste limits OK: {surface} (130, 2000, 2001, recovery)')
+                        except Exception as exc:
+                            failed.append((lang, 'paste limits: ' + surface, str(exc)))
                 page.close()
         finally:
             browser.close()
