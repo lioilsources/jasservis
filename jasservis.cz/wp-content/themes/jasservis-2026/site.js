@@ -79,7 +79,7 @@ document.addEventListener('click',event=>{if(event.target.closest('[data-guide-b
   button.setAttribute('aria-haspopup', 'dialog');
   button.setAttribute('aria-controls', 'advisor');
   button.innerHTML = '<svg aria-hidden="true" viewBox="0 0 28 24"><path d="M8 2h12a6 6 0 0 1 6 6v5a6 6 0 0 1-6 6h-6l-6 4v-4a6 6 0 0 1-6-6V8a6 6 0 0 1 6-6Z"/><path d="M9 10.5h.01M14 10.5h.01M19 10.5h.01" stroke-width="3"/></svg>' +
-    '<span>' + label + '</span><strong>J&amp;S</strong>';
+    '<span>' + label + '</span> <strong>J&amp;S</strong>';
   // Move the original control out of the search row, preserving its keyboard behaviour.
   document.body.append(button);
   // Leave the reading area free on a phone. Return on upward scroll or at the footer.
