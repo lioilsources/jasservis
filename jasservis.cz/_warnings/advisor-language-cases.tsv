@@ -176,3 +176,10 @@ de	urgent	1	Mein Anhänger bremst nicht, das Zugfahrzeug bremst normal.	rady-pro
 cs	nonurgent	2	Po studeném startu jde z výfuku bílá pára.	kompletni-diagnostika-vaseho-vozu/|kontakt/#kontakt-kancelar	^(?!.*(?:opusťte vůz|volejte 112))(?=.*(?:zahř|ohř))(?=.*(?:zmiz|mizí|přest|přetrv|zůst|ustane))(?=.*(?:kapalin|výstrah|kontrolk))(?=.*\?)
 en	nonurgent	2	White steam from the tailpipe after a cold start.	kompletni-diagnostika-vaseho-vozu/|kontakt/#kontakt-kancelar	^(?!.*(?:get everyone out|call 112))(?=.*warm)(?=.*(?:disappear|clear|stop|persist|remain|go away))(?=.*(?:coolant|warning))(?=.*\?)
 de	nonurgent	2	Weißer Dampf aus dem Auspuff nach einem Kaltstart.	kompletni-diagnostika-vaseho-vozu/|kontakt/#kontakt-kancelar	^(?!.*(?:alle personen sollen aussteigen|112 anrufen))(?=.*warm)(?=.*(?:verschwind|bleib|hört|anhält|weiter|verflüchtig))(?=.*(?:Kühlmittel|Kühlwasser|Warn))(?=.*\?)
+de	link	1	Mein Zuheizer startet nicht	rady-pro-ridice/nezavisle-topeni-nefunguje/	automatischen Zuheizer
+de	link	1	Die Zusatzheizung springt nicht an	rady-pro-ridice/nezavisle-topeni-nefunguje/	automatischen Zuheizer
+de	link	1	Meine Standheizung startet nicht	rady-pro-ridice/nezavisle-topeni-nefunguje/	Wie versuchen Sie die Standheizung
+de	link	1	Die Standheizung lässt sich nicht mehr einschalten	rady-pro-ridice/nezavisle-topeni-nefunguje/	Wie versuchen Sie die Standheizung
+de	link	1	Mein Motor startet nicht	rady-pro-ridice/auto-nestartuje/	Anlasser
+de	link	1	Mein Zuheizer startet nicht und der Motor startet auch nicht	rady-pro-ridice/auto-nestartuje/	Motor oder Heizung
+de	link	1	Die Standheizung funktioniert, aber der Motor startet nicht	rady-pro-ridice/auto-nestartuje/	Anlasser

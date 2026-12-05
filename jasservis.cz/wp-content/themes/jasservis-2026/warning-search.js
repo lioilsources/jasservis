@@ -2260,6 +2260,21 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const cost = has(/\b(?:price\w*|cost\w*|how much|how expensive|how much do you charge|quote|preis\w*|kost\w*|wie teuer|was bezahl\w*)\b/) &&
       !has(/\bhow much (?:coolant|antifreeze|time|water|fluid|distance|current)\b/);
     const reserve = has(/\b(?:book(?:ing)?|appointment|termin\w*|buchen|bucht|vereinbaren)\b/);
+    // Match the named component before interpreting a failure to start as an engine fault.
+    // Ask which heater is fitted when the customer only identifies an auxiliary heater.
+    if (de && !cost && !reserve) {
+      const failure = /^(?:startet|springt|lauft|geht|funktioniert|heizt) (?:(?:auch|jetzt|oft|manchmal|plotzlich|leider|immer noch) )?nicht\b|^lasst sich nicht (?:mehr )?(?:starten|einschalten)\b/;
+      const namedFailure = re => [...s.matchAll(re)].some(m => failure.test(s.slice(m.index + m[0].length)));
+      const parking = namedFailure(/\bstandheizung /g);
+      if (parking || namedFailure(/\b(?:zuheizer|zusatzheizung) /g)) {
+        const heating = guide('nezavisle-topeni-nefunguje');
+        if (namedFailure(/\b(?:motor|auto|wagen|fahrzeug) /g))
+          return answer('Sie nennen zwei Startprobleme. Welches möchten Sie zuerst klären: Motor oder Heizung?', guide('auto-nestartuje'), heating);
+        if (parking)
+          return answer('Wie versuchen Sie die Standheizung einzuschalten? Funktioniert sie über das Fahrzeugmenü, die App oder die Fernbedienung?', heating);
+        return answer('Meinen Sie den automatischen Zuheizer oder eine separat einschaltbare Standheizung? Bitte nennen Sie Modell, Baujahr und wann die Heizwirkung ausbleibt. Der verlinkte Ratgeber behandelt die Standheizung.', heating);
+      }
+    }
     const align = has(/\b(?:align(?:ment)?|aligment|ach[s]?vermess\w*|spur(?:einstell\w*|vermess\w*))\b/) &&
       !has(/\b(?:radar|camera|kamera|scheinwerfer|headlight\w*|headlamp\w*)\b/);
     const battery = has(/\b(?:bat{1,2}er(?:y|ies|ie\w*)|starterbatter\w*|agm|efb|12v|12 volt|starterakku)\b/);
