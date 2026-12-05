@@ -267,6 +267,25 @@ def check_dialog(page, origin):
     assert field.input_value() == '' and not request.locator('details').count()
     ask('Co vám mám poslat?', '/kompletni-diagnostika-vaseho-vozu/')
     assert 'P0301' not in dialog.inner_text()
+    ask('sviti mi kure na pasiku', '/kompletni-diagnostika-vaseho-vozu/~trvale nebo bliká')
+    assert not request.locator('details').count()
+    ask('blika', '/sviti-nebo-blika-kontrolka-motoru/')
+    ask('cuká při řazení na oktávce', '/prevodovky-dsg-s-tronic/~typ převodovky')
+    draft('kontrolu převodovky')
+    ask('a kolik to stojí?', '/cenik/~typ převodovky')
+    assert not dialog.locator('a[href*="#polozka-"]').count()
+    ask('dsgcko', '#polozka-diagnostika-dsg')
+    ask('R134a', '/opravy-diagnostika-plneni-klimatizaci/')
+    ask('R1234yf', '#polozka-klima-r1234yf~chladivo')
+    ask('LED', '/serizeni-svetlometu/')
+    choose('Cena seřízení', '#polozka-svetlomety-led')
+    ask('rozhozený radar na pašíku', '/serizeni-kalibrace-jizdnich-asistentu/')
+    choose('Cena kalibrace', '#polozka-kalibrace-asistent')
+    ask('čištění sání', '/dekarbonizace-motoru/')
+    ask('a kolik?', '/dekarbonizace-motoru/~VIN')
+    draft('čištění motoru')
+    ask('kde vas najdu', '#adresa-provozovny')
+    assert not request.locator('details').count()
     print(f'{total} conversation steps verified')
 
 
@@ -290,6 +309,8 @@ def main():
         questions = cases()
         for question, expected in questions:
             try:
+                # An isolated case must not become a reply to the preceding question.
+                page.evaluate("document.querySelector('.advisor-new').click()")
                 check(page, origin, question, expected)
             except AssertionError as error:
                 errors.append(f'{question}: {error}')

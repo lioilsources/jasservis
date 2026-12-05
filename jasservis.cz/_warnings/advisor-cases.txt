@@ -157,3 +157,48 @@
 /kontakt/#kontakt-kancelar~VIN|Rozvdy s pumpou na oktávku cena
 /kompletni-diagnostika-vaseho-vozu/~trvale nebo bliká|sviti kure
 /serizeni-svetlometu/~nebo je chcete seřídit|svtla
+
+/kompletni-diagnostika-vaseho-vozu/~vyčíst paměť|načtení chyb|pamet zavad|vycist zavady
+/kompletni-diagnostika-vaseho-vozu/~ODIS|vas|vag|vcds|kabel|diagnostický kabel|cena diagnostiky VCDS
+/specializovana-diagnostika/~změřit|osciloskop|měření|mereni osciloskopem
+#polozka-diagnostika-odis|cena diag|kolik stoji diag na oktavce|odisu cena
+#polozka-diagnostika-dsg|cena diag dsgcko|diag s tronik cena
+#najit-kontrolku~barvu a tvar|sviti kontrolka|blika mi kontrolka
+/kompletni-diagnostika-vaseho-vozu/~trvale nebo bliká|sviti mi kure na pasiku|na oktavce sviti kure
+/sviti-nebo-blika-kontrolka-motoru/~zastavte|blika kure a auto cuka
+/serizeni-kalibrace-jizdnich-asistentu/~kalibraci|hlídání pruhů|rozhozeny radar na pasiku|temomat
+/vymena-celniho-skla-a-kalibrace-kamery/|po vymene skla|po vymene skla nefunguje hlidani pruhu
+/serizeni-svetlometu/~seřídit|LED|xenon|matrix|sklapeni svetel|sklopeni svetel|automatika svetel
+#polozka-svetlomety-led|cena serizeni led
+/vymena-rozvodu/~čerpadlo|vodní pumpa|remen|řetěz
+/kompletni-diagnostika-vaseho-vozu/~chrastění|chrastí motor|motor chrasti po startu
+/prevodovky-dsg-s-tronic/~typ převodovky|cuká při řazení|kope prevodovka|cuka pri razeni na oktavce|automatika|prevodovak|spojky|mechatronika|diagnostika prevodovky
+/prevodovky-dsg-s-tronic/~chladicí soustavu|proplach
+/prevodovky-dsg-s-tronic/~VIN|cena proplachu DSG|proplach prevodovky
+/kontakt/#kontakt-kancelar~VIN|kolik stoji mechatronika|cena opravy mechatroniky DSG|cena rozvodového řetězu TSI|cena výměny zadních destiček|chci kalkulaci
+/dekarbonizace-motoru/~čištění|zakarbonovany motor|čištění sání|mechanicke cisteni sani|kolik stoji cisteni sani|dekarbo|dekarbonizce|karbon
+/kompletni-diagnostika-vaseho-vozu/~závadu|vstřiky|EGR
+/diagnostika-podvozku/~nápravu|čepy|tlumice
+/vymena-ulozeni-napravnice-a-ramen/|ramena|silentbloky|vymena silenbloku
+/diagnostika-podvozku/~brzdy|kotouce|destičky|kotouče a destičky
+/servis-zadnich-bubnovych-brzd-elektromobilu/|bubny pro elektromobily|zadni bubny enyaq|bubny na ID.4
+/prezuti-a-prodej-pneumatik-pro-vas-vuz/|vyvazeni|oprava defektu
+#polozka-pneu-oprava|cena opravy defektu
+#polozka-pneu-vyvazeni|kolik stoji vyvazeni
+/opravy-diagnostika-plneni-klimatizaci/|R134a|R1234yf|ozon|servis klimatizace r134a|plneni r1234yf
+/priprava-a-realizace-stk/|emise
+/skodni-udalost-vyridime-za-vas/~hodinovou sazbu|kontrola po nehode
+#polozka-kontrola-nehoda|kolik stoji kontrola po nehode
+/servis-hybridnich-a-elektrickych-vozidel/|hybrid|elektromobil|phev
+/servis-skoda/~Škoda Octavia|oktavka|servis skoda octavia|oktavia
+/servis-skoda/~Škoda Superb|sup|skoda superb
+/autoservis/servis-vw/~Volkswagen Passat|pašík|pasat|VW Passat
+/autoservis/servis-vw/|golf 7|volksvagen
+/servis-volkswagen-uzitkove-vozy/|VW Crafter|Multivan
+/servis-audi/|audina|audi a4
+/servis-seat/|seat ibiza|arona
+/servis-cupra/|kupra|formentor|cupra leon
+/servis-seat/~kterou značku|Leon|Ateca
+#kontakt-kancelar~Škoda Superb|kalkulace rozvodu sup|chci nacenit vymenu rozvodu na supu
+#kontakt-kancelar~potvrdí kancelář|mate termin|rezervace
+#adresa-provozovny~Statenice|Praha-západ|stredocesky kraj|kde vas najdu
