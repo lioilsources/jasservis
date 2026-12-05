@@ -105,6 +105,18 @@ def run(origin, engine, executable, path):
         expect(status).to_contain_text('Pro tuto kombinaci')
         assert 'Kč' not in status.inner_text()
         assert 'kontakt-kancelar' in dialog.locator('li:first-child a').get_attribute('href')
+        for q in ['Přezutí čtyř gum R17 i s rezervním kolem, kolik to stojí?',
+                  'Cena přezutí čtyř pneumatik R17 včetně rezervního kola']:
+            clear(); ask(q)
+            expect(status).to_contain_text('Pro tuto kombinaci')
+            assert not dialog.locator('.advice-price').count()
+        clear(); ask('Cena přezutí čtyř pneumatik R17 bez rezervního kola'); quote('pneu-18')
+        ask('Pardon, vlastně R19'); quote('pneu-20')
+        ask('A když mám jen dvě?'); expect(status).to_contain_text('Pro tuto kombinaci')
+        assert not dialog.locator('.advice-price').count()
+        clear(); ask('Cena přezutí 4 pneumatik R17'); quote('pneu-18')
+        ask('Jen dvě'); expect(status).to_contain_text('Pro tuto kombinaci')
+        assert not dialog.locator('.advice-price').count()
         # A fresh visit with unavailable price data must never fabricate a price.
         page.reload(wait_until='domcontentloaded')
         page.locator('.js-assistant').first.tap()
@@ -113,7 +125,7 @@ def run(origin, engine, executable, path):
         expect(status).to_contain_text('Částku se nepodařilo načíst')
         assert 'Kč' not in status.inner_text()
         assert urlsplit(dialog.locator('li:first-child a').get_attribute('href')).fragment == 'polozka-pneu-18'
-        print(engine, path, n, 'price scenarios and 3 checks without a quote passed', flush=True)
+        print(engine, path, n, 'price scenarios and 7 checks without a quote passed', flush=True)
         browser.close()
 
 
