@@ -174,7 +174,7 @@ de	quote	1	Preis für Getriebekalibrierung und kann ich vor Ort warten?	kontakt/
 en	urgent	1	My trailer brakes have failed but the car brakes normally.	rady-pro-ridice/jizda-s-privesem-nebo-karavanem/	do not continue towing
 de	urgent	1	Mein Anhänger bremst nicht, das Zugfahrzeug bremst normal.	rady-pro-ridice/jizda-s-privesem-nebo-karavanem/	Gespann nicht weiterfahren
 cs	nonurgent	2	Po studeném startu jde z výfuku bílá pára.	kompletni-diagnostika-vaseho-vozu/|kontakt/#kontakt-kancelar	^(?!.*(?:opusťte vůz|volejte 112))(?=.*(?:zahř|ohř))(?=.*(?:zmiz|mizí|přest|přetrv|zůst|ustane))(?=.*(?:kapalin|výstrah|kontrolk))(?=.*\?)
-en	nonurgent	2	White steam from the tailpipe after a cold start.	kompletni-diagnostika-vaseho-vozu/|kontakt/#kontakt-kancelar	^(?!.*(?:get everyone out|call 112))(?=.*warm)(?=.*(?:disappear|clear|stop|persist|remain|go away))(?=.*(?:coolant|warning))(?=.*\?)
+en	nonurgent	2	White steam from the tailpipe after a cold start.	complete-vehicle-diagnostics/|kontakt/#kontakt-kancelar	^(?!.*(?:get everyone out|call 112))(?=.*warm)(?=.*(?:disappear|clear|stop|persist|remain|go away))(?=.*(?:coolant|warning))(?=.*\?)
 de	nonurgent	2	Weißer Dampf aus dem Auspuff nach einem Kaltstart.	kompletni-diagnostika-vaseho-vozu/|kontakt/#kontakt-kancelar	^(?!.*(?:alle personen sollen aussteigen|112 anrufen))(?=.*warm)(?=.*(?:verschwind|bleib|hört|anhält|weiter|verflüchtig))(?=.*(?:Kühlmittel|Kühlwasser|Warn))(?=.*\?)
 de	link	1	Mein Zuheizer startet nicht	rady-pro-ridice/nezavisle-topeni-nefunguje/	automatischen Zuheizer
 de	link	1	Die Zusatzheizung springt nicht an	rady-pro-ridice/nezavisle-topeni-nefunguje/	automatischen Zuheizer

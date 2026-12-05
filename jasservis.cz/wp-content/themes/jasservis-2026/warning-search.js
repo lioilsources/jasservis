@@ -348,12 +348,19 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     }
   }
 
+  // Search configuration uses stable service keys across all three languages.
+  function publicServiceHref(href) {
+    return document.documentElement.lang.startsWith('en') && typeof href === 'string'
+      ? href.replace(/(^|\/)kompletni-diagnostika-vaseho-vozu\/(?=[?#]|$)/, '$1complete-vehicle-diagnostics/') : href;
+  }
+
   function resultLink(href, title, description, image) {
     const item = document.createElement('li');
     const link = document.createElement('a');
     const label = document.createElement('span');
     const name = document.createElement('strong');
     const meta = document.createElement('small');
+    href = publicServiceHref(href);
     link.setAttribute('href', outsideHub ? new URL(href, hub).href : href);
     name.textContent = title;
     meta.textContent = description;
@@ -421,7 +428,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
   if (serviceConfig) {
     for (const [slug, words] of Object.entries(serviceConfig.terms)) {
       const href = '../' + slug + '/';
-      const link = source.querySelector('header a[href="' + href + '"]');
+      const link = source.querySelector('header a[href="' + publicServiceHref(href) + '"]') || source.querySelector('header a[href="' + href + '"]');
       if (!link) continue;
       const title = link.textContent.trim();
       const names = [fold(title), ...words.split('|').filter(Boolean).map(fold)];
@@ -3403,7 +3410,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       if (action.href || action.guide) {
         const href = action.href || guideHref(action.guide,brand.value);
         dialog.close();
-        location.assign(new URL(href,hub).href);
+        location.assign(new URL(publicServiceHref(href),hub).href);
         return;
       }
       clearTopic();
@@ -3613,15 +3620,16 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         const ambiguous = items.length > 1 && best.score !== undefined && best.score === items[1].score;
         feedback.textContent = message || (ambiguous ? local.choose : best?.section ? local.found : replies[slug] || summary || local.found);
         // Only make the two published numbers dialable, never customer input.
-        if (czech && feedback.textContent.includes(officePhone)) {
-          for (const phone of [officePhone, workshopPhone]) {
-            const node = feedback.lastChild;
-            if (node?.nodeType !== Node.TEXT_NODE || !node.data.includes(phone)) continue;
-            const [before, after] = node.data.split(phone);
+        const phoneText = feedback.textContent;
+        const knownPhones = [officePhone, workshopPhone];
+        if (knownPhones.some(phone => phoneText.includes(phone))) {
+          feedback.replaceChildren();
+          for (const part of phoneText.split(/(\+420 605 399 448|\+420 608 313 437)/)) {
+            if (!knownPhones.includes(part)) { feedback.append(part); continue; }
             const call = document.createElement('a');
-            call.href = 'tel:' + phone.replaceAll(' ', '');
-            call.textContent = phone;
-            node.replaceWith(before, call, after);
+            call.href = 'tel:' + part.replaceAll(' ', '');
+            call.textContent = part;
+            feedback.append(call);
           }
         }
         suggestions.hidden = !!items.length;

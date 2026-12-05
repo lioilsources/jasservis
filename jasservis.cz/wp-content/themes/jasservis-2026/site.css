@@ -53,8 +53,8 @@ img.image-mark{display:block;width:62px;height:62px;object-fit:contain;border:0;
  .hero .hero-description{font-size:clamp(15px,4.45vw,18px);line-height:1.55;margin-bottom:18px}
  .hero-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:12px!important}
  .hero-actions>.button,.hero-actions>.text-link{display:flex;align-items:center;justify-content:space-between;width:100%;min-width:0!important;min-height:clamp(44px,12vw,52px);padding:0 clamp(12px,4.8vw,20px);gap:8px;white-space:nowrap;font-size:clamp(14px,4.4vw,17px)!important;font-weight:700;border-radius:6px}
- .hero-actions>.button{color:#fff}
- .hero-actions>.button svg{color:#fff;width:23px;height:23px}
+ .hero-actions>.button{color:#141618}
+ .hero-actions>.button svg{color:currentColor;width:23px;height:23px}
  .hero-actions>.text-link{border:1.5px solid #eee;color:#f7f7f5;padding-inline:clamp(8px,2.6vw,12px);gap:5px;font-size:clamp(12.5px,4vw,17px)!important}
  .hero-actions>.text-link svg{width:18px;height:23px;color:var(--orange);stroke-width:2}
  .hero-phone{margin-top:8px;min-height:28px;gap:5px 14px;font-size:clamp(11px,3.2vw,13px)}
@@ -158,3 +158,7 @@ main#obsah:not(.subpage-content){--wrap:1680px}
  .header .menu-toggle{gap:4px}
  .header .menu-toggle svg{width:20px}
 }
+
+.address .address-map{display:inline-block;min-height:44px;color:inherit;text-decoration:underline;text-underline-offset:.18em}.address .address-map:hover,.address .address-map:focus-visible{color:var(--orange)}
+
+@media (max-width:1120px){.header .mobile-nav{row-gap:8px}.header .language-options a+a{margin-top:8px}}
