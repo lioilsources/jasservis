@@ -12,7 +12,7 @@ if(typeof document!=='undefined'){
  const row=document.createElement('li');list.append(row);row.textContent=lang+' · '+q+' …';
  try{const clean=safeQuestion(q);if(!clean)throw Error('lokální filtr');
  const r=await fetch(api,{method:'POST',credentials:'same-origin',redirect:'error',headers:{'content-type':'application/json'},cache:'no-store',body:JSON.stringify({lang,q:clean}),signal:AbortSignal.timeout(18000)});
- if(!r.ok)throw Error('HTTP '+r.status);const v=await r.json();if(v.source!=='workers-ai')throw Error('bez odpovědi modelu');
+ if(!r.ok){const info=await r.json().catch(()=>({}));throw Error('HTTP '+r.status+' · '+(info.stage||'služba'));}const v=await r.json();if(v.source!=='workers-ai')throw Error('bez odpovědi modelu');
  calls++;if(v.id===want)pass++;row.textContent=lang+' · '+q+' — '+v.id+' / očekáváno '+want+(v.id===want?' ✓':' ✗');
  }catch(e){row.textContent=lang+' · '+q+' — '+e.message;}
  status.textContent='Dokončeno '+list.children.length+'/12. Správně '+pass+'/12. Odpovědí modelu '+calls+'.';
