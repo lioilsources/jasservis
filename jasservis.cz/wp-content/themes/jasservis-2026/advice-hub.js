@@ -8,6 +8,7 @@
   const help = root.querySelector('.help-link');
   const change = get('change-brand');
   const all = get('all-topics');
+  const maintenance = root.querySelector('.maintenance-links');
   const panels = [...root.querySelectorAll('.sub')];
   const input = get('warning-query');
   const placeholder = input.placeholder;
@@ -65,6 +66,7 @@
     brands.hidden = !initial;
     help.hidden = !initial;
     all.hidden = !initial;
+    if (maintenance) maintenance.hidden = !initial;
     topics.hidden = !showTopics || searching || !!panel;
     change.hidden = !selected && !showTopics;
     change.textContent = selected ? changeLabel : backLabel;
