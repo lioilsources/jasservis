@@ -1672,6 +1672,19 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     }
     const codes = codeResults(normalized, selectedBrand);
     if (codes) {
+      // A cooling DTC alone does not prove overheating. An actual warning takes priority.
+      const redCoolant = /\b(cerven\w*|red|rot(?:e|en|es|er)?)\b/.test(normalized) &&
+        /\b(chlazen\w*|chladic\w*|teplot\w*|teplomer\w*|coolant|cooling|temperature|kuhlmittel\w*|kuhlwasser\w*|kuehlmittel\w*|motortemperatur\w*)\b/.test(normalized);
+      const hotEngine = /\b(prehriva se (?:mi )?motor|motor (?:se )?prehriva|prehraty motor|motor se prehral|vari (?:mi )?motor|motor vari|engine (?:is )?overheat\w*|overheating engine|motor (?:ist )?(?:uberhitzt|ueberhitzt))\b/.test(normalized);
+      if ((redCoolant || hotEngine) && !/\b(fire|flames|brand|flammen)\b/.test(normalized)) {
+        const message = {
+          cs:'Při přehřátí motoru nebo červené výstraze chlazení bezpečně zastavte, vypněte motor a dál nejeďte. Neotvírejte horkou expanzní nádobku. Zavolejte asistenci.',
+          de:'Bei überhitztem Motor oder roter Kühlmittelwarnung sicher anhalten, Motor abstellen und nicht weiterfahren. Den heißen Ausgleichsbehälter nicht öffnen. Pannenhilfe rufen.',
+          en:'If the engine is overheating or the red coolant warning is on, stop safely, switch off the engine and do not drive on. Do not open the hot expansion tank. Call roadside assistance.'
+        }[document.documentElement.lang.slice(0, 2)];
+        const first = source.querySelector('a[href^="../rady-pro-ridice/motor-se-prehriva/"][href$="#article-now"]:not([aria-label])');
+        return {message, noIntake:true, items:[fromAnchor(first || stopHelp, selectedBrand)]};
+      }
       // Keep explicit, urgent warning messages ahead of a code explanation.
       const warning = normalized.replace(dtcPattern, ' ').replace(numericDtc, ' ').trim().replace(/ +/g, ' ');
       if (!containsPhrase(warning, 'stop') && (readColours(warning.split(' ')).length ||
