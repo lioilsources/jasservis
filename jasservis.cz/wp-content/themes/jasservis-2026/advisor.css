@@ -132,7 +132,7 @@ body > #advisor {
 #advisor .advisor-request summary {padding: 12px; cursor: pointer; font-weight: 700; color: #ffab70; line-height: 1.35}
 #advisor .advisor-request p, #advisor .advisor-request span {display: block; margin: 0 12px 12px; font-size: .9rem; line-height: 1.45; color: #e1e2e4}
 #advisor .advisor-request span:empty {display: none}
-#advisor .advisor-request textarea {display: block; margin: 0 12px; box-sizing: border-box; width: calc(100% - 24px); height: 10rem; padding: 10px; color: #f7f7f7; background: #191b1d; border: 1px solid #62666d; border-radius: 6px; resize: vertical; font: 1rem/1.4 Arial, Helvetica, sans-serif}
+#advisor .advisor-request .advisor-draft {white-space: pre-line; overflow-wrap: anywhere; user-select: text}
 #advisor .advisor-request button {margin: 10px 12px; padding: 7px 12px; color: #181818; background: #ff903f; border-radius: 7px; font-size: .95rem}
 #advisor .advisor-request summary:focus-visible {outline-offset: -3px}
 #advisor [role=status]:focus {outline: none}

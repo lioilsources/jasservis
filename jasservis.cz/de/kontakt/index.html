@@ -94,7 +94,7 @@
 <div class="kontakt-prehled__heading"><p class="kontakt-prehled__uvod">Freie Werkstatt mit Spezialisierung auf Fahrzeuge der Volkswagen Group.</p><p class="contact-price-overview"><a href="../cenik/">Servicepreisliste</a></p></div>
 <p id="contact-booking-details">Halten Sie für eine zügige Abstimmung VIN, aktuellen Kilometerstand und eine kurze Beschreibung der gewünschten Arbeit oder Beanstandung bereit.</p>
 <div class="kontakt-prehled__karty">
-<section class="kontakt-prehled__karta" aria-labelledby="kontakt-kancelar">
+<section id="poptavka" class="kontakt-prehled__karta" aria-labelledby="kontakt-kancelar">
 <h2 id="kontakt-kancelar">Büro und Terminvereinbarung</h2>
 <p><a class="kontakt-prehled__tel" href="tel:+420605399448">+420 605 399 448</a></p>
 <p><a href="mailto:admin@jasservis.cz">admin@jasservis.cz</a></p>
@@ -115,18 +115,6 @@
 <div class="kontakt-prehled__stav" role="status" aria-live="polite" aria-atomic="true"></div>
 </section>
 </div>
-<details id="poptavka" class="js-request">
-<summary>E-Mail-Anfrage vorbereiten</summary>
-<p>Verfassen Sie die Nachricht im Browser und senden Sie sie selbst per E-Mail an admin@jasservis.cz. Unser Büro bestätigt den Termin.</p>
-<form id="js-inquiry" hidden autocomplete="off" data-hello="Guten Tag," data-subject="Serviceanfrage" data-request="Bitte senden Sie mir ein Angebot für die folgende Leistung.
-" data-thanks="Vielen Dank." data-fallback="Falls sich kein Mailprogramm öffnet, kopieren Sie den Text in eine E-Mail an admin@jasservis.cz." data-manual="Kopieren Sie den markierten Text manuell." data-copied="Kopiert. Fügen Sie den Text in eine E-Mail an admin@jasservis.cz ein.">
-<label>Leistung<select id="js-service"><option value="servis">Wartung</option><option value="uzitkove">Transporter und Wohnmobile</option><option value="elektro">Elektro- und Hybridfahrzeuge</option><option value="diagnostika">ODIS-Diagnose</option><option value="mereni">Spezialdiagnose</option><option value="kalibrace">Kalibrierung der Assistenzsysteme</option><option value="pneuservis">Reifenservice</option><option value="geometrie">Achsvermessung</option><option value="klimatizace">Klimaanlage</option><option value="podvozek">Bremsen und Fahrwerk</option><option value="kontrola-stk">Vorabcheck für die STK</option><option value="stk">Organisation der tschechischen STK</option><option value="kotouce">Bremsscheiben</option><option value="svetla">Scheinwerfereinstellung</option><option value="rozvody">Zahnriemen- oder Steuerkettenwechsel</option><option value="dekarbonizace">Motorentkokung</option><option value="ulozeni">Achsträger- und Querlenkerlager</option><option value="dsg">DSG und S tronic</option><option value="bubny">Trommelbremsen bei E-Autos</option><option value="skoda">Unfallschaden</option><option value="gvo">Wartung in der Garantiezeit</option><option value="material">Flüssigkeiten und Material</option><option value="jine">Sonstige Anfrage</option></select></label>
-<div><label>FIN für ein genaueres Angebot (optional)<input id="js-vin" type="text" spellcheck="false" autocapitalize="characters" pattern="[A-HJ-NPR-Z0-9]{17}" aria-describedby="js-vin-help" data-error="Die FIN muss aus 17 Buchstaben und Ziffern ohne I, O und Q bestehen."></label>
-<small id="js-vin-help">Die FIN muss aus 17 Buchstaben und Ziffern ohne I, O und Q bestehen. <a href="../rady-pro-ridice/identifikace-vozu-vin/">Die FIN finden Sie in Feld E der Zulassungsbescheinigung oder an der Windschutzscheibe.</a></small></div>
-<label>Modell, Kilometerstand und Anliegen<textarea id="js-note" maxlength="500" rows="3"></textarea></label>
-<label>Nachrichtenvorschau<textarea id="js-preview" readonly rows="6"></textarea></label>
-<div class="js-actions"><button type="submit">Im Mailprogramm öffnen</button><button type="button" id="js-copy">Text kopieren</button></div>
-<p id="js-result" role="status"></p></form></details>
 <section class="kontakt-prehled__udaje" aria-label="Werkstattadresse und Öffnungszeiten">
 <div>
 <h2 id="adresa-provozovny">Werkstattadresse</h2>
@@ -160,4 +148,4 @@
 	</div>
 
 </div>		</main><footer class="wrap footer"><div><strong>J&amp;S SERVIS © 2026</strong></div><a href="#nahoru" class="top-link">Nach oben <svg viewbox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-5 5 5-5 5 5"></path></svg></a></footer>
-<script src="../../wp-content/themes/jasservis-2026/site.js?v=9"></script><script src="../../wp-content/themes/jasservis-2026/inquiry.js?v=1"></script></body></html>
+<script src="../../wp-content/themes/jasservis-2026/site.js?v=9"></script></body></html>

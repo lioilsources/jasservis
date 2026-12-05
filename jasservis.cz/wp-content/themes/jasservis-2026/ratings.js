@@ -28,10 +28,14 @@
   ];
   const maxAge = 48 * 60 * 60 * 1000;
   const expiry = new Map();
+  const shownAt = new Map();
+  const retries = new Map();
   let generation = 0;
+  let lastLoad = 0;
   function fallback(card) {
     clearTimeout(expiry.get(card));
     expiry.delete(card);
+    shownAt.delete(card);
     const message = card.querySelector('.review-source-fallback');
     if (!useNeutralFallback) message.textContent = unavailableText;
     message.hidden = false;
@@ -76,31 +80,51 @@
     card.querySelector('.review-source-fallback').hidden = true;
     card.dataset.ratingState = 'ready';
     clearTimeout(expiry.get(card));
+    shownAt.set(card, timestamp);
     expiry.set(card, setTimeout(() => fallback(card), Math.max(1, timestamp + maxAge - Date.now())));
   }
-  async function loadSource(source, request) {
+  async function loadSource(source, request, retry = true) {
     const card = cards.find(card => card.dataset.reviewSource === source.id);
     if (!card) return;
-    card.dataset.ratingState = 'loading';
-    let latestTimestamp = -Infinity;
-    let shown = false;
-    const urls = [new URL(source.snapshot,scriptUrl).href, service + source.endpoint];
+    if (!shownAt.has(card)) card.dataset.ratingState = 'loading';
+    const urls = [new URL(source.snapshot, scriptUrl).href, service + source.endpoint];
     await Promise.allSettled(urls.map(async url => {
       const {data, timestamp} = await readRating(url, source);
-      if (request !== generation || timestamp < latestTimestamp) return;
-      latestTimestamp = timestamp;
+      if (request !== generation || timestamp <= (shownAt.get(card) ?? -Infinity)) return;
       render(card, source, data, timestamp);
-      shown = true;
     }));
-    if (!shown && request === generation) fallback(card);
+    if (request !== generation || shownAt.has(card)) return;
+    fallback(card);
+    if (retry && !document.hidden) {
+      retries.set(card, setTimeout(() => {
+        retries.delete(card);
+        if (request === generation) loadSource(source, request, false);
+      }, 2000));
+    }
+  }
+  function stopTimers() {
+    retries.forEach(clearTimeout);
+    retries.clear();
   }
   function load() {
+    stopTimers();
+    lastLoad = Date.now();
     const request = ++generation;
+    for (const [card, timestamp] of shownAt) {
+      if (Date.now() - timestamp >= maxAge) fallback(card);
+    }
     sources.forEach(source => { loadSource(source, request); });
   }
   load();
+  window.addEventListener('online', load);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && Date.now() - lastLoad >= 3600000) load();
+  });
   window.addEventListener('pagehide', () => {
-    expiry.forEach(timer => clearTimeout(timer)); expiry.clear(); generation++;
+    stopTimers();
+    expiry.forEach(clearTimeout);
+    expiry.clear();
+    generation++;
   });
   window.addEventListener('pageshow', event => {
     if (event.persisted) { cards.forEach(fallback); load(); }
