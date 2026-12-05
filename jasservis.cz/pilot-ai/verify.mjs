@@ -1,0 +1,20 @@
+import {host,api,safeQuestion} from './topics.mjs';
+export const cases=[
+ ['cs','Z vydechu jde teplej vzduch','cooling'],['cs','Na rovince musim drzet volant nakrivo','tracking'],['cs','Gumy jsou na vnitrnim kraji uplne sjete','tread'],['cs','Prodavate rohliky prosim','other'],
+ ['en','Air blowing out of vents is warm','cooling'],['en','Other drivers flash me at night my headlights point too high','lights'],['en','Can you swap my winter wheels','tyres'],['en','Do you sell bread','other'],
+ ['de','Aus den Dusen kommt nur warme Luft','cooling'],['de','Mein Wagen wandert auf gerader Strecke nach rechts','tracking'],['de','Meine Plakette lauft bald ab','inspection'],['de','Backen Sie Brot','other']
+];
+if(typeof document!=='undefined'){
+ const b=document.querySelector('button'),status=document.querySelector('#status'),list=document.querySelector('ol');
+ if(location.hostname===host){b.disabled=false;status.textContent='Připraveno.';}else{status.textContent='Tento test je dostupný jen v určeném soukromém náhledu.';}
+ b.onclick=async()=>{b.disabled=true;list.replaceChildren();let pass=0,calls=0;
+ for(const [lang,q,want] of cases){
+ const row=document.createElement('li');list.append(row);row.textContent=lang+' · '+q+' …';
+ try{const clean=safeQuestion(q);if(!clean)throw Error('lokální filtr');
+ const r=await fetch(api,{method:'POST',credentials:'same-origin',redirect:'error',headers:{'content-type':'application/json'},cache:'no-store',body:JSON.stringify({lang,q:clean}),signal:AbortSignal.timeout(18000)});
+ if(!r.ok)throw Error('HTTP '+r.status);const v=await r.json();if(v.source!=='workers-ai')throw Error('bez odpovědi modelu');
+ calls++;if(v.id===want)pass++;row.textContent=lang+' · '+q+' — '+v.id+' / očekáváno '+want+(v.id===want?' ✓':' ✗');
+ }catch(e){row.textContent=lang+' · '+q+' — '+e.message;}
+ status.textContent='Dokončeno '+list.children.length+'/12. Správně '+pass+'/12. Odpovědí modelu '+calls+'.';
+ } b.disabled=false;};
+}

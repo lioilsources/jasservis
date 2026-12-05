@@ -3392,6 +3392,8 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     dialog.addEventListener('pointerdown',e=>{
       if (e.target!==field && !hintBox.contains(e.target)) closeHints();
     });
+    const pilot = document.createElement('div');
+    if (location.hostname === 'ai-pilot.jasservis-vibe.pages.dev') feedback.after(pilot);
     const options = document.createElement('div');
     options.className = 'advisor-choices examples';
     options.setAttribute('role', 'group');
@@ -3485,6 +3487,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     let turn = 0;
     function reset() {
       turn++;
+      pilot.replaceChildren();
       closeHints();
       extra.open = false;
       extra.hidden = false;
@@ -3603,6 +3606,15 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         if (pickedAnswer) {
           field.value = '';
           field.placeholder = {cs:'Napište další dotaz',en:'Type another question',de:'Weitere Frage eingeben'}[language];
+        }
+        // Private pilot only. Never invoke inference on typing or replace local answers.
+        if (location.hostname === 'ai-pilot.jasservis-vibe.pages.dev' && !next && !pickedAnswer &&
+            (message === ui.zero || message === help.miss || message === local.related ||
+             (!message && !best?.section && typeof best?.score === 'number' && best.score <= 50))) {
+          const base = new URL(panel.dataset.site, hub);
+          import(new URL('pilot-ai/client.mjs', base).href).then(({offer}) =>
+            offer({box:pilot, question:submitted, lang:language, hub, valid:()=>current === turn && dialog.open})
+          ).catch(()=>{});
         }
         if (fromButton) feedback.focus({preventScroll:true});
         dialog.scrollTop = 0;
