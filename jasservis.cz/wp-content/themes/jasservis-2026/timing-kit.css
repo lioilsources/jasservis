@@ -1,0 +1,20 @@
+/* VAS 611 007: the source is 864 × 1536. Show its original pixels between
+   rows 192 and 1472, with the case handle at the bottom. */
+main#obsah > #main-content .timing-service__kit-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1280 / 864;
+  overflow: hidden;
+}
+
+main#obsah > #main-content.source-content.unified-page .timing-service__kit-frame > img {
+  position: absolute;
+  left: 45%;
+  top: 50%;
+  display: block;
+  width: 67.5% !important;
+  max-height: none;
+  height: auto;
+  margin: 0;
+  transform: translate(-50%, -50%) rotate(-90deg);
+}
