@@ -672,3 +672,5 @@ console.log(`${czechFamilies.size} warning cards and ${czechGuides.length} drive
 // Refresh the full-site vocabulary at the same time as the existing catalogue.
 execFileSync('python3', [resolve(site, '_warnings/generate-site-search.py'), ...(check ? ['--check'] : [])],
   {stdio:'inherit'});
+execFileSync(process.execPath, [resolve(site, '_warnings/compile-topic-search.mjs'), ...(check ? ['--check'] : [])],
+  {stdio:'inherit'});
