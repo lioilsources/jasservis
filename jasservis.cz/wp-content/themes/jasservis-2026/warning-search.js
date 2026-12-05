@@ -3175,19 +3175,25 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const words = s => fold(s).replace(/ß/g,'ss');
     const entries = [];
     function add(label, kind, aliases, action, priority = 0) {
-      entries.push({label,kind,action,priority,names:[...new Set([label,...aliases].map(words).filter(Boolean))]});
+      entries.push({label,kind,action,priority,title:words(label),tokens:label.toLowerCase().normalize('NFC').match(/[\p{L}\p{N}]+/gu) || [],
+        names:[...new Set(aliases.map(words).filter(Boolean))]});
     }
     const diagNames = {cs:['diagnostika','diagnostiky','diagnostyka','diagnoza'],en:['diagnostics','diagnosis','diagnostic'],de:['diagnose','diagnostik','fahrzeugdiagnose']}[language];
     const priceWord = {cs:'cena',en:'price',de:'preis'}[language];
     const priceNames = [...diagNames,...diagNames.map(s=>priceWord+' '+s)];
     ['diagnostika-pamet','diagnostika-odis','diagnostika-dsg'].forEach((id,i)=>{
       const label = copy[7+i];
-      add(label,copy[4],[...priceNames,priceWord+' '+label,...(serviceConfig.pricing.find(row=>row[1]===id)?.[0] || '').split('|'),...(i===0?['OBD']:i===1?['ODIS']:['DSG','S tronic'])],
+      const menuLabel = [
+        {cs:'Diagnostika – vyčtení paměti závad',en:'Diagnostics – fault memory readout',de:'Diagnose – Fehlerspeicher auslesen'}[language],
+        language === 'de' ? 'Diagnose mit ODIS' : label,
+        language === 'de' ? 'Diagnose für DSG / S tronic' : label
+      ][i];
+      add(menuLabel,copy[4],[label,...priceNames,priceWord+' '+label,...(serviceConfig.pricing.find(row=>row[1]===id)?.[0] || '').split('|'),...(i===0?['OBD']:i===1?['ODIS']:['DSG','S tronic'])],
         {item:rate(id,label)},30);
     });
     if (czech) {
       for (const [label,query,aliases] of [
-        ['Cena přezutí pneumatik','Cena přezutí pneumatik',['přezout','pneuservis','pneumatiky','gumy','cena pneu']],
+        ['Přezutí pneumatik','Cena přezutí pneumatik',['cena přezutí pneumatik','přezout','pneuservis','pneumatiky','gumy','cena pneu']],
         ['Výměna kompletních kol','Cena výměny kompletních kol',['přezutí kol','přehodit kola','kola za kola']],
         ['Cena kalibrace radaru','Cena kalibrace radaru',['kalibrace radaru','radar','ACC']],
         ['Cena kalibrace přední kamery','Cena kalibrace přední kamery',['kalibrace kamery','kamera']],
@@ -3197,10 +3203,12 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     }
     for (const service of catalogueServices) {
       const diagnostic = service === diagnosticService;
-      const title = diagnostic ? {cs:'Jak probíhá diagnostika',en:'How vehicle diagnostics work',de:'Ablauf der Fahrzeugdiagnose'}[language] : service.title;
+      const title = diagnostic ? {cs:'Jak probíhá diagnostika',en:'How vehicle diagnostics work',de:'Diagnose – Ablauf in der Werkstatt'}[language] : service.title;
       add(title,copy[2],service.names,{href:service.href},diagnostic ? 12 : 6);
     }
     for (const row of directions) add(row.title,copy[11],row.names,{href:row.href},4);
+    add({cs:'Provozní kapaliny a materiál',en:'Fluids and materials',de:'Betriebsstoffe und Material'}[language],
+      copy[4],[],{href:'../cenik/#cenik-material'},4);
     const seenGuides = new Set();
     for (const link of source.querySelectorAll('#warning-lights a[href*="/rady-pro-ridice/"]')) {
       const match = link.getAttribute('href').match(/^\.\.\/rady-pro-ridice\/([a-z0-9-]+)\/(?:[?#].*)?$/);
@@ -3219,12 +3227,42 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       field.setAttribute('aria-expanded','false');
       field.removeAttribute('aria-activedescendant');
     }
-    function rankHint(entry,q) {
-      let best = 0;
+    // A short prefix must be visible in the suggestion. A full, known workshop
+    // abbreviation can also select its service (e.g. ACC). Never match a short
+    // prefix solely because an internal phrase starts with "přední" or "proč".
+    const technicalAbbreviation = /^(?:abs|acc|dpf|dsg|egr|epb|epc|esp|gpf|mib|obd|stk|tdi|tsi|vin)$/;
+    const connective = new Set(({
+      cs:'a do i jak je k na nebo o po pri pro pred se u v ve z za ze proc probiha priklad predni zadni problem',
+      en:'a an and at by for from how in of on or the to why with',
+      de:'am an auf aus bei das dem den der des die ein fur im in mit oder um und von vor wie zu zur'
+    }[language]).split(' '));
+    function rankHint(entry,q,rawPrefix) {
+      const title = entry.title || words(entry.label);
+      const short = q.length <= 3 && !q.includes(' ');
+      if (short) {
+        const tokens = entry.tokens || entry.label.toLowerCase().normalize('NFC').match(/[\p{L}\p{N}]+/gu) || [];
+        let best = 0;
+        for (const [i,token] of tokens.entries()) {
+          const term = words(token);
+          if (!term.startsWith(q) || connective.has(term)) continue;
+          // An unaccented query remains permissive. An explicitly typed ř or
+          // other accented letter should agree with that letter in the title.
+          if (rawPrefix && [...rawPrefix].some((c,n)=>words(c)!==c && token[n]!==c)) continue;
+          best = Math.max(best, term===q ? 150 : i===0 ? 135 : 78);
+        }
+        if (best && 'diagn'.startsWith(q) && (entry.action.href===diagnosticService?.href || entry.action.item?.href.includes('#polozka-diagnostika-'))) best=160;
+        if (technicalAbbreviation.test(q) && entry.names.includes(q)) best = Math.max(best,95);
+        return best && best+entry.priority;
+      }
+      const parts = title.split(' ');
+      let best = title===q ? 150 : title.startsWith(q) ? 135 :
+        parts.some((_,i)=>parts.slice(i).join(' ').startsWith(q)) ? 115 : 0;
+      // Aliases still handle slang and spelling variants. A prefix inside an
+      // unrelated longer alias ("po přezutí ...") is not a service name.
+      const bareModifier = /^(?:predni|predn|zadni|zadn|front|rear|vorder|hinter)$/;
       for (const name of entry.names) {
-        const score = name === q ? 100 : name.startsWith(q) ? 70 :
-          q.length > 1 && name.includes(' '+q) ? 40 : 0;
-        if (score > best) best = score;
+        if (name===q) best=Math.max(best,105);
+        else if (!bareModifier.test(q) && name.startsWith(q)) best=Math.max(best,75);
       }
       return best && best+entry.priority;
     }
@@ -3232,8 +3270,11 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       closeHints();
       if (!dialog.open || value.length > maxQuestionLength) return;
       const pricePhrase = {cs:/^(?:kolik (?:to )?stoji|co stoji|kolik stoj[iy]|za kolik)(?= |$)/,en:/^(?:how much (?:is|are)|price of|cost of)(?= |$)/,de:/^(?:was kostet|wie viel kostet|preis fur)(?= |$)/}[language];
-      const q = words(value).replace(pricePhrase,priceWord);
+      const typed = words(value);
+      if (czech && typed==='proc') return;
+      const q = (czech ? typed.replace(/^proc /,'') : typed).replace(pricePhrase,priceWord);
       if (!q || q.length > 64) return;
+      const rawPrefix = q===typed ? value.trim().toLowerCase().normalize('NFC') : '';
       if (/^[pbcu][0-9a-f]{1,6}$/.test(q)) {
         // Require an explicit selection. Never complete an unknown suffix or
         // change what Enter submits when no suggestion has been highlighted.
@@ -3246,7 +3287,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         }
       } else {
         const choices = (topic?.choices || []).map(([label,query])=>({label,kind:'',action:{query},names:[words(label)],priority:140}));
-        const ranked = [...choices,...entries].map(entry=>({entry,score:rankHint(entry,q)}))
+        const ranked = [...choices,...entries].map(entry=>({entry,score:rankHint(entry,q,rawPrefix)}))
           .filter(x=>x.score).sort((a,b)=>b.score-a.score);
         const used = new Set();
         for (const {entry} of ranked) {
