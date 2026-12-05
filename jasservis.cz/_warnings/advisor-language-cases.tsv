@@ -1,0 +1,81 @@
+lang	check	rank	question	target	message_regex
+cs	link	3	Golf si při jízdě uhýbá doprava	rady-pro-ridice/auto-tahne-ke-strane/
+cs	link	3	Křivý volant po přezutí	rady-pro-ridice/auto-tahne-ke-strane/
+cs	link	3	brzdim a volant mi kmiTa	rady-pro-ridice/brzdy-hluci-nebo-vibruji/
+cs	link	3	Jak brzdim, rozklepe se mi volant	rady-pro-ridice/brzdy-hluci-nebo-vibruji/
+cs	link	3	octavka ma teplo jen na jedny strane	rady-pro-ridice/auto-netopi-ventilator-fouka/
+cs	link	3	mizi antifriz pod autem sucho	rady-pro-ridice/ubyva-chladici-kapalina/
+cs	link	3	baterka do start stopu	rady-pro-ridice/slaba-12v-baterie/
+cs	link	3	co pred stk a sme	rady-pro-ridice/pred-stk-a-merenim-emisi/|priprava-a-realizace-stk/
+cs	link	3	kdy menit volej v dsgcku	rady-pro-ridice/udrzba-dsg-s-tronic/|prevodovky-dsg-s-tronic/
+cs	link	3	aktulaizace map v origo navigaci skoda	rady-pro-ridice/navigace-aktivace-a-aktualizace-map/
+cs	link	3	pripojim enyaqa na wallbox a nabijecka se nerozjede	rady-pro-ridice/elektromobil-nenabiji/
+cs	link	3	odpoctem mi hrozi zakaz startu kvuli mocovine	rady-pro-ridice/adblue-a-odpocet-do-zakazu-startu/
+cs	link	1	Chci termín na kalibraci ACC	kontakt/#kontakt-kancelar
+cs	link	3	netopí nezávislé topení přes ovladač	rady-pro-ridice/nezavisle-topeni-nefunguje/
+cs	link	1	žlutá kontrolka hladiny oleje	rady-pro-ridice/cervena-vystraha-tlaku-oleje/#article-oil-differences
+cs	message	1	Umíte BMW X3?	autoservis/	neservisujeme|nezajišťujeme|pouze vozy
+cs	price	1	Cena za kalibracii kamery	cenik/#polozka-kalibrace-asistent
+cs	price	1	kALibRacE ceNa	cenik/#polozka-kalibrace-asistent
+cs	price	1	cena serizeni matrix svetel	cenik/#polozka-svetlomety-matrix
+cs	urgent	1	Nizky tlak oleje STOP chyba P0301	rady-pro-ridice/cervena-vystraha-tlaku-oleje/
+cs	urgent	1	Hlásí to P2002, navíc brzdovej pedál padá až na podlahu	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/
+cs	urgent	1	Při sešlápnutí brzdy se mi propadne pedál	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/
+cs	urgent	1	horke jedno kolo a smrad brzdy	rady-pro-ridice/jedno-kolo-je-nezvykle-horke/
+cs	urgent	1	P99999 přehřívá se motor	rady-pro-ridice/motor-se-prehriva/
+cs	message	1	P030100	rady-pro-ridice/motor-po-startu-vynechava/	(?=.*P030100)(?=.*1\. válci)
+cs	message	1	p030200	rady-pro-ridice/motor-po-startu-vynechava/	(?=.*P030200)(?=.*2\. válci)
+cs	message	1	P12000	rady-pro-ridice/co-znamena-chybovy-kod/	zápis|neúpln
+cs	message	1	P030101	rady-pro-ridice/co-znamena-chybovy-kod/	ověřené vysvětlení|neověřen
+cs	message	1	P0301 P0299	rady-pro-ridice/co-znamena-chybovy-kod/	(?=.*P0301)(?=.*P0299)
+en	link	1	My Golf keeps pulling to the left on level roads	rady-pro-ridice/auto-tahne-ke-strane/
+en	link	1	steerin wheel off centre after I hit a pothole	rady-pro-ridice/auto-tahne-ke-strane/
+en	link	1	My steering wheel shudders whenever I apply the brakes	rady-pro-ridice/brzdy-hluci-nebo-vibruji/
+en	link	1	steering wheel viberates while braking downhill	rady-pro-ridice/brzdy-hluci-nebo-vibruji/
+en	link	1	The driver's vent is hot but the passenger side is cold	rady-pro-ridice/auto-netopi-ventilator-fouka/
+en	link	1	heater cold only on passanger side	rady-pro-ridice/auto-netopi-ventilator-fouka/
+en	link	1	The expansion tank keeps emptying but the driveway stays dry	rady-pro-ridice/ubyva-chladici-kapalina/
+en	link	1	losing coolent yet there is no puddle	rady-pro-ridice/ubyva-chladici-kapalina/
+en	link	1	My stop-start battery goes flat during the night	rady-pro-ridice/slaba-12v-baterie/
+en	link	1	How do I adapt a replacement 12 volt AGM?	rady-pro-ridice/slaba-12v-baterie/
+en	link	1	How should I prepare my car for the Czech roadworthiness inspection?	rady-pro-ridice/pred-stk-a-merenim-emisi/
+en	link	1	What should I check before the Czech emissions test?	rady-pro-ridice/pred-stk-a-merenim-emisi/
+en	price	1	What does 12V battery coding cost for start-stop?	cenik/#polozka-kodovani-baterie
+en	price	1	How much is a vehicle check before the Czech STK?	cenik/#polozka-stk-kontrola
+en	price	1	Price to arrange the STK including the emissions fees	cenik/#polozka-stk-vyrizeni
+en	price	1	What does resurfacing one front brake disc cost?	cenik/#polozka-kotouc-jeden
+en	price	1	How much to skim both front brake disks?	cenik/#polozka-kotouce-oba
+en	urgent	1	P12000 red oil presure light	rady-pro-ridice/cervena-vystraha-tlaku-oleje/
+en	urgent	1	P0301 car will not brake	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/
+en	urgent	1	P0301 engine overheated	rady-pro-ridice/motor-se-prehriva/
+en	message	1	P0301	rady-pro-ridice/motor-po-startu-vynechava/	(?=.*P0301)(?=.*(?:cylinder (?:1|one)|first cylinder))
+en	message	1	Unlisted P12000, heater cold on passenger side	rady-pro-ridice/co-znamena-chybovy-kod/	incomplete|check the original report|check the entry
+en	link	1	Can I book wheel alignment at your workshop for my Golf?	kontakt/#kontakt-kancelar
+en	quote	1	How much for a new car battery including coding and fitting?	kontakt/#kontakt-kancelar
+de	link	1	Mein Golf zieht beim Geradeausfahren nach rechts	rady-pro-ridice/auto-tahne-ke-strane/
+de	link	1	Lenkrad schraeg nach einem Bordsteintreffer	rady-pro-ridice/auto-tahne-ke-strane/
+de	link	1	Beim Abbremsen aus hohem Tempo zittert das Lenkrad	rady-pro-ridice/brzdy-hluci-nebo-vibruji/
+de	link	1	Beim Bremsen rūttelt mein Lenkrad	rady-pro-ridice/brzdy-hluci-nebo-vibruji/
+de	link	1	Auf der Beifahrerseite kommt nur kalte Luft aus der Heizung	rady-pro-ridice/auto-netopi-ventilator-fouka/
+de	link	1	Die Heizung bläst beidseitig kalt, obwohl das Gebläse läuft	rady-pro-ridice/auto-netopi-ventilator-fouka/
+de	link	1	Mir fehlt ständig Kühlwasser ohne sichtbare Pfütze	rady-pro-ridice/ubyva-chladici-kapalina/
+de	link	1	Kuehlmittel verschwindet ohne Pfuetze unter dem Auto	rady-pro-ridice/ubyva-chladici-kapalina/
+de	link	1	Die Starterbatterie ist plötzlich über Nacht leer	rady-pro-ridice/slaba-12v-baterie/
+de	link	1	Neue AGM-Baterie einbauen und anlernen?	rady-pro-ridice/slaba-12v-baterie/
+de	link	1	Was prüfe ich vor der tschechischen STK zu Hause?	rady-pro-ridice/pred-stk-a-merenim-emisi/
+de	link	1	Abgaspruefung vor der STK nach einem Batteriewechsel	rady-pro-ridice/pred-stk-a-merenim-emisi/
+de	price	1	Preis fuer die Codierung meiner Starterbatterie	cenik/#polozka-kodovani-baterie
+de	price	1	Was kostet die reine Vorabkontrolle vor der STK?	cenik/#polozka-stk-kontrola
+de	price	1	Was kostet die Abwicklung der STK inklusive Abgasgebuehren?	cenik/#polozka-stk-vyrizeni
+de	price	1	Preis für das Abdrehen einer einzigen vorderen Bremsscheibe	cenik/#polozka-kotouc-jeden
+de	price	1	Wie teuer ist Abdrehen beider vorderer Bremsscheiben?	cenik/#polozka-kotouce-oba
+de	urgent	1	P12000 rote Öl Druck Warnung	rady-pro-ridice/cervena-vystraha-tlaku-oleje/
+de	urgent	1	P0301 Auto bremst nicht mehr	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/
+de	urgent	1	P12000 rote Kühl Mittel Warnung	rady-pro-ridice/motor-se-prehriva/
+de	message	1	P0301	rady-pro-ridice/motor-po-startu-vynechava/	(?=.*P0301)(?=.*(?:Zylinder (?:1|eins)|erste\w* Zylinder))
+de	message	1	Unbekannter Fehler P12000, Kühlmittelverlust ohne Pfütze	rady-pro-ridice/co-znamena-chybovy-kod/	unvollständig|Schreibweise
+de	link	1	Ich möchte einen Termin zur Achsvermessung vereinbaren	kontakt/#kontakt-kancelar
+de	quote	1	Was kosten die neue Batterie samt Einbau und Codierung?	kontakt/#kontakt-kancelar
+cs	nonurgent	1	P12000 nesvítí žádná kontrolka oleje	rady-pro-ridice/co-znamena-chybovy-kod/	zápis|neúpln
+en	nonurgent	1	P12000 no red oil pressure warning	rady-pro-ridice/co-znamena-chybovy-kod/	incomplete|original report
+de	nonurgent	1	P12000 keine rote Öldruckwarnung	rady-pro-ridice/co-znamena-chybovy-kod/	unvollständig|Schreibweise

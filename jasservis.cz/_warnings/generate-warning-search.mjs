@@ -581,6 +581,17 @@ function readGuide(file, slug, locale) {
   const descriptions = meta.filter(tag => tag.name === 'description');
   const canonicals = Array.from(head.matchAll(/<link\b(?:[^"'<>]|"[^"]*"|'[^']*')*>/gi), ([tag]) => attributes(tag))
     .filter(tag => tag.rel === 'canonical');
+  const refresh = meta.find(tag => tag['http-equiv']?.toLowerCase() === 'refresh');
+  if (refresh) {
+    // The static host serves a tiny redirect page. Only real guides belong in search.
+    const dest = /^0;\s*url=\.\.\/([a-z0-9-]+)\/$/i.exec(refresh.content || '')?.[1];
+    if (!dest || dest === slug || !existsSync(resolve(dirname(dirname(file)), dest, 'index.html')) ||
+        attributes(htmlTag).lang !== language || canonicals.length !== 1 ||
+        canonicals[0].href !== `https://jasservis.cz/${localePath}rady-pro-ridice/${dest}/`) {
+      throw new Error(`Invalid guide redirect: ${file}`);
+    }
+    return null;
+  }
   const indexable = !meta.some(tag => tag.name === 'robots' && /\bnoindex\b/i.test(tag.content ?? ''));
   if (attributes(htmlTag).lang !== language || canonicals.length !== 1 || canonicals[0].href !== expectedCanonical || !indexable) {
     throw new Error(`Unexpected language, canonical or indexing settings in ${file}`);
@@ -611,7 +622,8 @@ function readGuides(locale) {
     .sort()
     .flatMap(slug => {
       const file = resolve(directory, slug, 'index.html');
-      return existsSync(file) ? [readGuide(file, slug, locale)] : [];
+      const guide = existsSync(file) && readGuide(file, slug, locale);
+      return guide ? [guide] : [];
     });
 }
 
