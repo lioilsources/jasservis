@@ -58,7 +58,11 @@ export function rank(cat,ids){
  }
  const exact=cat.exact?.[[...ids].sort((a,b)=>a-b).join(',')]||[];
  for(const i of exact)score.set(i,(score.get(i)||0)+10000);
- return [...score].map(([i,n])=>[i,n*(1+0.22*((matches.get(i)||1)-1))]).filter(x=>x[1]>=4).sort((a,b)=>b[1]-a[1]||a[0]-b[0]).slice(0,8).map(([i])=>i);
+ const ordered=[...score].map(([i,n])=>[i,n*(1+0.22*((matches.get(i)||1)-1))]).sort((a,b)=>b[1]-a[1]||a[0]-b[0]);
+ // One incidental word (e.g. cabin or car) must not put an unrelated item
+ // alongside a page supported by the actual symptom.
+ const cut=Math.max(6,(ordered[0]?.[1]||0)*0.68);
+ return ordered.filter(x=>x[1]>=cut).slice(0,5).map(([i])=>i);
 }
 export async function loadCatalog(fn,client=false){
  const r=await fn('tema-v1.bin');if(!r.ok||!r.body)throw Error('catalog unavailable');

@@ -11,6 +11,9 @@ for(const lang of Object.keys(cases)){
  for(const q of ['VIN TMBZZZAA0AA000001','volejte +420 777 123 000','jmeno@example.invalid','SPZ 7A7 1234','Chci olej, jmenuji se Testovací','x'.repeat(300)])check(termsFor(q,c).length===0);
  console.log(lang,site.pages.length,'pages,',c.records.length,'verified targets.');
 }
+for(const [q,expected] of [['V kabine jako sauna','klimatizace-prestava-chladit'],['telefon se nespoji s autem','infotainment-nefunguje-spravne']]){
+ const c=catalogs.cs;check(rank(c,termsFor(q,c)).length===1&&c.records[rank(c,termsFor(q,c))[0]].path.includes(expected));
+}
 let calls=0,mode='A';const env={ASSETS:{async fetch(req){const p=new URL(req.url).pathname.slice(1);return new Response(read(new URL(p,root)));}},AI:{async run(name,obj){calls++;check(name==='@cf/meta/llama-3.3-70b-instruct-fp8-fast'&&obj.max_tokens<=32);if(mode==='error')throw Error('quota');return {response:mode};}}};
 const lang='cs',c=catalogs.cs;function input(q){return {lang,v:c.version,ids:termsFor(q,c)};}
 const good=input('V kabine jako sauna'),origin='https://jasservis.cz';
