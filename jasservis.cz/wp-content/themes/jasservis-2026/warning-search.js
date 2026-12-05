@@ -657,9 +657,40 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
   const diagnosticService = catalogueServices.find(item => item.href === '../kompletni-diagnostika-vaseho-vozu/');
   // Match whole identifiers, keeping any failure type. A matching shape
   // alone never proves the code exists. Do not guess missing digits.
-  const dtcPattern = /\b[pbcu] ?\d[a-f0-9]{2,}(?: (?:[a-f0-9]{2}|\d)\b)?\b/g;
+  const dtcPattern = /\b[pbcu] ?\d[a-f0-9]{2,}(?: (?!\d \d (?:t[dfs]i|tfsi|mpi|l|litre|liter)\b)(?:[a-f0-9]{2}|\d)\b)?\b/g;
+  // A shortened manufacturer code is a prompt to check the full report.
+  // Never infer a failure-type byte or quote the example as a confirmed code.
+  const shortExamples = new Map(Array.from(source.querySelectorAll('[data-dtc][data-short]'),
+    entry => [entry.dataset.short, entry]));
+  const dtcText = {
+    cs:{
+      systems:{P:'pohonné ústrojí (motor nebo převodovka)', C:'podvozek a brzdy', B:'karoserie a komfort', U:'komunikace mezi jednotkami', V:'možný pětimístný kód VAG'},
+      causes:'Co může být příčinou?', invite:'Pro diagnostiku ODIS a měření v J&S SERVIS ve Statenicích prosím pošlete VIN, celý výpis a popis chování vozu.',
+      uncertain:'Kód sám neurčuje vadný díl. Příčina může být v čidle, kabeláži či mechanice.',
+      example:'Ověřte celý zápis a jednotku. Pouze pokud je v protokolu', then:', platí tento příklad'
+    },
+    en:{
+      systems:{P:'powertrain (engine or transmission)', C:'chassis and brakes', B:'body and comfort systems', U:'communication between modules', V:'possible five-digit VAG code'},
+      causes:'What could cause it?', invite:'For ODIS diagnostics and testing at J&S SERVIS in Statenice, please send the VIN, full scan and driving symptoms.',
+      uncertain:'The code alone cannot identify a failed part. A sensor, wiring or a mechanical issue may be involved.',
+      example:'Check the full code and control module. Only if the report shows', then:' does this example apply'
+    },
+    de:{
+      systems:{P:'Antriebsstrang (Motor oder Getriebe)', C:'Fahrwerk und Bremsen', B:'Karosserie und Komfort', U:'Kommunikation zwischen Steuergeräten', V:'möglicher fünfstelliger VAG-Code'},
+      causes:'Was kommt infrage?', invite:'Für ODIS-Diagnose und Messungen bei J&S SERVIS in Statenice senden Sie uns bitte FIN (VIN), vollständiges Protokoll und Symptome während der Fahrt.',
+      uncertain:'Der Code allein bestimmt kein defektes Bauteil. Sensor, Verkabelung oder Mechanik können die Ursache sein.',
+      example:'Vollständigen Code und Steuergerät prüfen. Nur wenn im Protokoll', then:' steht, gilt dieses Beispiel'
+    }
+  }[document.documentElement.lang.slice(0, 2)];
+  // Do not treat a mileage, price or ordinary number in a sentence as a DTC.
+  const numericDtc = /\b\d{5}\b(?! (?:km|kilometr\w*|miles|eur|kc|czk|korun\w*|euro)\b)/g;
+  const codeContext = /\b(?:kod\w*|chyb\w*|zavad\w*|diagnostik\w*|dtc|obd\w*|vag|vcds|odis|fehler\w*|code\w*|fault\w*|error\w*|storung\w*|znamena|means?|bedeutet)\b/;
   function faultCodes(query) {
     const codes = (query.match(dtcPattern) || []).map(value => value.replaceAll(' ', '').toUpperCase());
+    const numbers = query.match(numericDtc) || [];
+    for (const id of numbers) {
+      if (query === id || codeEntries.has(id) || codeContext.test(query) || /^(?:\d{5} )+\d{5}$/.test(query)) codes.push(id);
+    }
     // Group only spellings explicitly documented on the very same card.
     const unique = new Map();
     for (const code of codes) {
@@ -704,15 +735,31 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       return {items:explain ? [guideInfo, info, service] : [info, guideInfo, service], message:local.codeIntro};
     }
     const items = [guideInfo, service, next];
-    if (codes.length > 1) return {items, multiple:true, message:multipleCodes(codes)};
-    const code = codes[0];
-    if (!/^[PBCU][0-3][0-9A-F]{3}(?:[0-9A-F]{2})?$/.test(code)) {
-      return {items, message:help.check || local.unknownCode};
+    const finish = message => message + ' ' + dtcText.invite;
+    if (codes.length > 1) {
+      for (const id of codes.slice(0, 4)) {
+        const link = codeEntries.get(id)?.querySelector('a');
+        if (!link) continue;
+        const guide = fromAnchor(link, selectedBrand);
+        if (!items.some(item => item.href === guide.href)) items.push(guide);
+      }
+      return {items, multiple:true, message:finish(multipleCodes(codes))};
     }
-    const entry = codeEntries.get(code);
-    if (!entry) return {items, message:code + ' – ' + local.unknownCode};
+    const code = codes[0];
+    if (!/^\d{5}$/.test(code) && !/^[PBCU][0-3][0-9A-F]{3}(?:[0-9A-F]{2})?$/.test(code)) {
+      return {items, message:finish(help.check || local.unknownCode)};
+    }
+    const example = shortExamples.get(code);
+    const entry = codeEntries.get(code) || example;
+    const system = dtcText.systems[code[0]] || dtcText.systems.V;
+    if (!entry) return {items, message:finish(code + ' – ' + system + '. ' + local.unknownCode + ' ' + dtcText.uncertain)};
     const guide = fromAnchor(entry.querySelector('a'), selectedBrand);
-    return {items:[guide, service, next], area:entry.dataset.area, message:code + ' – ' + entry.querySelector('p').textContent};
+    const condition = example ? dtcText.example + ' ' + entry.dataset.dtc + dtcText.then + '. ' : '';
+    const causes = entry.querySelector('[data-causes] span')?.textContent;
+    const detail = causes ? ' ' + dtcText.causes + ' ' + causes : '';
+    const checks = entry.dataset.area === 'tyre' ? ' ' + entry.querySelector('[data-checks] span').textContent : '';
+    const message = code + ' – ' + condition + entry.querySelector('p').textContent + detail + checks;
+    return {items:[guide, service, next], area:example ? undefined : entry.dataset.area, message:finish(message)};
   }
 
   // Broaden ordinary questions only after a direct lookup and spelling check
@@ -867,7 +914,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       return answer('Samotný kód k určení ceny opravy nestačí. Pro nabídku připravte VIN a celý výpis závad včetně názvu řídicí jednotky a přesného znění chyby.', booking, service, guide);
     }
     if (/\b(vycteni|nacteni)\b/.test(q)) return answer('Jde pouze o načtení paměti závad.', readoutRate(), guide, service);
-    const gearbox = dualClutch.test(q) || ['clutch','dq250'].includes(codes.area);
+    const gearbox = dualClutch.test(q) || ['clutch','dq250','gearbox'].includes(codes.area);
     const scope = gearbox ? 'Cena platí pro základní diagnostiku převodovky DSG nebo S tronic.' : 'Cena platí pro základní diagnostiku.';
     return answer(scope + ' Cenu opravy lze určit až po ověření příčiny. ' + codes.message,
       gearbox ? rate('diagnostika-dsg','Základní diagnostika DSG / S tronic') : diagnosticRate(), guide, service);
@@ -1571,7 +1618,8 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
   }
 
   function normalizeCustomerQuery(raw) {
-    const base = raw.replace(/\bad blue\b/g, 'adblue');
+    const base = raw.replace(/\bad blue\b/g, 'adblue')
+      .replace(/\b(chyba|kod|dtc|code|fehlercode)(?=[pbcu]\d[0-9a-f]{3,}\b|\d{5}\b)/g, '$1 ');
     return czech ? base
       .replace(/\b(?:kalibrce|kalibrece|kalibace|kalibarce|kalibrase)\b/g, 'kalibrace')
       .replace(/\b(?:diagnostka|diagnostyka|diagnositka|djagnostika|diangostika)\b/g, 'diagnostika')
@@ -1625,7 +1673,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const codes = codeResults(normalized, selectedBrand);
     if (codes) {
       // Keep explicit, urgent warning messages ahead of a code explanation.
-      const warning = normalized.replace(dtcPattern, ' ').trim().replace(/ +/g, ' ');
+      const warning = normalized.replace(dtcPattern, ' ').replace(numericDtc, ' ').trim().replace(/ +/g, ' ');
       if (!containsPhrase(warning, 'stop') && (readColours(warning.split(' ')).length ||
           /\b(tlak oleje|mazani|olejnicka|oil pressure|oldruck|pozar|fire|brand|nehoda|accident|unfall)\b/.test(warning))) {
         const urgent = await match(warning, selectedBrand);
@@ -1858,6 +1906,11 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         cylinder:'Označení motoru a potíže po startu',
         filter:'Další kontrolky a případné omezení výkonu',
         exhaust:'Další uložené závady motoru',
+        network:'Název a adresa jednotky, ve které se kód uložil',
+        voltage:'Stav baterie a okolnosti startu',
+        cooling:'Teplota motoru a přesný text výstrahy',
+        gearbox:'Označení převodovky, číslo symptomu a potíže při řazení',
+        tyre:'Naměřené tlaky a případná výměna kol',
         awd:'Zda se potíže objevují v zatáčce nebo při přímé jízdě',
         scr:'Přesné hlášení AdBlue, zbývající kilometry a poslední doplnění',
         clutch:'Označení převodovky, číslo symptomu a potíže při řazení',

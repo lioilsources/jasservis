@@ -92,7 +92,7 @@
 /vymena-celniho-skla-a-kalibrace-kamery/~662|po vymene skla nefunguje kamera C1106F0
 /adblue-a-odpocet-do-zakazu-startu/~tlak|sviti adblue P20E800|p20e8-00
 /adblue-a-odpocet-do-zakazu-startu/~SCR|hlasi mi to P20EE00
-/co-znamena-chybovy-kod/~nemáme ověřené|P1735|C110B|C1106F1|B116200|P173501
+/co-znamena-chybovy-kod/~nemáme ověřené|C110B|C1106F1|B116200|P173501
 /co-znamena-chybovy-kod/~neověřen|P0201 P12000|P0299 a P12000
 /co-znamena-chybovy-kod/~protokolu|P02990|P17350|C11030|C110BF00
 /co-znamena-chybovy-kod/~společnou příčinu|P173500 P173600|P0401 + P200200|P0299 a P0234
@@ -213,3 +213,22 @@
 /kdy-menit-rozvody/|tsi řemen nebo řetěz|rozvody tsi|rozvody tdi|tdi remen nebo retez|rozvody po kolika km|interval rozvodu tdi|kdy měnit rozvody tsi|kdy delat rozvody tdi|rozvody bez historie|rozvody po koupi ojetiny|rozvodovy remen nebo retez|rozvodak interval|rozvodi interval|remen olejoveho cerpadla|rozvodovy retaz|rozvody ea211|rozvody ea288|kontrola casovani rozvodu|vytahany rozvodovy retez|kdy vymenit rozvody
 /kdy-menit-rozvody/#timing-correlation~P0016|chyba P0016|P0016 00
 /udrzba-pohonu-4x4/#haldex-pump~J492|chyba C111204|C1112 04
+/prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/~Pouze pokud|P1735|P1736
+/prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/~otáčky motoru|P0726|pise mi to chybu p0726
+/prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/~hydraulického čerpadla|chyba p17bf
+/prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/~hydraulický tlak|P189C
+/co-znamena-chybovy-kod/~Bez komunikace|vag 01314|co znamena 01314|chyba01314
+/slaba-12v-baterie/~Napětí|00446|zavada 00446
+/co-znamena-chybovy-kod/~U112100|U1121|U1121 00
+/co-znamena-chybovy-kod/~U112300|U1123|U1123-00
+/tlak-pneumatik/~C102D00|C102D|C102D 00
+/co-znamena-chybovy-kod/~pětimístný|chyba 98765|98765
+/co-znamena-chybovy-kod/~komunikace|U112301|U1234
+/co-znamena-chybovy-kod/~karoserie|B1903F1
+/co-znamena-chybovy-kod/~podvozek|C102D01
+/co-znamena-chybovy-kod/~pohonné|P173502
+/auto-ztraci-vykon/~plnicí tlak|svítí mi chyba P0299|kodp0299|p 0299|P0299 2.0 TDI|P0299 1,8 TSI|P0299 60000 km
+/auto-ztraci-vykon/~klapek|co znamena kod P2015
+/motor-po-startu-vynechava/~3. válci|kód p0203
+/motor-se-prehriva/~elektrického|p2681 00
+#polozka-diagnostika-dsg|cena diagnostiky p189c
