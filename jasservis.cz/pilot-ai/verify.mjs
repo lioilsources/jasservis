@@ -2,7 +2,10 @@ import {host,api,safeQuestion} from './topics.mjs';
 export const cases=[
  ['cs','Z vydechu jde teplej vzduch','cooling'],['cs','Na rovince musim drzet volant nakrivo','tracking'],['cs','Gumy jsou na vnitrnim kraji uplne sjete','tread'],['cs','Prodavate rohliky prosim','other'],
  ['en','Air blowing out of vents is warm','cooling'],['en','Other drivers flash me at night my headlights point too high','lights'],['en','Can you swap my winter wheels','tyres'],['en','Do you sell bread','other'],
- ['de','Aus den Dusen kommt nur warme Luft','cooling'],['de','Mein Wagen wandert auf gerader Strecke nach rechts','tracking'],['de','Meine Plakette lauft bald ab','inspection'],['de','Backen Sie Brot','other']
+ ['de','Aus den Dusen kommt nur warme Luft','cooling'],['de','Mein Wagen wandert auf gerader Strecke nach rechts','tracking'],['de','Meine Plakette lauft bald ab','inspection'],['de','Backen Sie Brot','other'],
+ ['cs','Na silnici mi auto ujizdi doleva','tracking'],['cs','Svitej mi potkavacky moc nizko','lights'],
+ ['en','The tread is bald on the inside edges','tread'],['en','My vehicle inspection is due soon','inspection'],
+ ['de','Ich muss das Lenkrad schief halten','tracking'],['de','Das Abblendlicht leuchtet viel zu tief','lights']
 ];
 if(typeof document!=='undefined'){
  const b=document.querySelector('button'),status=document.querySelector('#status'),list=document.querySelector('ol');
@@ -15,6 +18,6 @@ if(typeof document!=='undefined'){
  if(!r.ok){const info=await r.json().catch(()=>({}));throw Error('HTTP '+r.status+' · '+(info.stage||'služba'));}const v=await r.json();if(v.source!=='workers-ai')throw Error('bez odpovědi modelu');
  calls++;if(v.id===want)pass++;row.textContent=lang+' · '+q+' — '+v.id+' / očekáváno '+want+(v.id===want?' ✓':' ✗');
  }catch(e){row.textContent=lang+' · '+q+' — '+e.message;}
- status.textContent='Dokončeno '+list.children.length+'/12. Správně '+pass+'/12. Odpovědí modelu '+calls+'.';
+ status.textContent='Dokončeno '+list.children.length+'/'+cases.length+'. Správně '+pass+'/'+cases.length+'. Odpovědí modelu '+calls+'.';
  } b.disabled=false;};
 }
