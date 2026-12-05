@@ -915,7 +915,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       fields.push('Popis potíží a přesné hlášení na displeji');
     }
     if (geometry.test(q)) {
-      tasks.push('kontrolu geometrie');
+      tasks.push(/\bser(?:id|iz)\w*/.test(q) ? 'seřízení geometrie' : 'kontrolu geometrie');
       fields.push('Předchozí zásahy do podvozku');
     }
     if (calibration) {
@@ -941,8 +941,11 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     }
     const combined = tasks.length > 1 || (diag && both && !oil);
     if (combined) {
-      const request = tasks.join(', ').replace(/, ([^,]+)$/, ' a $1');
-      const result = quote('Pro ' + request + ' připravíme společnou nabídku podle rozsahu prací.', serviceLink('cenik'));
+      const request = tasks.join(', ').replace(/, ([^,]+)$/, ' a $1')
+        .replace('seřízení geometrie a seřízení světel', 'seřízení geometrie a světel');
+      const result = tasks.length === 2 && geometry.test(q) && lights.test(q) && adjustment.test(q)
+        ? answer('Pro ' + request + ' nám pošlete VIN, aktuální nájezd a typ světlometů, pokud ho znáte. Připravíme společnou nabídku.', booking, serviceLink('geometrie-vozidla'), serviceLink('serizeni-svetlometu'))
+        : quote('Pro ' + request + ' připravíme společnou nabídku podle rozsahu prací.', serviceLink('cenik'));
       return {...result, intake:{label:'Více úkonů', request, fields:[...fields, 'Další požadované práce']}};
     }
     if (oil && !otherOil && (!gearbox || motor) && !/\b(dekarboniz\w*|unik\w*|tlak\w*|prevodov\w*|proplach\w*)\b/.test(q)) {
@@ -1001,15 +1004,62 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     return {...answer(scope + (large || size >= 21 ? '' : ' Pro velká SUV platí jiná sazba.'), item, link, booking), intake};
   }
 
+  const officePhone = '+420 605 399 448';
+  const workshopPhone = '+420 608 313 437';
+  const phones = 'Kancelář a objednání ' + officePhone + ', servis ' + workshopPhone + '.';
+  const contactAddress = directions.find(x => x.href.endsWith('#adresa-provozovny'));
+  const workshop = {title:'Kontakt na servis', href:'../kontakt/#kontakt-servis', description:serviceConfig?.label};
+
+  function requestedDay(q) {
+    const days = {pondeli:'pondělí', utery:'úterý', stredu:'středu', ctvrtek:'čtvrtek', patek:'pátek', sobotu:'sobotu', nedeli:'neděli'};
+    const day = q.match(/\b(?:na|ve?) (?:pristi |tuto |tento )?(pondeli|utery|stredu|ctvrtek|patek|sobotu|nedeli)\b/)?.[1];
+    return days[day];
+  }
+
+  // These are requests for a service. Explicit warnings, loss of drive and
+  // diagnostic codes have already been handled before this point.
+  function routineService(q, make) {
+    if (costWords.test(q) || /\b(kontrolk\w*|vystrah\w*|blika|prnds|neradi|nezaradi|nejde (?:za)?radit|nejede|jet|dojet|pokracovat)\b/.test(q)) return;
+    if (dualClutch.test(q) && /\b(blbne|zlobi|cuk\w*|skub\w*|kope|kopani|trha|trhani|radi spatne)\b/.test(q)) {
+      const name = transmissionName(q).trim();
+      const guide = 'prevodovka-dsg-nebo-s-tronic-hlasi-zavadu';
+      const detail = /\bpri razeni\b/.test(q)
+        ? 'Uveďte, při přeřazení mezi kterými stupni se potíže projevují, zda je vůz studený nebo zahřátý a co hlásí displej.'
+        : 'Napište nám, zda se potíže objevují při rozjezdu, při řazení nebo po zahřátí a co hlásí displej.';
+      return {...answer('U převodovky ' + name + ' doporučujeme diagnostiku. ' + detail,
+        serviceLink('prevodovky-dsg-s-tronic'), {title:'Když převodovka hlásí závadu nebo nezařadí', href:guideHref('../rady-pro-ridice/' + guide + '/', make), description:ui.guide}, booking),
+        intake:{label:'Převodovka', request:'diagnostiku převodovky ' + name, price:'Cena diagnostiky ' + name,
+          fields:['Kdy se potíže projevují', 'Přesné hlášení na displeji'], choices:[['Cena diagnostiky', 'Cena diagnostiky ' + name]]}};
+    }
+    if (/\bklim(?:a|u|atizac\w*)\b/.test(q) && /\b(nejde|nechladi|nefunguje|blbne|fouka tepl\w*)\b/.test(q) &&
+        !/\b(po|chvili|case|obcas|prestane|prestava|dlouh\w*|delsi)\b/.test(q)) {
+      const slug = 'klimatizace-prestava-chladit';
+      return answer(replies[slug], serviceLink('opravy-diagnostika-plneni-klimatizaci'),
+        {title:'Klimatizace po čase přestává chladit', href:guideHref('../rady-pro-ridice/' + slug + '/', make), description:ui.guide}, booking);
+    }
+    if ((/\b(stk|technicka prohlidka|technicke prohlidky|technickou kontrolu|technickou prohlidku)\b/.test(q) ||
+        /\btechnickou\b/.test(q) && /\b(emis\w*|na technickou|potrebuj[ui]|zarid\w*|vyrid\w*)\b/.test(q) && !/\b(pomoc|podporu|dokumentaci)\b/.test(q)) &&
+        !/\b(neprosel|neproslo|neprosla|nevyhov\w*|zavad\w*|pred stk)\b/.test(q)) {
+      return {...answer('Zajistíme technickou prohlídku i měření emisí, pokud se na váš vůz vztahuje. Kontrolu vozu před STK si můžete objednat zvlášť.',
+        serviceLink('priprava-a-realizace-stk'), rate('stk-vyrizeni', 'Zajištění STK'), booking),
+        intake:{label:'STK', request:'zajištění STK včetně případného měření emisí', price:'Cena zajištění STK', fields:['Platnost současné STK', 'Zájem o kontrolu před STK']}};
+    }
+    if (/\b(v zaruce|gvo|behem zaruky)\b/.test(q) && !/\b(poruch\w*|zavad\w*|nefunguje|reklamac\w*|zarucni oprav\w*|zaruk\w* na opravu)\b/.test(q)) {
+      return {...answer('Ano, i s vozem v záruce k nám můžete na pravidelnou údržbu. U vozů Volkswagen, Audi, Škoda, SEAT a CUPRA postupujeme podle servisního plánu výrobce. Pro nabídku nám pošlete VIN a nájezd.',
+        {title:'Servis nových vozů v záruce (GVO)', href:'../servis-novych-vozu-v-zaruce-gvo/', description:serviceConfig.label}, booking),
+        intake:{label:'Servis v záruce', request:'pravidelnou údržbu vozu v záruce', fields:['Datum poslední prohlídky', 'Požadované práce']}};
+    }
+  }
+
   function serviceQuestion(q, make) {
     const scope = /\b(delate|berete|vezmete|opravite|opravujete|servisujete|prijimate|jake znacky|ktere znacky|jaka auta|ktere vozy)\b/.test(q);
     const outside = /\b(ford\w*|bmw|renault\w*|mercedes\w*|peugeot\w*|toyot\w*|opel\w*|opla|hyundai\w*|kia|kiu|fiat\w*|daci[aeiu]|citroen\w*|mazd[auy]|volvo|hond[auy]|nissan\w*|porsche)\b/.test(q);
     const mixed = outside && /\b(vw|volkswagen\w*|audi|skod\w*|seat\w*|cupr\w*)\b/.test(q);
     const brands = 'V J&S SERVIS se věnujeme osobním a užitkovým vozům Volkswagen a značkám Audi, Škoda, SEAT a CUPRA.';
-    if ((outside && (scope || costWords.test(q) || /\bservis\b/.test(q))) ||
+    if ((outside && (scope || costWords.test(q) || /\b(servis|v zaruce|muzu k vam|mohu k vam|objednat)\b/.test(q))) ||
         (scope && /\b(znack\w*|vozy|auta|skod\w*|audi|vw|volkswagen\w*|seat\w*|cupr\w*)\b/.test(q) &&
           !costWords.test(q) && !/\b(kalibr\w*|diagnostik\w*|vymen\w*|serizeni|klim\w*|rozvod\w*|geometri\w*|olej\w*|elektromobil\w*|hybrid\w*)\b/.test(q))) {
-      return answer((outside && !mixed ? 'Tuto značku neservisujeme. ' : '') + brands, serviceLink('autoservis'));
+      return answer((outside && !mixed ? 'Takové vozy bohužel neservisujeme. ' : '') + brands, serviceLink('autoservis'));
     }
     if (/\b(kartou|berete karty|platebni karty|platby kartami)\b/.test(q) && !/\b(sd|sim|navigac\w*|mapy)\b/.test(q)) {
       return answer('Možnost platby kartou prosím ověřte před návštěvou v kanceláři servisu.', booking);
@@ -1017,13 +1067,24 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     if (/\b(vanoce|vanocich|svatky|svatku|silvestra)\b/.test(q) && /\b(otevreno|pracujete|oteviraci|provozni)\b/.test(q)) {
       return answer('Otevírací doba o svátcích se může lišit. Ověřte ji prosím přímo v kanceláři.', booking, directions.find(x => x.href.endsWith('#oteviraci-doba')));
     }
-    if (/\b(otevreno|otvirate|zavirate|oteviraci doba|pracujete v sobotu|do kolika mate)\b/.test(q)) {
-      return answer('Aktuální provozní dobu najdete v kontaktech.', directions.find(x => x.href.endsWith('#oteviraci-doba')));
+    if (/\b(otevreno|otvirate|otevirate|zavirate|oteviraci (?:doba|hodiny)|provozni doba|pracovni doba|oteviracka|pracujete (?:v sobotu|v nedeli|o vikendu)|do kolika mate|od kolika mate)\b/.test(q)) {
+      const weekend = /\b(sobot\w*|nedel\w*|vikend\w*)\b/.test(q);
+      return answer((weekend ? 'V sobotu a v neděli máme zavřeno. ' : '') + 'Otevřeno máme Po–Pá 9:00–18:00.', directions.find(x => x.href.endsWith('#oteviraci-doba')));
     }
-    const request = workRequest(q) || tyreQuestion(q);
+    const request = workRequest(q) || tyreQuestion(q) || (!outside && routineService(q, make));
     if (request) return request;
-    if (/\b(volno|voln\w* termin\w*|objednam|objednat|objednani|muzu prijet|mohu prijet|kontaktovat|zavolat|vas telefon|mate telefon|potrebuji termin)\b/.test(q) && !costWords.test(q)) {
-      return answer('Volné termíny potvrzuje kancelář servisu. Připravte si VIN a krátký popis požadavku.', booking);
+    if (!costWords.test(q) && contactAddress.names.some(name => name === q || (name.includes(' ') && containsPhrase(q, name)))) {
+      return answer('Najdete nás na adrese Kralupská 90, 252 62 Statenice – Černý Vůl. ' + phones, contactAddress, booking, workshop);
+    }
+    if (/\b(volno|voln\w* termin\w*|objednam|objednat|objednani|muzu prijet|mohu prijet|potrebuji termin)\b/.test(q) && !costWords.test(q)) {
+      const day = requestedDay(q);
+      const when = day === 'sobotu' || day === 'neděli' ? 'O víkendu máme zavřeno. Volný termín v týdnu' :
+        day ? 'Možnost objednání na ' + day : 'Volný termín';
+      return answer(when + ' vám potvrdí kancelář na čísle ' + officePhone + '. Připravte si VIN, aktuální nájezd a stručný popis závady nebo požadované práce.', booking);
+    }
+    if ((/^(?:kontakty?|telefon|telefonni cislo|zavolat)$/.test(q) || /\b(kontaktovat|zavolat|kam volat|vas telefon|mate telefon|cislo na vas|telefon na|kontakt na)\b/.test(q)) &&
+        !/\b(pripoj\w*|mobil\w*|sparov\w*|bluetooth|android|carplay|infotainment|sos|asistenci|nehod\w*)\b/.test(q) && !costWords.test(q)) {
+      return answer(phones, booking, workshop, contactAddress);
     }
     if (/\b(smazat|vymazat|mazani|vymazani)\b/.test(q) && /\b(chyb\w*|zavad\w*)\b/.test(q)) {
       return answer('Před smazáním si uložte celý výpis závad. Vymazání paměti samo o sobě příčinu závady neodstraní.', fromAnchor(diagnosticGuide, make), diagnosticService);
@@ -1181,7 +1242,10 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       }
       return answer('Cenu teď nemohu načíst. Ověřte prosím položku přímo v ceníku.', serviceLink('cenik'), booking);
     }
-    if (/\brozvod\w*/.test(q)) return quote('Pro nabídku rozvodů potřebujeme ověřit motor a typ rozvodů.', serviceLink('vymena-rozvodu'));
+    if (/\brozvod\w*/.test(q)) {
+      const car = /\b(?:o[ck]tavk\w*|octavi[aei])\b/.test(q) ? ' u vozu Škoda Octavia' : '';
+      return answer('Cena výměny rozvodů' + car + ' závisí na motoru a potřebných dílech. Pro nabídku nám pošlete VIN a aktuální nájezd.', booking, serviceLink('vymena-rozvodu'));
+    }
     if (/\bgeometri\w*/.test(q) && /\bpo (oprav\w*|vymen\w*)/.test(q)) return answer('Po opravě záleží na počtu náprav a typu kontroly.', section('geometrie','Geometrie náprav'), booking);
   }
 
@@ -1510,6 +1574,11 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     if (ranked[0]?.section && ranked.length > 1) message = local.choose;
     if (ranked[0]?.quote) message = help.quote;
     if (ranked[0]?.href.startsWith('../cenik/#cenik-')) message = help.variants;
+    if (czech && ranked[0]?.href.includes('/vymena-celniho-skla-a-kalibrace-kamery/') && adjustment.test(query) && /\bpo vymene (?:celniho )?skla\b/.test(query)) {
+      message = 'Po výměně čelního skla ověříme podle VIN a výbavy vozu, zda je potřeba kalibrace přední kamery. Pokud se zobrazuje výstraha, připojte její přesné znění.';
+    }
+    if (czech && ranked[0]?.href === '../cenik/#cenik-klimatizace') message = 'Cena závisí na typu chladiva. K ceně servisu připočítáme skutečně doplněné množství. Vyberte chladivo podle štítku vozu nebo nám pro nabídku pošlete VIN.';
+    if (czech && ranked[0]?.href === '../cenik/#polozka-diagnostika-odis') message = 'Níže je cena základní diagnostiky ODIS. Případná další měření nebo demontáž s vámi domluvíme zvlášť.';
     if (ranked[0]?.href === '../cenik/#polozka-kalibrace-asistent' && help.scope) message = help.scope;
     return {items:ranked, message:ranked.length ? message : emptyStatus};
   }
@@ -1659,7 +1728,9 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     }
     if (matches('#polozka-kodovani-baterie')) return {label:'Baterie', request:'kódování 12V baterie', fields:['Typ a kapacita nové baterie', 'Je baterie již namontovaná?']};
     if (matches('#kontakt-kancelar') && /\b(objedn\w*|termin|nabidk\w*|poptavk\w*|volno)\b/.test(q)) {
-      return {label:'Objednání', request:'termín v servisu', fields:['Požadované práce nebo popis závady', 'Kdy se závada projevuje']};
+      const day = requestedDay(q);
+      const when = day && day !== 'sobotu' && day !== 'neděli' ? ' na ' + day : '';
+      return {label:'Objednání', request:'termín v servisu' + when, fields:['Požadované práce nebo popis závady', 'Kdy se závada projevuje']};
     }
   }
 
@@ -1883,6 +1954,18 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
           ? best.summary : '';
         const ambiguous = items.length > 1 && best.score !== undefined && best.score === items[1].score;
         feedback.textContent = message || (ambiguous ? local.choose : best?.section ? local.found : replies[slug] || summary || local.found);
+        // Only make the two published numbers dialable, never customer input.
+        if (czech && feedback.textContent.includes(officePhone)) {
+          for (const phone of [officePhone, workshopPhone]) {
+            const node = feedback.lastChild;
+            if (node?.nodeType !== Node.TEXT_NODE || !node.data.includes(phone)) continue;
+            const [before, after] = node.data.split(phone);
+            const call = document.createElement('a');
+            call.href = 'tel:' + phone.replaceAll(' ', '');
+            call.textContent = phone;
+            node.replaceWith(before, call, after);
+          }
+        }
         suggestions.hidden = !!items.length;
         const shown = items.slice(0, 3);
         function addResult(item) {
