@@ -56,6 +56,20 @@ def run(origin, engine):
             f.fill('xxzzqqrr');expect(opts).to_have_count(0)
             f.fill(prefix);expect(opts.first).to_be_visible();f.fill('');expect(opts).to_have_count(0)
             if lang=='cs':
+                # Exact mobile keystrokes, including backspace from Pro to Pr.
+                labels=d.locator('[role=option] > span')
+                f.press_sequentially('Pr')
+                expect(labels).to_have_text(['Přezutí pneumatik','Převodovky DSG a S tronic',
+                                            'Příprava a realizace STK','Provozní kapaliny a materiál'])
+                f.press_sequentially('o');expect(labels.first).to_have_text('Provozní kapaliny a materiál')
+                assert not any('kalibrac' in x.lower() for x in labels.all_text_contents())
+                f.press('Backspace');expect(labels.first).to_have_text('Přezutí pneumatik')
+                f.fill('př'); assert all('př' in x.lower() for x in labels.all_text_contents())
+                f.fill('proč');expect(opts).to_have_count(0)
+                f.fill('proč auto nestart');expect(opts.first).to_contain_text('Auto nestartuje')
+                f.fill('predni radar');expect(opts).to_contain_text(['Seřízení a kalibrace jízdních asistentů'])
+                f.fill('ACC');expect(opts.filter(has_text='Seřízení a kalibrace')).to_be_visible()
+                f.fill('prev');expect(opts.filter(has_text='Převodovky DSG a S tronic')).to_be_visible()
                 f.fill('Diagnostika');f.press('Enter');expect(opts.first).to_be_visible()
                 assert 'ojet' not in d.inner_text().lower()
                 f.fill('P0301, nemám brzdy');expect(opts).to_have_count(0);f.press('Enter')
