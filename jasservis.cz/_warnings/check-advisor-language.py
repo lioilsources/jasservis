@@ -6,6 +6,7 @@ All requests stay on localhost. No enquiry is sent. The sibling TSV specifies
 permitted locale-relative targets, maximum rank and optional message checks.
 """
 import csv
+import json
 import os
 import re
 from collections import Counter
@@ -46,9 +47,20 @@ def check(page, origin, case):
         field.fill(case['question'])
         field.press('Enter')
         cards = dialog.locator('ul li a:visible')
-        cards.first.wait_for()
+        status = dialog.locator('[role=status]')
+        if kind == 'not_brake_failure':
+            # A request to clarify may have no links. Wait for the final message
+            # and distinguish it from loading or a failed search in this locale.
+            hub = document(prefix + 'kontrolky-a-vystrazna-hlaseni/')
+            data, = hub.xpath('//*[@id="warning-search"]/script[@type="application/json"]/text()')
+            ui = json.loads(data)['ui']
+            expect(status).to_have_text(re.compile(r'\S'))
+            expect(status).not_to_have_text(ui['loading'])
+            expect(status).not_to_have_text(ui['error'])
+        else:
+            cards.first.wait_for()
         entries = cards.evaluate_all('as => as.map(a => a.href)')
-        text = dialog.locator('[role=status]').inner_text()
+        text = status.inner_text()
         # Check each actual result, including anchor existence and language.
         paths = []
         for u in entries:
@@ -62,15 +74,26 @@ def check(page, origin, case):
             if not parsed.fragment:
                 document(parsed.path)
             paths.append(parsed.path[len(prefix):] + ('#' + parsed.fragment if parsed.fragment else ''))
-        expected = case['target'].split('|')
-        if not any(actual == t or ('#' not in t and actual.split('#')[0] == t)
-                   for t in expected for actual in paths[:int(case['rank'])]):
+        if not case['target'] and kind != 'not_brake_failure':
+            raise ValueError(f'missing expected link for {kind} test')
+        expected = (case['target'] or '').split('|')
+        if case['target'] and not any(
+                actual == t or ('#' not in t and actual.split('#')[0] == t)
+                for t in expected for actual in paths[:int(case['rank'])]):
             raise ValueError(f'expected {expected}, got {paths}')
         if case['message_regex'] and not re.search(case['message_regex'], text, re.I | re.S):
             raise ValueError(f'unexpected message: {text}')
         if kind == 'urgent':
             if not re.search(STOP[lang], text, re.I) or dialog.locator('.advisor-request details:visible').count():
                 raise ValueError(f'missing immediate stop instruction or unexpected enquiry: {text}')
+        elif kind == 'not_brake_failure':
+            # A separate problem can still justify stopping (e.g. all rear
+            # brake lights have failed). Reject the service-brake diagnosis.
+            brake_advice = 'rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action'
+            wording = {'cs': 'Pokud brzdy ztrácejí účinek', 'en': 'If braking is impaired',
+                       'de': 'Ist die Bremswirkung beeinträchtigt'}[lang]
+            if wording.casefold() in text.casefold() or (paths[:1] == [brake_advice] and re.search(STOP[lang], text, re.I)):
+                raise ValueError(f'issued a service-brake failure warning: {text}')
         elif kind == 'nonurgent':
             if re.search(STOP[lang], text, re.I):
                 raise ValueError(f'issued an emergency stop for a denied warning: {text}')

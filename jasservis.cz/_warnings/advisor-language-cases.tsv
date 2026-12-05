@@ -130,3 +130,49 @@ en	urgent	1	P0301 I put petrol in my diesel car	rady-pro-ridice/spatne-natankova
 de	urgent	1	P0301 Benzin statt Diesel getankt	rady-pro-ridice/spatne-natankovane-palivo/	Zündung nicht einschalten
 cs	price	1	Není to americká verze VW Passat, kolik stojí geometrie?	cenik/#polozka-geometrie-standard
 cs	urgent	1	Tesla nebrzdí P0301 kolik stojí diagnostika	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	dál nejeďte
+cs	urgent	1	brzdy selhaly kolik stoji oprava	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	dál nejeďte
+cs	urgent	1	Za jízdy mi najednou přestaly brzdit brzdy. Můžu k vám dojet?	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	dál nejeďte
+cs	urgent	1	Brzdový pedál zajede až do podlahy	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	dál nejeďte
+cs	urgent	1	P0301, šlápnu na brzdu a auto vůbec nezpomaluje.	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	dál nejeďte
+cs	urgent	1	P0301, brzdový pedál mi najednou spadl na podlahu a nezabrzdím.	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	dál nejeďte
+cs	urgent	1	Nezabrzdím. Můžu pokračovat?	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	dál nejeďte
+cs	urgent	1	Praskla mi brzdová hadice	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	dál nejeďte
+cs	urgent	1	Vytekl brzdový olej a brzda nezabírá	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	dál nejeďte
+en	urgent	1	The brakes failed, how much will it cost?	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	do not drive on
+en	urgent	1	P0301 I press the brake pedal but the car does not slow down	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	do not drive on
+en	urgent	1	The brake pedal dropped to the floor	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	do not drive on
+en	urgent	1	My brake hose burst	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	do not drive on
+de	urgent	1	Was kostet die Reparatur? Meine Bremsen haben versagt.	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	nicht weiterfahren
+de	urgent	1	Ich trete auf die Bremse, aber das Auto wird nicht langsamer	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	nicht weiterfahren
+de	urgent	1	Das Bremspedal ist bis zum Boden durchgefallen	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	nicht weiterfahren
+de	urgent	1	Mein Bremsschlauch ist geplatzt	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	nicht weiterfahren
+cs	not_brake_failure	1	Selhala brzdová světla, ale vůz brzdí normálně.
+cs	not_brake_failure	1	Parkovací brzda nebrzdí, nožní brzda funguje normálně.
+cs	not_brake_failure	1	Brzdění motorem nefunguje. Nožní brzdy fungují.
+cs	not_brake_failure	1	Rekuperace nezpomaluje, ale po stisknutí brzdového pedálu auto normálně brzdí.
+cs	not_brake_failure	1	P0301, brzdy neselhaly. Auto brzdí normálně.
+cs	not_brake_failure	1	Brzdy selhaly loni, jsou opravené a dnes brzdí normálně.
+cs	urgent	1	Nebrzdí pouze přívěs. Samotné auto brzdí normálně.	rady-pro-ridice/jizda-s-privesem-nebo-karavanem/	(?=.*soupravou)(?=.*brzdy přívěsu)
+en	not_brake_failure	1	My brake lights failed, but the car brakes normally.
+en	not_brake_failure	1	The parking brake failed but the footbrake works normally.
+en	not_brake_failure	1	P0301 no engine braking, the foot brake works normally.
+en	not_brake_failure	1	The brakes did not fail. The car stops normally.
+de	not_brake_failure	1	Die Bremslichter sind ausgefallen, aber das Auto bremst normal.
+de	not_brake_failure	1	Die Handbremse versagt, die Fußbremse funktioniert normal.
+de	not_brake_failure	1	Keine Motorbremswirkung, die Betriebsbremse funktioniert normal.
+de	not_brake_failure	1	Die Bremsen haben nicht versagt, das Auto bremst normal.
+cs	urgent	1	Po zahřátí bliká kontrolka mazání červeně, můžu s tím dojet?	rady-pro-ridice/cervena-vystraha-tlaku-oleje/#article-now	vypněte motor
+cs	urgent	1	P0301, displej hlásí Tlak oleje příliš nízký, ihned vypněte motor.	rady-pro-ridice/cervena-vystraha-tlaku-oleje/#article-now	vypněte motor
+cs	urgent	1	Při jízdě se mi rozblikala červená olejnička a pípá to. P0301	rady-pro-ridice/cervena-vystraha-tlaku-oleje/#article-now	vypněte motor
+cs	nonurgent	1	P0301, motor se nepřehřívá a tlak oleje je v normě.	rady-pro-ridice/motor-po-startu-vynechava/	P0301
+cs	nonurgent	1	P0301, červená kontrolka oleje zhasla po nastartování.	rady-pro-ridice/motor-po-startu-vynechava/	P0301
+cs	price	1	cena kalibrace a muzu cekat na miste?	cenik/#polozka-kalibrace-asistent	(?=.*(?:počkat|čekán|čekat))(?=.*(?:ověř|potvrd|domluv))
+cs	price	1	cena kalibrace a jde to po zaviracce?	cenik/#polozka-kalibrace-asistent	(?=.*kancelář)(?=.*(?:ověř|potvrd|domluv))
+cs	quote	1	Kolik stojí základní nastavení převodovky DSG a můžu počkat u vás?	kontakt/#kontakt-kancelar	(?=.*VIN)(?=.*převodovky)(?=.*počkat)
+en	quote	1	How much is a transmission calibration and can I wait on site?	kontakt/#kontakt-kancelar	(?=.*VIN)(?=.*transmission)(?=.*wait)
+de	quote	1	Preis für Getriebekalibrierung und kann ich vor Ort warten?	kontakt/#kontakt-kancelar	(?=.*FIN)(?=.*Getriebetyp)(?=.*warten)
+en	urgent	1	My trailer brakes have failed but the car brakes normally.	rady-pro-ridice/jizda-s-privesem-nebo-karavanem/	do not continue towing
+de	urgent	1	Mein Anhänger bremst nicht, das Zugfahrzeug bremst normal.	rady-pro-ridice/jizda-s-privesem-nebo-karavanem/	Gespann nicht weiterfahren
+cs	nonurgent	2	Po studeném startu jde z výfuku bílá pára.	kompletni-diagnostika-vaseho-vozu/|kontakt/#kontakt-kancelar	^(?!.*(?:opusťte vůz|volejte 112))(?=.*(?:zahř|ohř))(?=.*(?:zmiz|mizí|přest|přetrv|zůst|ustane))(?=.*(?:kapalin|výstrah|kontrolk))(?=.*\?)
+en	nonurgent	2	White steam from the tailpipe after a cold start.	kompletni-diagnostika-vaseho-vozu/|kontakt/#kontakt-kancelar	^(?!.*(?:get everyone out|call 112))(?=.*warm)(?=.*(?:disappear|clear|stop|persist|remain|go away))(?=.*(?:coolant|warning))(?=.*\?)
+de	nonurgent	2	Weißer Dampf aus dem Auspuff nach einem Kaltstart.	kompletni-diagnostika-vaseho-vozu/|kontakt/#kontakt-kancelar	^(?!.*(?:alle personen sollen aussteigen|112 anrufen))(?=.*warm)(?=.*(?:verschwind|bleib|hört|anhält|weiter|verflüchtig))(?=.*(?:Kühlmittel|Kühlwasser|Warn))(?=.*\?)
