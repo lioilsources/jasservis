@@ -162,3 +162,6 @@ main#obsah:not(.subpage-content){--wrap:1680px}
 .address .address-map{display:inline-block;min-height:44px;color:inherit;text-decoration:underline;text-underline-offset:.18em}.address .address-map:hover,.address .address-map:focus-visible{color:var(--orange)}
 
 @media (max-width:1120px){.header .mobile-nav{row-gap:8px}.header .language-options a+a{margin-top:8px}}
+
+/* Keep the whole photographed part visible, even in portrait originals. */
+main#obsah > #main-content.source-content .suspension-photo-gallery figure img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:contain;background:var(--panel)}
