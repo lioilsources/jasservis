@@ -364,7 +364,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
   const help = local.help || {};
   const replies = local.answers || {};
   const topics = new Map(Object.entries(local.phrases || {}).map(([slug, text]) =>
-    [slug, text.split('|').map(fold)]));
+    [slug, text.split('|').map(phrase => fold(phrase).replace(/\bgeometrii\b/g, 'geometrie'))]));
   const dictionary = new Set();
   function remember(text) {
     for (const word of text.split(' ')) if (word.length >= 5 && /^\p{L}+$/u.test(word)) dictionary.add(word);
@@ -574,7 +574,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const online = link(0, 'prihlaseni-online-sluzby', brand ? '#online-panel-' + brand : '');
     const replacement = link(1, 'slaba-12v-baterie', '#article-battery-technology');
     const documentLink = link(2, 'identifikace-vozu-vin');
-    if (general && battery) return {items:[replacement], message:r.replacement};
+    if (general && battery) return {items:[replacement, booking].filter(Boolean), message:r.replacement};
     if (papers && !account) return {items:[documentLink], message:replies['identifikace-vozu-vin']};
     if (account || named) {
       if (brandLinks.has(brand)) online.title += ' – ' + brandLinks.get(brand).name;
@@ -1436,6 +1436,11 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     if (repair && !/\b(pneu\w*|gum\w*|geometri\w*)\b/.test(q)) {
       return quote('Cena opravy závisí na příčině závady a potřebných dílech.', gearbox ? transmission : diagnosticService);
     }
+    if (coding && !costWords.test(q) && /\b(agm|efb|start stop)\b/.test(q)) {
+      return answer(registrationWords.replacement,
+        {title:'Přizpůsobení 12V baterie', href:'../rady-pro-ridice/slaba-12v-baterie/#article-battery-technology', description:ui.guide},
+        rate('kodovani-baterie','Kódování baterie'), booking);
+    }
     if (coding) return answer('Uvedená cena je za kódování 12V baterie. Baterie a její výměna se účtují zvlášť.', rate('kodovani-baterie','Kódování baterie'), booking);
     if (/\bolej\w*/.test(q) && /\b(vymen\w*|proplach\w*)/.test(q)) {
       if (/\b(haldex\w*|4x4|diferencial\w*|rozvodov\w*)\b/.test(q)) return quote('U pohonu všech kol záleží na konkrétní součásti a provedení vozu.');
@@ -2271,6 +2276,14 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
           }
         }
         suggestions.hidden = !!items.length;
+        // Keep the most relevant guide first. Preserve explicit warnings, codes,
+        // prices and ambiguous choices instead of turning them into a booking.
+        const check = local.checkBookings?.[slug];
+        if (check && booking && !ambiguous && !message && best.score > 0) {
+          const featured = [best, check, booking];
+          const urls = new Set(featured.map(item => item.href));
+          items = [...featured, ...items.filter(item => !urls.has(item.href))];
+        }
         const shown = items.slice(0, 3);
         function addResult(item) {
           const row = resultLink(item.href, item.title, item.description, item.image);

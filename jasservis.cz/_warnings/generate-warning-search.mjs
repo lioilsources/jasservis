@@ -143,6 +143,11 @@ function families(card) {
 
 const catalogueSlugs = new Set(brands.map(brand => `kontrolky-${brand}`));
 const guideKeywords = {
+  'nerovnomerne-opotrebeni-pneumatik': {
+    cs: ['pilka na zadní nápravě', 'zubaté pneumatiky', 'oskákané gumy', 'nerovnoměrné opotřebení pneumatik', 'sjetý okraj'],
+    en: ['heel and toe wear', 'tyre cupping', 'uneven tire wear', 'rear tyre noise'],
+    de: ['Sägezahnbildung', 'ungleichmäßig abgefahrene Reifen', 'Auswaschungen', 'Hinterreifen brummen'],
+  },
   'kapaliny-do-ostrikovacu': {
     cs: ['ostřikovače', 'kapalina do ostřikovačů', 'směs do ostřikovačů'],
     en: ['washer fluid', 'screenwash'],
