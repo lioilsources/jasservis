@@ -12,7 +12,7 @@
 .section-heading{flex-direction:column;align-items:center;gap:8px;text-align:center}
 .brands{display:block}
 .brands-intro{display:block;max-width:none;margin-bottom:16px}
-.brands>div{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;align-items:stretch}
+.brands>div{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(14px,1.3vw,22px);align-items:stretch}
 .brands>div>a{min-width:0;min-height:72px;padding:12px 8px;background:#202429;border:1px solid #34393e;border-radius:4px;white-space:normal;line-height:1.35;letter-spacing:0;font-size:15px;transition:border-color .18s,color .18s}
 .brands>div>a:hover{border-color:var(--orange)}
 .brands small{font-size:10px;line-height:1.4}
@@ -20,7 +20,7 @@
 .review-stars-fill{margin-inline:auto}
 @media(max-width:1000px){.brands>div{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:640px){
- .brands>div{gap:12px 10px}
+ .brands>div{gap:14px 12px}
  .brands>div>a{min-height:68px;font-size:13px;padding:10px 6px}
  .section-heading .text-link{margin-top:0}
 }
@@ -76,10 +76,9 @@ main#obsah > #main-content.source-content.unified-page .tyre-disclosure summary:
  .hero .eyebrow,.services .eyebrow,.approach-copy .eyebrow,.resources .eyebrow,.contact-intro .eyebrow,.brands-intro{font-size:11px}
 }
 
-/* The nine mobile service links remain visible, with less space between rows. */
+/* Keep the service icons compact on small screens. */
 @media(max-width:640px){
- .services#sluzby .service-grid{row-gap:8px}
- .services#sluzby .service-card{grid-template-columns:108px minmax(0,1fr);padding-bottom:8px}
+ .services#sluzby .service-card{grid-template-columns:108px minmax(0,1fr);padding-bottom:12px}
  .services#sluzby .card-image{height:72px}
 }
 
@@ -153,15 +152,12 @@ main#obsah > #main-content.source-content.unified-page .tyre-disclosure summary:
 .contact-phones>a{display:flex;flex-direction:column;align-items:center}
 
 /* A dedicated advice tile, matching the other grey panels. */
-.resource.advice{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px 24px;background:var(--panel);border:1px solid var(--line);border-radius:6px;color:var(--text);transition:border-color .18s}
-.resource.advice:hover{border-color:var(--orange);color:var(--text)}
-.resource.advice:focus-visible{outline:2px solid var(--orange);outline-offset:4px}
+.resource.advice{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px 24px;background:var(--panel);border:0;border-radius:6px;color:var(--text)}
+.resource.advice:hover{color:var(--text)}
+.resource.advice:focus-visible{outline:none}
+.resource.advice:focus-visible .text-link{outline:2px solid var(--text);outline-offset:4px}
 .resource.advice .text-link{margin-top:8px}
 @media(max-width:640px){.resource.advice{padding:28px 18px}}
-
-/* Bring the brand heading closer to the workshop photo. */
-.hero{padding-bottom:10px}
-.brands{padding-top:10px}
 
 /* Readable secondary copy and comfortable direct contact links. */
 .hero-image figcaption div>span{font-size:12px;line-height:1.5;letter-spacing:1px}
@@ -177,10 +173,12 @@ main#obsah > #main-content.source-content.unified-page .tyre-disclosure summary:
  .address p{font-size:14px;line-height:1.6}
 }
 
-/* Equal space above and below the brand tile group. */
-.brands-intro{margin-bottom:30px}
-.brands{padding-bottom:4px}
-.services#sluzby{padding-top:26px}
+/* Keep the brand label with its tiles, then leave a larger gap before services. */
+.brands-intro{margin-bottom:clamp(22px,2.2vw,30px)}
+.brands{padding-bottom:0}
+.services#sluzby{padding-top:clamp(44px,5vw,76px);padding-bottom:clamp(32px,3vw,48px)}
+.services#sluzby .section-heading{margin-bottom:clamp(26px,2.8vw,40px)}
+.services#sluzby .service-grid{row-gap:clamp(16px,1.8vw,28px)}
 
 /* Driver advice follows warranty service, before the workshop introduction. */
 .resources.advice-section{display:block;padding-block:0;margin-bottom:40px}
@@ -188,19 +186,14 @@ main#obsah > #main-content.source-content.unified-page .tyre-disclosure summary:
 .reviews-section .reviews{border:0;padding:0}
 @media(max-width:640px){.resources.advice-section{margin-bottom:28px}}
 
-/* Make driver advice prominent among the grey feature panels. */
-.resource.advice{border:2px solid var(--orange)}
+/* The orange label and action identify driver advice. */
 .resource.advice>.eyebrow{font-size:15px;font-weight:800;line-height:1.4;letter-spacing:1.6px;margin-bottom:18px}
 .resource.advice .text-link{min-height:52px;padding:14px 22px;font-size:16px}
 
 /* Strong section labels, with a clear pause after the workshop photograph. */
-.hero{padding-bottom:18px}
-.brands{padding-top:18px}
+.hero{padding-bottom:clamp(20px,2vw,32px)}
+.brands{padding-top:clamp(20px,2vw,32px)}
 .brands-intro,.services#sluzby .section-heading .eyebrow{font-size:15px;font-weight:800;line-height:1.45;letter-spacing:1.2px;text-wrap:balance}
-@media(max-width:640px){
- .hero{padding-bottom:14px}
- .brands{padding-top:14px}
-}
 
 /* Four aligned contact columns in one calm, shared panel. */
 .contact-band.wrap{background:var(--panel);border:1px solid var(--line);border-radius:6px}
