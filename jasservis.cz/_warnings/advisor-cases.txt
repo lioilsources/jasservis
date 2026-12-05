@@ -232,3 +232,4 @@
 /motor-po-startu-vynechava/~3. válci|kód p0203
 /motor-se-prehriva/~elektrického|p2681 00
 #polozka-diagnostika-dsg|cena diagnostiky p189c
+/motor-se-prehriva/#article-now~vypněte motor|sviti cervena kontrolka chladici kapaliny P2181|P2681 motor se prehriva|muzu s tim jet p00b7 prehriva se motor|cena opravy P2181 cervena kontrolka teploty
