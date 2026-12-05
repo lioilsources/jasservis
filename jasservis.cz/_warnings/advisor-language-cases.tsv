@@ -188,3 +188,8 @@ cs	urgent	1	Do benzinového auta jsem omylem nalila naftu.	rady-pro-ridice/spatn
 en	urgent	1	I accidentally filled my diesel car with petrol.	rady-pro-ridice/spatne-natankovane-palivo/#article-now	do not switch on the ignition
 en	urgent	1	I topped up my petrol car with diesel.	rady-pro-ridice/spatne-natankovane-palivo/#article-now	do not switch on the ignition
 de	urgent	1	Ich habe meinen Diesel mit Benzin betankt.	rady-pro-ridice/spatne-natankovane-palivo/#article-now	Zündung nicht einschalten
+cs	nonurgent	1	Do dieselového auta jsem natankoval naftu.	rady-pro-ridice/pohonne-hmoty/	víčku
+cs	nonurgent	1	Do dieselového auta jsem nenatankoval benzín.	rady-pro-ridice/pohonne-hmoty/	víčku
+en	nonurgent	1	I filled my diesel car with diesel.	rady-pro-ridice/pohonne-hmoty/	filler flap
+en	nonurgent	1	I did not fill my diesel car with petrol.	rady-pro-ridice/pohonne-hmoty/	filler flap
+de	nonurgent	1	Ich habe meinen Diesel mit Diesel betankt.	rady-pro-ridice/pohonne-hmoty/	Tankklappe

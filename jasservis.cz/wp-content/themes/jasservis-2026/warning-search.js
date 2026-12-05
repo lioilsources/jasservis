@@ -2586,6 +2586,21 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         }[lang];
         return {...answer(message),noIntake:true};
       }
+      // If the whole message only reports matching fuels or denies the error,
+      // direct it to fuel compatibility. Leave any separate symptom to lookup.
+      const statement = q.replace(/\bne(natankoval[ai]?|nalil[ai]?|nacerpal[ai]?)\b/g,'$1')
+        .replace(/\b(?:did not|didn t) (?:accidentally )?fill\b/,'filled');
+      const detail = filledVehicle[lang].exec(statement);
+      if (detail && !statement.slice(detail.index+detail[0].length).trim() &&
+          /^(?:(?:i|we|ich|habe|wir|haben|accidentally|omylem) *)*$/.test(statement.slice(0,detail.index)) &&
+          (statement !== q || !swappedVehicleFuel(statement))) {
+        const text = {
+          cs:['Jaké označení je na stojanu a jaké je předepsané na víčku nádrže nebo v návodu vašeho vozu?', 'Paliva a jejich označení'],
+          en:['Which fuel label is shown on the pump, and which one is specified on the filler flap or in your handbook?', 'Fuel types and labels'],
+          de:['Welche Kraftstoffkennzeichnung steht an der Zapfsäule und welche ist an der Tankklappe oder in der Betriebsanleitung angegeben?', 'Kraftstoffe und Kennzeichnung']
+        }[lang];
+        return {...answer(text[0],{title:text[1],href:guideHref('../rady-pro-ridice/pohonne-hmoty/',make),description:ui.guide}),noIntake:true};
+      }
       return;
     }
     const guide = source.querySelector('a[href^="../rady-pro-ridice/spatne-natankovane-palivo/"]');
