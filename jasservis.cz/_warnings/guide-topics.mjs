@@ -95,14 +95,14 @@ export const guideTopics = {
   },
   'jak-poznat-motor-tsi-tdi': {
     'article-diagnosis': [
-      "Generace motorů TDI|rozvody TDI|EA189|EA288|EA288 evo|2.0 TDI|1.6 TDI",
+      "Generace motorů TDI|EA189|EA288|EA288 evo|2.0 TDI|1.6 TDI",
       "TDI engine families|EA189|EA288|EA288 evo|2.0 TDI|1.6 TDI",
       "TDI-Motorenfamilien|EA189|EA288|EA288 evo|2.0 TDI|1.6 TDI"
     ],
     'article-observe': [
-      "Generace motorů TSI|rozvody TSI|TSI řemen nebo řetěz|odpojování válců|EA111|EA211|EA211 evo|EA211 evo2|EA888|EA888 evo4|1.4 TSI|1.5 TSI|2.0 TSI|ACTplus",
-      "TSI engine families|TSI belt or chain|EA111|EA211|EA211 evo|EA211 evo2|EA888|EA888 evo4|1.4 TSI|1.5 TSI|2.0 TSI|ACTplus",
-      "TSI-Motorenfamilien|TSI Riemen oder Kette|EA111|EA211|EA211 evo|EA211 evo2|EA888|EA888 evo4|1.4 TSI|1.5 TSI|2.0 TSI|ACTplus"
+      "Generace motorů TSI|odpojování válců|EA111|EA211|EA211 evo|EA211 evo2|EA888|EA888 evo4|1.4 TSI|1.5 TSI|2.0 TSI|ACTplus",
+      "TSI engine families|EA111|EA211|EA211 evo|EA211 evo2|EA888|EA888 evo4|1.4 TSI|1.5 TSI|2.0 TSI|ACTplus",
+      "TSI-Motorenfamilien|EA111|EA211|EA211 evo|EA211 evo2|EA888|EA888 evo4|1.4 TSI|1.5 TSI|2.0 TSI|ACTplus"
     ],
     'article-now': [
       "Kde najdu kód motoru nebo převodovky|kód motoru|typ motoru|číslo motoru|označení motoru|kód převodovky|jaký mám motor|jak zjistit motor|generace motoru|kódy motorů|štítek motoru|datový štítek|kde najdu kód převodovky",

@@ -286,6 +286,14 @@ def check_dialog(page, origin):
     draft('čištění motoru')
     ask('kde vas najdu', '#adresa-provozovny')
     assert not request.locator('details').count()
+    ask('cena vymeny oleje v zadni rozvodovce', '#kontakt-kancelar~pohonu všech kol')
+    draft('oleje v rozvodovce')
+    ask('cena vymeny oleje quattro ultra', '#kontakt-kancelar~pohonu všech kol')
+    draft('oleje v pohonu všech kol')
+    ask('cena oleje do haldexu', '#kontakt-kancelar~pohonu všech kol')
+    draft('oleje ve spojce Haldex')
+    ask('blika zhaveni a sviti dpf', '/cisteni-vyfukovych-plynu/~nezkoušejte')
+    assert not request.locator('details').count()
     print(f'{total} conversation steps verified')
 
 
