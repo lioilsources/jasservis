@@ -823,6 +823,12 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       return answer('Při této kombinaci výstrahy a potíží s chodem motoru bezpečně zastavte, dál nejeďte a zavolejte asistenci. Samotná kontrolka neurčuje vadný díl.',
         guide(loss ? 'auto-ztraci-vykon' : 'sviti-nebo-blika-kontrolka-motoru'), diagnosticService);
     }
+    if (/\b(dpf|gpf|opf|filtr\w* pevnych castic)\b/.test(q) &&
+        (glow || loss || /\b(kontrolk\w* motoru|check engine|epc|sviti motor|blika motor|nouzov\w* rezim)\b/.test(q)) &&
+        !/\b(cerven\w*|prehri\w*|olejnick\w*)\b/.test(q)) {
+      return answer('Při další výstraze závady nebo ztrátě výkonu regenerační jízdu nezkoušejte. Bezpečně zastavte a zavolejte asistenci. Sdělte přesné znění všech hlášení.',
+        guide('cisteni-vyfukovych-plynu'), diagnosticService);
+    }
     const explicitCode = faultCodes(q).length > 0;
     if (!explicitCode && /^(?:(?:moje )?(?:auto|motor|skodovka|octavie|fabie) )?(?:mi )?(?:nechce (?:chytnout|chytit|nastartovat|naskocit)|nechyta|nechytne|netoci|toci ale nechytne|toci a nechyta)$/.test(q)) {
       return answer('Co se stane při pokusu o start? Rozlište, jestli startér vůbec netočí, nebo točí a motor nenaskočí.', guide('auto-nestartuje'));
@@ -885,7 +891,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     return camera && radar ? 'přední kamery a radaru' : camera ? 'přední kamery' : radar ? 'radaru' : 'asistenčního systému';
   }
 
-  function workRequest(q) {
+  function workRequest(q, make) {
     if (quantityQuestion.test(q) || (!costWords.test(q) && !orderWords.test(q))) return;
     const tasks = [];
     const fields = [];
@@ -894,11 +900,25 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const both = motor && gearbox && (/\b(?:a|i|plus|zaroven|vcetne) (?:take |v |do )?(?:motor\w*|prevodov\w*|dsg|s ?tronic|automat\w*)\b/.test(q) ||
       /\b(?:v motoru|motorovy olej) (?:v )?(?:prevodov\w*|dsg|s ?tronic|automat\w*)\b/.test(q));
     const oil = oilService.test(q) || (/\bolej\w*/.test(q) && /\b(vymen\w*|proplach\w*)/.test(q));
-    const otherOil = /\b(haldex\w*|diferencial\w*|rozvodov\w*|4x4)\b/.test(q);
+    const axle = /\b(haldex\w*|haldeks\w*|diferencial\w*|rozvodov(?:k|c)\w*|uhlov\w* prevod\w*)\b/.test(q);
+    const drive = /\b(4 ?x ?4|4 ?motion|quattro|quatro|qatro|ctyrkol\w*)\b/.test(q);
+    const otherOil = axle || (drive && !motor && !gearbox);
     const filters = /\bfiltr\w*\b/.test(q);
     const diag = diagnosis.test(q);
     const calibration = adjustment.test(q) && (accessories.test(q) ||
       (/\b(?:z)?kalibr\w*/.test(q) && !lights.test(q) && !gearbox));
+    if (otherOil && /\bolej\w*/.test(q) && !/\b(unik\w*|tlak\w*|tece|oprava|opravy)\b/.test(q)) {
+      const unit = /\bhald(?:ex|eks)\w*/.test(q) ? 've spojce Haldex' :
+        /\b(diferencial\w*|rozvodov(?:k|c)\w*)\b/.test(q) ? 'v rozvodovce či diferenciálu' :
+        /\buhlov\w* prevod\w*/.test(q) ? 'v úhlovém převodu' : 'v pohonu všech kol';
+      tasks.push('výměnu oleje ' + unit);
+      fields.push('Které části pohonu se požadavek týká', 'Datum a nájezd při poslední výměně náplně');
+      if (!diag && !geometry.test(q) && !calibration && !/\b(rozvody|rozvodu|klim\w*)\b/.test(q)) {
+        return {...quote('U pohonu všech kol ověříme, kterého olejového okruhu se výměna týká.',
+          {title:'Údržba pohonu 4×4', href:guideHref('../rady-pro-ridice/udrzba-pohonu-4x4/', make), description:ui.guide}),
+          intake:{label:'Pohon všech kol', request:tasks[0], fields, price:'Cena výměny oleje ' + unit}};
+      }
+    }
     if (oil && !otherOil) {
       if (motor || !gearbox) {
         tasks.push('výměnu motorového oleje' + (filters ? ' a filtrů' : ''));
@@ -1240,7 +1260,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       const weekend = /\b(sobot\w*|nedel\w*|vikend\w*)\b/.test(q);
       return answer((weekend ? 'V sobotu a v neděli máme zavřeno. ' : '') + 'Otevřeno máme Po–Pá 9:00–18:00.', directions.find(x => x.href.endsWith('#oteviraci-doba')));
     }
-    const request = workRequest(q) || tyreQuestion(q) || (!otherMake.test(q) && routineService(q, make)) || customerTopic(q, make);
+    const request = workRequest(q, make) || tyreQuestion(q) || (!otherMake.test(q) && routineService(q, make)) || customerTopic(q, make);
     if (request) return request;
     if (!costWords.test(q) && (contactAddress.names.some(name => name === q || (name.includes(' ') && containsPhrase(q, name))) ||
         /^(?:najdi |hledam )?(?:(?:autoservis|servis|jste|kde jste|adresa) )?(?:v |na )?(?:praha zapad|praze zapad|stredocesky kraj|stredoceskem kraji|statenice|statenicich|cerny vul)$/.test(q))) {
@@ -1332,7 +1352,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       [/\b(priuc\w*|kodov\w*|nakod\w*|prizpusob\w*) (?:nove\w* )?klic\w*/, 'kodovani-klic'],
       [/\b(bater\w*|clanek)\b.*\b(?:cr ?)?2032\b/, 'baterie-2032'], [/\b(bater\w*|clanek)\b.*\b(?:cr ?)?2025\b/, 'baterie-2025'],
     ]) if (pattern.test(q)) return id;
-    if (/\brozvod\w*/.test(q) && !/\bretez\w*/.test(q)) {
+    if (/\brozvod(?!ov[kc])\w*/.test(q) && !/\bretez\w*/.test(q)) {
       if (/\btdi\b/.test(q)) return 'rozvody-tdi';
       if (/\btsi\b/.test(q)) return 'rozvody-tsi';
     }
@@ -1412,7 +1432,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       }
       return answer('Cenu teď nemohu načíst. Ověřte prosím položku přímo v ceníku.', serviceLink('cenik'), booking);
     }
-    if (/\brozvod\w*/.test(q)) {
+    if (/\brozvod(?!ov[kc])\w*/.test(q)) {
       const car = /\boctavi[aei]\b/.test(q) ? ' u vozu Škoda Octavia' :
         /\bsuperb[au]?\b/.test(q) ? ' u vozu Škoda Superb' : /\bpassat[au]?\b/.test(q) ? ' u vozu Volkswagen Passat' : '';
       return answer('Cena výměny rozvodů' + car + ' závisí na motoru a potřebných dílech. Pro nabídku nám pošlete VIN a aktuální nájezd.', booking, serviceLink('vymena-rozvodu'));
@@ -1838,6 +1858,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         cylinder:'Označení motoru a potíže po startu',
         filter:'Další kontrolky a případné omezení výkonu',
         exhaust:'Další uložené závady motoru',
+        awd:'Zda se potíže objevují v zatáčce nebo při přímé jízdě',
         scr:'Přesné hlášení AdBlue, zbývající kilometry a poslední doplnění',
         clutch:'Označení převodovky, číslo symptomu a potíže při řazení',
         dq250:'Zda po startu zabraly polohy D a R',
@@ -1931,7 +1952,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         ['Řiditelná zadní náprava', 'Cena geometrie s řiditelnou zadní nápravou']
       ]};
     }
-    if (matches('#polozka-rozvody-') || matches('/vymena-rozvodu/') || (matches('#kontakt-kancelar') && /\brozvod\w*/.test(q))) {
+    if (matches('#polozka-rozvody-') || matches('/vymena-rozvodu/') || (matches('#kontakt-kancelar') && /\brozvod(?!ov[kc])\w*/.test(q))) {
       const motor = q.match(/\b(tdi|tsi)\b/)?.[0].toUpperCase();
       return {label:'Rozvody', price:motor && !/\bretez\w*/.test(q) ? 'Cena rozvodů ' + motor : '', request:'nabídku výměny rozvodů' + (motor ? ' pro motor ' + motor : ''),
         fields:['Poslední výměna rozvodů, pokud je známa', 'Nájezd při výměně'],
