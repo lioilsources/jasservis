@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { existsSync, lstatSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -647,3 +648,7 @@ for (const [file, json] of outputs) {
   }
 }
 console.log(`${czechFamilies.size} warning cards and ${czechGuides.length} driver guides × ${locales.length} languages`);
+
+// Refresh the full-site vocabulary at the same time as the existing catalogue.
+execFileSync('python3', [resolve(site, '_warnings/generate-site-search.py'), ...(check ? ['--check'] : [])],
+  {stdio:'inherit'});
