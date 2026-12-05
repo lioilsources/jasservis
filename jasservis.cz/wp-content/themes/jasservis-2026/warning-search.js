@@ -1460,9 +1460,9 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
   // and diacritics have already been normalized by the time the query arrives.
   const countedLater = /\b(?:mam jich|jich mam|je jich|jich je|celkem jich (?:je|mam)|pocet(?: kusu| kol| pneumatik)?) +(\d{1,3}|jed(?:en|no|nu|na)|dva|dve|tri|ctyri|pet|sest|sedm|osm|devet|deset)\b/g;
   const oneAxle = /\b(?:(?:jen(?:om)?|pouze) (?:na )?(?:(?:jedn\w*|predni|zadni) naprav\w*|vpredu|vzadu|predni (?:kola|pneu\w*)|zadni (?:kola|pneu\w*)))\b/g;
-  const spareWheel = /\brezerv(?:a|y|u|ou|e|ni (?:kolo|pneu\w*))\b/g;
+  const spareWheel = /\brezerv(?:a|y|u|ou|e|n(?:i|im|iho|imu|ich|imi) (?:kol(?:o|a|u|em|y|ech)|pneu\w*))\b/g;
   function includesSpare(q) {
-    return q.replace(/\bbez (?:dojezdove )?rezervy\b|\brezervu (?:nechci|neprezouvat|nepocitat)\b/g,'').search(spareWheel) !== -1;
+    return q.replace(/\bbez (?:(?:dojezdove )?rezervy|rezervni(?:ho kola| pneumatiky))\b|\b(?:rezervu|rezervni (?:kolo|pneumatiku)) (?:nechci|neprezouvat|nepocitat)\b/g,'').search(spareWheel) !== -1;
   }
   function nonStandardTyreCount(q) {
     return [...q.matchAll(tyreCount), ...q.matchAll(timesCount), ...q.matchAll(countedLater)].some(m => !/^(?:4|ctyr(?:i|ech|mi)?)$/.test(m[1])) ||
@@ -2563,9 +2563,20 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         message:'Zündung nicht einschalten und Motor nicht starten. Wenn Sie bereits fahren, sicher anhalten, den Motor abstellen oder die Fahrbereitschaft des Hybrids beenden und die Pannenhilfe rufen.'
       }
     };
+    // Some drivers describe the car first and the fuel added second.
+    const filledVehicle = {
+      cs:/\b(?:do|na|u) (?:(?:meho|mojeho|sveho|sve|me|te) )?(dieselov\w*|naftov\w*|tdi|benzinov\w*)(?: (?:aut\w*|voz\w*|octavi\w*|golf\w*|passat\w*|superb\w*|fabi\w*|tiguan\w*))? (?:jsem |jsme )?(?:omylem )?(?:natankoval[ai]?|nalil[ai]?|nacerpal[ai]?) (?:jsem |jsme )?(?:omylem )?(benzin\w*|natural|naft\w*|diesel)\b/,
+      en:/\b(?:filled(?: up)?|refuelled|refueled|topped up) (?:(?:my|our|the|a) )?(diesel|petrol|gasoline|gas)(?: (?:car|engine|tank|golf|octavia|passat))? (?:with|using) (diesel|petrol|gasoline|gas)\b/,
+      de:/\b(?:(?:meinen|den|einen) )?(diesel(?:wagen|fahrzeug|auto)?|benziner) mit (benzin|diesel) (?:betankt|getankt)\b/
+    };
+    function swappedVehicleFuel(clause) {
+      const match = filledVehicle[lang].exec(clause);
+      const isDiesel = fuel => /^(?:diesel|naft|tdi)/.test(fuel);
+      return match && isDiesel(match[1]) !== isDiesel(match[2]);
+    }
     const rule = cases[lang];
     if (!rule) return;
-    if (!q.split(/\b(?:ale|but|aber|sondern)\b/).some(s => rule.swap.test(s) && !rule.excluded.test(s))) {
+    if (!q.split(/\b(?:ale|but|aber|sondern)\b/).some(s => (rule.swap.test(s) || swappedVehicleFuel(s)) && !rule.excluded.test(s))) {
       if (/\b(?:premiov\w* naft\w*|premium diesel|premiumdiesel)\b/.test(q) &&
           /\b(?:rozdil\w*|srovna\w*|porovna\w*|difference|compare|unterschied\w*|vergleich\w*)\b/.test(q)) {
         const message = {
@@ -3113,6 +3124,10 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     }
     if (topic.tyres) {
       const {mode,large,suv} = topic.tyres;
+      // Bare counts need a cue: "jen dvě" is a quantity, "19" remains a rim size.
+      const revision = detail.replace(/^(?:(?:pardon|promin\w*|oprava|vlastne|myslel[a]? jsem) +)+/, '');
+      const bareCount = query.match(/^(?:a |tak )?(?:vlastne )?(?:(?:co )?kdyz (?:jich )?mam |mam )?(?:jen(?:om)?|pouze) (\d{1,2}|jedno|jednu|dva|dve|tri|ctyri|pet|sest|sedm|osm|devet|deset)$/);
+      if (bareCount) return {query:tyreQuery(mode, topic.tyres.size, large ? 'velké SUV' : suv ? 'SUV' : '')+' '+bareCount[1]+' kusu'};
       const countReply = nonStandardTyreCount(query) ? query : detail;
       if (nonStandardTyreCount(countReply)) {
         // Only a count and optional size continue the tyre conversation.
@@ -3122,7 +3137,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
           .replace(/\b(?:jen|pouze|pro|mam|vlastne|celkem|jeste|i|a|plus|vcetne|z?r *\d{2})\b/g,'').trim();
         if (!rest) return {query:tyreQuery(mode, topic.tyres.size, large ? 'velké SUV' : suv ? 'SUV' : '')+' '+countReply};
       }
-      const size = tyreSizeText(detail).match(/^(?:rozmer )?(?:\d{3} \d{2} )?(?:z?r *)?(1[3-9]|2[0-3])(?: palc[a-z]*| ky)?(?: \d{2,3}[a-z](?: xl)?)?$/)?.[1];
+      const size = tyreSizeText(revision).match(/^(?:rozmer )?(?:\d{3} \d{2} )?(?:z?r *)?(1[3-9]|2[0-3])(?: palc[a-z]*| ky)?(?: \d{2,3}[a-z](?: xl)?)?$/)?.[1];
       if (size) return {query:tyreQuery(mode, size, large ? 'velké SUV' : suv ? 'SUV' : '')};
       if (/^(?:(?:audi |vw |volkswagen )?(?:q[789]|touareg\w*)|velke suv)$/.test(detail)) {
         return {query:tyreQuery(mode, topic.tyres.size, 'velké SUV')};

@@ -183,3 +183,8 @@ de	link	1	Die Standheizung lässt sich nicht mehr einschalten	rady-pro-ridice/ne
 de	link	1	Mein Motor startet nicht	rady-pro-ridice/auto-nestartuje/	Anlasser
 de	link	1	Mein Zuheizer startet nicht und der Motor startet auch nicht	rady-pro-ridice/auto-nestartuje/	Motor oder Heizung
 de	link	1	Die Standheizung funktioniert, aber der Motor startet nicht	rady-pro-ridice/auto-nestartuje/	Anlasser
+cs	urgent	1	Na dieselové Octavii jsem natankoval benzín, co teď?	rady-pro-ridice/spatne-natankovane-palivo/#article-now	nezapínejte zapalování
+cs	urgent	1	Do benzinového auta jsem omylem nalila naftu.	rady-pro-ridice/spatne-natankovane-palivo/#article-now	nezapínejte zapalování
+en	urgent	1	I accidentally filled my diesel car with petrol.	rady-pro-ridice/spatne-natankovane-palivo/#article-now	do not switch on the ignition
+en	urgent	1	I topped up my petrol car with diesel.	rady-pro-ridice/spatne-natankovane-palivo/#article-now	do not switch on the ignition
+de	urgent	1	Ich habe meinen Diesel mit Benzin betankt.	rady-pro-ridice/spatne-natankovane-palivo/#article-now	Zündung nicht einschalten
