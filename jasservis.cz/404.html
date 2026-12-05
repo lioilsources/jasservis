@@ -7,7 +7,7 @@
   <title>Stránka nebyla nalezena | J&amp;S SERVIS</title>
   <script>
     (function () {
-      var match = location.pathname.match(/^\/(en\/|de\/|uk\/|vi\/)?(uvod|autoservis-pro-firmy)\/?$/);
+      var match = location.pathname.match(/^\/(en\/|de\/)?(uvod|autoservis-pro-firmy)\/?$/);
       if (!match) return;
       var target = new URL(match[1] || '.', location.origin + '/');
       if (match[2] === 'autoservis-pro-firmy') target = new URL('autoservis/', target);
@@ -23,5 +23,23 @@
     <p>Požadovaná adresa není dostupná.</p>
     <p><a href="/">Přejít na hlavní stránku</a></p>
   </main>
+  <nav aria-label="Languages"><a lang="cs" href="/">Čeština</a> · <a lang="en" href="/en/">English</a> · <a lang="de" href="/de/">Deutsch</a></nav>
+  <script>
+    (() => {
+      const lang = location.pathname.split('/')[1];
+      const message = {
+        en: ['Page not found', 'This address is unavailable.', 'Go to the home page', 'Languages'],
+        de: ['Seite nicht gefunden', 'Diese Adresse ist nicht verfügbar.', 'Zur Startseite', 'Sprachen']
+      }[lang];
+      if (!message) { document.querySelector('nav').setAttribute('aria-label', 'Jazyky'); return; }
+      document.documentElement.lang = lang;
+      document.title = message[0] + ' | J&S SERVIS';
+      document.querySelector('main h1').textContent = message[0];
+      document.querySelector('main p').textContent = message[1];
+      const a = document.querySelector('main a');
+      a.href = '/' + lang + '/'; a.textContent = message[2];
+      document.querySelector('nav').setAttribute('aria-label', message[3]);
+    })();
+  </script>
 </body>
 </html>
