@@ -1,5 +1,19 @@
 // The first term is also the result label. A guide can have several independently searchable sections.
 export const guideTopics = {
+  'auto-netopi-ventilator-fouka': {
+    'article-heating-one-side': [
+      "Topení hřeje jen na jedné straně|vpravo topi vlevo ne|vlevo topi vpravo ne|u spolujezdce fouka zima|jedna strana netopi|spolujezdec mrzne",
+      "Cabin heat on one side only|heater blows cold on one side|passenger side blows cold|driver side cold passenger side warm",
+      "Heizung auf einer Seite kalt|Beifahrerseite bleibt kalt|links warm rechts kalt|rechts warm links kalt"
+    ],
+  },
+  'auto-tahne-ke-strane': {
+    'article-after-wheel-change': [
+      "Auto táhne ke straně a volant je nakřivo|auto tahne doprava|auto tahne doleva|volant je sikmo|volant nakrivo po vymene kol|po prezuti tahne ke strane|geometrie po vymolu|geometrie po narazu",
+      "Car pulls to one side or steering wheel is off-centre|car pulls left|car pulls right|steering wheel off centre|steering wheel off center|pulls after changing tyres",
+      "Auto zieht zur Seite oder Lenkrad steht schief|Auto zieht nach links|Auto zieht nach rechts|Lenkrad nach Reifenwechsel schief"
+    ],
+  },
   'motor-spotrebovava-olej': {
     'article-chapter-6': [
       "Měření spotřeby oleje|test spotřeby oleje|zkouška spotřeby oleje|jak měřit spotřebu oleje",
@@ -111,6 +125,11 @@ export const guideTopics = {
     ],
   },
   'ubyva-chladici-kapalina': {
+    'article-coolant-without-puddle': [
+      "Ubývá chladicí kapalina bez louže|mizi voda bez louze|ubyva voda bez louze|ztraci se chladici kapalina|ubyva chladici kapalina a nikde nic nekape|tlakova zkouska chlazeni",
+      "Coolant loss without a puddle|losing coolant no puddle|coolant disappearing with no leak|coolant pressure test",
+      "Kühlmittelverlust ohne Pfütze|Kühlwasser verschwindet|Kühlmittel fehlt ohne sichtbares Leck|Kühlsystem Druckprüfung"
+    ],
     'article-now-title': [
       "Únik chladicí kapaliny a vodní pumpa|únik chladicí kapaliny|teče vodní pumpa|vodní pumpa teče|teče pumpa chlazení|teče vodní čerpadlo|teče chladicí kapalina|uniká chladicí kapalina|netěsná vodní pumpa|kape vodní pumpa|únik vody z pumpy",
       "Coolant loss and water pump leaks|coolant leak|leaking water pump|water pump leaking",
@@ -149,6 +168,11 @@ export const guideTopics = {
     ]
   },
   'brzdy-hluci-nebo-vibruji': {
+    'article-brake-vibration-after-replacement': [
+      "Volant se při brzdění třese|trese se volant pri brzdeni|volant vibruje pri brzdeni|pri brzdeni kope pedal|hazivost kotoucu|hazeni kotoucu|mereni hazivosti naboje",
+      "Steering wheel shakes under braking|steering wheel shakes when braking|brake pedal pulses|disc runout|disc thickness variation|brake judder",
+      "Lenkrad vibriert beim Bremsen|Lenkrad flattert beim Bremsen|Bremspedal pulsiert|Bremsscheibe Seitenschlag|Bremsscheiben rubbeln"
+    ],
     'article-now-title': [
       'Hluk při brzdění a změna účinku brzd|pískají přední brzdy|přední brzdy pískají|přední brzda píská|drhnou přední brzdy|drhnou brzdy|pískají brzdy|brzdy pískají',
       'Brake noise and changes in braking|front brakes squeaking|brakes scraping',
