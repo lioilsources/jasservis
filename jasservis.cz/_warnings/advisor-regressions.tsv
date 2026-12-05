@@ -22,3 +22,9 @@ en	nonurgent	1	My brakes work normally, no red warning lights. What is the price
 cs	message	1	P0301 se ve výpisu neobjevil. ODIS ukazuje P0302. Jde o první nebo druhý válec?	rady-pro-ridice/motor-po-startu-vynechava/	P0302.{0,100}(?:2\.\s*|druhém )válci	P0301\s*[–:-]
 cs	message	1	Po delší jízdě jsem nechal znovu načíst paměť závad v servisu a mechanik mi telefonicky potvrdil, že P0301 se ve výpisu neobjevil, ale po další zkušební jízdě ODIS stále ukazuje P0302. Co to znamená?	rady-pro-ridice/motor-po-startu-vynechava/	P0302.{0,100}(?:2\.\s*|druhém )válci	P0301\s*[–:-]
 cs	message	1	P0301-GG podle mého opisu. Co znamená GG?	rady-pro-ridice/co-znamena-chybovy-kod/	(?=.*P0301-GG)(?=.*(?:nejasn|nelze))(?=.*(?:pokud|jestliže).{0,100}P0301.{0,120}(?:1\.|prvn).*vál)(?=.*(?:neurčuje|neprokazuje).{0,60}(?:přípon|příčin))	""
+de	urgent	1	Der Wagen bremst gar nicht mehr. Was kostet die Diagnose?	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	(?:nicht weiter|nicht mehr weiter)
+de	urgent	1	Mein Auto bremst überhaupt nicht.	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	(?:nicht weiter|nicht mehr weiter)
+de	urgent	1	P0302 und das Fahrzeug bremst ueberhaupt nicht mehr.	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	(?:nicht weiter|nicht mehr weiter)
+de	not_brake_failure	1	Der Wagen bremst nicht mehr automatisch. Die Fußbremse funktioniert normal.
+de	not_brake_failure	1	Die Motorbremse bremst gar nicht mehr. Die Fußbremse funktioniert normal.
+cs	price	1	Kód P0302, kolik stojí zjištění příčiny?	cenik/#polozka-diagnostika-odis

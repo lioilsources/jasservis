@@ -1056,7 +1056,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     if (clauses.some(s => leakingFuel.some(re => re.test(s.replace(deniedFuel,' '))))) return urgent('fuel');
     const hotWheel = /\b(?:hork\w* (?:jedno |leve |prave |predni |zadni )?kolo|pali se (?:mi )?(?:(?:jedno|lev[eiy]|prav[eiy]|predni|zadni) ){0,2}kolo|(?:jedno|leve|prave|predni|zadni) kolo (?:je |se )?(?:hork\w*|pali|prehriva|smrdi)|(?:od|u) (?:jednoho |leveho |praveho )?kola (?:je |jde )?(?:smrad|zapach|citit spalenin\w*)|(?:one|a single|my) (?:very |extremely |unusually )?hot (?:(?:left|right|front|rear) ){0,2}wheel|(?:one|left|right|front|rear) wheel (?:is |gets |feels |smells )?(?:very |extremely |unusually )?(?:hot|burning|burnt)|(?:burning smell|burnt smell) (?:from|at) (?:one |the )?(?:left |right |front |rear )?wheel|(?:ein|linkes|rechtes) rad (?:ist |wird |riecht )?(?:sehr |ungewohnlich )?(?:heiss|heiß|verbrannt)|brandgeruch (?:an|von) (?:einem |einem einzelnen |einem der )?rad)\b/;
     if (clauses.some(s=>hotWheel.test(s))) return urgent('wheel');
-    const brakeFailure = /\b(?:nebrzdi|selhal[ay]? (?:mi )?brzdy|brzdy (?:mi )?nefunguji|brzdov\w* pedal (?:se )?(?:propad\w*|pada (?:az |skoro )?(?:k podlaze|na podlahu|na zem)|jde (?:az |skoro )?(?:k podlaze|na zem)|zabira (?:az |skoro )?u (?:zeme|podlahy)|ztvrdl)|(?:car |vehicle )?(?:will not|won t|cannot|can t) brake|no brakes|brakes? (?:(?:are|have) )?(?:(?:just|suddenly|completely) )?(?:not working|failed|failing)|brake pedal (?:suddenly |just )?(?:sinks|goes) (?:all the way )?(?:to the floor|down)|(?:auto |fahrzeug )?bremst nicht|bremsen (?:funktionieren nicht|versagen|ausgefallen)|keine bremswirkung|ausfall der bremse|bremspedal (?:sinkt|fallt) (?:bis )?zum boden|(?:sinkt|fallt|faellt) (?:mir )?(?:mein|das) bremspedal (?:bis )?zum boden)\b/;
+    const brakeFailure = /\b(?:nebrzdi|selhal[ay]? (?:mi )?brzdy|brzdy (?:mi )?nefunguji|brzdov\w* pedal (?:se )?(?:propad\w*|pada (?:az |skoro )?(?:k podlaze|na podlahu|na zem)|jde (?:az |skoro )?(?:k podlaze|na zem)|zabira (?:az |skoro )?u (?:zeme|podlahy)|ztvrdl)|(?:car |vehicle )?(?:will not|won t|cannot|can t) brake|no brakes|brakes? (?:(?:are|have) )?(?:(?:just|suddenly|completely) )?(?:not working|failed|failing)|brake pedal (?:suddenly |just )?(?:sinks|goes) (?:all the way )?(?:to the floor|down)|bremst (?:gar |uberhaupt |ueberhaupt |plotzlich |ploetzlich )?nicht(?: mehr)?\b(?! (?:mehr )?(?:automatisch|selbststandig|selbststaendig|von allein|mit dem motor|beim loslassen|so (?:gut|stark)))|bremsen (?:funktionieren nicht|versagen|ausgefallen)|keine bremswirkung|ausfall der bremse|bremspedal (?:sinkt|fallt) (?:bis )?zum boden|(?:sinkt|fallt|faellt) (?:mir )?(?:mein|das) bremspedal (?:bis )?zum boden)\b/;
     // Require a loss of braking itself. A blown brake-light bulb, an EPB
     // fault or the absence of engine braking does not establish that.
     const lostBrakes = [
@@ -1077,7 +1077,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const pedalFloor = /\b(?:pedal (?:mi )?(?:(?:najednou|uplne|cely) )?(?:zajede|zajel|spadl|pada|propadl) (?:mi )?(?:az )?(?:do podlahy|na podlahu|k podlaze|na zem)|brake pedal (?:has |just |suddenly )?(?:dropped|drops|fell|went|sank) (?:straight |all the way )?to the floor|bremspedal (?:ist )?(?:plotzlich |ploetzlich )?bis (?:zum |auf den )?(?:boden|bodenblech) (?:durchgefallen|durchgesackt)|bremspedal (?:fallt|faellt) (?:bis )?(?:zum |auf den )(?:boden|bodenblech))\b/;
     const footNamed = /\b(?:brzdov\w* pedal|pedal brzdy|brake pedal|bremspedal|fussbremse)\b/;
     const auxiliary = /\b(?:rekuper\w*|regenerati\w* brak\w*|regen(?: braking)?|motorbrems\w*|engine brak\w*|motorem|parkovac\w*|rucni brz\w*|parking brakes?|handbrakes?|parkbrems\w*|handbrems\w*|feststellbrems\w*|epb|prives\w*|vozik\w*|trailer\w*|anh(?:a|ae)nger\w*)\b/;
-    const vehicleFailure = /\b(?:(?:auto|vuz) (?:mi )?(?:vubec )?nebrzdi|(?:car|vehicle) (?:will not|won t|cannot|can t) brake|(?:auto|fahrzeug) bremst (?:gar )?nicht)\b/;
+    const vehicleFailure = /\b(?:(?:auto|vuz) (?:mi )?(?:vubec )?nebrzdi|(?:car|vehicle) (?:will not|won t|cannot|can t) brake|(?:auto|fahrzeug|wagen) bremst (?:gar |uberhaupt |ueberhaupt )?nicht(?: mehr)?\b(?! (?:mehr )?(?:automatisch|selbststandig|selbststaendig|von allein|mit dem motor|beim loslassen|so (?:gut|stark))))\b/;
     function currentBrakeReport(text) {
       // Only discount an expressly historical or resolved report. A current
       // failure is a separate observation even if a past repair is mentioned.
@@ -1272,7 +1272,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       return answer('Jde o cenu kalibrace jednoho systému. Potřebu kalibrace ověříme podle vozu a výpisu závad. ' + codes.message,
         rate('kalibrace-asistent', 'Kalibrace asistenčního systému'), guide, serviceLink('serizeni-kalibrace-jizdnich-asistentu'));
     }
-    if (/\b(oprav\w*|vymen\w*)\b/.test(q) || !/\b(diagnostik\w*|vycteni|nacteni)\b/.test(q)) {
+    if (/\b(oprav\w*|vymen\w*)\b/.test(q) || !/\b(diagnostik\w*|vycteni|nacteni|(?:zjisteni|zjistit|hledani|najit|overeni) (?:skutecne )?pricin[uy])\b/.test(q)) {
       return answer('Samotný kód k určení ceny opravy nestačí. Pro nabídku připravte VIN a celý výpis závad včetně názvu řídicí jednotky a přesného znění chyby.', booking, service, guide);
     }
     if (/\b(vycteni|nacteni)\b/.test(q)) return answer('Jde pouze o načtení paměti závad.', readoutRate(), guide, service);
@@ -1453,12 +1453,20 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
   // Published tyre operations are priced per set of four. A count is
   // never a rim diameter, and we cannot prorate a set on the customer's behalf.
   const tyreCount = /\b(\d{1,3}|jedn\w*|dv[aeiou]\w*|tri|tremi|ctyr\w*|pet\w*|sest\w*|sedm\w*|osm\w*|devet\w*|deset\w*) *(?:x *)?(?:(?:letni\w*|zimni\w*|celorocni\w*|kompletn\w*|cel[aye]\w*|nov[aye]\w*) +)*(?:kus\w*|ks|kol(?:a|o|em|y)?|pneu(?:matik\w*)?|gum\w*)\b/g;
-  const tyrePair = /\b(?:par (?:kol|pneu\w*|gum\w*)|(?:jediny|jedinou) (?:kolo|pneu\w*|gumu))\b/g;
+  const tyrePair = /\b(?:par(?:u|em)? (?:kol|pneu\w*|gum\w*)|(?:jediny|jedinou) (?:kolo|pneu\w*|gumu))\b/g;
   // Also accept “pneumatiky 5x R17”. Do not interpret 4x4 as a quantity.
   const timesCount = /\b(\d{1,3}) *x(?= |$)(?! *\d{1,2}\b)/g;
+  // These expressions are only consulted in a tyre enquiry. Dash punctuation
+  // and diacritics have already been normalized by the time the query arrives.
+  const countedLater = /\b(?:mam jich|jich mam|je jich|jich je|celkem jich (?:je|mam)|pocet(?: kusu| kol| pneumatik)?) +(\d{1,3}|jed(?:en|no|nu|na)|dva|dve|tri|ctyri|pet|sest|sedm|osm|devet|deset)\b/g;
+  const oneAxle = /\b(?:(?:jen(?:om)?|pouze) (?:na )?(?:(?:jedn\w*|predni|zadni) naprav\w*|vpredu|vzadu|predni (?:kola|pneu\w*)|zadni (?:kola|pneu\w*)))\b/g;
+  const spareWheel = /\brezerv(?:a|y|u|ou|e|ni (?:kolo|pneu\w*))\b/g;
+  function includesSpare(q) {
+    return q.replace(/\bbez (?:dojezdove )?rezervy\b|\brezervu (?:nechci|neprezouvat|nepocitat)\b/g,'').search(spareWheel) !== -1;
+  }
   function nonStandardTyreCount(q) {
-    return [...q.matchAll(tyreCount), ...q.matchAll(timesCount)].some(m => !/^(?:4|ctyr(?:i|ech|mi)?)$/.test(m[1])) ||
-      q.search(tyrePair) !== -1;
+    return [...q.matchAll(tyreCount), ...q.matchAll(timesCount), ...q.matchAll(countedLater)].some(m => !/^(?:4|ctyr(?:i|ech|mi)?)$/.test(m[1])) ||
+      q.search(tyrePair) !== -1 || q.search(oneAxle) !== -1 || includesSpare(q);
   }
   function rimSizes(q) {
     const sizes = new Set();
@@ -3090,12 +3098,14 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     }
     if (topic.tyres) {
       const {mode,large,suv} = topic.tyres;
-      if (nonStandardTyreCount(detail)) {
+      const countReply = nonStandardTyreCount(query) ? query : detail;
+      if (nonStandardTyreCount(countReply)) {
         // Only a count and optional size continue the tyre conversation.
         // Leave any other words, including new symptoms, to the full lookup.
-        const rest = detail.replace(tyreCount,'').replace(tyrePair,'').replace(timesCount,'')
-          .replace(/\b(?:jen|pouze|pro|mam|z?r *\d{2})\b/g,'').trim();
-        if (!rest) return {query:tyreQuery(mode, topic.tyres.size, large ? 'velké SUV' : suv ? 'SUV' : '')+' '+detail};
+        const rest = countReply.replace(tyreCount,'').replace(tyrePair,'').replace(timesCount,'')
+          .replace(countedLater,'').replace(oneAxle,'').replace(spareWheel,'')
+          .replace(/\b(?:jen|pouze|pro|mam|vlastne|celkem|jeste|i|a|plus|vcetne|z?r *\d{2})\b/g,'').trim();
+        if (!rest) return {query:tyreQuery(mode, topic.tyres.size, large ? 'velké SUV' : suv ? 'SUV' : '')+' '+countReply};
       }
       const size = tyreSizeText(detail).match(/^(?:rozmer )?(?:\d{3} \d{2} )?(?:z?r *)?(1[3-9]|2[0-3])(?: palc[a-z]*| ky)?(?: \d{2,3}[a-z](?: xl)?)?$/)?.[1];
       if (size) return {query:tyreQuery(mode, size, large ? 'velké SUV' : suv ? 'SUV' : '')};
