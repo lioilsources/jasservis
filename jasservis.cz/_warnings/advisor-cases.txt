@@ -102,3 +102,34 @@
 /cervena-vystraha-tlaku-oleje/~vypněte|P029900 P023400 sviti cervena olejnicka
 /kour-nebo-pozar-auta/~112|P173500 a hori auto
 /kontakt/#kontakt-kancelar~VIN|cena diagnostiky P173500 P0301|cena opravy P0299 P0234
+/kontakt/#kontakt-kancelar~VIN|kolik stoji olejovy servis|cena oleje a filtru|kolik stoji diagnostika a geometrie|cena geometrie a kalibrace radaru|cena serizeni radaru + geometrie|kolik stoji vymena celniho skla s kalibraci|cena diagnostiky a kalibrace kamery|co stoji kalibrace a diagnostika P173500|cena vymeny oleje v motoru i prevodovce|cena rozvodu s vodni pumpou 2.0 TDI|cena rozvodu i s materialem 1.5 tsi|kolik stoji prezuti pneu 18 a uskladneni|cena prezuti pneumatik R17 a R19|cena prezuti dvou pneumatik 18
+#cenik-pneuservis~druhou sadu|kolik stoji prezuti 225/45R17|cena prezuti 18|cena vymeny kol 19|pneu 18 cena
+#cenik-pneuservis~průměr|cena přezutí pneumatik|kolik stojí výměna kompletních kol
+#polozka-pneu-16~strojní mytí|cena přezutí pneu 205/55R16|kolik stoji prezuti gum 15
+#polozka-pneu-18|kolik stoji prezuti pneumatik 225/45 R17|kolik stoji prezout gumy 18
+#polozka-pneu-20|kolik stoji prezuti pneu r19|kolik stoji prezuti pneu r20
+#polozka-pneu-23|kolik stoji prezuti pneu r21|kolik stoji prezuti gum na q8
+#polozka-kola-vymena-16~zvlášť|cena výměny celých kol R16
+#polozka-geometrie-standard|geomerie cena|cena geometie
+#polozka-kalibrace-asistent|cena kalibarce radaru|kalibace kamery cena
+#polozka-diagnostika-dsg|cena diagnostka dsg|kolik stoji diagnositka dsg
+/servisni-intervaly/#longlife~Myslíte LongLife|Long|LONG|longl|longli|longlif
+/servisni-intervaly/#longlife~interval|LongLife|Long Life|long-life|long lajf|longlaif|longlive|longlief|co je to LongLife
+/oleje/#longlife~norma|jaky olej long life|LongLife III|olej LongLife 5W-30|norma longlife
+/kdy-menit-motorovy-olej/#article-chapter-3|kdy měnit olej longlife|longlife kolik km|po kolika km longlife
+/kontakt/#kontakt-kancelar~VIN|cena LongLife|kolik stojí výměna oleje long life|cena long
+/cervena-vystraha-tlaku-oleje/~vypněte|LongLife červená olejnička svítí
+/co-znamena-chybovy-kod/~protokolu|longlife P12000
+/klimatizace-prestava-chladit/|kondenzátor|kondenzator|kondeznator|kondenzatro|hledam kondenzator
+/naraz-do-vymolu-nebo-obrubniku/|nevyvazenost|nevyváženost
+/klepani-na-volnobeh-a-pri-vypnuti-motoru/|dvouhmota|setrvacink|dvou hmota|setrvak
+/udrzba-dsg-s-tronic/|atf
+/kompletni-diagnostika-vaseho-vozu/|diag|diagn|diagno
+/serizeni-kalibrace-jizdnich-asistentu/|kal|kalib|kalibr
+/vymena-rozvodu/|rozvo|rozvodak|hledam rozvodak
+/geometrie-vozidla/|geom|geome
+/opravy-diagnostika-plneni-klimatizaci/|klim|klimoška|potrebuju klimosku
+/brzdova-kapalina/|brzdovka
+/kontrolka-dobijeni-za-jizdy/|altik
+/cisteni-vyfukovych-plynu/|dé pé ef|dpfko
+/adblue-a-odpocet-do-zakazu-startu/|adbl|edblu
