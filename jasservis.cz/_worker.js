@@ -22,8 +22,8 @@ async function authorized(request) {
     if(!(Array.isArray(body.aud)?body.aud:[body.aud]).includes(audience))return 'audience';
     if(!(typeof body.exp==='number'&&body.exp>now)||(body.nbf!==undefined&&!(typeof body.nbf==='number'&&body.nbf<=now+10)))return 'validity';
     if(now>=validUntil){
-      let res;try{res=await fetch(issuer+'/cdn-cgi/access/certs',{redirect:'error'});}catch{return 'keys-unavailable';}
-      if(!res.ok)return 'keys-unavailable';
+      let res;try{res=await fetch(issuer+'/cdn-cgi/access/certs',{redirect:'manual',headers:{Accept:'application/json'}});}catch{return 'key-network';}
+      if(!res.ok)return 'key-http-'+res.status;
       const jwks=await res.json(); if(!Array.isArray(jwks.keys))return 'keyset';
       keys=jwks.keys; validUntil=now+300;
     }
