@@ -16,14 +16,19 @@
       location.replace(target.href);
     }());
   </script>
+  <style>
+    .footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;margin-top:2rem;padding:1rem 0;border-top:1px solid #aaa;font:0.9rem/1.6 Arial,sans-serif}
+    .business-details{display:flex;flex-wrap:wrap;gap:.4rem 1.25rem}
+  </style>
 </head>
-<body>
+<body id="nahoru">
   <main>
     <h1>Stránka nebyla nalezena</h1>
     <p>Požadovaná adresa není dostupná.</p>
     <p><a href="/">Přejít na hlavní stránku</a></p>
   </main>
   <nav aria-label="Languages"><a lang="cs" href="/">Čeština</a> · <a lang="en" href="/en/">English</a> · <a lang="de" href="/de/">Deutsch</a></nav>
+  <footer class="wrap footer"><div class="business-details"><strong>J&amp;S SERVIS © 2026</strong><span>Jaroslav Matějů</span><span class="business-id">IČO 62555821</span><a class="business-contact" href="kontakt/#adresa-provozovny">Identifikační údaje</a></div><a href="#nahoru" class="top-link">Zpět nahoru</a></footer>
   <script>
     (() => {
       const lang = location.pathname.split('/')[1];
@@ -31,8 +36,14 @@
         en: ['Page not found', 'This address is unavailable.', 'Go to the home page', 'Languages'],
         de: ['Seite nicht gefunden', 'Diese Adresse ist nicht verfügbar.', 'Zur Startseite', 'Sprachen']
       }[lang];
+      const details = document.querySelector('.business-contact');
+      const home = document.querySelector('nav a[lang="' + (message ? lang : 'cs') + '"]');
+      details.href = new URL('kontakt/#adresa-provozovny', home.href).href;
       if (!message) { document.querySelector('nav').setAttribute('aria-label', 'Jazyky'); return; }
       document.documentElement.lang = lang;
+      details.textContent = lang === 'en' ? 'Business details' : 'Impressum';
+      document.querySelector('.business-id').textContent = (lang === 'en' ? 'Company ID (IČO)' : 'Identifikationsnummer (IČO)') + ' 62555821';
+      document.querySelector('.top-link').textContent = lang === 'en' ? 'Back to top' : 'Nach oben';
       document.title = message[0] + ' | J&S SERVIS';
       document.querySelector('main h1').textContent = message[0];
       document.querySelector('main p').textContent = message[1];

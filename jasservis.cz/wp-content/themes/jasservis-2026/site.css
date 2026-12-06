@@ -165,3 +165,58 @@ main#obsah:not(.subpage-content){--wrap:1680px}
 
 /* Keep the whole photographed part visible, even in portrait originals. */
 main#obsah > #main-content.source-content .suspension-photo-gallery figure img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:contain;background:var(--panel)}
+
+/* Shared business details and the note immediately before article sources. */
+.footer > div.business-details:first-child {
+  display: flex;
+  flex-flow: row wrap;
+  align-items: center;
+  gap: 6px 0;
+  line-height: 1.5;
+  color: var(--muted);
+  font-size: 14px;
+}
+.footer .business-details strong {color: var(--text)}
+.footer .business-details > * + * {
+  padding-inline-start: 16px;
+  margin-inline-start: 16px;
+  box-shadow: inset 1px 0 var(--line);
+}
+.footer > div.business-details:first-child a.business-contact {
+  color: var(--orange);
+  font-size: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.footer .business-details a:is(:hover,:focus-visible) {text-decoration-thickness: 2px}
+main .guide-article footer.driver-notice {
+  clear: both;
+  margin: 24px 0 0;
+  padding: 16px 20px;
+  border-inline-start: 3px solid var(--orange);
+  background: var(--panel);
+  color: var(--text);
+  font-size: 16px;
+  line-height: 1.55;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+main .guide-article footer.driver-notice > p {
+  margin: 6px 0 0;
+  max-width: 85ch;
+  font: inherit;
+  font-size: 15px;
+  color: #d1d3d6;
+}
+main .guide-article footer.driver-notice + details.advice-evidence {margin-top: 12px}
+@media (max-width: 1050px) {
+  body > .footer.wrap {align-items: flex-start; padding-block: 18px; gap: 12px}
+  .footer > div.business-details:first-child {flex-direction: column; align-items: flex-start; gap: 3px}
+  .footer .business-details > * + * {padding: 0; margin: 0; box-shadow: none}
+  .footer .top-link {flex-shrink: 0}
+  main .guide-article footer.driver-notice {padding: 14px}
+}
+@media (max-width: 540px) {
+  body > .footer.wrap {flex-direction: column; gap: 0}
+  .footer > div.business-details:first-child {flex: none}
+}
