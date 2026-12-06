@@ -18,15 +18,27 @@ header{background:#191a1c;color:white;border-bottom:4px solid #ff7b32;padding:20
 .brand{display:block;width:106px;min-height:44px;margin-bottom:9px;line-height:0}
 .brand img{width:100%;height:auto;display:block}
 .brand:focus-visible{outline:3px solid #fff}
-@media(max-width:649px){header{padding-top:12px;padding-bottom:15px}}
-@media(min-width:650px){header .wrap{display:grid;grid-template-columns:145px minmax(0,1fr);align-items:center;gap:26px}.brand{width:145px;margin:0}}
+header{padding:10px 0 12px}
+header .wrap{display:grid;grid-template-columns:94px minmax(0,1fr);align-items:center;gap:13px;width:min(100%,69rem)}
+header .brand{width:94px;margin:0;display:grid;align-items:center}
+@media(min-width:650px){
+ header .wrap{grid-template-columns:125px minmax(0,1fr) 125px;gap:22px}
+ header .brand{width:125px}
+ header .hero-copy{text-align:center}
+}
+@media(min-width:900px){
+ header .wrap{grid-template-columns:174px minmax(0,1fr) 174px;gap:34px}
+ header .brand{width:166px}
+}
 
 h1{margin:0;font-size:clamp(1.65rem,6.6vw,2.55rem);line-height:1.08;letter-spacing:-.043em;font-weight:850}
-.driver-guides{display:flex;align-items:center;justify-content:space-between;gap:12px;width:fit-content;max-width:100%;margin-top:9px;padding:5px 10px 6px;min-height:44px;background:#282322;border:1px solid #ff9a61;border-radius:8px;color:#fff;text-decoration:none}
-.driver-guides:hover{background:#3b2b24}.driver-guides:focus-visible{outline:3px solid #fff}
-.driver-guides strong,.driver-guides small{display:block;line-height:1.2}
-.driver-guides strong{font-size:.92rem}.driver-guides small{margin-top:3px;color:#ffd2b4;font-size:.74rem;line-height:1.25}
-.guides-arrow{color:#ffad7e;font-size:1.15rem;line-height:1}
+.driver-guides{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin:0 0 11px;padding:8px 12px;min-height:53px;background:#ff923f;border:1px solid #e87524;border-radius:10px;color:#1b1917;text-decoration:none}
+.driver-guides:hover{background:#ffab66}.driver-guides:focus-visible{outline:3px solid #713000;outline-offset:3px}
+.driver-guides strong,.driver-guides small{display:block;line-height:1.16}
+.driver-guides strong{font-size:clamp(1rem,4.6vw,1.3rem);font-weight:850}
+.driver-guides small{margin-top:3px;color:#342314;font-size:.76rem;font-weight:650;line-height:1.2}
+.guides-arrow{display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:50%;background:#27201c;color:#fff4ea;font-size:1.2rem;line-height:1}
+
 main{padding-top:14px;padding-bottom:24px}
 .safety{margin:0 0 12px;font-size:.86rem;color:#41464c}
 .emergency{display:flex;gap:8px;align-items:center;justify-content:space-between;border:1px solid #e8b6b0;background:#fff0ed;border-radius:12px;padding:8px 9px 8px 12px;color:#67251f}
@@ -47,10 +59,10 @@ summary:focus-visible{outline-offset:-3px}
 .quick a{display:flex;align-items:center;min-height:44px;font-size:.9rem;font-weight:650;text-underline-offset:3px}
 .assist{border-top:1px solid var(--line);padding-top:11px;margin-top:3px;color:var(--muted);font-size:.86rem}
 .assist strong{color:var(--ink)}.assist p{margin:3px 0}.more{display:inline-flex;align-items:center;min-height:44px;margin-top:4px;font-weight:740;font-size:.88rem;text-underline-offset:3px}
-@media(min-width:650px){header{padding-top:29px;padding-bottom:30px}.tile{min-height:86px;padding-inline:14px}.grid{gap:12px}.wrap{padding-inline:26px}}
+@media(min-width:650px){header{padding-top:20px;padding-bottom:21px}.tile{min-height:86px;padding-inline:14px}.grid{gap:12px}.wrap{padding-inline:26px}}
 header{overflow:hidden}header .wrap{position:relative;isolation:isolate}
-.route{position:absolute;z-index:-1;right:-18px;bottom:-19px;width:110px;height:auto;opacity:.26;pointer-events:none}
-@media(min-width:650px){.route{right:-55px;bottom:-31px;width:190px;opacity:.46}}
+.route{position:absolute;z-index:-1;right:-24px;bottom:-14px;width:110px;height:auto;opacity:.30;pointer-events:none}
+@media(min-width:650px){.route{right:-8px;bottom:-15px;width:174px;opacity:.68}}
 .brands{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:0 9px 9px}
 .brands a{display:flex;align-items:center;justify-content:center;text-align:center;padding:6px;min-height:44px;background:#f6eee5;border-radius:7px;font-size:.86rem;font-weight:700;text-decoration:none}
 .brands a:hover,.country a:hover{background:#ffdfcd}
@@ -94,15 +106,15 @@ html:has([data-assistant-slot] .js-assistant){scroll-padding-bottom:0}
 <body class="help-page">
 <header><div class="wrap">
 <svg class="route" viewBox="0 0 196 148" aria-hidden="true" focusable="false">
-<defs><linearGradient id="road-fade"><stop offset="70%" stop-color="white"/><stop offset="100%" stop-color="black"/></linearGradient><mask id="road-mask"><rect width="196" height="148" fill="url(#road-fade)"/></mask></defs><g mask="url(#road-mask)">
-<path d="M12 154C38 118 68 111 107 102C155 91 166 53 198 30" fill="none" stroke="#873b18" stroke-width="24" stroke-linecap="round"/>
-<path d="M12 154C38 118 68 111 107 102C155 91 166 53 198 30" fill="none" stroke="#ff782f" stroke-width="18" stroke-linecap="round"/>
-<path d="M12 154C38 118 68 111 107 102C155 91 166 53 198 30" fill="none" stroke="#ffe0bd" stroke-width="1.7" stroke-dasharray="7 7" stroke-linecap="round"/>
-</g></svg><a class="brand" href="../" aria-label="J&amp;S SERVIS – úvod"><img src="../wp-content/uploads/jasservis-2026/logo.svg?v=3" width="356" height="158" alt="J&amp;S SERVIS"></a>
-<div class="hero-copy"><h1>Rychlá pomoc na cestě</h1><a class="driver-guides" href="../kontrolky-a-vystrazna-hlaseni/">
-<span><strong>Rady pro řidiče</strong><small>Pro majitele vozů Volkswagen Group</small></span><span class="guides-arrow" aria-hidden="true">→</span>
-</a></div></div></header>
+<path d="M8 152C61 152 119 133 151 93C173 65 179 28 184-12" fill="none" stroke="#f68141" stroke-width="24" stroke-linecap="round"/>
+<path d="M8 152C61 152 119 133 151 93C173 65 179 28 184-12" fill="none" stroke="#713b25" stroke-width="20" stroke-linecap="round"/>
+<path d="M8 152C61 152 119 133 151 93C173 65 179 28 184-12" fill="none" stroke="#ffd2ad" stroke-width="1.7" stroke-dasharray="7 7" stroke-linecap="round"/>
+</svg><a class="brand" href="../" aria-label="J&amp;S SERVIS – úvod"><img src="../wp-content/uploads/jasservis-2026/logo.svg?v=3" width="356" height="158" alt="J&amp;S SERVIS"></a>
+<div class="hero-copy"><h1>Rychlá pomoc na cestě</h1></div></div></header>
 <main class="wrap">
+<a class="driver-guides" href="../kontrolky-a-vystrazna-hlaseni/">
+<span><strong>Rady pro řidiče</strong><small>Pro majitele vozů Volkswagen Group</small></span><span class="guides-arrow" aria-hidden="true">→</span>
+</a>
 <p class="safety">Nejdřív se dostaňte do bezpečí. Telefon použijte až po zastavení.</p>
 <aside class="emergency" aria-label="Tísňová pomoc"><p><strong>Zranění, požár nebo bezprostřední ohrožení?</strong>Tísňová linka</p><a href="tel:112" aria-label="Volejte tísňovou linku 112">112</a></aside>
 <section class="assistance-cta" aria-label="Asistence pojišťovny v Česku">
@@ -129,7 +141,7 @@ html:has([data-assistant-slot] .js-assistant){scroll-padding-bottom:0}
 <p>Operátorovi řekněte číslo silnice, směr jízdy a nejbližší výjezd, kilometr nebo jiný orientační bod. Pokud je bezpečně zjistíte, nadiktujte souřadnice z mapy.</p>
 <p>Pokud jste v bezpečí, můžete polohu z mapy sdílet s člověkem, který vám pomáhá.</p>
 </details>
-<section class="help-assistant" data-assistant-slot data-assistant-label="Asistent J&amp;S" aria-label="Pomocník J&amp;S">
+<section class="help-assistant" data-assistant-slot data-assistant-label="Asistent J&amp;S" aria-label="Asistent J&amp;S">
 <p>Nenašli jste svou situaci?</p>
 <a data-assistant-fallback href="../kontrolky-a-vystrazna-hlaseni/#prehled">Otevřít Rady pro řidiče</a>
 </section>
