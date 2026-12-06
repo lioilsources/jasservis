@@ -2873,7 +2873,8 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const noKey = /\b(?:nenalez\w*|nenas\w*|nerozpozn\w*|nedetek\w*|nebere|nedetekov\w*|nevidi|nepozna|vybit\w*|slab\w*)\b/.test(q);
     const turnKey = /\b(?:nejde|nelze|nemuzu|nemohu) (?:otocit|pootocit)\b/.test(q);
     const doorOnly = /\b(?:dver\w*|klik\w*|kufr\w*)\b/.test(q) && !/\b(?:start\w*|nastart\w*|volant|zapalov\w*|spinac\w*)\b/.test(q);
-    if (mentionsKey && !doorOnly && (noKey || turnKey))
+    const wheelLocked = /\bvolant\b/.test(q) && /\b(?:zamcen\w*|uzamcen\w*|zablokov\w*|zajisten\w*)\b/.test(q);
+    if (mentionsKey && !doorOnly && (noKey || turnKey && !wheelLocked))
       return guide('auto-nestartuje','article-key-not-detected','Klíč nenalezen nebo nejde otočit klíčkem','Zkuste náhradní klíč. Pokud ho nemáte, v návodu hledejte nouzové rozpoznání klíče pro svůj model. U mechanického klíčku nepoužívejte sílu.');
     const selector = 'prevodovka-dsg-nebo-s-tronic-hlasi-zavadu';
     const selectorWord = /\b(?:volic\w*|radic\w* pak\w*|paka|automat\w*|dsg|s tronic|prevodovk\w*)\b/.test(q);
