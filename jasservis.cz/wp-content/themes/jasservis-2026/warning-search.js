@@ -2885,7 +2885,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       return guide(selector,'practice-park-warning','Hlášení o poloze P','Polohu P zvolte až po úplném zastavení. Držte nožní brzdu a použijte parkovací brzdu. Pokud vůz nepotvrdí P nebo nejde spolehlivě zajistit, nepokračujte v jízdě a volejte asistenci. Samotné hlášení nedokazuje vadný mikrospínač.');
     if (problem && (parked && (selectorWord || /\b(?:prerad\w*|vyrad\w*|vyndat|zarad\w*)\b/.test(q)) || selectorWord && /\b(?:na neutral|do neutralu|do n)\b/.test(q)))
       return guide(selector,'article-selector-stuck-in-park','Volič zůstal v P a nejde zařadit','Zajistěte vůz proti pohybu, volič nepřemáhejte a zavolejte asistenci. Sdělte, zda drží i parkovací brzda. Způsob uvolnění a naložení se liší podle vozu.');
-    if (/\b(?:dolit|dolejt|doplnit|doleva\w*|dolej\w*)\b/.test(q) && /\bolej\w*\b/.test(q) &&
+    if (/\b(?:dolit|dolejt|doplnit|dolej\w*)\b/.test(q) && /\bolej\w*\b/.test(q) &&
         (/\b(?:motor\w*|tsi|tdi|tfsi)\b/.test(q) || !/\b(?:prevodovk\w*|dsg|s tronic|haldex|diferencial\w*|rozvodovk\w*)\b/.test(q)) &&
         !/\b(?:cerven\w*|tlak\w*|stop|kolik litr\w*)\b/.test(q))
       return guide('oleje','zluta-olejnicka','Kontrola hladiny a dolití motorového oleje','Bezpečně zastavte a zkontrolujte hladinu na rovině podle návodu vozu. Doplňujte jen schválený olej pro konkrétní motor, po malých dávkách a bez překročení maxima.');
