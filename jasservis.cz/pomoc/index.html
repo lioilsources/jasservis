@@ -163,6 +163,15 @@ body.help-page > .js-assistant.near-call {visibility:hidden;pointer-events:none}
 .highway-help strong{color:var(--ink)}
 .card-note{margin:12px 0 0;font-size:.86rem;color:var(--muted)}
 .card-note a{display:inline-flex;align-items:center;min-height:44px;color:#ffac78;text-underline-offset:3px}
+.assistance-cta .assist-tow-check{grid-column:1/-1;color:var(--muted)}
+.assistance-cta .assist-tow-check strong{display:inline;font-size:inherit;margin:0;color:var(--ink)}
+.crash-photos{min-width:0;margin:6px 9px 10px;padding:8px 10px 10px;border:1px solid var(--tile-edge);border-radius:8px}
+.crash-photos legend{padding:0 6px;font-size:.95rem;font-weight:760;color:var(--ink)}
+.crash-photos p{margin:0 0 7px;color:var(--muted);font-size:.86rem}
+.crash-photos p:last-child{margin:5px 0 0}
+.crash-photos label{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 0;cursor:pointer;font-size:.86rem}
+.crash-photos input{appearance:auto;flex:none;width:18px;height:18px;margin:0;accent-color:var(--brand-orange)}
+.crash-photos input:focus-visible{outline:2px solid #ffc598;outline-offset:3px}
 </style>
 </head>
 <body class="help-page">
@@ -186,12 +195,21 @@ body.help-page > .js-assistant.near-call {visibility:hidden;pointer-events:none}
 <p><strong>Nepojízdné auto v ČR?</strong>Spojí vás s asistencí pojišťovny. Rozsah odtahu závisí na pojištění.</p>
 <a href="tel:1224" aria-label="Volejte Linku pomoci řidičům 1224">1224</a>
 <p class="assist-prep"><strong>Při hovoru pomůže:</strong> SPZ, poloha a stručný popis toho, co se stalo.</p>
+<p class="assist-tow-check"><strong>Nečekaná odtahovka?</strong> Než cokoli podepíšete nebo necháte naložit vůz, ověřte si u své asistence, koho vyslala, kam vůz poveze a co kryje pojištění.</p>
 </section>
 </div>
 <h2>Co se stalo?</h2>
 <nav class="grid" aria-label="Situace na cestě">
 <details name="situace"><summary class="tile"><svg class="expand-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 9 7 7 7-7"/></svg><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M8 5h8l5 8v6H3v-6l5-8Zm-5 8h18m-14 3h3m4 0h3m-6-9 2 3"/></svg><span>Nehoda<span class="pick">Česko nebo zahraničí</span></span></summary>
-<div class="country"><a href="../rady-pro-ridice/dopravni-nehoda-v-cesku/#article-now">V Česku</a><a href="../rady-pro-ridice/dopravni-nehoda-v-zahranici/#article-now">V zahraničí</a></div></details>
+<div class="country"><a href="../rady-pro-ridice/dopravni-nehoda-v-cesku/#article-now">V Česku</a><a href="../rady-pro-ridice/dopravni-nehoda-v-zahranici/#article-now">V zahraničí</a></div>
+<fieldset class="crash-photos">
+<legend>Co vyfotit při nehodě</legend>
+<p><strong>Až bude bezpečno.</strong> Kvůli snímkům nevstupujte do provozu a neodkládejte volání o pomoc.</p>
+<label><input type="checkbox" autocomplete="off"><span>Celková situace: postavení vozidel, značení a stopy, pokud je vidíte z bezpečného místa.</span></label>
+<label><input type="checkbox" autocomplete="off"><span>Registrační značky a viditelné poškození zúčastněných vozidel.</span></label>
+<label><input type="checkbox" autocomplete="off"><span>Detail poškozeného nárazníku, masky nebo čelního skla, pokud je bezpečně přístupný.</span></label>
+<p>Pokud nehodu řešíte bez policie, uschovejte si kopii podepsaného záznamu.</p>
+</fieldset></details>
 <details name="situace"><summary class="tile"><svg class="expand-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 9 7 7 7-7"/></svg><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3 2 21h20L12 3Z M12 9v5m0 3h.01"/></svg><span>Svítí kontrolka<span class="pick">Vyberte značku</span></span></summary>
 <nav class="brands" aria-label="Značka vozu"><a href="../rady-pro-ridice/kontrolky-skoda/?znacka=skoda">Škoda</a><a href="../rady-pro-ridice/kontrolky-volkswagen/?znacka=volkswagen">Volkswagen</a><a href="../rady-pro-ridice/kontrolky-audi/?znacka=audi">Audi</a><a href="../rady-pro-ridice/kontrolky-seat/?znacka=seat">SEAT</a><a href="../rady-pro-ridice/kontrolky-cupra/?znacka=cupra">CUPRA</a><a href="../rady-pro-ridice/kontrolky-volkswagen-uzitkove-vozy/?znacka=volkswagen-uzitkove-vozy">Volkswagen Užitkové vozy</a></nav></details>
 <a class="tile" href="../rady-pro-ridice/auto-nestartuje/#article-now"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="m13 2-8 12h6l-1 8 9-12h-6l1-8Z"/></svg><span>Auto nestartuje</span></a>
