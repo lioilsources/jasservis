@@ -2760,7 +2760,14 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     add(/silikat|silicate/.test(q) && /topi|topen|tepl|spolujez|heat|passenger|heiz|beifahrer/.test(q),'auto-netopi-ventilator-fouka','heater');
     add(/olej|oil|\bol\b/.test(q) && /mezi motorem a prevodovkou|between (?:the )?engine and (?:the )?(?:gearbox|transmission)|zwischen motor und getriebe/.test(q),'louze-pod-autem','bellhousing');
     add(/pruzin|coil spring|hinterachsfeder|schraubenfeder/.test(q) && /prask|zlom|ulom|broken|gebroch/.test(q),'auto-se-houpe-nebo-je-nestabilni','spring');
-    add(/\belv\b|zamek rizeni|zablokovany volant|steering lock|lenks[aä]ulenverriegelung/.test(q) && !/za jizdy|while driving|wahrend der fahrt/.test(q),'volant-za-jizdy-ztezkne','steer-lock');
+    // A key can also be stuck in a door. Require a locked steering wheel for these colloquial descriptions.
+    const stuckKey = /\b(?:klic(?:ek|kem|em)?|key|schlussel)\b/.test(q) &&
+      /(?:nejde|nelze|nemohu|nemuzu) (?:otocit|pootocit)|(?:won t|will not|cannot|can t|doesn t) turn|nicht drehen/.test(q);
+    const lockedWheel = /\bvolant\b/.test(q) && /zamcen|zablokov|zajisten|uzamcen/.test(q) ||
+      /steering wheel/.test(q) && /\blocked\b/.test(q) ||
+      /lenkrad/.test(q) && /gesperrt|verriegelt|blockiert/.test(q);
+    add((/\belv\b|zamek rizeni|zablokovany volant|steering lock|lenks[aä]ulenverriegelung/.test(q) || stuckKey && lockedWheel) &&
+      !/za jizdy|while driving|wahrend der fahrt/.test(q),'volant-za-jizdy-ztezkne','steer-lock');
     add(/vibr|chve|trese|shudder|schuttel/.test(q) && /pod plynem|zrychl|akceler|accelerat|beschleunig/.test(q),'auto-pri-rozjezdu-cuka','driveshaft');
     add(/tazn|koule|towball|towbar|anhangerkupplung|kugelstange/.test(q) && /nezajist|nevyklop|will not lock|won t lock|not locked|verriegelt nicht/.test(q),'jizda-s-privesem-nebo-karavanem','tow-lock');
     add(/diferencial|differential|differenzial|rozvodovk|uhlovy prevod|winkeltrieb/.test(q) && /olej|unik|oil|\bol\b|verlust|heul|huc/.test(q),'udrzba-pohonu-4x4','axle-oil');

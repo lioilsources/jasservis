@@ -122,3 +122,6 @@ de	message	1	Auto vibriert beim Beschleunigen	rady-pro-ridice/auto-pri-rozjezdu-
 de	message	1	Schwenkbare Anhängerkupplung verriegelt nicht	rady-pro-ridice/jizda-s-privesem-nebo-karavanem/#practice-tow-lock	Ist\s+die\s+schwenkbare\s+Kugelstange	""
 de	message	1	4Motion Differenzial heult und verliert Öl	rady-pro-ridice/udrzba-pohonu-4x4/#practice-axle-oil	Öl\s+an\s+der\s+Hinterachse	""
 de	message	1	Beheizte Windschutzscheibe mit HUD	rady-pro-ridice/vymena-celniho-skla-a-kalibrace-kamery/#practice-hud-glass	Vor\s+Bestellung\s+anhand\s+von	""
+cs	message	1	Klíček nejde otočit, volant je zamčený. Co mám dělat?	rady-pro-ridice/volant-za-jizdy-ztezkne/#practice-steer-lock	U\s+stojícího\s+vozu\s+rozlište	""
+en	message	1	My key won't turn and the steering wheel is locked.	rady-pro-ridice/volant-za-jizdy-ztezkne/#practice-steer-lock	On\s+a\s+stationary\s+vehicle,	""
+de	message	1	Der Schlüssel lässt sich nicht drehen, das Lenkrad ist gesperrt.	rady-pro-ridice/volant-za-jizdy-ztezkne/#practice-steer-lock	Beim\s+stehenden\s+Fahrzeug\s+zwischen	""
