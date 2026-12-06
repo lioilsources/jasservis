@@ -29,7 +29,7 @@
     <p><a href="/">Přejít na hlavní stránku</a></p>
   </main>
   <nav aria-label="Languages"><a lang="cs" href="/">Čeština</a> · <a lang="en" href="/en/">English</a> · <a lang="de" href="/de/">Deutsch</a></nav>
-  <footer class="wrap footer"><div class="business-details"><strong>J&amp;S SERVIS © 2026</strong><span>Jaroslav Matějů</span><span class="business-id">IČO 62555821</span><a class="business-contact" href="kontakt/#adresa-provozovny">Identifikační údaje</a></div><nav class="customer-links" aria-label="Informace pro zákazníky"><a href="ochrana-osobnich-udaju/">Ochrana osobních údajů</a><a href="reklamacni-podminky/">Reklamační podmínky</a><a href="mimosoudni-reseni-sporu/">Mimosoudní řešení sporů</a></nav><a href="#nahoru" class="top-link">Zpět nahoru</a></footer>
+  <footer class="wrap footer"><div class="business-details"><strong>J&amp;S SERVIS © 2026</strong><span>Jaroslav Matějů</span><span class="business-id">IČO 62555821</span><a class="business-contact" href="kontakt/#adresa-provozovny">Identifikační údaje</a></div><nav class="customer-links" aria-label="Informace pro zákazníky"><a href="ochrana-osobnich-udaju/">Zásady ochrany osobních údajů</a><a href="reklamacni-podminky/">Reklamační podmínky</a><a href="mimosoudni-reseni-sporu/">Mimosoudní řešení sporů</a></nav><a href="#nahoru" class="top-link">Zpět nahoru</a></footer>
   <script>
     (() => {
       const lang = location.pathname.split('/')[1];
@@ -41,7 +41,7 @@
       const home = document.querySelector('nav a[lang="' + (message ? lang : 'cs') + '"]');
       details.href = new URL('kontakt/#adresa-provozovny', home.href).href;
       const locale = message ? lang : 'cs';
-      const names = {"cs": ["Ochrana osobních údajů", "Reklamační podmínky", "Mimosoudní řešení sporů"], "en": ["Privacy notice", "Complaints procedure", "Alternative dispute resolution"], "de": ["Datenschutz", "Reklamationen", "Außergerichtliche Streitbeilegung"]};
+      const names = {"cs": ["Zásady ochrany osobních údajů", "Reklamační podmínky", "Mimosoudní řešení sporů"], "en": ["Privacy policy", "Complaints procedure", "Alternative dispute resolution"], "de": ["Datenschutzerklärung", "Reklamationen", "Außergerichtliche Streitbeilegung"]};
       const info = document.querySelector('.customer-links');
       info.setAttribute('aria-label', ({"cs": "Informace pro zákazníky", "en": "Customer information", "de": "Kundeninformationen"})[locale]);
       info.querySelectorAll('a').forEach((link,i) => {
