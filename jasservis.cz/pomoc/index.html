@@ -61,8 +61,9 @@ summary:focus-visible{outline-offset:-3px}
 .assist strong{color:var(--ink)}.assist p{margin:3px 0}.more{display:inline-flex;align-items:center;min-height:44px;margin-top:4px;font-weight:740;font-size:.88rem;text-underline-offset:3px}
 @media(min-width:650px){header{padding-top:20px;padding-bottom:21px}.tile{min-height:86px;padding-inline:14px}.grid{gap:12px}.wrap{padding-inline:26px}}
 header{overflow:hidden}header .wrap{position:relative;isolation:isolate}
-.route{position:absolute;z-index:-1;right:-24px;bottom:-14px;width:110px;height:auto;opacity:.30;pointer-events:none}
-@media(min-width:650px){.route{right:-8px;bottom:-15px;width:174px;opacity:.68}}
+.route{position:absolute;z-index:-1;right:13px;bottom:0;width:118px;height:auto;opacity:.26;pointer-events:none}
+@media(min-width:650px){.route{top:50%;right:18px;bottom:auto;width:clamp(142px,23vw,192px);transform:translateY(-50%);opacity:.69}}
+@media(min-width:900px){.route{width:clamp(185px,24vw,260px);right:22px}}
 .brands{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:0 9px 9px}
 .brands a{display:flex;align-items:center;justify-content:center;text-align:center;padding:6px;min-height:44px;background:#f6eee5;border-radius:7px;font-size:.86rem;font-weight:700;text-decoration:none}
 .brands a:hover,.country a:hover{background:#ffdfcd}
@@ -158,10 +159,10 @@ body.help-page > .js-assistant.near-call {visibility:hidden;pointer-events:none}
 </head>
 <body class="help-page">
 <header><div class="wrap">
-<svg class="route" viewBox="0 0 196 148" aria-hidden="true" focusable="false">
-<path d="M8 152C61 152 119 133 151 93C173 65 179 28 184-12" fill="none" stroke="#f68141" stroke-width="24" stroke-linecap="round"/>
-<path d="M8 152C61 152 119 133 151 93C173 65 179 28 184-12" fill="none" stroke="#713b25" stroke-width="20" stroke-linecap="round"/>
-<path d="M8 152C61 152 119 133 151 93C173 65 179 28 184-12" fill="none" stroke="#ffd2ad" stroke-width="1.7" stroke-dasharray="7 7" stroke-linecap="round"/>
+<svg class="route" viewBox="0 0 300 94" aria-hidden="true" focusable="false">
+<path d="M17 76C70 75 107 75 147 64C190 52 228 18 283 16" fill="none" stroke="#ff6b1a" stroke-width="26" stroke-linecap="round"/>
+<path d="M17 76C70 75 107 75 147 64C190 52 228 18 283 16" fill="none" stroke="#513429" stroke-width="22" stroke-linecap="round"/>
+<path d="M17 76C70 75 107 75 147 64C190 52 228 18 283 16" fill="none" stroke="#ffdcc7" stroke-width="2" stroke-dasharray="8 8" stroke-linecap="round"/>
 </svg><a class="brand" href="../" aria-label="J&amp;S SERVIS – úvod"><img src="../wp-content/uploads/jasservis-2026/logo.svg?v=3" width="356" height="158" alt="J&amp;S SERVIS"></a>
 <div class="hero-copy"><h1>Rychlá pomoc na cestě</h1></div></div></header>
 <main class="wrap">
