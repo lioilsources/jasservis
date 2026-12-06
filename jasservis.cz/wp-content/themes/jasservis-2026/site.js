@@ -6,38 +6,40 @@ if (guidesDirectory) document.querySelectorAll('.desktop-nav > a, .mobile-nav > 
 });
 const toggle = document.querySelector('.menu-toggle');
 const mobileNav = document.getElementById('mobile-nav');
-function closeMenu({restoreFocus=false}={}) {
-  const wasOpen=toggle.getAttribute('aria-expanded')==='true';
-  toggle.setAttribute('aria-expanded','false');
-  mobileNav.hidden=true;
-  mobileNav.querySelectorAll('details[open]').forEach(d=>d.open=false);
-  if(restoreFocus&&wasOpen) toggle.focus();
-}
-toggle.addEventListener('click',()=>{
-  if(toggle.getAttribute('aria-expanded')==='true'){
-    closeMenu();
-    return;
+if (toggle && mobileNav) {
+  function closeMenu({restoreFocus=false}={}) {
+    const wasOpen=toggle.getAttribute('aria-expanded')==='true';
+    toggle.setAttribute('aria-expanded','false');
+    mobileNav.hidden=true;
+    mobileNav.querySelectorAll('details[open]').forEach(d=>d.open=false);
+    if(restoreFocus&&wasOpen) toggle.focus();
   }
-  toggle.setAttribute('aria-expanded','true');
-  mobileNav.hidden=false;
-});
-mobileNav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>closeMenu()));
-document.querySelectorAll('.desktop-nav details a,.language-options a').forEach(a=>a.addEventListener('click',()=>a.closest('details').open=false));
-document.addEventListener('keydown',e=>{
-  if(e.key!=='Escape'||document.querySelector('dialog[open]'))return;
-  const active=document.activeElement;
-  document.querySelectorAll('details[open]').forEach(d=>{
-    if(d.contains(active))d.querySelector('summary').focus();
-    d.open=false;
+  toggle.addEventListener('click',()=>{
+    if(toggle.getAttribute('aria-expanded')==='true'){
+      closeMenu();
+      return;
+    }
+    toggle.setAttribute('aria-expanded','true');
+    mobileNav.hidden=false;
   });
-  closeMenu({restoreFocus:true});
-});
-document.addEventListener('click',e=>{
-  document.querySelectorAll('.desktop-nav details[open],.languages[open]').forEach(d=>{if(!d.contains(e.target))d.open=false;});
-});
-window.addEventListener('resize',()=>{
-  if(toggle.getAttribute('aria-expanded')==='true'&&!toggle.getClientRects().length)closeMenu();
-});
+  mobileNav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>closeMenu()));
+  document.querySelectorAll('.desktop-nav details a,.language-options a').forEach(a=>a.addEventListener('click',()=>a.closest('details').open=false));
+  document.addEventListener('keydown',e=>{
+    if(e.key!=='Escape'||document.querySelector('dialog[open]'))return;
+    const active=document.activeElement;
+    document.querySelectorAll('details[open]').forEach(d=>{
+      if(d.contains(active))d.querySelector('summary').focus();
+      d.open=false;
+    });
+    closeMenu({restoreFocus:true});
+  });
+  document.addEventListener('click',e=>{
+    document.querySelectorAll('.desktop-nav details[open],.languages[open]').forEach(d=>{if(!d.contains(e.target))d.open=false;});
+  });
+  window.addEventListener('resize',()=>{
+    if(toggle.getAttribute('aria-expanded')==='true'&&!toggle.getClientRects().length)closeMenu();
+  });
+}
 const copyMessages={cs:'Číslo zkopírováno.',en:'Number copied.',de:'Nummer kopiert.'};
 document.querySelectorAll('[data-copy-number]').forEach(button=>{
   if(!navigator.clipboard)return;
@@ -74,20 +76,32 @@ document.addEventListener('click',event=>{if(event.target.closest('[data-guide-b
   css.rel = 'stylesheet';
   css.href = new URL('advisor.css?v=4', assets);
 
+  const slot = document.querySelector('[data-assistant-slot]');
   const inline = document.querySelector('#warning-search .ask-js');
   const button = inline || document.createElement('button');
   button.style.visibility = 'hidden';
-  css.onload = () => button.style.removeProperty('visibility');
+  css.onload = () => {
+    button.style.removeProperty('visibility');
+    if (slot) {
+      button.hidden = false;
+      const fallbackLink = slot.querySelector('[data-assistant-fallback]');
+      if (fallbackLink) fallbackLink.hidden = true;
+    }
+  };
   document.head.append(css);
   button.type = 'button';
   button.className = 'ask-js js-assistant';
-  button.setAttribute('aria-label', title);
+  button.setAttribute('aria-label', slot?.dataset.assistantLabel || title);
   button.setAttribute('aria-haspopup', 'dialog');
   button.setAttribute('aria-controls', 'advisor');
   button.innerHTML = '<svg aria-hidden="true" viewBox="0 0 28 24"><path d="M8 2h12a6 6 0 0 1 6 6v5a6 6 0 0 1-6 6h-6l-6 4v-4a6 6 0 0 1-6-6V8a6 6 0 0 1 6-6Z"/><path d="M9 10.5h.01M14 10.5h.01M19 10.5h.01" stroke-width="3"/></svg>' +
     '<span>' + label + '</span> <strong>J&amp;S</strong>';
   // Move the original control out of the search row, preserving its keyboard behaviour.
-  document.body.append(button);
+  if (slot) {
+    button.hidden = true;
+    button.textContent = slot.dataset.assistantLabel || title;
+    slot.append(button);
+  } else document.body.append(button);
   // Leave the reading area free on a phone. Return on upward scroll or at the footer.
   let previous = scrollY;
   let scrolling = false;
@@ -96,7 +110,7 @@ document.addEventListener('click',event=>{if(event.target.closest('[data-guide-b
     button.classList.remove('reading');
   }
   function startScrolling() {
-    if (scrolling || document.querySelector('dialog[open]')) return;
+    if (slot || scrolling || document.querySelector('dialog[open]')) return;
     scrolling = true;
   }
   // An anchor jump or a browser restoring its scroll position is not a swipe.
