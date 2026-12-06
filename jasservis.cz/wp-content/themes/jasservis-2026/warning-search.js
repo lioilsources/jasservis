@@ -292,7 +292,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     }
     if (requestedColours.every(colour => colour === 'amber') &&
         (oilLevelNames.has(name) || (requestedColours.length && namesOilSymbol))) {
-      return { href: href.split('#')[0] + '#article-oil-differences', title: ui.oil_level_guide };
+      return { href: czech ? '../rady-pro-ridice/oleje/#zluta-olejnicka' : href.split('#')[0] + '#article-oil-differences', title: ui.oil_level_guide };
     }
   }
 
@@ -1701,6 +1701,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const commercial = czech ? scopeWords.test(q) || /\b(umite|zvladnete|delali byste)\b/.test(q) || (!quantityQuestion.test(q) && costWords.test(q)) ||
       /\b(servis|v zaruce|muzu k vam|mohu k vam|objedn\w*|voln\w* termin\w*|poptav\w*|nabidk\w*)\b/.test(q) ||
       /^(?:mechanicke )?cisteni sani\b/.test(q) ||
+      (otherMake.test(q) && /\b(?:vycistite|vycistil[ia] byste|vymenite|vymenil[ia] byste|udelate|udelal[ia] byste|provedete|provedl[ia] byste|zkalibrujete|seridite|zmerite)\b/.test(q)) ||
       (/\b(chci|potrebuju|potrebuji|chtel bych|chtela bych)\b/.test(q) && /\b(cisteni sani|vymen\w*|oprav\w*|diagnostik\w*|seriz\w*|kalibr\w*|prezut\w*|plneni)\b/.test(q)) :
       /\b(?:price\w*|costs?|how much (?:do|does|is|for|would|to)|quote|charge for|book(?:ing)?|appointment|do you (?:work on|accept|repair|service)|can you (?:service|repair|calibrate)|servic(?:e|ing)|preis\w*|\w*kosten|kostet|wie teuer|angebot|termin\w*|buchen|reparieren|repariert ihr|serviciert ihr|warten sie|wartet ihr|betreuen sie|betreut ihr|nehmt ihr|nehmen sie|wartung|inspektion)\b/.test(q);
     if (!commercial) return;
@@ -2451,6 +2452,13 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       .replace(/\bhlidani (?:jizdnich )?pruhu\b/g, 'lane assist')
       .replace(/\bdiag\b/g, 'diagnostika')
       .replace(/\bstronic\b/g, 's tronic')
+      .replace(/\b(?:nanalezen|nenalezn|nenaleznut)\b/g, 'nenalezen')
+      .replace(/\b(?:olejncka|olejnika|olejnycka)\b/g, 'olejnicka')
+      .replace(/\b(?:kabli|kablay|kabliky)\b/g, 'kabely')
+      .replace(/\b(?:boost(r|ra)|bustr)\b/g, 'booster')
+      .replace(/\b(?:prevjezdu|prejzdu)\b/g, 'prejezdu')
+      .replace(/\b(?:zranei|zranenyho)\b/g, 'zraneni')
+      .replace(/\b(?:pecka|pecku|pecko)\b/g, 'p')
       .replace(/\b(?:kalkulac[ei]|naceneni|nacenit|cenovka|cenovku|cenovou nabidku|cenova nabidka)\b/g, 'cena')
       .replace(/\b(?:rozvodoveho|rozvodovy) (remene|remen|retezu|retez)\b/g, (phrase, part) =>
         costWords.test(base) || orderWords.test(base) ? 'rozvody ' + part : phrase) : base;
@@ -2629,7 +2637,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         de:'Bei einer gelben Ölstandsmeldung an einem sicheren Ort parken. Bei abgestelltem Motor den Ölstand nach Betriebsanleitung prüfen. Nicht ungeprüft nachfüllen. Bei richtigem Ölstand oder blinkender Lampe die genaue Meldung in der Betriebsanleitung prüfen und eine Kontrolle vereinbaren. Bei einigen Fahrzeugen weist Blinken auf eine Störung der Ölstandsüberwachung hin.'
       }[lang];
       const link = fromAnchor(oilPressure,make);
-      return {...answer(message,{...link,href:link.href.split('#')[0]+'#article-oil-differences',title:lubrication.amber}),noIntake:true};
+      return {...answer(message,{...link,href:czech ? guideHref('../rady-pro-ridice/oleje/#zluta-olejnicka', make) : link.href.split('#')[0]+'#article-oil-differences',title:lubrication.amber}),noIntake:true};
     }
     const parking = /\b(?:rucni brzd\w*|parkovaci brzd\w*|parking brake|handbrake|handbremse|parkbremse|feststellbremse)\b/;
     const lightOut = /\b(?:(?:po (?:povoleni|uvolneni|odbrzdeni)|kdyz (?:ji |(?:rucni|parkovaci) brzdu )?(?:povolim|uvolnim)) (?:hned |kontrolka )?zhasne|(?:goes|went) out (?:when|after|once) (?:i |it is |the (?:parking brake|handbrake) is )?release\w*|(?:nach dem losen|beim losen) (?:wieder )?aus|erlischt (?:wieder )?(?:beim|nach dem) losen)\b/;
@@ -2844,19 +2852,72 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     } catch { /* Continue with the normal catalogue search. */ }
   }
 
+  function roadsideEmergency(q, make) {
+    if (!czech) return;
+    const guide = (slug, anchor, title) => ({title, href:guideHref('../rady-pro-ridice/'+slug+'/#'+anchor,make),description:ui.guide});
+    const urgent = (message,item) => ({...answer(message,item),noIntake:true,drivingAdvice:true,emergency:true});
+    const crossing = /\b(?:zelez(nicn\w*|nic\w*) (?:prejezd\w*|trat\w*)|(?:na|v) (?:zelez(nicn\w*|nic\w*) )?(?:prejezdu|kolejich|kolejisti)|na trat[iy])\b/.test(q);
+    const stuck = /\b(?:uviz\w*|uvaz\w*|zasek\w*|zhasl\w*|zdech\w*|stojim|stoji|zastavil\w*|nepojidn\w*|nejede|nestartuje|nejde nastartovat|nechce jet)\b/.test(q);
+    if (crossing && stuck)
+      return urgent('Dostaňte všechny mimo koleje a z bezpečného místa ihned volejte 112. Pokud znáte číslo přejezdu, sdělte ho operátorovi. Nezdržujte se jeho hledáním ani pokusy nastartovat.', guide('odtah-nepojizdneho-vozu','article-now','Nepojízdné auto: první krok'));
+    const positive = q.replace(/\b(?:bez zranen\w*|nikdo neni zranen\w*|nikdo nebyl zranen\w*|nikdo se nezranil|nikdo neni zaklinen\w*|zadn\w* (?:zranen\w*|krvac\w*)|neni nikdo zranen\w*)\b/g,' ');
+    const accident = /\b(?:nehod\w*|bour\w*|nabour\w*|sraz\w*|naraz\w*)\b/.test(q);
+    if (accident && /\b(?:zranen\w*|krvac\w*|bezvedom\w*|zaklinen\w*|nedycha)\b/.test(positive))
+      return urgent('Volejte hned 112. Řekněte, kde jste a co se stalo. Pokud jste v provozu, dostaňte se do bezpečí, jakmile to jde. Řiďte se pokyny operátora, nečekejte na načtení článku.', guide('dopravni-nehoda-v-cesku','article-now','Dopravní nehoda: co udělat hned'));
+  }
+
+  function roadsideTopics(q, make) {
+    if (!czech) return;
+    const guide = (slug, anchor, title, message) => ({...answer(message,{title,href:guideHref('../rady-pro-ridice/'+slug+'/#'+anchor,make),description:ui.guide}),noIntake:true});
+    const mentionsKey = /\b(?:klic\w*|kessy|keyless)\b/.test(q);
+    const noKey = /\b(?:nenalez\w*|nenas\w*|nerozpozn\w*|nedetek\w*|nebere|nedetekov\w*|nevidi|nepozna|vybit\w*|slab\w*)\b/.test(q);
+    const turnKey = /\b(?:nejde|nelze|nemuzu|nemohu) (?:otocit|pootocit)\b/.test(q);
+    const doorOnly = /\b(?:dver\w*|klik\w*|kufr\w*)\b/.test(q) && !/\b(?:start\w*|nastart\w*|volant|zapalov\w*|spinac\w*)\b/.test(q);
+    if (mentionsKey && !doorOnly && (noKey || turnKey))
+      return guide('auto-nestartuje','article-key-not-detected','Klíč nenalezen nebo nejde otočit klíčkem','Zkuste náhradní klíč. Pokud ho nemáte, v návodu hledejte nouzové rozpoznání klíče pro svůj model. U mechanického klíčku nepoužívejte sílu.');
+    const selector = 'prevodovka-dsg-nebo-s-tronic-hlasi-zavadu';
+    const selectorWord = /\b(?:volic\w*|radic\w* pak\w*|paka|automat\w*|dsg|s tronic|prevodovk\w*)\b/.test(q);
+    const parked = /\b(?:v|z|do|na|poloze|poloha|poloze\w*) p\b/.test(q);
+    const problem = /\b(?:nejde|nelze|nemuzu|nemohu|zustal\w*|zablokov\w*|zasek\w*|uviz\w*|drzi)\b/.test(q);
+    const warning = /\b(?:opust\w*|nevystup\w*|mikrospinac\w*)\b/.test(q) && (parked || selectorWord) ||
+      parked && /\b(?:hlasi|pise|hlasen\w*|chyb\w*|zavad\w*|dejte|prehodte)\b/.test(q) && selectorWord;
+    if (warning)
+      return guide(selector,'practice-park-warning','Hlášení o poloze P','Polohu P zvolte až po úplném zastavení. Držte nožní brzdu a použijte parkovací brzdu. Pokud vůz nepotvrdí P nebo nejde spolehlivě zajistit, nepokračujte v jízdě a volejte asistenci. Samotné hlášení nedokazuje vadný mikrospínač.');
+    if (problem && (parked && (selectorWord || /\b(?:prerad\w*|vyrad\w*|vyndat|zarad\w*)\b/.test(q)) || selectorWord && /\b(?:na neutral|do neutralu|do n)\b/.test(q)))
+      return guide(selector,'article-selector-stuck-in-park','Volič zůstal v P a nejde zařadit','Zajistěte vůz proti pohybu, volič nepřemáhejte a zavolejte asistenci. Sdělte, zda drží i parkovací brzda. Způsob uvolnění a naložení se liší podle vozu.');
+    if (/\b(?:dolit|dolejt|doplnit|doleva\w*|dolej\w*)\b/.test(q) && /\bolej\w*\b/.test(q) &&
+        (/\b(?:motor\w*|tsi|tdi|tfsi)\b/.test(q) || !/\b(?:prevodovk\w*|dsg|s tronic|haldex|diferencial\w*|rozvodovk\w*)\b/.test(q)) &&
+        !/\b(?:cerven\w*|tlak\w*|stop|kolik litr\w*)\b/.test(q))
+      return guide('oleje','zluta-olejnicka','Kontrola hladiny a dolití motorového oleje','Bezpečně zastavte a zkontrolujte hladinu na rovině podle návodu vozu. Doplňujte jen schválený olej pro konkrétní motor, po malých dávkách a bez překročení maxima.');
+    const cables = /\b(?:kabel\w*|booster\w*|kostric\w*|ukostr\w*)\b/.test(q);
+    const point = /\b(?:minus\w*|minu\w*|cernej|cern\w*|zapor\w*|ukostr\w*|kostric\w*|kam (?:dat|zapojit|pripojit))\b/.test(q);
+    if (cables && point && /\b(?:start\w*|bater\w*|12v|booster\w*|pomocn\w*|cern\w*|kam)\b/.test(q) &&
+        !/\b(?:vysokonap\w*|48v|audiokabel\w*|reproduktor\w*|svetl\w*|tazn\w*)\b/.test(q))
+      return guide('pomocny-start-auta','article-jump-start-earth-point','Startovací kabely: kam připojit zápornou svorku','Použijte jen výrobcem určené připojovací body pro svůj vůz. Je-li v návodu uvedený kostřicí bod, připojte zápornou svorku tam. Nepoužívejte univerzální postup podle jiné značky nebo modelu.');
+  }
+
   async function lookup(raw, selectedBrand, original = raw) {
     const base = raw.replace(/\bad blue\b/g, 'adblue');
+    const customer = normalizeCustomerQuery(raw);
+    const emergency = roadsideEmergency(customer, selectedBrand);
+    if (emergency) return emergency;
     const display = displayMessages.get(fold(original).replace(/(in )(?:[0-9][0-9 ]*)( km)$/, '$1x$2'));
     if (display) {
       const match = await practiceParagraph(...display,selectedBrand);
       if (match) return match;
     }
-    const safety = criticalDrivingWarning(normalizeCustomerQuery(raw), selectedBrand);
+    const safety = criticalDrivingWarning(customer, selectedBrand);
     if (safety.result) return safety.result;
     const normalized = safety.query;
     const fuelMixup = misfuelQuestion(normalized, selectedBrand);
     if (fuelMixup) return fuelMixup;
+    const scope = outsideServiceScope(normalized);
     if (czech) {
+      // Prefer explicit roadside scenarios to generic DSG, oil or price suggestions.
+      if (!scope) {
+        const topic = roadsideTopics(normalized, selectedBrand);
+        if (topic) return topic;
+      }
       const urgent = driverQuestion(normalized, selectedBrand);
       if (urgent) return urgent;
       if (/^(?:sviti|blika) (?:mi )?(?:zlute )?kure(?: (?:na|u) motoru)?$/.test(withoutVehicle(normalized))) {
@@ -2868,7 +2929,6 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         return answer('Co chcete nacenit? Pro konkrétní nabídku pošlete kanceláři VIN, aktuální nájezd a požadované práce.', booking, serviceLink('cenik'));
       }
     }
-    const scope = outsideServiceScope(normalized);
     const codes = codeResults(normalized, selectedBrand, original);
     if (codes) {
       // Keep explicit, urgent warning messages ahead of a code explanation.
@@ -3745,10 +3805,11 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         feedback.textContent = message || (ambiguous ? local.choose : best?.section ? local.found : replies[slug] || summary || local.found);
         // Only make the two published numbers dialable, never customer input.
         const phoneText = feedback.textContent;
-        const knownPhones = [officePhone, workshopPhone];
+        const knownPhones = [officePhone, workshopPhone, ...(result.emergency ? ['112'] : [])];
         if (knownPhones.some(phone => phoneText.includes(phone))) {
           feedback.replaceChildren();
-          for (const part of phoneText.split(/(\+420 605 399 448|\+420 608 313 437)/)) {
+          const dialable = result.emergency ? /(\+420 605 399 448|\+420 608 313 437|\b112\b)/ : /(\+420 605 399 448|\+420 608 313 437)/;
+          for (const part of phoneText.split(dialable)) {
             if (!knownPhones.includes(part)) { feedback.append(part); continue; }
             const call = document.createElement('a');
             call.href = 'tel:' + part.replaceAll(' ', '');

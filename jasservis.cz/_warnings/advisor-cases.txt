@@ -71,7 +71,7 @@
 /kour-nebo-pozar-auta/~112|z auta se kouří a pise to P0301
 /cervena-vystraha-tlaku-oleje/~vypněte|chci se objednat sviti cervena olejnicka|olej cervena výstraha svítí P12000
 /cervena-vystraha-tlaku-oleje/~barvu|sviti mazani|mazani|sviti olejnicka co ted
-#article-oil-differences|sviti oranzova kontrolka oleje
+#zluta-olejnicka|sviti oranzova kontrolka oleje
 #cenik-geometrie|cena geometrie po vymene ramen
 #polozka-pneu-23|cena přezutí pneumatik 18 Touareg|cena přezutí pneu 17 pro Audi Q7
 #polozka-baterie-2032~označení|cena vymeny baterie v klici

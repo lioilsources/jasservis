@@ -178,3 +178,14 @@ de	link	1	Inspektion jetzt!	rady-pro-ridice/servisni-intervaly/#practice-display
 de	link	1	Getriebe: Weiterfahrt möglich (eingeschränkte Funktion).	rady-pro-ridice/prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/#practice-display-gearbox	.+	""
 de	link	1	Fehler: Parkbremse!	rady-pro-ridice/parkovaci-brzda-nejde-uvolnit/#practice-display-epb	.+	""
 de	link	1	Öldruck: Stop! Motor aus!	rady-pro-ridice/cervena-vystraha-tlaku-oleje/#practice-display-pressure	.+	""
+cs	link	1	auto uvizlo na kolejich	rady-pro-ridice/odtah-nepojizdneho-vozu/#article-now	(?=.*mimo koleje)(?=.*112)	VIN|spotřebovává olej
+cs	link	1	zraneni pri nehode na dalnici	rady-pro-ridice/dopravni-nehoda-v-cesku/#article-now	Volejte hned 112	VIN
+cs	link	1	nehoda bez zraneni v Cesku	rady-pro-ridice/dopravni-nehoda-v-cesku/		Volejte hned 112
+cs	link	1	oktavka klic nanalezen	rady-pro-ridice/auto-nestartuje/#article-key-not-detected	náhradní klíč	VIN
+cs	link	1	nejde otočit klíčkem	rady-pro-ridice/auto-nestartuje/#article-key-not-detected	nepoužívejte sílu	VIN
+cs	link	1	dsgcko nejde vyradit z pecka	rady-pro-ridice/prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/#article-selector-stuck-in-park	nepřemáhejte	VIN|výměně převodového oleje
+cs	link	1	octavka chyba radici paky dejte to do p	rady-pro-ridice/prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/#practice-park-warning	polohu P|nepotvrdí P	VIN|bezpečně dojedete
+cs	link	1	zluta olejncka co dolit	rady-pro-ridice/oleje/#zluta-olejnicka	zkontrolujte hladinu	VIN
+cs	link	1	startovaci kabli kam cernej	rady-pro-ridice/pomocny-start-auta/#article-jump-start-earth-point	kostřicí bod	VIN
+cs	scope	1	Vyčistíte sání na Mazdě CX-5?	autoservis/	neservisujeme	VIN
+cs	scope	1	udelate rozvody na mazde cx5	autoservis/	neservisujeme	VIN
