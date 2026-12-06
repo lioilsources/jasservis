@@ -17,7 +17,11 @@ header{background:#191a1c;color:white;border-bottom:4px solid #ff7b32;padding:20
 .brand{font-size:.77rem;letter-spacing:.11em;font-weight:800;display:flex;align-items:center;gap:8px;margin-bottom:13px}
 .brand::before{content:"";display:inline-block;width:5px;height:16px;background:#ff7b32;border-radius:4px}
 h1{margin:0;font-size:clamp(1.65rem,6.6vw,2.55rem);line-height:1.08;letter-spacing:-.043em;font-weight:850}
-.scope{color:#ffd2b4;margin:8px 0 0;font-weight:650;font-size:.88rem}
+.driver-guides{display:flex;align-items:center;justify-content:space-between;gap:12px;width:fit-content;max-width:100%;margin-top:9px;padding:5px 10px 6px;min-height:44px;background:#282322;border:1px solid #ff9a61;border-radius:8px;color:#fff;text-decoration:none}
+.driver-guides:hover{background:#3b2b24}.driver-guides:focus-visible{outline:3px solid #fff}
+.driver-guides strong,.driver-guides small{display:block;line-height:1.2}
+.driver-guides strong{font-size:.92rem}.driver-guides small{margin-top:3px;color:#ffd2b4;font-size:.74rem;line-height:1.25}
+.guides-arrow{color:#ffad7e;font-size:1.15rem;line-height:1}
 main{padding-top:14px;padding-bottom:24px}
 .safety{margin:0 0 12px;font-size:.86rem;color:#41464c}
 .emergency{display:flex;gap:8px;align-items:center;justify-content:space-between;border:1px solid #e8b6b0;background:#fff0ed;border-radius:12px;padding:8px 9px 8px 12px;color:#67251f}
@@ -83,7 +87,9 @@ html:has([data-assistant-slot] .js-assistant){scroll-padding-bottom:0}
 </head>
 <body class="help-page">
 <header><div class="wrap">
-<svg class="route" viewBox="0 0 170 142" aria-hidden="true" focusable="false"><path d="M56 157C78 100 149 131 169 68Q178 43 198 39" fill="none" stroke="#f77b31" stroke-width="16"/><path d="M56 157C78 100 149 131 169 68Q178 43 198 39" fill="none" stroke="#ffceac" stroke-width="1.5" stroke-dasharray="6 6"/></svg><div class="brand">J&amp;S SERVIS</div><h1>Rychlá pomoc na cestě</h1><p class="scope">Pro řidiče vozů Volkswagen Group</p></div></header>
+<svg class="route" viewBox="0 0 170 142" aria-hidden="true" focusable="false"><path d="M56 157C78 100 149 131 169 68Q178 43 198 39" fill="none" stroke="#f77b31" stroke-width="16"/><path d="M56 157C78 100 149 131 169 68Q178 43 198 39" fill="none" stroke="#ffceac" stroke-width="1.5" stroke-dasharray="6 6"/></svg><div class="brand">J&amp;S SERVIS</div><h1>Rychlá pomoc na cestě</h1><a class="driver-guides" href="../kontrolky-a-vystrazna-hlaseni/">
+<span><strong>Rady pro řidiče</strong><small>Pro majitele vozů Volkswagen Group</small></span><span class="guides-arrow" aria-hidden="true">→</span>
+</a></div></header>
 <main class="wrap">
 <p class="safety">Nejdřív se dostaňte do bezpečí. Telefon použijte až po zastavení.</p>
 <aside class="emergency" aria-label="Tísňová pomoc"><p><strong>Zranění, požár nebo bezprostřední ohrožení?</strong>Tísňová linka</p><a href="tel:112" aria-label="Volejte tísňovou linku 112">112</a></aside>
@@ -128,7 +134,6 @@ html:has([data-assistant-slot] .js-assistant){scroll-padding-bottom:0}
 </div>
 <p class="copy-status" role="status" id="tow-copy-status"></p>
 </section>
-<a class="more" href="../kontrolky-a-vystrazna-hlaseni/">Všechny rady pro řidiče →</a>
 </main>
 <footer class="site-footer"><div class="wrap">
 <div><strong>J&amp;S SERVIS © 2026</strong> · Jaroslav Matějů · IČO 62555821</div>
