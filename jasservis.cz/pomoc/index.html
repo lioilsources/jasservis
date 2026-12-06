@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="index, follow">
+<meta name="description" content="Rychlá pomoc pro řidiče vozů Volkswagen Group: kontrolka, porucha, potíže se startováním nebo nehoda.">
+<link rel="canonical" href="https://jasservis.cz/pomoc/">
+<meta name="theme-color" content="#191a1c">
+<title>Rychlá pomoc na cestě | J&amp;S SERVIS</title>
+<style>
+:root{color-scheme:light;--ink:#1a1b1d;--paper:#f5f4f0;--accent:#ffa365;--muted:#4b5057;--line:#deddd6}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.45 system-ui,sans-serif}
+a{color:inherit}a:focus-visible,summary:focus-visible{outline:3px solid #9a3500;outline-offset:3px}
+.wrap{width:min(100%,45rem);margin-inline:auto;padding-inline:clamp(14px,4vw,25px)}
+header{background:#191a1c;color:white;border-bottom:4px solid #ff7b32;padding:20px 0 23px}
+.brand{font-size:.77rem;letter-spacing:.11em;font-weight:800;display:flex;align-items:center;gap:8px;margin-bottom:13px}
+.brand::before{content:"";display:inline-block;width:5px;height:16px;background:#ff7b32;border-radius:4px}
+h1{margin:0;font-size:clamp(1.65rem,6.6vw,2.55rem);line-height:1.08;letter-spacing:-.043em;font-weight:850}
+.scope{color:#ffd2b4;margin:8px 0 0;font-weight:650;font-size:.88rem}
+main{padding-top:14px;padding-bottom:24px}
+.safety{margin:0 0 12px;font-size:.86rem;color:#41464c}
+.emergency{display:flex;gap:8px;align-items:center;justify-content:space-between;border:1px solid #e8b6b0;background:#fff0ed;border-radius:12px;padding:8px 9px 8px 12px;color:#67251f}
+.emergency p{margin:0;font-size:.79rem;line-height:1.3}
+.emergency strong{display:block;font-size:.88rem;color:#56201c;margin-bottom:2px}
+.emergency a{display:grid;place-items:center;font-size:.99rem;font-weight:800;min-height:44px;padding:4px 11px;background:#932c25;color:#fff;text-decoration:none;border-radius:8px;white-space:nowrap}
+h2{font-size:1.08rem;line-height:1.25;margin:17px 0 8px;letter-spacing:-.015em}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tile{display:grid;grid-template-columns:22px 1fr;align-content:center;align-items:center;gap:7px;min-height:71px;font-size:clamp(.85rem,3.8vw,1.04rem);font-weight:760;text-decoration:none;padding:9px 8px;border:1px solid var(--line);border-radius:11px;background:#fff;line-height:1.2}
+.tile:hover{border-color:#b15c25;background:#fff9f3}.ico{width:21px;height:21px;color:#a23a05;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.tile .pick{display:block;font-size:.72rem;font-weight:540;color:var(--muted);margin-top:3px}
+details{border:1px solid var(--line);border-radius:11px;background:#fff;overflow:clip}details[open]{grid-column:1/-1}
+summary.tile{cursor:pointer;list-style:none;border:0;border-radius:10px}summary .pick::after{content:" ⌄"}details[open] summary .pick::after{content:" ⌃"}
+summary::-webkit-details-marker{display:none}
+summary:focus-visible{outline-offset:-3px}
+.country{display:flex;flex-wrap:wrap;gap:7px;padding:0 9px 9px}
+.country a{flex:1;display:grid;place-items:center;min-height:44px;border-radius:7px;background:#f6eee5;font-size:.87rem;font-weight:730;text-decoration:none}
+.quick{display:flex;flex-wrap:wrap;gap:4px 12px;margin:9px 0 0}
+.quick a{display:flex;align-items:center;min-height:44px;font-size:.9rem;font-weight:650;text-underline-offset:3px}
+.assist{border-top:1px solid var(--line);padding-top:11px;margin-top:3px;color:var(--muted);font-size:.86rem}
+.assist strong{color:var(--ink)}.assist p{margin:3px 0}.more{display:inline-flex;align-items:center;min-height:44px;margin-top:4px;font-weight:740;font-size:.88rem;text-underline-offset:3px}
+@media(min-width:650px){header{padding-top:29px;padding-bottom:30px}.tile{min-height:86px;padding-inline:14px}.grid{gap:12px}.wrap{padding-inline:26px}}
+header{overflow:hidden}header .wrap{position:relative;isolation:isolate}
+.route{position:absolute;z-index:-1;right:0;bottom:-29px;width:132px;height:auto;opacity:.38;pointer-events:none}
+.brands{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:0 9px 9px}
+.brands a{display:flex;align-items:center;justify-content:center;text-align:center;padding:6px;min-height:44px;background:#f6eee5;border-radius:7px;font-size:.86rem;font-weight:700;text-decoration:none}
+.brands a:hover,.country a:hover{background:#ffdfcd}
+summary.tile:hover{background:#fff9f3}
+@media(min-width:650px){.brands{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.help-assistant{border-top:1px solid var(--line);margin-top:9px;padding-top:12px}
+.help-assistant p{margin:0 0 7px;font-size:.88rem;color:var(--muted)}
+.help-assistant .js-assistant,.help-assistant [data-assistant-fallback]{font:700 .88rem/1.2 system-ui,sans-serif;cursor:pointer;background:#ffddc3;color:#4a200a;border:1px solid #e3b18d;border-radius:8px;padding:8px 12px;min-height:44px;text-decoration:none;align-items:center}
+.help-assistant [data-assistant-fallback]:not([hidden]),.help-assistant .js-assistant:not([hidden]){display:inline-flex}
+.site-footer{border-top:1px solid var(--line);padding:14px 0 22px;font-size:.78rem;color:var(--muted)}
+.site-footer a{display:inline-block;margin:4px 8px 0 0;text-underline-offset:2px}
+html:has([data-assistant-slot] .js-assistant){scroll-padding-bottom:0}
+@media(min-width:601px){body.help-page > #advisor{top:24px;bottom:auto;margin:0 auto}}
+</style>
+</head>
+<body class="help-page">
+<header><div class="wrap">
+<svg class="route" viewBox="0 0 170 142" aria-hidden="true" focusable="false"><path d="M56 157C78 100 149 131 169 68Q178 43 198 39" fill="none" stroke="#f77b31" stroke-width="16"/><path d="M56 157C78 100 149 131 169 68Q178 43 198 39" fill="none" stroke="#ffceac" stroke-width="1.5" stroke-dasharray="6 6"/></svg><div class="brand">J&amp;S SERVIS</div><h1>Rychlá pomoc na cestě</h1><p class="scope">Pro řidiče vozů Volkswagen Group</p></div></header>
+<main class="wrap">
+<p class="safety">Telefon použijte až po bezpečném zastavení.</p>
+<aside class="emergency" aria-label="Tísňová pomoc"><p><strong>Zranění, požár nebo bezprostřední ohrožení?</strong>Tísňová linka</p><a href="tel:112" aria-label="Volejte tísňovou linku 112">112</a></aside>
+<h2>Co se stalo?</h2>
+<nav class="grid" aria-label="Situace na cestě">
+<details name="situace"><summary class="tile"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3 2 21h20L12 3Z M12 9v5m0 3h.01"/></svg><span>Svítí kontrolka<span class="pick">Vyberte značku</span></span></summary>
+<nav class="brands" aria-label="Značka vozu"><a href="../rady-pro-ridice/kontrolky-skoda/?znacka=skoda">Škoda</a><a href="../rady-pro-ridice/kontrolky-volkswagen/?znacka=volkswagen">Volkswagen</a><a href="../rady-pro-ridice/kontrolky-audi/?znacka=audi">Audi</a><a href="../rady-pro-ridice/kontrolky-seat/?znacka=seat">SEAT</a><a href="../rady-pro-ridice/kontrolky-cupra/?znacka=cupra">CUPRA</a><a href="../rady-pro-ridice/kontrolky-volkswagen-uzitkove-vozy/?znacka=volkswagen-uzitkove-vozy">Volkswagen Užitkové vozy</a></nav></details>
+<a class="tile" href="../rady-pro-ridice/auto-nestartuje/#article-now"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="m13 2-8 12h6l-1 8 9-12h-6l1-8Z"/></svg><span>Auto nestartuje</span></a>
+<a class="tile" href="../rady-pro-ridice/odtah-nepojizdneho-vozu/#article-now"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="m4 10 2-5h12l2 5m-17 1h18v7H3z m2 7v2m14-2v2m-13-6h2m8 0h2"/></svg><span>Porucha na cestě</span></a>
+<details name="situace"><summary class="tile"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M8 5h8l5 8v6H3v-6l5-8Zm-5 8h18m-14 3h3m4 0h3m-6-9 2 3"/></svg><span>Nehoda<span class="pick">Česko nebo zahraničí</span></span></summary>
+<div class="country"><a href="../rady-pro-ridice/dopravni-nehoda-v-cesku/#article-now">V Česku</a><a href="../rady-pro-ridice/dopravni-nehoda-v-zahranici/#article-now">V zahraničí</a></div></details>
+</nav>
+<nav class="quick" aria-label="Další naléhavé situace">
+<a href="../rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action">Auto špatně brzdí</a>
+<a href="../rady-pro-ridice/spatne-natankovane-palivo/#article-now">Špatně natankováno</a>
+</nav>
+<section class="help-assistant" data-assistant-slot data-assistant-label="Zeptat se Pomocníka J&amp;S" aria-label="Pomocník J&amp;S">
+<p>Nenašli jste svou situaci?</p>
+<a data-assistant-fallback href="../kontrolky-a-vystrazna-hlaseni/#prehled">Otevřít Rady pro řidiče</a>
+</section>
+<div class="assist"><p><strong>Potřebujete odtah?</strong> Až budete v bezpečí, zavolejte svou asistenční službu. Číslo hledejte u pojištění nebo na rubu kartičky, pokud jste si ho tam zapsali.</p>
+<a class="more" href="../kontrolky-a-vystrazna-hlaseni/">Všechny rady pro řidiče →</a></div>
+</main>
+<footer class="site-footer"><div class="wrap">
+<div><strong>J&amp;S SERVIS © 2026</strong> · Jaroslav Matějů · IČO 62555821</div>
+<nav aria-label="Informace pro zákazníky"><a href="../kontakt/#adresa-provozovny">Identifikační údaje</a><a href="../ochrana-osobnich-udaju/">Zásady ochrany osobních údajů</a><a href="../reklamacni-podminky/">Reklamační podmínky</a><a href="../mimosoudni-reseni-sporu/">Mimosoudní řešení sporů</a></nav>
+</div></footer>
+<script src="../wp-content/themes/jasservis-2026/site.js?v=pomoc1"></script>
+</body></html>
