@@ -1,3 +1,9 @@
+// Localised guide landing pages. The static navigation still opens the complete catalogue without JavaScript.
+const guidesDirectory = {en:'driver-guides',de:'ratgeber-fuer-fahrer'}[document.documentElement.lang.slice(0,2)];
+if (guidesDirectory) document.querySelectorAll('.desktop-nav > a, .mobile-nav > a').forEach(link => {
+  const url = new URL(link.href);
+  if (url.pathname.endsWith('/kontrolky-a-vystrazna-hlaseni/')) link.href = new URL('../'+guidesDirectory+'/',url).href;
+});
 const toggle = document.querySelector('.menu-toggle');
 const mobileNav = document.getElementById('mobile-nav');
 function closeMenu({restoreFocus=false}={}) {
@@ -131,7 +137,7 @@ document.addEventListener('click',event=>{if(event.target.closest('[data-guide-b
   async function load() {
     const [response] = await Promise.all([
       fetch(hub, {signal: AbortSignal.timeout?.(15000)}),
-      import(new URL('warning-search.js?v=52', assets).href)
+      import(new URL('warning-search.js?v=53', assets).href)
     ]);
     if (!response.ok || new URL(response.url).origin !== location.origin) throw new Error('Advice unavailable');
     const template = document.createElement('template');

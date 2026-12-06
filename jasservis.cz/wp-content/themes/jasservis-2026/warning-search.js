@@ -2729,6 +2729,35 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
 
   // Answers come from visible, translated paragraphs. Only fixed same-site articles are fetched.
   const practicePages = new Map();
+  // Only complete display messages enter this map. Mixed symptoms retain normal safety triage.
+  const displayMessages = new Map([
+    ["en", "Error: Workshop! Only leave vehicle in position P.", "prevodovka-dsg-nebo-s-tronic-hlasi-zavadu", "display-selector"],
+    ["en", "Error: AdBlue. No engine start in X km.", "adblue-a-odpocet-do-zakazu-startu", "display-adblue"],
+    ["en", "Check coolant!", "ubyva-chladici-kapalina", "display-coolant"],
+    ["en", "Engine overheating. Stop!", "motor-se-prehriva", "display-heat"],
+    ["en", "Engine fault! Workshop!", "auto-ztraci-vykon", "display-engine"],
+    ["en", "Particulate filter: See owner's manual.", "cisteni-vyfukovych-plynu", "display-dpf"],
+    ["en", "Travel Assist is currently unavailable.", "acc-front-assist-nedostupny", "display-travel"],
+    ["en", "ACC unavailable.", "acc-front-assist-nedostupny", "display-acc"],
+    ["en", "Oil change service now!", "servisni-intervaly", "display-service"],
+    ["en", "Inspection now!", "servisni-intervaly", "display-service"],
+    ["en", "Gearbox: You can continue driving (limited functionality).", "prevodovka-dsg-nebo-s-tronic-hlasi-zavadu", "display-gearbox"],
+    ["en", "Error: Parking brake!", "parkovaci-brzda-nejde-uvolnit", "display-epb"],
+    ["en", "Oil pressure: Stop! Engine off!", "cervena-vystraha-tlaku-oleje", "display-pressure"],
+    ["de", "Fehler: Werkstatt! Fahrzeug nur in Position P verlassen.", "prevodovka-dsg-nebo-s-tronic-hlasi-zavadu", "display-selector"],
+    ["de", "Fehler: AdBlue. Kein Motorstart in X km.", "adblue-a-odpocet-do-zakazu-startu", "display-adblue"],
+    ["de", "Kühlmittel prüfen!", "ubyva-chladici-kapalina", "display-coolant"],
+    ["de", "Motor überhitzt. Anhalten!", "motor-se-prehriva", "display-heat"],
+    ["de", "Motorstörung! Werkstatt!", "auto-ztraci-vykon", "display-engine"],
+    ["de", "Partikelfilter: Bordbuch beachten.", "cisteni-vyfukovych-plynu", "display-dpf"],
+    ["de", "Travel Assist ist zurzeit nicht verfügbar.", "acc-front-assist-nedostupny", "display-travel"],
+    ["de", "ACC nicht verfügbar.", "acc-front-assist-nedostupny", "display-acc"],
+    ["de", "Ölwechsel-Service jetzt!", "servisni-intervaly", "display-service"],
+    ["de", "Inspektion jetzt!", "servisni-intervaly", "display-service"],
+    ["de", "Getriebe: Weiterfahrt möglich (eingeschränkte Funktion).", "prevodovka-dsg-nebo-s-tronic-hlasi-zavadu", "display-gearbox"],
+    ["de", "Fehler: Parkbremse!", "parkovaci-brzda-nejde-uvolnit", "display-epb"],
+    ["de", "Öldruck: Stop! Motor aus!", "cervena-vystraha-tlaku-oleje", "display-pressure"],
+  ].filter(([lang]) => lang === language).map(([,label,slug,key]) => [fold(label),[slug,key]]));
   async function practiceAnswer(q, make) {
     if (/\b(?:cen[ayu]|stoji|preis\w*|kosten\w*|costs?|price|quote|book|termin|objednat|accident|nehoda|unfall|stop)\b/.test(q)) return;
     const gearbox = 'udrzba-dsg-s-tronic', timing = 'kdy-menit-rozvody', after = 'zakladni-nastaveni-po-vymene-dilu';
@@ -2798,6 +2827,9 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const [slug,key] = matches[0];
     if (matches.length > 1 && !matches.every(([s]) => s === protectedUnit)) return;
     const anchor = matches.length > 1 ? 'sfd' : key;
+    return practiceParagraph(slug,anchor,make);
+  }
+  async function practiceParagraph(slug,anchor,make) {
     const path = '../rady-pro-ridice/'+slug+'/';
     try {
       if (!practicePages.has(slug)) practicePages.set(slug,fetch(new URL(path,hub),{signal:AbortSignal.timeout?.(4000)}).then(async response => {
@@ -2814,6 +2846,11 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
 
   async function lookup(raw, selectedBrand, original = raw) {
     const base = raw.replace(/\bad blue\b/g, 'adblue');
+    const display = displayMessages.get(fold(original).replace(/(in )(?:[0-9][0-9 ]*)( km)$/, '$1x$2'));
+    if (display) {
+      const match = await practiceParagraph(...display,selectedBrand);
+      if (match) return match;
+    }
     const safety = criticalDrivingWarning(normalizeCustomerQuery(raw), selectedBrand);
     if (safety.result) return safety.result;
     const normalized = safety.query;
