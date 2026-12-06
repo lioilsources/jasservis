@@ -615,7 +615,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     if (colours.some(c => c !== 'red' && c !== 'amber')) return;
     const pressure = fromAnchor(oilPressure, make);
     pressure.title = lubrication.red;
-    const level = {href:pressure.href.split('#')[0] + '#article-oil-differences',
+    const level = {href:czech ? guideHref('../rady-pro-ridice/oleje/#zluta-olejnicka', make) : pressure.href.split('#')[0] + '#article-oil-differences',
       title:lubrication.amber, description:ui.guide};
     if (colours.length && colours.every(c => c === 'amber')) return {items:[level]};
     if (colours.length ? colours.every(c => c === 'red') :
@@ -2860,15 +2860,27 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const stuck = /\b(?:uviz\w*|uvaz\w*|zasek\w*|zhasl\w*|zdech\w*|stojim|stoji|zastavil\w*|nepojidn\w*|nejede|nestartuje|nejde nastartovat|nechce jet)\b/.test(q);
     if (crossing && stuck)
       return urgent('Dostaňte všechny mimo koleje a z bezpečného místa ihned volejte 112. Pokud znáte číslo přejezdu, sdělte ho operátorovi. Nezdržujte se jeho hledáním ani pokusy nastartovat.', guide('odtah-nepojizdneho-vozu','article-now','Nepojízdné auto: první krok'));
-    const positive = q.replace(/\b(?:bez zranen\w*|nikdo neni zranen\w*|nikdo nebyl zranen\w*|nikdo se nezranil|nikdo neni zaklinen\w*|zadn\w* (?:zranen\w*|krvac\w*)|neni nikdo zranen\w*)\b/g,' ');
+    const positive = q.replace(/\b(?:bez (?:znamek |viditelneho )?zranen\w*|nikdo neni zranen\w*|nikdo nebyl zranen\w*|nikdo se nezranil|nikdo neni zaklinen\w*|zadn\w* (?:zranen\w*|krvac\w*)|neni nikdo zranen\w*)\b/g,' ');
     const accident = /\b(?:nehod\w*|bour\w*|nabour\w*|sraz\w*|naraz\w*)\b/.test(q);
-    if (accident && /\b(?:zranen\w*|krvac\w*|bezvedom\w*|zaklinen\w*|nedycha)\b/.test(positive))
+    if (accident && /\b(?:zranen\w*|krvac\w*|bezvedom\w*|zaklinen\w*|nedycha|zranil[aiy]?)\b/.test(positive))
       return urgent('Volejte hned 112. Řekněte, kde jste a co se stalo. Pokud jste v provozu, dostaňte se do bezpečí, jakmile to jde. Řiďte se pokyny operátora, nečekejte na načtení článku.', guide('dopravni-nehoda-v-cesku','article-now','Dopravní nehoda: co udělat hned'));
   }
 
   function roadsideTopics(q, make) {
     if (!czech) return;
     const guide = (slug, anchor, title, message) => ({...answer(message,{title,href:guideHref('../rady-pro-ridice/'+slug+'/#'+anchor,make),description:ui.guide}),noIntake:true});
+    // A bare “can't release the brake” can mean either the parking brake
+    // or a selector stuck in Park. A precise description keeps its direct guide.
+    if (/^(?:(?:auto|vuz) )?(?:(?:mi |ted )?(?:nejde|nelze|nemuzu|nemohu) (?:mi )?(?:odbrzdit|odbrzdet))(?: (?:auto|vuz))?(?: co (?:delat|ted))?$/.test(q)) {
+      const brake = {title:'Parkovací brzda nejde uvolnit',href:guideHref('../rady-pro-ridice/parkovaci-brzda-nejde-uvolnit/#article-now',make),description:ui.guide};
+      const park = {title:'Volič zůstal v P',href:guideHref('../rady-pro-ridice/prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/#article-selector-stuck-in-park',make),description:ui.guide};
+      return {...answer('Drží parkovací brzda, nebo nejde volič vyřadit z polohy P? Zajistěte vůz proti pohybu a nezkoušejte ho rozjet silou.',brake,park),intake:{
+        label:'Upřesněte, co nejde uvolnit',choices:[
+          ['Drží parkovací brzda','Parkovací brzda nejde uvolnit',/^(?:drzi )?(?:rucni|parkovaci)(?: brzda)?$|^epb$|^rucka$/],
+          ['Volič zůstal v P','Volič zůstal v P a nejde zařadit',/^(?:volic|paka|p|(?:volic )?v p|(?:volic )?zustal v p)$/]
+        ]
+      }};
+    }
     const mentionsKey = /\b(?:klic\w*|kessy|keyless)\b/.test(q);
     const noKey = /\b(?:nenalez\w*|nenas\w*|nerozpozn\w*|nedetek\w*|nebere|nedetekov\w*|nevidi|nepozna|vybit\w*|slab\w*)\b/.test(q);
     const turnKey = /\b(?:nejde|nelze|nemuzu|nemohu) (?:otocit|pootocit)\b/.test(q);

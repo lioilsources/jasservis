@@ -159,6 +159,15 @@ def check_dialog(page, origin):
     assert not request.locator('details').count()
     ask('sviti olejnicka', '/cervena-vystraha-tlaku-oleje/~barvu')
     choose('Žlutá nebo oranžová', '#zluta-olejnicka')
+    ask('Nejde odbrzdit', '/parkovaci-brzda-nejde-uvolnit/~Drží parkovací brzda, nebo nejde volič')
+    assert request.locator('details').count() == 0
+    choose('Volič zůstal v P', '#article-selector-stuck-in-park')
+    ask('Nejde odbrzdit auto', '/parkovaci-brzda-nejde-uvolnit/~Drží parkovací brzda, nebo nejde volič')
+    choose('Drží parkovací brzda', '/parkovaci-brzda-nejde-uvolnit/')
+    ask('Nejde odbrzdit', '/parkovaci-brzda-nejde-uvolnit/~Drží parkovací brzda, nebo nejde volič')
+    ask('Po bouračce se spolujezdec zranil a nejde nastartovat', '/dopravni-nehoda-v-cesku/#article-now~volejte hned 112')
+    assert dialog.locator('[role=status] a[href="tel:112"]').count() == 1
+    assert request.locator('details').count() == 0 and not choices.locator('button').count()
     ask('Cena kalibrace', '#polozka-kalibrace-asistent')
     ask('kolik za kameru?', '#polozka-kalibrace-asistent')
     draft('kamery')
