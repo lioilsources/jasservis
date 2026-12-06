@@ -129,3 +129,26 @@ de	message	1	Der Schlüssel lässt sich im Fahrertürschloss nicht drehen.	rady-
 de	message	1	Mein Schlüssel klemmt im Schloss der Fahrertür.	rady-pro-ridice/keyless-nereaguje-na-kliku/#article-emergency-key	im Türschloss nicht mit Gewalt	Lenksäulenverriegelung
 de	message	1	Der Schluessel steckt fest im Tuerschloss.	rady-pro-ridice/keyless-nereaguje-na-kliku/#article-emergency-key	im Türschloss nicht mit Gewalt	Lenksäulenverriegelung
 de	message	1	Der Schlüssel lässt sich nicht drehen.	rady-pro-ridice/keyless-nereaguje-na-kliku/#article-emergency-key	Wo klemmt der Schlüssel	Lenksäulenverriegelung
+cs	message	1	Vzduchový podvozek po stání klesá	rady-pro-ridice/auto-se-houpe-nebo-je-nestabilni/#practice-air-level	Klesne\-li\s+po\s+stání\s+jen	""
+cs	message	1	TDI má v palivu kovové piliny	rady-pro-ridice/auto-ztraci-vykon/#practice-rail-debris	U\s+vybraných\s+TDI\s+uvádí	""
+cs	message	1	TDI korekce vstřikovačů v ODIS	rady-pro-ridice/auto-ztraci-vykon/#practice-rail-injectors	Cvakání,\s+obtížný\s+teplý\s+start	""
+cs	message	1	Může za vynechávání válce zapalovací cívka TSI?	rady-pro-ridice/motor-po-startu-vynechava/#practice-spark-fault	P0301\s+až\s+P0304\s+označují	""
+cs	message	1	Kdy měnit svíčky u 1.5 TSI?	rady-pro-ridice/motor-po-startu-vynechava/#practice-spark-service	Škoda\s+v\s+českém\s+přehledu	""
+cs	message	1	Zanesená chladičová stěna a klimatizace v koloně	rady-pro-ridice/klimatizace-prestava-chladit/#practice-cooling-stack	Pokud\s+klimatizace\s+chladí\s+za	""
+cs	message	1	TSI ztrácí výkon, může to být wastegate?	rady-pro-ridice/auto-ztraci-vykon/#practice-tsi-wastegate	U\s+TSI\s+nebo\s+TFSI	""
+en	message	1	Air suspension drops overnight	rady-pro-ridice/auto-se-houpe-nebo-je-nestabilni/#practice-air-level	If\s+a\s+corner\s+or	""
+en	message	1	Metal debris in diesel fuel TDI	rady-pro-ridice/auto-ztraci-vykon/#practice-rail-debris	On\s+selected\s+TDIs\s+Volkswagen	""
+en	message	1	TDI injector correction values	rady-pro-ridice/auto-ztraci-vykon/#practice-rail-injectors	Ticking,\s+a\s+difficult\s+hot	""
+en	message	1	TSI ignition coil misfire	rady-pro-ridice/motor-po-startu-vynechava/#practice-spark-fault	P0301\s+to\s+P0304\s+identify	""
+en	message	1	TSI spark plug interval	rady-pro-ridice/motor-po-startu-vynechava/#practice-spark-service	Škoda’s\s+Czech\s+Standard\s+service	""
+en	message	1	A/C condenser airflow in traffic	rady-pro-ridice/klimatizace-prestava-chladit/#practice-cooling-stack	If\s+the\s+A/C\s+cools	""
+en	message	1	TSI wastegate power loss	rady-pro-ridice/auto-ztraci-vykon/#practice-tsi-wastegate	On\s+a\s+TSI\s+or	""
+de	message	1	Luftfahrwerk sinkt über Nacht ab	rady-pro-ridice/auto-se-houpe-nebo-je-nestabilni/#practice-air-level	Sinkt\s+eine\s+Ecke\s+oder	""
+de	message	1	TDI Metallspäne im Kraftstoff	rady-pro-ridice/auto-ztraci-vykon/#practice-rail-debris	Für\s+bestimmte\s+TDI\s+beschreibt	""
+de	message	1	TDI Injektor Korrekturwerte	rady-pro-ridice/auto-ztraci-vykon/#practice-rail-injectors	Ticken,\s+schlechter\s+Warmstart\s+oder	""
+de	message	1	TSI Zündspule und Aussetzer	rady-pro-ridice/motor-po-startu-vynechava/#practice-spark-fault	P0301\s+bis\s+P0304\s+benennen	""
+de	message	1	TSI Zündkerzen Wechselintervall	rady-pro-ridice/motor-po-startu-vynechava/#practice-spark-service	Škoda\s+nennt\s+in\s+der	""
+de	message	1	Kühlerpaket Klimaanlage im Stau	rady-pro-ridice/klimatizace-prestava-chladit/#practice-cooling-stack	Kühlt\s+die\s+Klimaanlage\s+während	""
+de	message	1	TSI Wastegate Leistungsverlust	rady-pro-ridice/auto-ztraci-vykon/#practice-tsi-wastegate	Beim\s+TSI\s+oder\s+TFSI	""
+de	message	1	Schlüssel im Türschloss	rady-pro-ridice/keyless-nereaguje-na-kliku/#article-emergency-key	an der Tür nicht einstecken	Lenksäulenverriegelung
+de	message	1	Mechanischer Schlüssel in der Fahrertür	rady-pro-ridice/keyless-nereaguje-na-kliku/#article-emergency-key	an der Tür nicht einstecken	Lenksäulenverriegelung

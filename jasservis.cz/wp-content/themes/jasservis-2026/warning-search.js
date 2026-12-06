@@ -2770,9 +2770,11 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       const door = /(?:tuer|tur)(?:schloss|zylinder|e\b|\b)|schliesszylinder (?:der|an der) (?:fahrer|beifahrer)?t(?:u|ue)r/.test(q);
       const binding = /(?:nicht|kaum|schwer|gar nicht).{0,14}(?:dreh|einsteck|abzieh|herauszieh|aufschliess|aufschließ)|(?:dreht|passt|geht).{0,14}nicht|klemmt|steckt fest|blockiert/.test(q);
       const namedIgnition = /lenkrad|lenksaule|lenksaeule|zundschloss|zuendschloss|\belv\b/.test(q);
-      if (binding && !namedIgnition) {
+      const shortDoorQuery = /^(?:(?:mechanischer|mechanischen) )?schl(?:u|ue)ssel (?:im |in der |an der )?(?:fahrer|beifahrer)?t(?:u|ue)r(?:schloss)?$/.test(q);
+      if ((binding || shortDoorQuery) && !namedIgnition) {
         const path = '../rady-pro-ridice/keyless-nereaguje-na-kliku/#article-emergency-key';
         const info = {title:'Mechanischen Schlüssel an der Fahrertür verwenden',href:guideHref(path,make),description:ui.guide};
+        if (door && shortDoorQuery) return answer('Lässt sich der Schlüssel an der Tür nicht einstecken, nicht drehen oder nicht abziehen? Drehen Sie ihn nicht mit Gewalt. Die Notentriegelung für Ihre Fahrertür ist im Bordbuch beschrieben.', info);
         if (door) return answer('Drehen Sie den Schlüssel im Türschloss nicht mit Gewalt. Prüfen Sie nach dem Bordbuch, ob Sie den richtigen mechanischen Schlüsselbart verwenden. Lässt er sich weiter nicht drehen, kontaktieren Sie die Pannenhilfe oder Werkstatt. Geben Sie an, an welcher Tür er klemmt und ob er sich vollständig einstecken lässt.', info);
         if (!/kofferraum|tankdeckel|handschuhfach|heckklappe/.test(q))
           return answer('Wo klemmt der Schlüssel: im Türschloss oder im Zündschloss? Nennen Sie bitte auch eine eventuelle Meldung im Display. Drehen Sie den Schlüssel nicht mit Gewalt.', info);
@@ -2784,6 +2786,14 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     add(/tazn|koule|towball|towbar|anhangerkupplung|kugelstange/.test(q) && /nezajist|nevyklop|will not lock|won t lock|not locked|verriegelt nicht/.test(q),'jizda-s-privesem-nebo-karavanem','tow-lock');
     add(/diferencial|differential|differenzial|rozvodovk|uhlovy prevod|winkeltrieb/.test(q) && /olej|unik|oil|\bol\b|verlust|heul|huc/.test(q),'udrzba-pohonu-4x4','axle-oil');
     add(/hud|head up/.test(q) && /skl|windshield|windscreen|scheibe|glass/.test(q),'vymena-celniho-skla-a-kalibrace-kamery','hud-glass');
+    add(/vzduchov\w* (?:podvoz|odpruz)|air suspension|luft(?:fahrwerk|federung)/.test(q) && /kles|pokles|spadl|niz|drop|sag|low|sink|senk|tief/.test(q),'auto-se-houpe-nebo-je-nestabilni','air-level');
+    const fuelMetal = /pilin|kovov\w* castic|metal (?:particles|debris|shavings)|metallspan|metallpartikel/.test(q) && /tdi|paliv|cerpadl|cp4|diesel|fuel|kraftstoff/.test(q);
+    add(fuelMetal,'auto-ztraci-vykon','rail-debris');
+    add(!fuelMetal && /vstrik|injector|injektor/.test(q) && /\bima\b|\biva\b|korekc|correction|korrektur/.test(q),'auto-ztraci-vykon','rail-injectors');
+    add(/svick|spark plug|zundkerz/.test(q) && /interval|menit|vymen|how often|renew|replac|wechsel|wartung/.test(q),'motor-po-startu-vynechava','spark-service');
+    add(/civk|ignition coil|zundspul/.test(q) && /vynech|cuk|misfir|aussetz|ruckel/.test(q),'motor-po-startu-vynechava','spark-fault');
+    add(/chladicov\w* sten|kondenzator|condenser|cooling pack|kuhlerpaket|kondensator/.test(q) && /kolon|ucp|zanes|proudeni|airflow|traffic|dirty|stau|verschmutz/.test(q),'klimatizace-prestava-chladit','cooling-stack');
+    add(/wastegate|obtokov\w* klapk/.test(q) && /\b(?:tsi|tfsi)\b/.test(q),'auto-ztraci-vykon','tsi-wastegate');
     if (!matches.length) return;
     const [slug,key] = matches[0];
     if (matches.length > 1 && !matches.every(([s]) => s === protectedUnit)) return;
