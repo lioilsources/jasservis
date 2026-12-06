@@ -6,6 +6,8 @@ Sada `queries` zkouší dotazy, návazné odpovědi, pořadí výsledků, místn
 
 Nově zjištěnou chybu zapište jako konkrétní vstup nebo posloupnost kroků. Napřed ověřte, že případ na původní verzi selhal. Očekávaný výsledek odvoďte z ceníku, příslušného článku nebo z činnosti uživatele. Nepřebírejte ho automaticky ze současné odpovědi asistenta.
 
+Při přidání nového tématu ověřte v Asistentovi běžný popis, variantu bez diakritiky a realistický překlep nebo slang. Pokud má článek víc postupů, přidejte test přímého odkazu na správný odstavec. U nejasného popisu otestujte krátkou upřesňující otázku i obě volby. Kombinujte také akutní stav s běžnou závadou nebo dotazem na cenu: závažnější stav má přednost a nemá vyvolat objednání ani požadavek na VIN.
+
 Pro místní běh použijte z kořene repozitáře následující příkazy. Testy používají místní HTTP server. Prohlížeče dovolují také čtecí kontrolu vybraných scénářů na veřejné doméně prostřednictvím volby uvedené u jednotlivých skriptů.
 
 ```sh

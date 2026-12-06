@@ -189,3 +189,8 @@ cs	link	1	zluta olejncka co dolit	rady-pro-ridice/oleje/#zluta-olejnicka	zkontro
 cs	link	1	startovaci kabli kam cernej	rady-pro-ridice/pomocny-start-auta/#article-jump-start-earth-point	kostřicí bod	\bVIN\b
 cs	scope	1	Vyčistíte sání na Mazdě CX-5?	autoservis/	neservisujeme	\bVIN\b
 cs	scope	1	udelate rozvody na mazde cx5	autoservis/	neservisujeme	\bVIN\b
+cs	link	1	naboural jsem, nejde nastartovat a spolujezdec je zraneny	rady-pro-ridice/dopravni-nehoda-v-cesku/#article-now	Volejte hned 112	\bVIN\b|Kolik
+cs	link	1	po bouracce se spolujezdec zranil a dsg nejde vyndat z p	rady-pro-ridice/dopravni-nehoda-v-cesku/#article-now	Volejte hned 112	\bVIN\b|převodového oleje
+cs	link	1	auto uvizlo na prejezdu, nejde odbrzdit, kolik bude stat odtah	rady-pro-ridice/odtah-nepojizdneho-vozu/#article-now	volejte 112	\bVIN\b|cena
+cs	link	1	nehoda bez viditelneho zraneni v Cesku	rady-pro-ridice/dopravni-nehoda-v-cesku/		Volejte hned 112
+cs	link	1	nejde odbrzdit	rady-pro-ridice/parkovaci-brzda-nejde-uvolnit/#article-now	Drží parkovací brzda, nebo nejde volič	\bVIN\b|Volejte hned 112
