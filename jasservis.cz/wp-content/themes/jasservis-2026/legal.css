@@ -1,0 +1,27 @@
+.legal {padding-block:clamp(32px,5vw,72px) 64px; overflow-wrap:anywhere; hyphens:auto}
+.legal-intro {border-bottom:1px solid var(--line); padding-bottom:clamp(22px,3vw,36px)}
+.legal-intro p,.legal-index strong {color:var(--orange); font-size:13px; letter-spacing:.09em; text-transform:uppercase; font-weight:700}
+.legal-intro h1 {font-size:clamp(32px,4.5vw,62px); line-height:1.08; letter-spacing:-.035em; margin:0; max-width:28ch; text-wrap:balance}
+.legal-layout {display:grid; grid-template-columns:minmax(0,790px) minmax(220px,300px); gap:clamp(36px,6vw,94px); margin-top:clamp(24px,3vw,42px)}
+.legal-index {grid-column:2; grid-row:1; display:grid; align-self:start; position:sticky; top:24px; line-height:1.45}
+.legal-index strong {padding-bottom:8px}
+.legal-index a {border-bottom:1px solid var(--line); padding:12px 0}
+.legal-index time {color:var(--muted); font-size:14px; margin-top:20px}
+.legal-copy {grid-area:1/1; min-width:0; font-size:clamp(16px,1.35vw,18px); line-height:1.65; color:#dedfe1}
+.legal-copy .legal-lead {font-size:clamp(18px,1.6vw,21px); line-height:1.55; color:var(--text)}
+.legal-copy h2 {margin:1.5em 0 .55em; color:var(--text); letter-spacing:-.02em; font-size:clamp(24px,2vw,30px); line-height:1.2}
+.legal-copy a {color:var(--orange); text-decoration:underline; text-underline-offset:4px; text-decoration-thickness:1px}
+.legal-copy a:is(:hover,:focus-visible) {color:white}
+.legal-copy :is(ul,ol) {padding-left:1.35em}
+.legal-copy li {padding-left:.25em; margin-bottom:.9em}
+.legal-copy li::marker {color:var(--orange); font-weight:bold}
+.legal-address,.legal-focus {background:var(--panel); padding:clamp(16px,2vw,26px); margin:24px 0; border-left:3px solid var(--orange)}
+.legal-address {display:grid; gap:.35em; font-style:normal; font-size:16px}
+.legal-address div {display:flex; flex-wrap:wrap; gap:4px 24px; margin-top:6px}
+.legal-sources {font-size:16px; line-height:1.9}
+@media(max-width:850px) {
+  .legal-layout {display:flex; flex-direction:column; gap:24px}
+  .legal-index {position:static; width:100%; font-size:15px}
+  .legal-index time {margin-top:12px}
+  .legal-address div a {padding-block:6px}
+}

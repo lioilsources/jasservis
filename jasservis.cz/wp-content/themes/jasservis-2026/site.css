@@ -220,3 +220,42 @@ main .guide-article footer.driver-notice + details.advice-evidence {margin-top: 
   body > .footer.wrap {flex-direction: column; gap: 0}
   .footer > div.business-details:first-child {flex: none}
 }
+
+/* Keep customer information close to the operator and address. */
+body > .footer.wrap {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  align-items: center;
+  gap: 0 18px;
+  padding-block: 20px 28px;
+  border-top: 1px solid var(--line);
+}
+body > .footer.wrap .business-details {grid-area: 1 / 1; min-width: 0}
+body > .footer.wrap .top-link {grid-area: 1 / 2; align-self: start}
+.footer .customer-links {
+  grid-area: 2 / 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 26px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.footer .customer-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: #e2e3e5;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: #717579;
+}
+.footer .customer-links a:is(:hover,:focus-visible,[aria-current]) {color: var(--orange); text-decoration-color: currentColor}
+#contact-booking-details a.contact-privacy {color: var(--orange); text-decoration: underline; text-underline-offset: 3px}
+@media(max-width:1050px) {
+  body > .footer.wrap .customer-links {grid-column: 1 / -1}
+}
+@media(max-width:700px) {
+  body > .footer.wrap {display:flex; flex-flow:column; align-items:flex-start; gap:0; padding-bottom:30px}
+  .footer .customer-links {flex-direction:column; align-items:flex-start; border-top:1px solid var(--line); width:100%; padding-top:5px; margin-top:4px}
+  body > .footer.wrap .top-link {margin:4px 0 0}
+}
