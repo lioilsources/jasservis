@@ -101,6 +101,52 @@ html:has([data-assistant-slot] .js-assistant){scroll-padding-bottom:0}
 .tow-actions a,.tow-actions button:not([hidden]){display:inline-flex;align-items:center;min-height:44px;border:1px solid #ddd6cf;border-radius:8px;padding:6px 11px;background:#fff5ec;color:#4a200a;font:700 .83rem/1.2 system-ui,sans-serif;cursor:pointer}
 .tow-actions button:focus-visible{outline:3px solid #9a3500;outline-offset:3px}
 .tow .copy-status:empty{display:none}.tow .copy-status{margin:7px 0 0}
+
+/* Same dark surfaces and orange accent as the J&S service tiles. */
+:root{color-scheme:dark;--paper:#171819;--ink:#f7f5f2;--muted:#cbc7c3;--line:#48484a}
+header{background:#151516}
+body{background:var(--paper)}
+.safety{color:#d7d4d0}
+a:focus-visible,summary:focus-visible,.tow-actions button:focus-visible{outline:3px solid #ffc598;outline-offset:3px}
+.driver-guides{background:#ff8a36;border-color:#ff8a36;color:#1b1715;box-shadow:0 2px 7px #0005}
+.driver-guides:hover{background:#ffa25f}.driver-guides small{color:#321e15}
+.urgent-grid{display:grid;grid-template-columns:1fr;gap:8px}
+.emergency,.assistance-cta{margin:0;align-content:center}
+.emergency{background:#361e20;border-color:#834347;color:#f7d8d6}
+.emergency strong{color:#fff3ef}.emergency a{background:#bd3431;color:#fff}
+.assistance-cta{background:#35271f;border-color:#73503b}
+.assistance-cta p{color:#f3ded0}.assistance-cta strong{color:#fff0e4}
+.assistance-cta a{background:#814320;color:#fff}.assistance-cta .assist-prep{border-color:#6a4b39}
+.emergency-links,.location-help,.help-assistant,.assist,.tow{border:1px solid var(--line);border-radius:11px;background:#232426}
+.emergency-links{margin:8px 0}
+.emergency-links summary{width:100%;padding:0 12px;color:#f7e8dc;text-decoration:none}
+.emergency-links summary::after{margin-left:auto;color:#ffac78}
+.emergency-links nav a{background:#422629;border-color:#895351;color:#ffebe8}
+.emergency-links + h2{margin-top:11px}
+.tile,.grid details{color:var(--ink);background:#242527;border-color:var(--line)}
+.tile:hover,summary.tile:hover{background:#313031;border-color:#bf784b}
+.ico{color:#ffa76f}.tile .pick{color:#d1ccc6}
+.brands a,.country a{background:#3a2f28;color:#fff0df}
+.brands a:hover,.country a:hover{background:#583c29}
+.quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
+.quick a{margin:0;padding:7px 9px;border:1px solid var(--line);border-radius:9px;background:#242527;color:#f7e7db;text-decoration:none;line-height:1.2}
+.quick a:hover{background:#313031}
+.location-help,.help-assistant,.assist,.tow{margin-top:8px}
+.location-help summary{gap:10px}.location-help summary::after{content:"⌄";margin-left:auto;color:#ffac78}
+.location-help[open] summary::after{content:"⌃"}
+.help-assistant,.assist,.tow{padding:10px 12px}
+.help-assistant h2,.assist h2,.tow h2{margin:0 0 6px;color:#f8f2ed;font-size:1rem}
+.help-assistant .js-assistant,.help-assistant [data-assistant-fallback],.tow-actions a,.tow-actions button:not([hidden]){background:#382b23;border-color:#815738;color:#ffe4cf}
+.help-assistant .js-assistant:hover,.tow-actions a:hover,.tow-actions button:hover{background:#533624}
+.assist p{color:var(--muted)}
+.tow address,.tow-phone{color:#fff0e4}
+.site-footer{background:#1d1e20}
+@media(min-width:650px){.urgent-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.emergency,.assistance-cta{min-height:84px}}
+
+:root{--tile-edge:#b6764e}
+.emergency,.assistance-cta,.emergency-links,.location-help,.help-assistant,.assist,.tow,
+.grid > a.tile,.grid > details,.quick a{border:1px solid var(--tile-edge)}
+.driver-guides{border:1px solid #d97439}
 </style>
 </head>
 <body class="help-page">
@@ -116,12 +162,14 @@ html:has([data-assistant-slot] .js-assistant){scroll-padding-bottom:0}
 <span><strong>Rady pro řidiče</strong><small>Pro majitele vozů Volkswagen Group</small></span><span class="guides-arrow" aria-hidden="true">→</span>
 </a>
 <p class="safety">Nejdřív se dostaňte do bezpečí. Telefon použijte až po zastavení.</p>
+<div class="urgent-grid" aria-label="Rychlá telefonická pomoc">
 <aside class="emergency" aria-label="Tísňová pomoc"><p><strong>Zranění, požár nebo bezprostřední ohrožení?</strong>Tísňová linka</p><a href="tel:112" aria-label="Volejte tísňovou linku 112">112</a></aside>
 <section class="assistance-cta" aria-label="Asistence pojišťovny v Česku">
 <p><strong>Nepojízdné auto v ČR?</strong>Spojí vás s asistencí pojišťovny. Rozsah odtahu závisí na pojištění.</p>
 <a href="tel:1224" aria-label="Volejte Linku pomoci řidičům 1224">1224</a>
 <p class="assist-prep"><strong>Při hovoru pomůže:</strong> SPZ, poloha a stručný popis toho, co se stalo.</p>
 </section>
+</div>
 <details class="emergency-links"><summary>Další tísňové linky v ČR</summary>
 <nav aria-label="Další tísňové linky v ČR"><a href="tel:155">155 Záchranka</a><a href="tel:158">158 Policie</a><a href="tel:150">150 Hasiči</a></nav></details>
 <h2>Co se stalo?</h2>
@@ -142,11 +190,11 @@ html:has([data-assistant-slot] .js-assistant){scroll-padding-bottom:0}
 <p>Pokud jste v bezpečí, můžete polohu z mapy sdílet s člověkem, který vám pomáhá.</p>
 </details>
 <section class="help-assistant" data-assistant-slot data-assistant-label="Asistent J&amp;S" aria-label="Asistent J&amp;S">
-<p>Nenašli jste svou situaci?</p>
+<h2>Nenašli jste svou situaci?</h2>
 <a data-assistant-fallback href="../kontrolky-a-vystrazna-hlaseni/#prehled">Otevřít Rady pro řidiče</a>
 </section>
-<div class="assist"><p><strong>Asistence v zahraničí:</strong> Až budete v bezpečí, zavolejte na číslo své asistenční služby pro zahraničí. Najdete ho v dokladech k pojištění nebo na rubu kartičky, pokud jste si ho tam zapsali.</p>
-</div>
+<section class="assist" aria-labelledby="abroad-heading"><h2 id="abroad-heading">Asistence v zahraničí</h2><p>Až budete v bezpečí, zavolejte na číslo své asistenční služby pro zahraničí. Najdete ho v dokladech k pojištění nebo na rubu kartičky, pokud jste si ho tam zapsali.</p>
+</section>
 <section class="tow" aria-labelledby="tow-heading">
 <h2 id="tow-heading">Kam nechat auto odtáhnout?</h2>
 <p>Chcete vůz přivézt k nám? Než operátorovi nahlásíte cíl odtahu, <strong>domluvte s námi převzetí vozu</strong>. Odtah a jeho úhradu si potvrďte s asistenční službou.</p>
