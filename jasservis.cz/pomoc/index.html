@@ -37,7 +37,7 @@ h1{margin:0;font-size:clamp(1.65rem,6.6vw,2.55rem);line-height:1.08;letter-spaci
 .driver-guides strong,.driver-guides small{display:block;line-height:1.16}
 .driver-guides strong{font-size:clamp(1rem,4.6vw,1.3rem);font-weight:850}
 .driver-guides small{margin-top:3px;color:#342314;font-size:.76rem;font-weight:650;line-height:1.2}
-.guides-arrow{display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:50%;background:#27201c;color:#fff4ea;font-size:1.2rem;line-height:1}
+.guides-arrow{display:block;flex:none;width:24px;height:24px;color:#1b1715;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 
 main{padding-top:14px;padding-bottom:24px}
 .safety{margin:0 0 12px;font-size:.86rem;color:#41464c}
@@ -144,6 +144,15 @@ a:focus-visible,summary:focus-visible,.tow-actions button:focus-visible{outline:
 .driver-guides:hover{box-shadow:0 2px 12px #ff6b1a55}
 /* Never cover a priority call target on a short or scrolled screen. */
 body.help-page > .js-assistant.near-call {visibility:hidden;pointer-events:none}
+/* Red is reserved for immediate danger; 1224 uses the standard tile surface. */
+.emergency{background:#b01c2b;border-color:#ef7a82;color:#fff}
+.emergency p,.emergency strong{color:#fff}
+.emergency a{background:#781424;border:1px solid #ffc0c3;color:#fff}
+.emergency a:hover{background:#670e1b}
+.assistance-cta{background:#242527}
+.assistance-cta p,.assistance-cta strong{color:var(--ink)}
+.assistance-cta a{background:var(--brand-orange);color:#1b1715}
+.assistance-cta .assist-prep{border-color:var(--tile-edge)}
 </style>
 </head>
 <body class="help-page">
@@ -156,7 +165,7 @@ body.help-page > .js-assistant.near-call {visibility:hidden;pointer-events:none}
 <div class="hero-copy"><h1>Rychlá pomoc na cestě</h1></div></div></header>
 <main class="wrap">
 <a class="driver-guides" href="../kontrolky-a-vystrazna-hlaseni/">
-<span><strong>Rady pro řidiče</strong><small>Pro majitele vozů Volkswagen Group</small></span><span class="guides-arrow" aria-hidden="true">→</span>
+<span><strong>Rady pro řidiče</strong><small>Pro majitele vozů Volkswagen Group</small></span><svg class="guides-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>
 </a>
 <p class="safety">Nejdřív se dostaňte do bezpečí. Telefon použijte až po zastavení.</p>
 <div class="urgent-grid" aria-label="Rychlá telefonická pomoc">
