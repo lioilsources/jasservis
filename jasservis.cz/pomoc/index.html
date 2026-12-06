@@ -176,6 +176,14 @@ body.help-page > .js-assistant.near-call {visibility:hidden;pointer-events:none}
 .home-shortcut summary{min-height:44px;display:flex;align-items:center;gap:8px;padding:6px 12px;font-weight:760;cursor:pointer}
 .home-shortcut p{margin:0;padding:0 12px 10px;color:var(--muted);font-size:.86rem}
 .home-shortcut strong{color:var(--ink)}
+.geo-tools{margin:0 12px 12px;padding:10px;border:1px solid var(--tile-edge);border-radius:8px;background:#1f2022}
+.geo-tools[hidden],.geo-tools [hidden]{display:none}
+.geo-tools button{display:inline-flex;align-items:center;min-height:44px;padding:5px 10px;border:1px solid var(--tile-edge);border-radius:8px;background:#303032;color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+.geo-tools button:focus-visible,.geo-tools input:focus-visible{outline:2px solid #ffc598;outline-offset:3px}
+.geo-tools button:disabled{opacity:.72;cursor:wait}
+.geo-tools label{display:block;font-size:.86rem;font-weight:700;margin:5px 0}
+.geo-tools input{max-width:100%;width:17rem;display:block;padding:7px;min-height:38px;border:1px solid var(--line);border-radius:6px;background:#171819;color:var(--ink);font:1rem/1.2 ui-monospace,monospace}
+.geo-tools p{padding:5px 0 0}.geo-tools #geo-status:empty{display:none}.geo-tools #geo-accuracy{padding-bottom:7px}
 </style>
 </head>
 <body class="help-page">
@@ -199,14 +207,14 @@ body.help-page > .js-assistant.near-call {visibility:hidden;pointer-events:none}
 <p><strong>Nepojízdné auto v ČR?</strong>Spojí vás s asistencí pojišťovny. Rozsah odtahu závisí na pojištění.</p>
 <a href="tel:1224" aria-label="Volejte Linku pomoci řidičům 1224">1224</a>
 <p class="assist-prep"><strong>Při hovoru pomůže:</strong> SPZ, poloha a stručný popis toho, co se stalo.</p>
-<p class="assist-tow-check"><strong>Nečekaná odtahovka?</strong> Než cokoli podepíšete nebo necháte naložit vůz, ověřte si u své asistence, koho vyslala, kam vůz poveze a co kryje pojištění.</p>
+<p class="assist-tow-check" id="overeni-odtahu"><strong>Nečekaná odtahovka?</strong> Než cokoli podepíšete nebo necháte naložit vůz, ověřte si u své asistence, koho vyslala, kam vůz poveze a co kryje pojištění.</p>
 </section>
 </div>
 <h2>Co se stalo?</h2>
 <nav class="grid" aria-label="Situace na cestě">
 <details name="situace"><summary class="tile"><svg class="expand-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 9 7 7 7-7"/></svg><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M8 5h8l5 8v6H3v-6l5-8Zm-5 8h18m-14 3h3m4 0h3m-6-9 2 3"/></svg><span>Nehoda<span class="pick">Česko nebo zahraničí</span></span></summary>
 <div class="country"><a href="../rady-pro-ridice/dopravni-nehoda-v-cesku/#article-now">V Česku</a><a href="../rady-pro-ridice/dopravni-nehoda-v-zahranici/#article-now">V zahraničí</a></div>
-<fieldset class="crash-photos">
+<fieldset class="crash-photos" id="fotky-pri-nehode">
 <legend>Co vyfotit při nehodě</legend>
 <p><strong>Až bude bezpečno.</strong> Kvůli snímkům nevstupujte do provozu a neodkládejte volání o pomoc.</p>
 <label><input type="checkbox" autocomplete="off"><span>Celková situace: postavení vozidel, značení a stopy, pokud je vidíte z bezpečného místa.</span></label>
@@ -229,9 +237,20 @@ body.help-page > .js-assistant.near-call {visibility:hidden;pointer-events:none}
 </nav>
 <details class="emergency-links"><summary><svg class="expand-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 9 7 7 7-7"/></svg>Další tísňové linky v ČR</summary>
 <nav aria-label="Další tísňové linky v ČR"><a href="tel:155">155 Záchranka</a><a href="tel:158">158 Policie</a><a href="tel:150">150 Hasiči</a></nav></details>
-<details class="location-help"><summary><svg class="expand-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 9 7 7 7-7"/></svg>Kde stojím?</summary>
+<details class="location-help" id="kde-stojim"><summary><svg class="expand-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 9 7 7 7-7"/></svg>Kde stojím?</summary>
 <p><strong>Při ohrožení volejte 112 hned.</strong> Souřadnice předem nehledejte. Mobil může polohu odeslat automaticky, ale operátor ji nemusí dostat přesně.</p>
 <p><strong>Při volání na 1224 polohu popište.</strong> Řekněte číslo silnice, směr jízdy a nejbližší výjezd, kilometr nebo orientační bod. Tyto údaje pomohou i na lince 112.</p>
+<div class="geo-tools" id="geo-tools" hidden>
+<button type="button" id="geo-find">Zjistit moji polohu</button>
+<p id="geo-status" role="status" aria-live="polite"></p>
+<div id="geo-result" hidden>
+<label for="geo-coordinates">Souřadnice k nadiktování</label>
+<input id="geo-coordinates" type="text" readonly inputmode="none" autocomplete="off" spellcheck="false">
+<p id="geo-accuracy"></p>
+<button type="button" id="geo-copy">Zkopírovat polohu</button>
+</div>
+<p class="geo-privacy">Poloha se zjišťuje až na požádání a zůstává v tomto prohlížeči.</p>
+</div>
 <p><strong>Jak najít souřadnice:</strong> Až budete v bezpečí, otevřete Mapy Google. Přibližte modrou tečku a podržte prst na místě, kde stojíte, aby se objevil špendlík. Na Androidu najdete souřadnice nahoře ve vyhledávacím poli, na iPhonu v detailu špendlíku. Odtud můžete místo také sdílet.</p>
 </details>
 <section class="assist" aria-labelledby="abroad-heading"><h2 id="abroad-heading">Asistence v zahraničí</h2><p>Až budete v bezpečí, zavolejte na číslo své asistenční služby pro zahraničí. Najdete ho v dokladech k pojištění nebo na rubu kartičky, pokud jste si ho tam zapsali.</p>
@@ -313,6 +332,75 @@ body.help-page > .js-assistant.near-call {visibility:hidden;pointer-events:none}
     calls.forEach(call => observer.observe(call));
   }
   schedule();
+})();
+</script>
+<script>
+(() => {
+  const box = document.getElementById('geo-tools');
+  if (!box || !window.isSecureContext || !navigator.geolocation) return;
+  const find = document.getElementById('geo-find');
+  const copy = document.getElementById('geo-copy');
+  const result = document.getElementById('geo-result');
+  const coordinates = document.getElementById('geo-coordinates');
+  const accuracy = document.getElementById('geo-accuracy');
+  const status = document.getElementById('geo-status');
+  box.hidden = false;
+  function failed(error) {
+    find.disabled = false;
+    status.textContent = error?.code === 1
+      ? 'Přístup k poloze není povolen. Operátorovi popište silnici, směr a nejbližší výjezd, kilometr nebo orientační bod.'
+      : 'Polohu se nepodařilo zjistit. Operátorovi popište silnici, směr a nejbližší výjezd, kilometr nebo orientační bod.';
+  }
+  find.addEventListener('click', () => {
+    find.disabled = true;
+    result.hidden = true;
+    coordinates.value = '';
+    accuracy.textContent = '';
+    status.textContent = 'Zjišťuji polohu. Prohlížeč vás může požádat o povolení.';
+    try {
+      navigator.geolocation.getCurrentPosition(({coords}) => {
+        if (!Number.isFinite(coords.latitude) || !Number.isFinite(coords.longitude) ||
+            Math.abs(coords.latitude) > 90 || Math.abs(coords.longitude) > 180) return failed();
+        coordinates.value = coords.latitude.toFixed(5) + ', ' + coords.longitude.toFixed(5);
+        accuracy.textContent = Number.isFinite(coords.accuracy)
+          ? 'Odhad přesnosti: přibližně ±' + Math.ceil(coords.accuracy) + ' m. Pokud můžete, doplňte i orientační bod.'
+          : 'Přesnost není dostupná. Pokud můžete, doplňte i orientační bod.';
+        result.hidden = false;
+        status.textContent = 'Poloha je zobrazená níže.';
+        find.disabled = false;
+      }, failed, {enableHighAccuracy:true, maximumAge:0, timeout:8000});
+    } catch (error) {
+      failed(error);
+    }
+  });
+  copy.addEventListener('click', async () => {
+    const value = coordinates.value;
+    if (!value) return;
+    try {
+      await navigator.clipboard.writeText(value);
+      if (coordinates.value === value) status.textContent = 'Souřadnice zkopírovány.';
+    } catch {
+      if (coordinates.value !== value) return;
+      coordinates.focus();
+      coordinates.select();
+      status.textContent = 'Souřadnice jsou označené. Zkopírujte je ručně nebo je přečtěte operátorovi.';
+    }
+  });
+})();
+</script>
+<script>
+(() => {
+  function revealLinkedSection() {
+    const id = location.hash.slice(1);
+    if (!['kde-stojim','fotky-pri-nehode','pridat-na-plochu'].includes(id)) return;
+    const target = document.getElementById(id);
+    const group = target?.closest('details');
+    if (!group || group.open) return;
+    group.open = true;
+    requestAnimationFrame(() => target.scrollIntoView({block:'start'}));
+  }
+  window.addEventListener('hashchange', revealLinkedSection);
+  revealLinkedSection();
 })();
 </script>
 </body></html>
