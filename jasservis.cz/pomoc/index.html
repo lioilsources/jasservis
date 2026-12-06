@@ -81,7 +81,7 @@ summary.tile:hover{background:#fff9f3}
 .emergency-links summary{font-size:.82rem;font-weight:700;min-height:44px;display:flex;align-items:center;gap:5px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;width:max-content;max-width:100%}
 .emergency-links nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:0 0 8px}
 .emergency-links nav a{display:grid;place-items:center;min-height:44px;padding:4px 2px;background:#fff0ed;border:1px solid #e8b6b0;border-radius:8px;font-size:.78rem;text-align:center;font-weight:700;text-decoration:none;color:#67251f}
-.emergency-links[open]{margin-bottom:3px}.emergency-links + h2{margin-top:5px}
+.emergency-links[open]{margin-bottom:3px}
 .location-help{margin:5px 0 0}.location-help summary{display:flex;min-height:44px;align-items:center;padding:6px 12px;font-weight:760;cursor:pointer}
 .location-help p{margin:0;padding:0 12px 12px;font-size:.86rem;color:var(--muted)}
 .assist .service-link{display:inline-flex;align-items:center;min-height:44px;font-weight:650;text-underline-offset:3px;margin-right:12px}
@@ -115,7 +115,7 @@ a:focus-visible,summary:focus-visible,.tow-actions button:focus-visible{outline:
 .emergency-links,.location-help,.assist,.tow{border:1px solid var(--line);border-radius:11px;background:#232426}
 .emergency-links{margin:8px 0}
 .emergency-links summary{width:100%;padding:0 12px;color:#f7e8dc;text-decoration:none}
-.emergency-links + h2{margin-top:11px}
+.urgent-grid + h2{margin-top:11px}
 .tile,.grid details{color:var(--ink);background:#242527;border-color:var(--line)}
 .tile:hover,summary.tile:hover{background:#313031;border-color:#bf784b}
 .ico{color:#ffa76f}.tile .pick{color:#d1ccc6}
@@ -186,8 +186,6 @@ body.help-page > .js-assistant.near-call {visibility:hidden;pointer-events:none}
 <p class="assist-prep"><strong>Při hovoru pomůže:</strong> SPZ, poloha a stručný popis toho, co se stalo.</p>
 </section>
 </div>
-<details class="emergency-links"><summary><svg class="expand-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 9 7 7 7-7"/></svg>Další tísňové linky v ČR</summary>
-<nav aria-label="Další tísňové linky v ČR"><a href="tel:155">155 Záchranka</a><a href="tel:158">158 Policie</a><a href="tel:150">150 Hasiči</a></nav></details>
 <h2>Co se stalo?</h2>
 <nav class="grid" aria-label="Situace na cestě">
 <details name="situace"><summary class="tile"><svg class="expand-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 9 7 7 7-7"/></svg><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M8 5h8l5 8v6H3v-6l5-8Zm-5 8h18m-14 3h3m4 0h3m-6-9 2 3"/></svg><span>Nehoda<span class="pick">Česko nebo zahraničí</span></span></summary>
@@ -205,6 +203,8 @@ body.help-page > .js-assistant.near-call {visibility:hidden;pointer-events:none}
 <nav class="quick" aria-label="Další naléhavé situace">
 <a href="../rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action">Auto špatně brzdí</a>
 </nav>
+<details class="emergency-links"><summary><svg class="expand-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 9 7 7 7-7"/></svg>Další tísňové linky v ČR</summary>
+<nav aria-label="Další tísňové linky v ČR"><a href="tel:155">155 Záchranka</a><a href="tel:158">158 Policie</a><a href="tel:150">150 Hasiči</a></nav></details>
 <details class="location-help"><summary><svg class="expand-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 9 7 7 7-7"/></svg>Kde stojím?</summary>
 <p><strong>Při ohrožení volejte 112 hned.</strong> Souřadnice předem nehledejte. Mobil může polohu odeslat automaticky, ale operátor ji nemusí dostat přesně.</p>
 <p><strong>Při volání na 1224 polohu popište.</strong> Řekněte číslo silnice, směr jízdy a nejbližší výjezd, kilometr nebo orientační bod. Tyto údaje pomohou i na lince 112.</p>
