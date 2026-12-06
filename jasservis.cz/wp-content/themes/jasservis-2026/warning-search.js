@@ -2766,6 +2766,18 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const lockedWheel = /\bvolant\b/.test(q) && /zamcen|zablokov|zajisten|uzamcen/.test(q) ||
       /steering wheel/.test(q) && /\blocked\b/.test(q) ||
       /lenkrad/.test(q) && /gesperrt|verriegelt|blockiert/.test(q);
+    if (language === 'de' && /(?:schlussel|schluessel)/.test(q)) {
+      const door = /(?:tuer|tur)(?:schloss|zylinder|e\b|\b)|schliesszylinder (?:der|an der) (?:fahrer|beifahrer)?t(?:u|ue)r/.test(q);
+      const binding = /(?:nicht|kaum|schwer|gar nicht).{0,14}(?:dreh|einsteck|abzieh|herauszieh|aufschliess|aufschließ)|(?:dreht|passt|geht).{0,14}nicht|klemmt|steckt fest|blockiert/.test(q);
+      const namedIgnition = /lenkrad|lenksaule|lenksaeule|zundschloss|zuendschloss|\belv\b/.test(q);
+      if (binding && !namedIgnition) {
+        const path = '../rady-pro-ridice/keyless-nereaguje-na-kliku/#article-emergency-key';
+        const info = {title:'Mechanischen Schlüssel an der Fahrertür verwenden',href:guideHref(path,make),description:ui.guide};
+        if (door) return answer('Drehen Sie den Schlüssel im Türschloss nicht mit Gewalt. Prüfen Sie nach dem Bordbuch, ob Sie den richtigen mechanischen Schlüsselbart verwenden. Lässt er sich weiter nicht drehen, kontaktieren Sie die Pannenhilfe oder Werkstatt. Geben Sie an, an welcher Tür er klemmt und ob er sich vollständig einstecken lässt.', info);
+        if (!/kofferraum|tankdeckel|handschuhfach|heckklappe/.test(q))
+          return answer('Wo klemmt der Schlüssel: im Türschloss oder im Zündschloss? Nennen Sie bitte auch eine eventuelle Meldung im Display. Drehen Sie den Schlüssel nicht mit Gewalt.', info);
+      }
+    }
     add((/\belv\b|zamek rizeni|zablokovany volant|steering lock|lenks[aä]ulenverriegelung/.test(q) || stuckKey && lockedWheel) &&
       !/za jizdy|while driving|wahrend der fahrt/.test(q),'volant-za-jizdy-ztezkne','steer-lock');
     add(/vibr|chve|trese|shudder|schuttel/.test(q) && /pod plynem|zrychl|akceler|accelerat|beschleunig/.test(q),'auto-pri-rozjezdu-cuka','driveshaft');
