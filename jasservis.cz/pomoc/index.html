@@ -50,7 +50,7 @@ h2{font-size:1.08rem;line-height:1.25;margin:17px 0 8px;letter-spacing:-.015em}
 .tile{display:grid;grid-template-columns:22px 1fr;align-content:center;align-items:center;gap:7px;min-height:71px;font-size:clamp(.85rem,3.8vw,1.04rem);font-weight:760;text-decoration:none;padding:9px 8px;border:1px solid var(--line);border-radius:11px;background:#fff;line-height:1.2}
 .tile:hover{border-color:#b15c25;background:#fff9f3}.ico{width:21px;height:21px;color:#a23a05;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.tile .pick{display:block;font-size:.72rem;font-weight:540;color:var(--muted);margin-top:3px}
 details{border:1px solid var(--line);border-radius:11px;background:#fff;overflow:clip}details[open]{grid-column:1/-1}
-summary.tile{cursor:pointer;list-style:none;border:0;border-radius:10px}summary .pick::after{content:" ⌄"}details[open] summary .pick::after{content:" ⌃"}
+summary.tile{cursor:pointer;list-style:none;border:0;border-radius:10px}
 summary::-webkit-details-marker{display:none}
 summary:focus-visible{outline-offset:-3px}
 .country{display:flex;flex-wrap:wrap;gap:7px;padding:0 9px 9px}
@@ -78,7 +78,6 @@ summary.tile:hover{background:#fff9f3}
 .assistance-cta a{display:grid;place-items:center;min-height:44px;min-width:55px;padding:4px 9px;border-radius:8px;background:#603215;color:#fff;font-weight:800;text-decoration:none}
 .emergency-links{display:block;margin:3px 0 0;background:transparent;border:0;border-radius:0;overflow:visible}
 .emergency-links summary{font-size:.82rem;font-weight:700;min-height:44px;display:flex;align-items:center;gap:5px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;width:max-content;max-width:100%}
-.emergency-links summary::after{content:"⌄"}.emergency-links[open] summary::after{content:"⌃"}
 .emergency-links nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:0 0 8px}
 .emergency-links nav a{display:grid;place-items:center;min-height:44px;padding:4px 2px;background:#fff0ed;border:1px solid #e8b6b0;border-radius:8px;font-size:.78rem;text-align:center;font-weight:700;text-decoration:none;color:#67251f}
 .emergency-links[open]{margin-bottom:3px}.emergency-links + h2{margin-top:5px}
@@ -115,8 +114,6 @@ a:focus-visible,summary:focus-visible,.tow-actions button:focus-visible{outline:
 .emergency-links,.location-help,.assist,.tow{border:1px solid var(--line);border-radius:11px;background:#232426}
 .emergency-links{margin:8px 0}
 .emergency-links summary{width:100%;padding:0 12px;color:#f7e8dc;text-decoration:none}
-.emergency-links summary::after{margin-left:auto;color:#ffac78}
-.emergency-links nav a{background:#422629;border-color:#895351;color:#ffebe8}
 .emergency-links + h2{margin-top:11px}
 .tile,.grid details{color:var(--ink);background:#242527;border-color:var(--line)}
 .tile:hover,summary.tile:hover{background:#313031;border-color:#bf784b}
@@ -125,8 +122,7 @@ a:focus-visible,summary:focus-visible,.tow-actions button:focus-visible{outline:
 .quick a{margin:0;padding:7px 9px;border:1px solid var(--line);border-radius:9px;background:#242527;color:#f7e7db;text-decoration:none;line-height:1.2}
 .quick a:hover{background:#313031}
 .location-help,.assist,.tow{margin-top:8px}
-.location-help summary{gap:10px}.location-help summary::after{content:"⌄";margin-left:auto;color:#ffac78}
-.location-help[open] summary::after{content:"⌃"}
+.location-help summary{gap:10px}
 .assist h2,.tow h2{margin:0 0 6px;color:#f8f2ed;font-size:1rem}
 .tow-actions a,.tow-actions button:not([hidden]){background:#382b23;border-color:#815738;color:#ffe4cf}
 .tow-actions a:hover,.tow-actions button:hover{background:#533624}
@@ -137,10 +133,14 @@ a:focus-visible,summary:focus-visible,.tow-actions button:focus-visible{outline:
 
 :root{--tile-edge:#b6764e;--brand-orange:#ff6b1a}
 .emergency,.assistance-cta,.emergency-links,.location-help,.assist,.tow,
-.grid > a.tile,.grid > details,.quick a,.brands a,.country a{border:1px solid var(--tile-edge)}
-.brands a,.country a{background:#242527;color:var(--ink)}
-.brands a:hover,.country a:hover{background:#313031}
-.brands a:focus-visible,.country a:focus-visible{outline-offset:-3px}
+.grid > a.tile,.grid > details,.quick a,.brands a,.country a,.emergency-links nav a{border:1px solid var(--tile-edge)}
+.brands a,.country a,.emergency-links nav a{background:#242527;color:var(--ink)}
+.brands a:hover,.country a:hover,.emergency-links nav a:hover{background:#313031}
+.brands a:focus-visible,.country a:focus-visible,.emergency-links nav a:focus-visible{outline-offset:-3px}
+.emergency-links nav{margin:0;padding:0 9px 9px}
+summary.tile{grid-template-columns:24px 21px minmax(0,1fr);column-gap:5px}
+.expand-chevron{width:24px;height:24px;flex:none;color:var(--brand-orange);fill:none;stroke:currentColor;stroke-width:2.25;stroke-linecap:round;stroke-linejoin:round}
+details[open] > summary .expand-chevron{transform:rotate(180deg)}
 .driver-guides,.driver-guides:hover{background:var(--brand-orange);border:1px solid var(--brand-orange)}
 .driver-guides:hover{box-shadow:0 2px 12px #ff6b1a55}
 /* Never cover a priority call target on a short or scrolled screen. */
@@ -177,22 +177,22 @@ body.help-page > .js-assistant.near-call {visibility:hidden;pointer-events:none}
 <p class="assist-prep"><strong>Při hovoru pomůže:</strong> SPZ, poloha a stručný popis toho, co se stalo.</p>
 </section>
 </div>
-<details class="emergency-links"><summary>Další tísňové linky v ČR</summary>
+<details class="emergency-links"><summary><svg class="expand-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 9 7 7 7-7"/></svg>Další tísňové linky v ČR</summary>
 <nav aria-label="Další tísňové linky v ČR"><a href="tel:155">155 Záchranka</a><a href="tel:158">158 Policie</a><a href="tel:150">150 Hasiči</a></nav></details>
 <h2>Co se stalo?</h2>
 <nav class="grid" aria-label="Situace na cestě">
-<details name="situace"><summary class="tile"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3 2 21h20L12 3Z M12 9v5m0 3h.01"/></svg><span>Svítí kontrolka<span class="pick">Vyberte značku</span></span></summary>
+<details name="situace"><summary class="tile"><svg class="expand-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 9 7 7 7-7"/></svg><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3 2 21h20L12 3Z M12 9v5m0 3h.01"/></svg><span>Svítí kontrolka<span class="pick">Vyberte značku</span></span></summary>
 <nav class="brands" aria-label="Značka vozu"><a href="../rady-pro-ridice/kontrolky-skoda/?znacka=skoda">Škoda</a><a href="../rady-pro-ridice/kontrolky-volkswagen/?znacka=volkswagen">Volkswagen</a><a href="../rady-pro-ridice/kontrolky-audi/?znacka=audi">Audi</a><a href="../rady-pro-ridice/kontrolky-seat/?znacka=seat">SEAT</a><a href="../rady-pro-ridice/kontrolky-cupra/?znacka=cupra">CUPRA</a><a href="../rady-pro-ridice/kontrolky-volkswagen-uzitkove-vozy/?znacka=volkswagen-uzitkove-vozy">Volkswagen Užitkové vozy</a></nav></details>
 <a class="tile" href="../rady-pro-ridice/auto-nestartuje/#article-now"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="m13 2-8 12h6l-1 8 9-12h-6l1-8Z"/></svg><span>Auto nestartuje</span></a>
 <a class="tile" href="../rady-pro-ridice/odtah-nepojizdneho-vozu/#article-now"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="m4 10 2-5h12l2 5m-17 1h18v7H3z m2 7v2m14-2v2m-13-6h2m8 0h2"/></svg><span>Porucha na cestě</span></a>
-<details name="situace"><summary class="tile"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M8 5h8l5 8v6H3v-6l5-8Zm-5 8h18m-14 3h3m4 0h3m-6-9 2 3"/></svg><span>Nehoda<span class="pick">Česko nebo zahraničí</span></span></summary>
+<details name="situace"><summary class="tile"><svg class="expand-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 9 7 7 7-7"/></svg><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M8 5h8l5 8v6H3v-6l5-8Zm-5 8h18m-14 3h3m4 0h3m-6-9 2 3"/></svg><span>Nehoda<span class="pick">Česko nebo zahraničí</span></span></summary>
 <div class="country"><a href="../rady-pro-ridice/dopravni-nehoda-v-cesku/#article-now">V Česku</a><a href="../rady-pro-ridice/dopravni-nehoda-v-zahranici/#article-now">V zahraničí</a></div></details>
 </nav>
 <nav class="quick" aria-label="Další naléhavé situace">
 <a href="../rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action">Auto špatně brzdí</a>
 <a href="../rady-pro-ridice/spatne-natankovane-palivo/#article-now">Špatně natankováno</a>
 </nav>
-<details class="location-help"><summary>Kde stojím?</summary>
+<details class="location-help"><summary><svg class="expand-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 9 7 7 7-7"/></svg>Kde stojím?</summary>
 <p><strong>Při ohrožení volejte 112 hned.</strong> Souřadnice předem nehledejte. Mobil může polohu odeslat automaticky, ale operátor ji nemusí dostat přesně.</p>
 <p><strong>Při volání na 1224 polohu popište.</strong> Řekněte číslo silnice, směr jízdy a nejbližší výjezd, kilometr nebo orientační bod. Tyto údaje pomohou i na lince 112.</p>
 <p><strong>Jak najít souřadnice:</strong> Až budete v bezpečí, otevřete Mapy Google. Přibližte modrou tečku a podržte prst na místě, kde stojíte, aby se objevil špendlík. Na Androidu najdete souřadnice nahoře ve vyhledávacím poli, na iPhonu v detailu špendlíku. Odtud můžete místo také sdílet.</p>
