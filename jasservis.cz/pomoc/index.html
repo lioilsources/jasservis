@@ -122,6 +122,7 @@ a:focus-visible,summary:focus-visible,.tow-actions button:focus-visible{outline:
 .quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
 .quick a{margin:0;padding:7px 9px;border:1px solid var(--line);border-radius:9px;background:#242527;color:#f7e7db;text-decoration:none;line-height:1.2}
 .quick a:hover{background:#313031}
+.quick a:only-child{grid-column:1/-1}
 .location-help,.assist,.tow{margin-top:8px}
 .location-help summary{gap:10px}
 .assist h2,.tow h2{margin:0 0 6px;color:#f8f2ed;font-size:1rem}
@@ -201,7 +202,6 @@ body.help-page > .js-assistant.near-call {visibility:hidden;pointer-events:none}
 </aside>
 <nav class="quick" aria-label="Další naléhavé situace">
 <a href="../rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action">Auto špatně brzdí</a>
-<a href="../rady-pro-ridice/spatne-natankovane-palivo/#article-now">Špatně natankováno</a>
 </nav>
 <details class="location-help"><summary><svg class="expand-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 9 7 7 7-7"/></svg>Kde stojím?</summary>
 <p><strong>Při ohrožení volejte 112 hned.</strong> Souřadnice předem nehledejte. Mobil může polohu odeslat automaticky, ale operátor ji nemusí dostat přesně.</p>
