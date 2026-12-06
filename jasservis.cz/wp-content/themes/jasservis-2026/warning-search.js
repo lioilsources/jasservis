@@ -2727,6 +2727,62 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     return {...answer(message, diagnosticService), noIntake:true};
   }
 
+  // Answers come from visible, translated paragraphs. Only fixed same-site articles are fetched.
+  const practicePages = new Map();
+  async function practiceAnswer(q, make) {
+    if (/\b(?:cen[ayu]|stoji|preis\w*|kosten\w*|costs?|price|quote|book|termin|objednat|accident|nehoda|unfall|stop)\b/.test(q)) return;
+    const gearbox = 'udrzba-dsg-s-tronic', timing = 'kdy-menit-rozvody', after = 'zakladni-nastaveni-po-vymene-dilu';
+    const protectedUnit = 'ochrana-komponent-a-sfd', scr = 'adblue-a-odpocet-do-zakazu-startu';
+    const matches = [];
+    const add = (yes, slug, key) => { if (yes) matches.push([slug,key]); };
+    const learn = /adapt\w*|zakladni nastav|basic setting|grundeinstellung|anlern/.test(q);
+    const interval = /olej|oil|oel|olwechsel|getriebeol|servis|service|wartung|intervall?|mok[rř]|such[eay]|wet|dry|nass|trocken|spojk|clutch|kupplung/.test(q);
+    const family = q.match(/\b(?:dq(?:200|250|381|500)|dl ?382)\b/g) || [];
+    if (!learn) for (const code of new Set(family)) add(interval || q === code, gearbox, code.replace(' ',''));
+    const timingWords = /rozvod|remen|retez|timing|belt|chain|steuerkette|steuertrieb|zahnriemen/.test(q);
+    for (const [pattern,key] of [[/\b(?:czda|dada|dpca)\b/,'engine-belt'],[/\bdstb\b/,'engine-diesel'],[/\b(?:cjsa|chhb|dnua)\b/,'engine-chain']])
+      add(pattern.test(q) && (timingWords || /^\w{4}$/.test(q)), timing, key);
+    add(/vozidlo opust\w*|opust\w* .*poloze p|leave .*position p|leave .*in p\b|fahrzeug .*stellung p|fahrzeug .*position p/.test(q), 'prevodovka-dsg-nebo-s-tronic-hlasi-zavadu','park-warning');
+    add(/adblue/.test(q) && /mraz|zamrz|zmrz|freez|frozen|gefror|gefrier|frost/.test(q), scr,'adblue-frost');
+    add(/adblue/.test(q) && /po doplneni|po doliti|after (?:a )?(?:refill|top)|nach dem (?:auffullen|nachfullen)/.test(q),scr,'scr-after-refill');
+    add(/\bvas ?531 ?009\b/.test(q),'ubyva-chladici-kapalina','cooling-tests');
+    add(/\b(?:acc|radar\w*|front assist)\b/.test(q) && /naraznik|bumper|stossfanger|stoßfanger/.test(q),'acc-front-assist-nedostupny','adas-after-repair');
+    add(/\bdcc\b|adaptivni tlumic/.test(q),'auto-se-houpe-nebo-je-nestabilni','dcc');
+    add(/\bpcv\b|odlucovac oleje|crankcase ventilation|kurbelgehauseentluftung/.test(q),'motor-spotrebovava-olej','pcv');
+    add(/virive klapky|klapky (?:v sani|saciho potrubi)|intake (?:manifold )?flaps|saugrohrklappen/.test(q),'auto-ztraci-vykon','intake');
+    add(/ochran\w* komponent|component protection|komponentenschutz/.test(q),protectedUnit,'cp');
+    add(/\bsfd ?2?\b/.test(q),protectedUnit,'sfd');
+    add(!/einbau|namont|install/.test(q) && /bateri|batter/.test(q) && /registr|zapsat|anlern|adapt|anpass/.test(q),after,'battery');
+    add(learn && (family.length || /\bdsg\b|s tronic/.test(q)),after,'dsg-setting');
+    add(learn && !matches.length && /po vymene dilu|after (?:part|replac)|nach .*tausch/.test(q),after,'basic');
+    add(/panoramat|panoramadach|sunroof|stresni okno|schiebedach/.test(q) && /drhn|vrz|zavir|bind|clos|creak|knarz|klemm|schliess|schließ/.test(q),'voda-v-interieru-a-elektricke-zavady','roof');
+    add(/\bklr\b|j1158/.test(q) || /travel assist|emergency assist/.test(q) && /volant|ruk|hand|lenkrad|pipa|beep|piep/.test(q),'acc-front-assist-nedostupny','hands');
+    add(/silikat|silicate/.test(q) && /topi|topen|tepl|spolujez|heat|passenger|heiz|beifahrer/.test(q),'auto-netopi-ventilator-fouka','heater');
+    add(/olej|oil|\bol\b/.test(q) && /mezi motorem a prevodovkou|between (?:the )?engine and (?:the )?(?:gearbox|transmission)|zwischen motor und getriebe/.test(q),'louze-pod-autem','bellhousing');
+    add(/pruzin|coil spring|hinterachsfeder|schraubenfeder/.test(q) && /prask|zlom|ulom|broken|gebroch/.test(q),'auto-se-houpe-nebo-je-nestabilni','spring');
+    add(/\belv\b|zamek rizeni|zablokovany volant|steering lock|lenks[aä]ulenverriegelung/.test(q) && !/za jizdy|while driving|wahrend der fahrt/.test(q),'volant-za-jizdy-ztezkne','steer-lock');
+    add(/vibr|chve|trese|shudder|schuttel/.test(q) && /pod plynem|zrychl|akceler|accelerat|beschleunig/.test(q),'auto-pri-rozjezdu-cuka','driveshaft');
+    add(/tazn|koule|towball|towbar|anhangerkupplung|kugelstange/.test(q) && /nezajist|nevyklop|will not lock|won t lock|not locked|verriegelt nicht/.test(q),'jizda-s-privesem-nebo-karavanem','tow-lock');
+    add(/diferencial|differential|differenzial|rozvodovk|uhlovy prevod|winkeltrieb/.test(q) && /olej|unik|oil|\bol\b|verlust|heul|huc/.test(q),'udrzba-pohonu-4x4','axle-oil');
+    add(/hud|head up/.test(q) && /skl|windshield|windscreen|scheibe|glass/.test(q),'vymena-celniho-skla-a-kalibrace-kamery','hud-glass');
+    if (!matches.length) return;
+    const [slug,key] = matches[0];
+    if (matches.length > 1 && !matches.every(([s]) => s === protectedUnit)) return;
+    const anchor = matches.length > 1 ? 'sfd' : key;
+    const path = '../rady-pro-ridice/'+slug+'/';
+    try {
+      if (!practicePages.has(slug)) practicePages.set(slug,fetch(new URL(path,hub),{signal:AbortSignal.timeout?.(4000)}).then(async response => {
+        if (!response.ok) throw new Error('Article unavailable');
+        const template = document.createElement('template');
+        template.innerHTML = await response.text();
+        return template.content;
+      }).catch(e => { practicePages.delete(slug); throw e; }));
+      const paragraph = (await practicePages.get(slug)).getElementById('practice-'+anchor);
+      if (paragraph?.dataset.advisorTitle && paragraph.textContent.trim()) return answer(paragraph.textContent.trim(),
+        {title:paragraph.dataset.advisorTitle,href:guideHref(path+'#practice-'+anchor,make),description:ui.guide});
+    } catch { /* Continue with the normal catalogue search. */ }
+  }
+
   async function lookup(raw, selectedBrand, original = raw) {
     const base = raw.replace(/\bad blue\b/g, 'adblue');
     const safety = criticalDrivingWarning(normalizeCustomerQuery(raw), selectedBrand);
@@ -2767,6 +2823,8 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     if (symptom) return symptom;
     const commercial = await commercialQuestion(normalized, scope);
     if (commercial) return commercial;
+    const practice = !scope && await practiceAnswer(normalized, selectedBrand);
+    if (practice) return practice;
     const vapour = coldExhaustVapour(normalized);
     if (vapour) return vapour;
     const visit = workshopVisit(normalized);
