@@ -68,17 +68,29 @@ html:has([data-assistant-slot] .js-assistant){scroll-padding-bottom:0}
 .location-help{margin:5px 0 0}.location-help summary{display:flex;min-height:44px;align-items:center;padding:6px 12px;font-weight:760;cursor:pointer}
 .location-help p{margin:0;padding:0 12px 12px;font-size:.86rem;color:var(--muted)}
 .assist .service-link{display:inline-flex;align-items:center;min-height:44px;font-weight:650;text-underline-offset:3px;margin-right:12px}
+
+.assistance-cta .assist-prep{grid-column:1/-1;border-top:1px solid #e8d8ca;padding-top:5px}
+.assist-prep strong{display:inline;font-size:inherit;margin:0}
+.tow{margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:11px;background:#fff}
+.tow h2{margin:0 0 6px}.tow p{margin:0 0 8px;font-size:.86rem;color:var(--muted)}
+.tow address{font-style:normal;font-size:.93rem;font-weight:750;margin:0 0 5px}
+.tow .tow-phone{display:inline-flex;align-items:center;min-height:44px;font-weight:700}
+.tow-actions{display:flex;flex-wrap:wrap;gap:6px}
+.tow-actions a,.tow-actions button:not([hidden]){display:inline-flex;align-items:center;min-height:44px;border:1px solid #ddd6cf;border-radius:8px;padding:6px 11px;background:#fff5ec;color:#4a200a;font:700 .83rem/1.2 system-ui,sans-serif;cursor:pointer}
+.tow-actions button:focus-visible{outline:3px solid #9a3500;outline-offset:3px}
+.tow .copy-status:empty{display:none}.tow .copy-status{margin:7px 0 0}
 </style>
 </head>
 <body class="help-page">
 <header><div class="wrap">
 <svg class="route" viewBox="0 0 170 142" aria-hidden="true" focusable="false"><path d="M56 157C78 100 149 131 169 68Q178 43 198 39" fill="none" stroke="#f77b31" stroke-width="16"/><path d="M56 157C78 100 149 131 169 68Q178 43 198 39" fill="none" stroke="#ffceac" stroke-width="1.5" stroke-dasharray="6 6"/></svg><div class="brand">J&amp;S SERVIS</div><h1>Rychlá pomoc na cestě</h1><p class="scope">Pro řidiče vozů Volkswagen Group</p></div></header>
 <main class="wrap">
-<p class="safety">Telefon použijte až po bezpečném zastavení.</p>
+<p class="safety">Nejdřív se dostaňte do bezpečí. Telefon použijte až po zastavení.</p>
 <aside class="emergency" aria-label="Tísňová pomoc"><p><strong>Zranění, požár nebo bezprostřední ohrožení?</strong>Tísňová linka</p><a href="tel:112" aria-label="Volejte tísňovou linku 112">112</a></aside>
 <section class="assistance-cta" aria-label="Asistence pojišťovny v Česku">
-<p><strong>Nepojízdné auto v ČR?</strong>Linka vás spojí s asistencí vaší pojišťovny. Rozsah odtahu závisí na pojištění.</p>
+<p><strong>Nepojízdné auto v ČR?</strong>Spojí vás s asistencí pojišťovny. Rozsah odtahu závisí na pojištění.</p>
 <a href="tel:1224" aria-label="Volejte Linku pomoci řidičům 1224">1224</a>
+<p class="assist-prep"><strong>Při hovoru pomůže:</strong> SPZ, poloha a stručný popis toho, co se stalo.</p>
 </section>
 <details class="emergency-links"><summary>Další tísňové linky v ČR</summary>
 <nav aria-label="Další tísňové linky v ČR"><a href="tel:155">155 Záchranka</a><a href="tel:158">158 Policie</a><a href="tel:150">150 Hasiči</a></nav></details>
@@ -97,18 +109,53 @@ html:has([data-assistant-slot] .js-assistant){scroll-padding-bottom:0}
 </nav>
 <details class="location-help"><summary>Kde stojím?</summary>
 <p>Operátorovi řekněte číslo silnice, směr jízdy a nejbližší výjezd, kilometr nebo jiný orientační bod. Pokud je bezpečně zjistíte, nadiktujte souřadnice z mapy.</p>
+<p>Pokud jste v bezpečí, můžete polohu z mapy sdílet s člověkem, který vám pomáhá.</p>
 </details>
 <section class="help-assistant" data-assistant-slot data-assistant-label="Zeptat se Pomocníka J&amp;S" aria-label="Pomocník J&amp;S">
 <p>Nenašli jste svou situaci?</p>
 <a data-assistant-fallback href="../kontrolky-a-vystrazna-hlaseni/#prehled">Otevřít Rady pro řidiče</a>
 </section>
 <div class="assist"><p><strong>Asistence v zahraničí:</strong> Až budete v bezpečí, zavolejte na číslo své asistenční služby pro zahraničí. Najdete ho v dokladech k pojištění nebo na rubu kartičky, pokud jste si ho tam zapsali.</p>
-<a class="service-link" href="../kontakt/#kontakt-servis">Kontakt na J&amp;S SERVIS</a>
-<a class="more" href="../kontrolky-a-vystrazna-hlaseni/">Všechny rady pro řidiče →</a></div>
+</div>
+<section class="tow" aria-labelledby="tow-heading">
+<h2 id="tow-heading">Kam nechat auto odtáhnout?</h2>
+<p>Chcete vůz přivézt k nám? Než operátorovi nahlásíte cíl odtahu, <strong>domluvte s námi převzetí vozu</strong>. Odtah a jeho úhradu si potvrďte s asistenční službou.</p>
+<address id="tow-address">J&amp;S SERVIS, Kralupská 90, 252 62 Statenice – Černý Vůl</address>
+<p><strong>Servis:</strong> <a class="tow-phone" href="tel:+420608313437">+420 608 313 437</a> · po–pá 9:00–18:00</p>
+<div class="tow-actions">
+<button id="copy-tow-address" type="button" hidden>Kopírovat adresu</button>
+<a href="https://www.google.com/maps/dir/?api=1&amp;destination=J%26S+servis%2C+Kralupsk%C3%A1+90%2C+252+62+Statenice">Otevřít navigaci</a>
+</div>
+<p class="copy-status" role="status" id="tow-copy-status"></p>
+</section>
+<a class="more" href="../kontrolky-a-vystrazna-hlaseni/">Všechny rady pro řidiče →</a>
 </main>
 <footer class="site-footer"><div class="wrap">
 <div><strong>J&amp;S SERVIS © 2026</strong> · Jaroslav Matějů · IČO 62555821</div>
 <nav aria-label="Informace pro zákazníky"><a href="../kontakt/#adresa-provozovny">Identifikační údaje</a><a href="../ochrana-osobnich-udaju/">Zásady ochrany osobních údajů</a><a href="../reklamacni-podminky/">Reklamační podmínky</a><a href="../mimosoudni-reseni-sporu/">Mimosoudní řešení sporů</a></nav>
 </div></footer>
 <script src="../wp-content/themes/jasservis-2026/site.js?v=pomoc1"></script>
+<script>
+(() => {
+  const button = document.getElementById('copy-tow-address');
+  const address = document.getElementById('tow-address');
+  const status = document.getElementById('tow-copy-status');
+  button.hidden = false;
+  button.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(address.textContent.trim());
+      status.textContent = 'Adresa zkopírována.';
+    } catch {
+      const selection = window.getSelection();
+      if (selection) {
+        const range = document.createRange();
+        range.selectNodeContents(address);
+        selection.removeAllRanges();
+        selection.addRange(range);
+      }
+      status.textContent = 'Automatické kopírování se nezdařilo. Adresu lze zkopírovat ručně.';
+    }
+  });
+})();
+</script>
 </body></html>
