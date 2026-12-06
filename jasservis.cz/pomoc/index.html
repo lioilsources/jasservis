@@ -121,8 +121,6 @@ a:focus-visible,summary:focus-visible,.tow-actions button:focus-visible{outline:
 .tile,.grid details{color:var(--ink);background:#242527;border-color:var(--line)}
 .tile:hover,summary.tile:hover{background:#313031;border-color:#bf784b}
 .ico{color:#ffa76f}.tile .pick{color:#d1ccc6}
-.brands a,.country a{background:#3a2f28;color:#fff0df}
-.brands a:hover,.country a:hover{background:#583c29}
 .quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
 .quick a{margin:0;padding:7px 9px;border:1px solid var(--line);border-radius:9px;background:#242527;color:#f7e7db;text-decoration:none;line-height:1.2}
 .quick a:hover{background:#313031}
@@ -139,7 +137,10 @@ a:focus-visible,summary:focus-visible,.tow-actions button:focus-visible{outline:
 
 :root{--tile-edge:#b6764e;--brand-orange:#ff6b1a}
 .emergency,.assistance-cta,.emergency-links,.location-help,.assist,.tow,
-.grid > a.tile,.grid > details,.quick a{border:1px solid var(--tile-edge)}
+.grid > a.tile,.grid > details,.quick a,.brands a,.country a{border:1px solid var(--tile-edge)}
+.brands a,.country a{background:#242527;color:var(--ink)}
+.brands a:hover,.country a:hover{background:#313031}
+.brands a:focus-visible,.country a:focus-visible{outline-offset:-3px}
 .driver-guides,.driver-guides:hover{background:var(--brand-orange);border:1px solid var(--brand-orange)}
 .driver-guides:hover{box-shadow:0 2px 12px #ff6b1a55}
 /* Never cover a priority call target on a short or scrolled screen. */
