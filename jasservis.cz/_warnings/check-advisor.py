@@ -158,7 +158,7 @@ def check_dialog(page, origin):
     ask('Je červená', '/cervena-vystraha-tlaku-oleje/~vypněte')
     assert not request.locator('details').count()
     ask('sviti olejnicka', '/cervena-vystraha-tlaku-oleje/~barvu')
-    choose('Žlutá nebo oranžová', '#article-oil-differences')
+    choose('Žlutá nebo oranžová', '#zluta-olejnicka')
     ask('Cena kalibrace', '#polozka-kalibrace-asistent')
     ask('kolik za kameru?', '#polozka-kalibrace-asistent')
     draft('kamery')
