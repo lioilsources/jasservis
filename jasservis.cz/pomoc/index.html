@@ -7,6 +7,7 @@
 <meta name="description" content="Rychlá pomoc pro řidiče vozů Volkswagen Group: kontrolka, porucha, potíže se startováním nebo nehoda.">
 <link rel="canonical" href="https://jasservis.cz/pomoc/">
 <meta name="theme-color" content="#191a1c">
+<link rel="icon" href="../wp-content/uploads/logos/badge_dark_favicon.png" type="image/png" sizes="128x128">
 <title>Rychlá pomoc na cestě | J&amp;S SERVIS</title>
 <style>
 :root{color-scheme:light;--ink:#1a1b1d;--paper:#f5f4f0;--accent:#ffa365;--muted:#4b5057;--line:#deddd6}
@@ -14,8 +15,12 @@
 a{color:inherit}a:focus-visible,summary:focus-visible{outline:3px solid #9a3500;outline-offset:3px}
 .wrap{width:min(100%,45rem);margin-inline:auto;padding-inline:clamp(14px,4vw,25px)}
 header{background:#191a1c;color:white;border-bottom:4px solid #ff7b32;padding:20px 0 23px}
-.brand{font-size:.77rem;letter-spacing:.11em;font-weight:800;display:flex;align-items:center;gap:8px;margin-bottom:13px}
-.brand::before{content:"";display:inline-block;width:5px;height:16px;background:#ff7b32;border-radius:4px}
+.brand{display:block;width:106px;min-height:44px;margin-bottom:9px;line-height:0}
+.brand img{width:100%;height:auto;display:block}
+.brand:focus-visible{outline:3px solid #fff}
+@media(max-width:649px){header{padding-top:12px;padding-bottom:15px}}
+@media(min-width:650px){header .wrap{display:grid;grid-template-columns:145px minmax(0,1fr);align-items:center;gap:26px}.brand{width:145px;margin:0}}
+
 h1{margin:0;font-size:clamp(1.65rem,6.6vw,2.55rem);line-height:1.08;letter-spacing:-.043em;font-weight:850}
 .driver-guides{display:flex;align-items:center;justify-content:space-between;gap:12px;width:fit-content;max-width:100%;margin-top:9px;padding:5px 10px 6px;min-height:44px;background:#282322;border:1px solid #ff9a61;border-radius:8px;color:#fff;text-decoration:none}
 .driver-guides:hover{background:#3b2b24}.driver-guides:focus-visible{outline:3px solid #fff}
@@ -44,7 +49,8 @@ summary:focus-visible{outline-offset:-3px}
 .assist strong{color:var(--ink)}.assist p{margin:3px 0}.more{display:inline-flex;align-items:center;min-height:44px;margin-top:4px;font-weight:740;font-size:.88rem;text-underline-offset:3px}
 @media(min-width:650px){header{padding-top:29px;padding-bottom:30px}.tile{min-height:86px;padding-inline:14px}.grid{gap:12px}.wrap{padding-inline:26px}}
 header{overflow:hidden}header .wrap{position:relative;isolation:isolate}
-.route{position:absolute;z-index:-1;right:0;bottom:-29px;width:132px;height:auto;opacity:.38;pointer-events:none}
+.route{position:absolute;z-index:-1;right:-18px;bottom:-19px;width:110px;height:auto;opacity:.26;pointer-events:none}
+@media(min-width:650px){.route{right:-55px;bottom:-31px;width:190px;opacity:.46}}
 .brands{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:0 9px 9px}
 .brands a{display:flex;align-items:center;justify-content:center;text-align:center;padding:6px;min-height:44px;background:#f6eee5;border-radius:7px;font-size:.86rem;font-weight:700;text-decoration:none}
 .brands a:hover,.country a:hover{background:#ffdfcd}
@@ -87,9 +93,15 @@ html:has([data-assistant-slot] .js-assistant){scroll-padding-bottom:0}
 </head>
 <body class="help-page">
 <header><div class="wrap">
-<svg class="route" viewBox="0 0 170 142" aria-hidden="true" focusable="false"><path d="M56 157C78 100 149 131 169 68Q178 43 198 39" fill="none" stroke="#f77b31" stroke-width="16"/><path d="M56 157C78 100 149 131 169 68Q178 43 198 39" fill="none" stroke="#ffceac" stroke-width="1.5" stroke-dasharray="6 6"/></svg><div class="brand">J&amp;S SERVIS</div><h1>Rychlá pomoc na cestě</h1><a class="driver-guides" href="../kontrolky-a-vystrazna-hlaseni/">
+<svg class="route" viewBox="0 0 196 148" aria-hidden="true" focusable="false">
+<defs><linearGradient id="road-fade"><stop offset="70%" stop-color="white"/><stop offset="100%" stop-color="black"/></linearGradient><mask id="road-mask"><rect width="196" height="148" fill="url(#road-fade)"/></mask></defs><g mask="url(#road-mask)">
+<path d="M12 154C38 118 68 111 107 102C155 91 166 53 198 30" fill="none" stroke="#873b18" stroke-width="24" stroke-linecap="round"/>
+<path d="M12 154C38 118 68 111 107 102C155 91 166 53 198 30" fill="none" stroke="#ff782f" stroke-width="18" stroke-linecap="round"/>
+<path d="M12 154C38 118 68 111 107 102C155 91 166 53 198 30" fill="none" stroke="#ffe0bd" stroke-width="1.7" stroke-dasharray="7 7" stroke-linecap="round"/>
+</g></svg><a class="brand" href="../" aria-label="J&amp;S SERVIS – úvod"><img src="../wp-content/uploads/jasservis-2026/logo.svg?v=3" width="356" height="158" alt="J&amp;S SERVIS"></a>
+<div class="hero-copy"><h1>Rychlá pomoc na cestě</h1><a class="driver-guides" href="../kontrolky-a-vystrazna-hlaseni/">
 <span><strong>Rady pro řidiče</strong><small>Pro majitele vozů Volkswagen Group</small></span><span class="guides-arrow" aria-hidden="true">→</span>
-</a></div></header>
+</a></div></div></header>
 <main class="wrap">
 <p class="safety">Nejdřív se dostaňte do bezpečí. Telefon použijte až po zastavení.</p>
 <aside class="emergency" aria-label="Tísňová pomoc"><p><strong>Zranění, požár nebo bezprostřední ohrožení?</strong>Tísňová linka</p><a href="tel:112" aria-label="Volejte tísňovou linku 112">112</a></aside>
