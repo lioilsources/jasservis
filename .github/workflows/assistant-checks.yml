@@ -1,0 +1,41 @@
+name: Assistant checks
+
+on:
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Assistant / ${{ matrix.suite }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - suite: queries
+            engine: chromium
+          - suite: chromium
+            engine: chromium
+          - suite: webkit
+            engine: webkit
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install test dependencies
+        run: |
+          python -m pip install -r jasservis.cz/_warnings/requirements-advisor.txt
+          python -m playwright install --with-deps ${{ matrix.engine }}
+      - name: Build customer-only site
+        run: bash .github/scripts/build-public-site.sh jasservis.cz .assistant-dist
+      - name: Check published content and customer journeys
+        env:
+          ADVISOR_WEBROOT: ${{ github.workspace }}/.assistant-dist
+        run: bash jasservis.cz/_warnings/check-advisor-release.sh ${{ matrix.suite }}
