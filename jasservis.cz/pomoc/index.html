@@ -207,14 +207,14 @@ body.help-page > .js-assistant.near-call {visibility:hidden;pointer-events:none}
 <p><strong>Nepojízdné auto v ČR?</strong>Spojí vás s asistencí pojišťovny. Rozsah odtahu závisí na pojištění.</p>
 <a href="tel:1224" aria-label="Volejte Linku pomoci řidičům 1224">1224</a>
 <p class="assist-prep"><strong>Při hovoru pomůže:</strong> SPZ, poloha a stručný popis toho, co se stalo.</p>
-<p class="assist-tow-check"><strong>Nečekaná odtahovka?</strong> Než cokoli podepíšete nebo necháte naložit vůz, ověřte si u své asistence, koho vyslala, kam vůz poveze a co kryje pojištění.</p>
+<p class="assist-tow-check" id="overeni-odtahu"><strong>Nečekaná odtahovka?</strong> Než cokoli podepíšete nebo necháte naložit vůz, ověřte si u své asistence, koho vyslala, kam vůz poveze a co kryje pojištění.</p>
 </section>
 </div>
 <h2>Co se stalo?</h2>
 <nav class="grid" aria-label="Situace na cestě">
 <details name="situace"><summary class="tile"><svg class="expand-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 9 7 7 7-7"/></svg><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M8 5h8l5 8v6H3v-6l5-8Zm-5 8h18m-14 3h3m4 0h3m-6-9 2 3"/></svg><span>Nehoda<span class="pick">Česko nebo zahraničí</span></span></summary>
 <div class="country"><a href="../rady-pro-ridice/dopravni-nehoda-v-cesku/#article-now">V Česku</a><a href="../rady-pro-ridice/dopravni-nehoda-v-zahranici/#article-now">V zahraničí</a></div>
-<fieldset class="crash-photos">
+<fieldset class="crash-photos" id="fotky-pri-nehode">
 <legend>Co vyfotit při nehodě</legend>
 <p><strong>Až bude bezpečno.</strong> Kvůli snímkům nevstupujte do provozu a neodkládejte volání o pomoc.</p>
 <label><input type="checkbox" autocomplete="off"><span>Celková situace: postavení vozidel, značení a stopy, pokud je vidíte z bezpečného místa.</span></label>
@@ -386,6 +386,21 @@ body.help-page > .js-assistant.near-call {visibility:hidden;pointer-events:none}
       status.textContent = 'Souřadnice jsou označené. Zkopírujte je ručně nebo je přečtěte operátorovi.';
     }
   });
+})();
+</script>
+<script>
+(() => {
+  function revealLinkedSection() {
+    const id = location.hash.slice(1);
+    if (!['kde-stojim','fotky-pri-nehode','pridat-na-plochu'].includes(id)) return;
+    const target = document.getElementById(id);
+    const group = target?.closest('details');
+    if (!group || group.open) return;
+    group.open = true;
+    requestAnimationFrame(() => target.scrollIntoView({block:'start'}));
+  }
+  window.addEventListener('hashchange', revealLinkedSection);
+  revealLinkedSection();
 })();
 </script>
 </body></html>

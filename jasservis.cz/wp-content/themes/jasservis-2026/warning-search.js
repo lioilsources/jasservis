@@ -2866,6 +2866,25 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       return urgent('Volejte hned 112. Řekněte, kde jste a co se stalo. Pokud jste v provozu, dostaňte se do bezpečí, jakmile to jde. Řiďte se pokyny operátora, nečekejte na načtení článku.', guide('dopravni-nehoda-v-cesku','article-now','Dopravní nehoda: co udělat hned'));
   }
 
+  function quickPageIntent(q) {
+    if (!czech) return;
+    const route = (id, title, message) => ({...answer(message,{title,href:'../pomoc/#'+id,description:ui.guide}),noIntake:true});
+    const location = /\b(?:kde stojim|kde jsem|souradnic\w*|(?:sdil\w*|poslat|odeslat|ukazat|zjistit) poloh\w*|gps poloh\w*|gps souradnic\w*|moji poloh\w*|moje poloh\w*|aktualn\w* poloh\w*|poloh\w* (?:pro|na) (?:odtah\w*|112|1224))\b/.test(q);
+    const notLocation = /\b(?:volic\w*|radic\w* pak\w*|poloh\w* p|gps anten\w*|nefunguje navigac\w*|mapy v (?:aute|navigaci)|aktualiz\w* map\w*)\b/.test(q);
+    if (location && !notLocation)
+      return route('kde-stojim','Kde stojím? Zjistit a zkopírovat polohu','Po bezpečném zastavení na stránce Rychlá pomoc otevřete Kde stojím? a zvolte Zjistit moji polohu. Po povolení uvidíte souřadnice a odhad přesnosti. V tísni volejte 112 hned, nečekejte na souřadnice.');
+    if (/\b(?:nehod\w*|po bouracc\w*|po bourac\w*|po tukanc\w*|pri tukanc\w*)\b/.test(q) &&
+        /\b(?:vyfot\w*|fot\w*|nafot\w*|snim\w*)\b/.test(q))
+      return route('fotky-pri-nehode','Co vyfotit při nehodě','Až bude bezpečno, vyfoťte celkovou situaci, značky a poškození. Kvůli fotkám nevstupujte do provozu ani neodkládejte volání o pomoc. Přehled najdete v dlaždici Nehoda.');
+    if (/\b(?:odtahovk\w*|odtahov\w* sluzb\w*|odtah)\b/.test(q) &&
+        /\b(?:neobjednan\w*|necekan\w*|nevyzadan\w*|nevolal\w*|lovc\w* nehod\w*|vnuc\w*|overit|proverit)\b/.test(q) ||
+        /\b(?:lovc\w* nehod\w*)\b/.test(q))
+      return route('overeni-odtahu','Jak ověřit nečekanou odtahovku','Před podpisem nebo naložením si u své asistence ověřte, koho vyslala, cíl odtahu a co kryje pojištění. Při nepojízdném voze v Česku můžete použít 1224.');
+    if (/\b(?:na plochu|na domovskou obrazovku|ikon\w* (?:na|v) mobil\w*|zkratk\w* v mobil\w*)\b/.test(q) &&
+        /\b(?:rychl\w* pomoc\w*|pomoc|kartick\w*|strank\w*|uloz\w*|prid\w*|ikon\w*|zkratk\w*)\b/.test(q))
+      return route('pridat-na-plochu','Přidat Rychlou pomoc na plochu','V návodu najdete kroky pro Chrome na Androidu a Safari na iPhonu. Ikona otevírá web, nejedná se o aplikaci z obchodu ani režim bez internetu.');
+  }
+
   function roadsideTopics(q, make) {
     if (!czech) return;
     const guide = (slug, anchor, title, message) => ({...answer(message,{title,href:guideHref('../rady-pro-ridice/'+slug+'/#'+anchor,make),description:ui.guide}),noIntake:true});
@@ -2933,6 +2952,10 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       }
       const urgent = driverQuestion(normalized, selectedBrand);
       if (urgent) return urgent;
+      if (!scope) {
+        const quick = quickPageIntent(normalized);
+        if (quick) return quick;
+      }
       if (/^(?:sviti|blika) (?:mi )?(?:zlute )?kure(?: (?:na|u) motoru)?$/.test(withoutVehicle(normalized))) {
         return {...answer('Myslíte žlutou kontrolku ve tvaru motoru? Napište, zda svítí trvale nebo bliká, a co přesně hlásí displej.', diagnosticService,
           {title:'Svítí nebo bliká kontrolka motoru',href:guideHref('../rady-pro-ridice/sviti-nebo-blika-kontrolka-motoru/', selectedBrand),description:ui.guide}),
