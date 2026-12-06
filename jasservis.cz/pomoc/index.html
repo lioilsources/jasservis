@@ -54,6 +54,20 @@ summary.tile:hover{background:#fff9f3}
 .site-footer a{display:inline-block;margin:4px 8px 0 0;text-underline-offset:2px}
 html:has([data-assistant-slot] .js-assistant){scroll-padding-bottom:0}
 @media(min-width:601px){body.help-page > #advisor{top:24px;bottom:auto;margin:0 auto}}
+
+.assistance-cta{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;margin-top:8px;padding:8px 9px 8px 12px;border:1px solid #d5c6b8;background:#fff8f1;border-radius:12px}
+.assistance-cta p{margin:0;color:#563721;font-size:.79rem;line-height:1.26}
+.assistance-cta strong{display:block;color:#412714;font-size:.88rem;margin-bottom:2px}
+.assistance-cta a{display:grid;place-items:center;min-height:44px;min-width:55px;padding:4px 9px;border-radius:8px;background:#603215;color:#fff;font-weight:800;text-decoration:none}
+.emergency-links{display:block;margin:3px 0 0;background:transparent;border:0;border-radius:0;overflow:visible}
+.emergency-links summary{font-size:.82rem;font-weight:700;min-height:44px;display:flex;align-items:center;gap:5px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;width:max-content;max-width:100%}
+.emergency-links summary::after{content:"⌄"}.emergency-links[open] summary::after{content:"⌃"}
+.emergency-links nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:0 0 8px}
+.emergency-links nav a{display:grid;place-items:center;min-height:44px;padding:4px 2px;background:#fff0ed;border:1px solid #e8b6b0;border-radius:8px;font-size:.78rem;text-align:center;font-weight:700;text-decoration:none;color:#67251f}
+.emergency-links[open]{margin-bottom:3px}.emergency-links + h2{margin-top:5px}
+.location-help{margin:5px 0 0}.location-help summary{display:flex;min-height:44px;align-items:center;padding:6px 12px;font-weight:760;cursor:pointer}
+.location-help p{margin:0;padding:0 12px 12px;font-size:.86rem;color:var(--muted)}
+.assist .service-link{display:inline-flex;align-items:center;min-height:44px;font-weight:650;text-underline-offset:3px;margin-right:12px}
 </style>
 </head>
 <body class="help-page">
@@ -62,6 +76,12 @@ html:has([data-assistant-slot] .js-assistant){scroll-padding-bottom:0}
 <main class="wrap">
 <p class="safety">Telefon použijte až po bezpečném zastavení.</p>
 <aside class="emergency" aria-label="Tísňová pomoc"><p><strong>Zranění, požár nebo bezprostřední ohrožení?</strong>Tísňová linka</p><a href="tel:112" aria-label="Volejte tísňovou linku 112">112</a></aside>
+<section class="assistance-cta" aria-label="Asistence pojišťovny v Česku">
+<p><strong>Nepojízdné auto v ČR?</strong>Linka vás spojí s asistencí vaší pojišťovny. Rozsah odtahu závisí na pojištění.</p>
+<a href="tel:1224" aria-label="Volejte Linku pomoci řidičům 1224">1224</a>
+</section>
+<details class="emergency-links"><summary>Další tísňové linky v ČR</summary>
+<nav aria-label="Další tísňové linky v ČR"><a href="tel:155">155 Záchranka</a><a href="tel:158">158 Policie</a><a href="tel:150">150 Hasiči</a></nav></details>
 <h2>Co se stalo?</h2>
 <nav class="grid" aria-label="Situace na cestě">
 <details name="situace"><summary class="tile"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3 2 21h20L12 3Z M12 9v5m0 3h.01"/></svg><span>Svítí kontrolka<span class="pick">Vyberte značku</span></span></summary>
@@ -75,11 +95,15 @@ html:has([data-assistant-slot] .js-assistant){scroll-padding-bottom:0}
 <a href="../rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action">Auto špatně brzdí</a>
 <a href="../rady-pro-ridice/spatne-natankovane-palivo/#article-now">Špatně natankováno</a>
 </nav>
+<details class="location-help"><summary>Kde stojím?</summary>
+<p>Operátorovi řekněte číslo silnice, směr jízdy a nejbližší výjezd, kilometr nebo jiný orientační bod. Pokud je bezpečně zjistíte, nadiktujte souřadnice z mapy.</p>
+</details>
 <section class="help-assistant" data-assistant-slot data-assistant-label="Zeptat se Pomocníka J&amp;S" aria-label="Pomocník J&amp;S">
 <p>Nenašli jste svou situaci?</p>
 <a data-assistant-fallback href="../kontrolky-a-vystrazna-hlaseni/#prehled">Otevřít Rady pro řidiče</a>
 </section>
-<div class="assist"><p><strong>Potřebujete odtah?</strong> Až budete v bezpečí, zavolejte svou asistenční službu. Číslo hledejte u pojištění nebo na rubu kartičky, pokud jste si ho tam zapsali.</p>
+<div class="assist"><p><strong>Asistence v zahraničí:</strong> Až budete v bezpečí, zavolejte na číslo své asistenční služby pro zahraničí. Najdete ho v dokladech k pojištění nebo na rubu kartičky, pokud jste si ho tam zapsali.</p>
+<a class="service-link" href="../kontakt/#kontakt-servis">Kontakt na J&amp;S SERVIS</a>
 <a class="more" href="../kontrolky-a-vystrazna-hlaseni/">Všechny rady pro řidiče →</a></div>
 </main>
 <footer class="site-footer"><div class="wrap">
