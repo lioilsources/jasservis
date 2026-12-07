@@ -52,3 +52,19 @@ test('Forwarding stops at redirect even on Workers without redirect:error',async
  assert.equal(r.headers.get('x-registry-availability'),'upstream-redirect');
  assert.deepEqual(await r.json(),{status:'unavailable'});
 });
+
+test('Return only the documented STK calendar date, and only for the exact VIN',async()=>{
+ for(const [date,expected] of [
+   ['2028-02-29T00:00:00','2028-02-29'],
+   ['2027-01-03T00:00:00+01:00','2027-01-03'],
+   ['2027-02-29T00:00:00',undefined],['2027-04-31',undefined],['0001-01-01',undefined],
+   [null,undefined],['15.01.2027',undefined],['2027-01-03T00:00:00<script>',undefined]
+ ]) {
+   const r=await call(req(),env,true,()=>Response.json({Status:1,Data:{VIN:vin,TovarniZnacka:'VW',ObchodniOznaceni:'GOLF',PravidelnaTechnickaProhlidkaDo:date,RegistracniZnacka:'not-for-browser'}}));
+   assert.deepEqual(await r.json(),{status:'found',brand:'VW',model:'GOLF',...(expected?{stkUntil:expected}:{})});
+ }
+ const matching=await call(req(),env,true,()=>Response.json({Status:1,Data:{VIN:vin,PravidelnaTechnickaProhlidkaDo:'2027-01-03'}}));
+ assert.deepEqual(await matching.json(),{status:'found',brand:null,model:null,stkUntil:'2027-01-03'});
+ const other=await call(req(),env,true,()=>Response.json({Status:1,Data:{VIN:'other',PravidelnaTechnickaProhlidkaDo:'2027-01-03'}}));
+ assert.deepEqual(await other.json(),{status:'unconfirmed'});
+});

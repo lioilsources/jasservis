@@ -32,6 +32,13 @@ async function readVin(request) {
   return b.vin;
 }
 const field = v => typeof v==='string' && !/[\x00-\x1f\x7f]/.test(v) && v.trim().length <= 100 && !/^[.\s-]*$/.test(v) ? v.trim() : null;
+// The registry describes a calendar date, not a local-time or UTC deadline.
+function dateOnly(value) {
+  const match=typeof value==='string' && /^(\d{4}-\d{2}-\d{2})(?:T00:00:00(?:\.0{1,7})?(?:Z|[+-]\d{2}:\d{2})?)?$/.exec(value);
+  if (!match || match[1]<'1900-01-01') return null;
+  const stamp=Date.parse(match[1]+'T00:00:00Z');
+  return Number.isFinite(stamp) && new Date(stamp).toISOString().slice(0,10)===match[1] ? match[1] : null;
+}
 export async function vehicle(request, env, allowOrigin, registryFetch=fetch, permit=canRequest) {
   const u=new URL(request.url);
   const origin=request.headers.get('origin');
@@ -78,7 +85,9 @@ export async function vehicle(request, env, allowOrigin, registryFetch=fetch, pe
     }
     const d=b.Data;
     const brand=field(d.TovarniZnacka), model=field(d.ObchodniOznaceni);
-    if (d.VIN!==vin || !brand || !model) return out(200,'unconfirmed');
-    return out(200,'found',{brand,model});
+    if (d.VIN!==vin) return out(200,'unconfirmed');
+    const stkUntil=dateOnly(d.PravidelnaTechnickaProhlidkaDo);
+    if ((!brand || !model) && !stkUntil) return out(200,'unconfirmed');
+    return out(200,'found',{brand,model,...(stkUntil?{stkUntil}:{})});
   } catch {return unavailable('upstream-connectivity');}
 }

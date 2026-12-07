@@ -3459,24 +3459,74 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         (valid || (shaped && (compact.length===17 || recognized)) || (prefix && /^[A-Z0-9\s-]{5,30}$/i.test(rest) && /\d/.test(rest))))
       return valid ? {vin:compact} : {invalid:true};
   }
+  const pragueDate = new Intl.DateTimeFormat('en-CA',{
+    timeZone:'Europe/Prague',year:'numeric',month:'2-digit',day:'2-digit'
+  });
+  const stkService='/priprava-a-realizace-stk/';
+  const stkEmail='mailto:admin@jasservis.cz?subject='+encodeURIComponent('Příprava a zajištění STK');
+  function stkResult(until, now=new Date()) {
+    const date=typeof until==='string' && /^\d{4}-\d{2}-\d{2}$/.test(until) && Date.parse(until+'T00:00:00Z');
+    if (!Number.isFinite(date) || until<'1900-01-01' || new Date(date).toISOString().slice(0,10)!==until) return {
+      state:'unknown',title:'Platnost STK se nepodařilo ověřit',
+      copy:'Registr nevrátil platné datum. To neznamená, že je STK propadlá.',label:'Příprava a zajištění STK',href:stkService
+    };
+    const parts=Object.fromEntries(pragueDate.formatToParts(now).map(({type,value})=>[type,value]));
+    const today=Date.UTC(Number(parts.year),Number(parts.month)-1,Number(parts.day));
+    const days=(date-today)/86400000;
+    const [y,m,d]=until.split('-');
+    const printed=Number(d)+'. '+Number(m)+'. '+y;
+    if (days<0) return {
+      state:'expired',title:'Platnost STK vypršela ('+printed+')',
+      copy:'Podle registru technická kontrola už není platná. S vozem nejezděte. Ozvěte se nám a domluvíme postup.',label:'Domluvit termín STK',href:stkEmail
+    };
+    if (days<=60) return {
+      state:'soon',title:days===0?'Platnost STK končí dnes ('+printed+')':'Blíží se konec platnosti STK ('+printed+')',
+      copy:(days===0?'Podle registru je STK platná do dnešního dne. ':('Do konce platnosti '+(days===1?'zbývá 1 den. ':days>=2 && days<=4?'zbývají '+days+' dny. ':'zbývá '+days+' dní. ')))+'Předem vám vůz zkontrolujeme a na přání zajistíme i samotnou STK.',
+      label:'Objednat přípravu a zajištění STK',href:stkEmail
+    };
+    return {
+      state:'valid',title:'Technická kontrola je platná',
+      copy:'Podle registru je STK platná do '+printed+'.',label:'Přehled servisních služeb',href:'/autoservis/'
+    };
+  }
   function registryControl(vin, parent, valid) {
     if (!vin || !window.fetch) return;
     const block=document.createElement('div');
     const button=document.createElement('button');
     const details=document.createElement('p');
-    const status=document.createElement('p');
+    const status=document.createElement('div');
     button.type='button';
-    button.textContent='Ověřit model v registru vozidel ČR';
-    // The full VIN is held only in this closure. No DOM/data attribute,
-    // query-string, analytics, AI, or storage receives it.
-    details.textContent='Kliknutím odešlete zadané VIN přes Cloudflare do Registru silničních vozidel Ministerstva dopravy. Zobrazíme jen značku a model.';
+    button.textContent='Ověřit model a platnost STK';
+    button.className='btn';
+    // Hold the VIN only in this closure. Never put it in a link, analytics, AI or storage.
+    details.textContent='Kliknutím odešlete zadané VIN přes Cloudflare do Registru silničních vozidel Ministerstva dopravy. Zobrazíme jen značku, model a dostupné datum platnosti STK.';
     status.setAttribute('aria-live','polite');
     block.append(details,button,status);
     parent.prepend(block);
+    function show(result, vehicle='') {
+      const title=document.createElement('strong');
+      const body=document.createElement('p');
+      const action=document.createElement('a');
+      status.dataset.stkState=result.state;
+      Object.assign(status.style,{border:'1px solid #ff6b1a',borderRadius:'8px',padding:'12px',marginBlock:'10px',backgroundColor:'#20242a',color:'#f4f5f6'});
+      status.style.borderInlineStart='4px solid '+({valid:'#79cc9b',soon:'#ffad62',expired:'#ff787d'}[result.state]||'#ff6b1a');
+      title.textContent=result.title;
+      if (vehicle) {
+        const name=document.createElement('p');
+        name.textContent='Podle registru: '+vehicle+'.';
+        status.replaceChildren(name,title);
+      } else status.replaceChildren(title);
+      body.textContent=result.copy;
+      action.href=result.href;
+      action.textContent=result.label;
+      Object.assign(action.style,{display:'inline-flex',alignItems:'center',minHeight:'44px',color:'#ffad62',whiteSpace:'normal'});
+      if (result.state==='soon' || result.state==='expired') Object.assign(action.style,{backgroundColor:'#ff9a4f',color:'#191919',paddingInline:'12px',borderRadius:'6px',fontWeight:'700'});
+      status.append(body,action);
+    }
     button.addEventListener('click',async ()=>{
       if (!valid() || button.disabled) return;
       button.disabled=true;
-      status.textContent='Ověřuji model v českém registru…';
+      status.textContent='Ověřuji model a platnost STK v českém registru…';
       try {
         const response=await fetch('https://jasservis-vibe.pages.dev/api/asistent-vin',{
           method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({vin}),
@@ -3484,13 +3534,18 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         });
         const data=await response.json();
         if (!valid()) return;
-        if (response.ok && data.status==='found' && typeof data.brand==='string' && typeof data.model==='string') {
-          const label=data.model.toUpperCase().startsWith(data.brand.toUpperCase()+' ') ? data.model : data.brand+' '+data.model;
-          status.textContent='Podle registru: '+label+'.';
+        if (response.ok && data.status==='found') {
+          const brand=typeof data.brand==='string'?data.brand:'';
+          const model=typeof data.model==='string'?data.model:'';
+          const vehicle=model.toUpperCase().startsWith(brand.toUpperCase()+' ')?model:[brand,model].filter(Boolean).join(' ');
+          show(stkResult(data.stkUntil),vehicle);
           return;
         }
-        status.textContent=response.ok && data.status==='not-found' ?
-          'Český registr tento vůz nenašel.' : 'Model se teď nepodařilo ověřit. Zkuste to později nebo použijte přímý odkaz na registr.';
+        if (response.ok && data.status==='not-found') {
+          show({state:'not-found',title:'Vůz se v registru nepodařilo najít',
+            copy:'Český registr tento vůz nenašel. Zkontrolujte všech 17 znaků VIN, bez písmen I, O a Q.',
+            label:'Napsat do servisu',href:'mailto:admin@jasservis.cz'});
+        } else status.textContent='Údaje se teď nepodařilo ověřit. Zkuste to později nebo použijte přímý odkaz na registr.';
       } catch {
         if (valid()) status.textContent='Registr je teď nedostupný. Použijte přímý odkaz nebo to zkuste později.';
       }
@@ -3510,7 +3565,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const type = vin.slice(6,8);
     const table = vinModelFamilies[maker];
     const model = table && (maker==='TMB'||vin.slice(3,6)==='ZZZ') && Object.hasOwn(table,type) ? table[type] : '';
-    if (model) return reply('Podle typové části VIN odpovídá model '+model+'. Motor, výbavu ani rok výroby tímto neověřuji. '+localNotice,registry,guide);
+    if (model) return {...reply('Podle typové části VIN odpovídá model '+model+'. Motor, výbavu ani rok výroby tímto neověřuji. '+localNotice,registry,guide),registryVin:vin};
     const make = vinMakes[maker];
     return {...reply((make ? 'Podle začátku VIN: '+make+'. ' : '')+
       'Přesný model tady neumím spolehlivě určit. U auta registrovaného v ČR ho můžete ověřit bez opětovného zadání VIN. '+localNotice,registry,guide), registryVin:vin};
