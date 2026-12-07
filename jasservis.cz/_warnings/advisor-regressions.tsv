@@ -250,3 +250,10 @@ cs	urgent	1	Bliká červená voda	rady-pro-ridice/motor-se-prehriva/#article-now
 cs	link	1	Svítí kontrolka pneumatik	rady-pro-ridice/tlak-pneumatik/#article-now	tlakem v pneumatice	kancelář
 cs	link	1	Sviti kontolka tlaku pneu	rady-pro-ridice/tlak-pneumatik/#article-now	tlakem v pneumatice	kancelář
 cs	link	1	Žlutý vykřičník	kontrolky-a-vystrazna-hlaseni/#najit-kontrolku	v trojúhelníku	Lane Assist
+cs	message	1	Berete Octavii, první registrace 2010, výroba 2009?	autoservis/servis-vw/	před rokem 2010 standardně nepřijímáme	""
+cs	message	1	Berete Octavii s první registrací 2010?	autoservis/servis-vw/	nikoli datum první registrace.*VIN	""
+cs	message	1	Hodinová sazba Golf, modelový rok 2010, rok výroby 2009	cenik/#cenik-hodinove-sazby	od roku výroby 2010.*staršího vozu	Kč
+en	message	1	Do you service an Octavia, first registration 2010, built in 2009?	autoservis/servis-vw/	do not accept vehicles built before 2010	""
+en	message	1	Do you service an Octavia, model year 2010?	autoservis/servis-vw/	not first registration or model year.*VIN	""
+de	message	1	Repariert ihr einen Octavia, Erstzulassung 2010, Baujahr 2009?	autoservis/servis-vw/	vor Baujahr 2010 nehmen wir in der Regel nicht an	""
+de	message	1	Repariert ihr einen Octavia, Erstzulassung 2010?	autoservis/servis-vw/	nicht Erstzulassung oder Modelljahr.*FIN	""
