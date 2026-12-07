@@ -74,7 +74,7 @@ document.addEventListener('click',event=>{if(event.target.closest('[data-guide-b
     'kontrolky-a-vystrazna-hlaseni/', assets);
   const css = document.createElement('link');
   css.rel = 'stylesheet';
-  css.href = new URL('advisor.css?v=5', assets);
+  css.href = new URL('advisor.css?v=6', assets);
 
   const slot = document.querySelector('[data-assistant-slot]');
   const inline = document.querySelector('#warning-search .ask-js');
@@ -102,6 +102,96 @@ document.addEventListener('click',event=>{if(event.target.closest('[data-guide-b
     button.textContent = slot.dataset.assistantLabel || title;
     slot.append(button);
   } else document.body.append(button);
+  const quietPage = /\/pomoc(?:\/index\.html)?\/?$/.test(location.pathname);
+  if (quietPage) document.documentElement.dataset.assistantQuiet = '';
+  let gesture;
+  if (!slot && 'PointerEvent' in window) {
+    button.classList.add('can-move');
+    button.addEventListener('dragstart', e => e.preventDefault());
+    const moveHint = {cs:'Přetažením ikonku přesunete. Klávesnice: Shift a šipky, Shift + Home vrátí výchozí polohu.',
+      en:'Drag to move. Keyboard: Shift and arrow keys, Shift + Home resets the position.',
+      de:'Ziehen zum Verschieben. Tastatur: Umschalt und Pfeiltasten, Umschalt + Pos1 setzt die Position zurück.'};
+    button.setAttribute('aria-description', moveHint[lang] || moveHint.cs);
+    const edge = 12;
+    let suppressClickUntil = 0;
+    const setPosition = (x,y,w,h) => {
+      button.style.left = Math.max(edge,Math.min(x,document.documentElement.clientWidth-w-edge))+'px';
+      button.style.top = Math.max(edge,Math.min(y,window.innerHeight-h-edge))+'px';
+      button.style.right = 'auto';
+      button.style.bottom = 'auto';
+    };
+    const resetPosition = () => ['left','top','right','bottom'].forEach(prop=>button.style.removeProperty(prop));
+    const overlapsEmergencyCall = () => {
+      if (!quietPage) return false;
+      const b=button.getBoundingClientRect();
+      return Array.from(document.querySelectorAll('main a[href="tel:112"],main a[href="tel:1224"],main a[href="tel:150"],main a[href="tel:155"],main a[href="tel:158"]')).some(a=>{
+        const r=a.getBoundingClientRect();
+        return r.width && r.height && b.left<r.right && b.right>r.left && b.top<r.bottom && b.bottom>r.top;
+      });
+    };
+    const restore = g => g.hadPosition ? setPosition(g.left,g.top,g.width,g.height) : resetPosition();
+    button.addEventListener('pointerdown', e => {
+      if (!e.isPrimary || e.button !== 0 || gesture) return;
+      if (e.pointerType === 'mouse') {
+        e.preventDefault();
+        button.focus({preventScroll:true});
+      }
+      suppressClickUntil = 0;
+      const {left,top,width,height}=button.getBoundingClientRect();
+      gesture={id:e.pointerId,x:e.clientX,y:e.clientY,left,top,width,height,hadPosition:!!button.style.left};
+      if (e.pointerType === 'mouse') button.setPointerCapture(e.pointerId);
+    });
+    button.addEventListener('pointermove', e => {
+      const g=gesture;
+      if (!g || g.id!==e.pointerId) return;
+      const x=e.clientX-g.x,y=e.clientY-g.y;
+      if (!g.moved && Math.hypot(x,y) < 9) return;
+      if (!g.moved) {
+        g.moved=true;
+        button.setPointerCapture(e.pointerId);
+        button.classList.add('dragging');
+      }
+      setPosition(g.left+x,g.top+y,g.width,g.height);
+    });
+    const finish = (e,cancelled=false) => {
+      const g=gesture;
+      if (!g || g.id!==e.pointerId) return;
+      gesture=null;
+      button.classList.remove('dragging');
+      if (g.moved) {
+        suppressClickUntil=performance.now()+800;
+        if (cancelled || overlapsEmergencyCall()) restore(g);
+      } else if (!cancelled && e.pointerType === 'touch' && Math.hypot(e.clientX-g.x,e.clientY-g.y)<9) {
+        // Some touch browsers don't synthesize a click after pointer capture.
+        suppressClickUntil=performance.now()+800;
+        button.click();
+      }
+    };
+    window.addEventListener('pointerup',e=>finish(e));
+    window.addEventListener('pointercancel',e=>finish(e,true));
+    button.addEventListener('lostpointercapture',e=>{if(e.target===button)finish(e,true);});
+    button.addEventListener('click',e=>{
+      if (e.detail && performance.now()<suppressClickUntil) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+      }
+    },true);
+    button.addEventListener('keydown',e=>{
+      const delta={ArrowLeft:[-32,0],ArrowRight:[32,0],ArrowUp:[0,-32],ArrowDown:[0,32]}[e.key];
+      if (!e.shiftKey || (!delta && e.key!=='Home')) return;
+      e.preventDefault();
+      if (!delta) { resetPosition(); return; }
+      const g=button.getBoundingClientRect();
+      const hadPosition=!!button.style.left;
+      setPosition(g.left+delta[0],g.top+delta[1],g.width,g.height);
+      if (overlapsEmergencyCall()) restore({left:g.left,top:g.top,width:g.width,height:g.height,hadPosition});
+    });
+    window.addEventListener('resize', resetPosition, {passive:true});
+    // A scroll can bring an emergency number beneath the manually moved control.
+    window.addEventListener('scroll', () => {
+      if (!gesture && button.style.left && overlapsEmergencyCall()) resetPosition();
+    }, {passive:true});
+  }
   // Leave the reading area free on a phone. Return on upward scroll or at the footer.
   let previous = scrollY;
   let scrolling = false;
@@ -109,8 +199,8 @@ document.addEventListener('click',event=>{if(event.target.closest('[data-guide-b
     scrolling = false;
     button.classList.remove('reading');
   }
-  function startScrolling() {
-    if (slot || scrolling || document.querySelector('dialog[open]')) return;
+  function startScrolling(event) {
+    if (slot || gesture || button.contains(event.target) || scrolling || document.querySelector('dialog[open]')) return;
     scrolling = true;
   }
   // An anchor jump or a browser restoring its scroll position is not a swipe.
