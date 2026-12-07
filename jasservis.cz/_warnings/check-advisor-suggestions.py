@@ -81,7 +81,7 @@ def run(origin, engine):
                 for prefix,want in [('žá','Kontrolka žárovky'),('zá','Žárovka nebo lampa'),('za','Žárovka nebo lampa'),
                                     ('lamp','Kontrolka žárovky'),('smrad','Spaliny v kabině'),
                                     ('puch','Zápach paliva'),('gum','Tlak v pneumatikách'),('cep','Čep řízení'),
-                                    ('silent','Silentblok motoru'),('long','LongLife: servisní interval'),('a4','Audi A4: servis a podmínky')]:
+                                    ('silent','Silentblok motoru'),('long','LongLife: servisní interval'),('a4','Audi A4: servis a podmínky'),('gvo','GVO: servis vozu v záruce')]:
                     f.fill(prefix)
                     expect(opts.filter(has_text=want)).to_be_visible()
                 f.fill('gum')

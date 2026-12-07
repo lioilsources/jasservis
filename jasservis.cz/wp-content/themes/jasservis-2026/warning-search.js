@@ -3181,6 +3181,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     ['Klepání od nápravy','Klepání od nápravy při přejezdu nerovností',/^(?:klepani|na nerovnostech)$/]
   ];
   const commonWordHints = [
+    [/^gvo?$/, [['GVO: servis vozu v záruce','Servis vozu v záruce GVO'],['GVO: co znamená bloková výjimka','Co je GVO']]],
     [/^long(?: ?l(?:i(?:f(?:e)?)?)?)?$/, [['LongLife: servisní interval','Servisní interval LongLife'],['LongLife: normy motorového oleje','Jaký olej LongLife']]],
     [/^(?:cep|cepy|cepu)$/,jointChoices],
     [/^sile(?:n(?:t(?:b(?:l(?:o(?:k[uy]?)?)?)?)?)?)?$/,bushingChoices],
