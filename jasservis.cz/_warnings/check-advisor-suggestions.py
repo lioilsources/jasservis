@@ -137,7 +137,40 @@ def run(origin, engine):
             assert not any('xxzzqqrr' in u for u in sent)
             print(engine,lang,path or '/', 'OK',flush=True)
             page.close()
+        if origin.startswith('http://127.0.0.1:'):
+            check_release_alignment(browser, origin)
         browser.close()
+
+def check_release_alignment(browser, origin):
+    # The launcher is still the older page's code when the hub gets a new
+    # published script URL. The click must open the hub's release, not its pin.
+    page = browser.new_page(viewport={'width':320,'height':650}, is_mobile=True, has_touch=True)
+    page.add_init_script('''(() => {
+      const original = window.fetch;
+      window.advisorHubCacheModes = [];
+      window.fetch = function(url, options) {
+        if (String(url).endsWith('/kontrolky-a-vystrazna-hlaseni/')) window.advisorHubCacheModes.push(options?.cache);
+        return original.call(this, url, options);
+      };
+    })();''')
+    requested = []
+    page.on('request', lambda request: requested.append(request.url) if '/warning-search.js?' in request.url else None)
+    def rebuild(route):
+        response = route.fetch()
+        html = re.sub(r'(warning-search[.]js[?]v=)[0-9]+', r'\g<1>999', response.text(), count=1)
+        route.fulfill(response=response, body=html)
+    page.route(origin+'kontrolky-a-vystrazna-hlaseni/', rebuild)
+    page.goto(origin)
+    page.locator('.js-assistant').tap()
+    field = page.locator('#advisor #ask-text')
+    expect(field).to_be_visible()
+    field.press_sequentially('200')
+    expect(page.locator('#advisor [role=option]')).to_have_count(10)
+    assert 'no-cache' in page.evaluate('window.advisorHubCacheModes'), page.evaluate('window.advisorHubCacheModes')
+    assert len(requested) == 1 and requested[0].endswith('warning-search.js?v=999'), requested
+    print('Release alignment: fresh hub and matching version in an already opened tab', flush=True)
+    page.close()
+
 
 if __name__=='__main__':
     root = Path(os.environ.get('ADVISOR_WEBROOT') or Path(__file__).resolve().parents[1]).resolve()
