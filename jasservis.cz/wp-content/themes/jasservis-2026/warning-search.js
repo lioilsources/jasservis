@@ -4091,6 +4091,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       const rawPrefix = q===typed ? value.trim().toLowerCase().normalize('NFC') : '';
       const years = !topic?.awaitTyreSize ? vehicleYearCompletions(value) : [];
       const common = czech && commonWordHints.find(([prefix])=>prefix.test(typed));
+      const audiModel = czech && /^(?:audi )?((?:a[1345678]|q[234578]))$/.exec(typed)?.[1]?.toUpperCase();
       if (years.length) {
         caption.textContent = yearCaption;
         list.setAttribute('aria-label',yearCaption);
@@ -4111,6 +4112,13 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         caption.textContent = label;
         list.setAttribute('aria-label',label);
         visibleHints = smellChoices.map(([name,query])=>({label:name,kind:'',action:{query}}));
+      } else if (audiModel) {
+        caption.textContent = 'Audi '+audiModel;
+        list.setAttribute('aria-label',caption.textContent);
+        visibleHints = [
+          {label:'Audi '+audiModel+': servis a podmínky',kind:'',action:{query:'Servis Audi '+audiModel}},
+          {label:'Audi: kontrolky a výstrahy',kind:copy[3],action:{href:'../rady-pro-ridice/kontrolky-audi/'}}
+        ];
       } else if (common) {
         caption.textContent = copy[0];
         list.setAttribute('aria-label',copy[0]);
