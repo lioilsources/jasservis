@@ -325,3 +325,13 @@ cs	text	1	svítí mi žárovka s vykřičníkem		symbol žárovky na palubce	""
 cs	message	1	něco vrže při točení volantem	kompletni-diagnostika-vaseho-vozu/	při otáčení volantem	""
 cs	message	1	sjíždí se mi jedna strana gumy	rady-pro-ridice/nerovnomerne-opotrebeni-pneumatik/	geometrii	""
 cs	message	1	Opravíte Audi A4 z roku 2009?	servis-audi/	před rokem 2010 standardně nepřijímáme	""
+cs	urgent	1	Cítím spaliny v kabině a zatéká mi do kufru	rady-pro-ridice/spaliny-v-kabine/#article-now	čerstvý vzduch	""
+cs	urgent	1	Spaliny v kabině a motá se mi hlava	rady-pro-ridice/spaliny-v-kabine/#article-now	čerstvý vzduch	""
+cs	nonurgent	1	Necítím spaliny v kabině, ale zatéká mi do kufru	rady-pro-ridice/voda-v-interieru-a-elektricke-zavady/	Kde je voda	čerstvý vzduch
+cs	nonurgent	1	Spaliny v kabině necítím a zatéká mi do kufru	rady-pro-ridice/voda-v-interieru-a-elektricke-zavady/	Kde je voda	čerstvý vzduch
+cs	urgent	1	Guma má hrbol na bočnici	rady-pro-ridice/defekt-pneumatiky/#article-now	dál nejeďte	""
+cs	text	1	Pneu nemá bouli na boku		""	dál nejeďte
+cs	text	1	Na pneumatice žádnou bouli na boku nevidím		""	dál nejeďte
+cs	urgent	1	Nemám bouli na boku levé pneumatiky, ale pravá pneu má bouli na boku	rady-pro-ridice/defekt-pneumatiky/#article-now	dál nejeďte	""
+cs	medical_dial	1	Spaliny v kabině a spolujezdec nedýchá		155	""
+cs	urgent	1	Pneumatika má bouli na boku a auto nebrzdí	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	Bezpečně zastavte	""
