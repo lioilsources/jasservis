@@ -10,6 +10,7 @@ case "${1:-}" in
   chromium|webkit)
     python3 check-advisor-shop.py --engine "$1"
     python3 check-advisor-suggestions.py "$1"
+    python3 check-stk.py "$1"
     python3 check-tyre-dialog.py --engine "$1" ;;
   *) echo 'Usage: check-advisor-release.sh {queries|chromium|webkit}' >&2; exit 2 ;;
 esac
