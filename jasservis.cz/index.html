@@ -35,10 +35,16 @@
  #kontakt .contact .contact-card .address{text-align:center}
 }
 @media(max-width:700px){
- body>.footer.wrap{text-align:center;align-items:center}
- body>.footer.wrap>.business-details:first-child{align-items:center}
- body>.footer.wrap .customer-links{align-items:center}
- body>.footer.wrap>.top-link{align-self:center}
+ body>.footer.wrap{text-align:center;align-items:center;margin-top:16px;padding-block:16px 24px}
+ body>.footer.wrap>.business-details:first-child{
+  display:grid;grid-template-columns:auto auto;justify-content:center;align-items:center;gap:2px 6px;font-size:.875rem
+ }
+ body>.footer.wrap .business-details :is(strong,.business-contact){grid-column:1/-1}
+ body>.footer.wrap .business-id::before{content:"·";margin-right:6px;color:var(--muted)}
+ body>.footer.wrap .business-contact{display:inline-flex;align-items:center;justify-self:center;min-height:44px}
+ body>.footer.wrap .customer-links{flex-flow:row wrap;justify-content:center;align-items:center;gap:0 12px;font-size:.8125rem;padding-top:0;margin-top:0}
+ body>.footer.wrap .customer-links a:first-child{flex-basis:100%;justify-content:center}
+ body>.footer.wrap>.top-link{align-self:center;margin-top:2px}
 }
 </style>
 </head><body><a class="skip" href="#obsah">Přejít na obsah</a><header class="header" id="nahoru">
