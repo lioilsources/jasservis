@@ -16,7 +16,7 @@
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.45 system-ui,sans-serif}
 a{color:inherit}a:focus-visible,summary:focus-visible{outline:3px solid #9a3500;outline-offset:3px}
 .wrap{width:min(100%,45rem);margin-inline:auto;padding-inline:clamp(14px,4vw,25px)}
-header{background:#191a1c;color:white;border-bottom:4px solid #ff7b32;padding:20px 0 23px}
+header{background:#191a1c;color:white;border-bottom:4px solid var(--brand-orange);padding:20px 0 23px}
 .brand{display:block;width:106px;min-height:44px;margin-bottom:9px;line-height:0}
 .brand img{width:100%;height:auto;display:block}
 .brand:focus-visible{outline:3px solid #fff}
@@ -94,7 +94,7 @@ summary.tile:hover{background:#fff9f3}
 .tow h2{margin:0 0 6px}.tow p{margin:0 0 8px;font-size:.86rem;color:var(--muted)}
 .tow address{font-style:normal;font-size:.93rem;font-weight:750;margin:0 0 5px}
 .tow .tow-phone{display:inline-flex;align-items:center;min-height:44px;font-weight:700}
-.tow-actions{display:flex;flex-wrap:wrap;gap:6px}
+.tow-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
 .tow-actions a,.tow-actions button:not([hidden]){display:inline-flex;align-items:center;min-height:44px;border:1px solid #ddd6cf;border-radius:8px;padding:6px 11px;background:#fff5ec;color:#4a200a;font:700 .83rem/1.2 system-ui,sans-serif;cursor:pointer}
 .tow-actions button:focus-visible{outline:3px solid #9a3500;outline-offset:3px}
 .tow .copy-status:empty{display:none}.tow .copy-status{margin:7px 0 0}
@@ -119,8 +119,8 @@ a:focus-visible,summary:focus-visible,.tow-actions button:focus-visible{outline:
 .emergency-links summary{width:100%;padding:0 12px;color:#f7e8dc;text-decoration:none}
 .urgent-grid + h2{margin-top:11px}
 .tile,.grid details{color:var(--ink);background:#242527;border-color:var(--line)}
-.tile:hover,summary.tile:hover{background:#313031;border-color:#bf784b}
-.ico{color:#ffa76f}.tile .pick{color:#d1ccc6}
+.tile:hover,summary.tile:hover{background:#313031;border-color:var(--brand-orange)}
+.ico{color:var(--brand-orange)}.tile .pick{color:#d1ccc6}
 .quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
 .quick a{margin:0;padding:7px 9px;border:1px solid var(--line);border-radius:9px;background:#242527;color:#f7e7db;text-decoration:none;line-height:1.2}
 .quick a:hover{background:#313031}
@@ -128,14 +128,14 @@ a:focus-visible,summary:focus-visible,.tow-actions button:focus-visible{outline:
 .location-help,.assist,.tow{margin-top:8px}
 .location-help summary{gap:10px}
 .assist h2,.tow h2{margin:0 0 6px;color:#f8f2ed;font-size:1rem}
-.tow-actions a,.tow-actions button:not([hidden]){background:#382b23;border-color:#815738;color:#ffe4cf}
+.tow-actions a,.tow-actions button:not([hidden]){background:#242527;border-color:var(--brand-orange);color:var(--brand-orange)}
 .tow-actions a:hover,.tow-actions button:hover{background:#533624}
 .assist p{color:var(--muted)}
 .tow address,.tow-phone{color:#fff0e4}
 .site-footer{background:#1d1e20}
 @media(min-width:650px){.urgent-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.emergency,.assistance-cta{min-height:84px}}
 
-:root{--tile-edge:#b6764e;--brand-orange:#ff6b1a}
+:root{--brand-orange:#ff6b1a;--tile-edge:var(--brand-orange)}
 .emergency,.assistance-cta,.emergency-links,.location-help,.assist,.tow,
 .grid > a.tile,.grid > details,.quick a,.brands a,.country a,.emergency-links nav a{border:1px solid var(--tile-edge)}
 .brands a,.country a,.emergency-links nav a{background:#242527;color:var(--ink)}
@@ -164,7 +164,7 @@ body.help-page > .js-assistant.near-call {visibility:hidden;pointer-events:none}
 .highway-help p+p{margin-top:6px}
 .highway-help strong{color:var(--ink)}
 .card-note{margin:12px 0 0;font-size:.86rem;color:var(--muted)}
-.card-note a{display:inline-flex;align-items:center;min-height:44px;color:#ffac78;text-underline-offset:3px}
+.card-note a{display:inline-flex;align-items:center;min-height:44px;color:var(--brand-orange);text-underline-offset:3px}
 .assistance-cta .assist-tow-check{grid-column:1/-1;color:var(--muted)}
 .assistance-cta .assist-tow-check strong{display:inline;font-size:inherit;margin:0;color:var(--ink)}
 .crash-photos{min-width:0;margin:6px 9px 10px;padding:8px 10px 10px;border:1px solid var(--tile-edge);border-radius:8px}
