@@ -54,7 +54,8 @@
 /auto-ztraci-vykon/|skoda octavia nejede do kopce|bliká mi spirálka a auto netáhne|blikaj mi zhavicky a auto nema tah|sviti zhaveni auto nejede do kopce|blika spirala a nema to vykon|tdi blikaji zhavice a netahne|auto ztratilo tah
 /motor-za-jizdy-zhasl/|auto mi za jizdy zdechlo|zhaslo mi auto|zdechl mi motor za jizdy
 /auto-nestartuje/|skodovka mi nechce chytnout|starter toci ale motor nechytne|točí a nechytá|auto nechce chytit
-/prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/|pise to chybu prevodovky muzu jet|hlasí to závadu převodovky můžu jet|dsg neradi zpatecku|muzu jet kdyz mi pise prevodovka v nouzovem rezimu|chyba prevodovky|DSG hlasi poruchu|nejde zaradit zpatecka DSG|B116229
+/prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/|pise to chybu prevodovky muzu jet|hlasí to závadu převodovky můžu jet|dsg neradi zpatecku|muzu jet kdyz mi pise prevodovka v nouzovem rezimu|chyba prevodovky|DSG hlasi poruchu|nejde zaradit zpatecka DSG
+/co-znamena-chybovy-kod/~název řídicí jednotky a přesný text závady|B116229
 /vymena-celniho-skla-a-kalibrace-kamery/|po vymene skla nefunguje lane assist|vymenili mi celni sklo a nefunguje kamera
 /nezavisle-topeni-nefunguje/|nezavisle topeni pres aplikaci funguje ale pres ovladac ne
 /spatne-natankovane-palivo/|co mam delat kdyz jsem dal benzin do dieselu|natankoval jsem benzin misto nafty|dal jsem naftu do benzinu
@@ -64,7 +65,8 @@
 /kontrolka-dobijeni-za-jizdy/|sviti baterka za jizdy|za jizdy se rozsvitil akumulator
 /co-znamena-chybovy-kod/|chtel bych smazat chyby|mazani chyb|pise mi to chybu p029901|P0301 a P0302|chyba B1903F0|P030101
 /co-znamena-chybovy-kod/~protokolu|P12000|co znamena chyba P12000|p03010|P0301000
-/auto-ztraci-vykon/~jízd|P200200 muzu s tim jet|muzu pokracovat v jizde P0401
+/auto-ztraci-vykon/~jízd|P200200 muzu s tim jet
+/co-znamena-chybovy-kod/~nestačí k posouzení bezpečnosti jízdy|muzu pokracovat v jizde P0401
 /kontakt/#kontakt-kancelar~VIN|cena opravy klimatizace r744|kolik stoji registrace trakcni baterie|cena opravy radaru|kolik stoji vymena brzdove kapaliny|cena vymeny oleje v haldexu|cena diagnostiky motoru a DSG|cena serizeni svetel a radaru|kolik stojí výměna čelního skla a kalibrace kamery|co stoji serizeni matrix led a mlhovek|kolik stoji diagnostika a vymena baterie|kolik stoji klimatizace a geometrie|kolik stojí vyčtení závad a oprava|cena vymena oleje v dsg a motoru|chci se objednat na diagnostiku P0301|P200200 chci termin
 /auto-ztraci-vykon/~zastavte|blika kontrolka motoru auto netahne muzu jet
 /sviti-nebo-blika-kontrolka-motoru/~zastavte|P0301 bliká motor a auto cuká můžu jet
@@ -82,22 +84,22 @@
 /kontakt/#kontakt-kancelar~VIN|registrace trakcni baterie|cena oleje do DSG|kolik stojí výměna spojky|cena montáže tažného zařízení
 #polozka-kalibrace-asistent~skla|cena kalibrace kamery po výměně čelního skla
 /auto-ztraci-vykon/~plnicí tlak|pise mi to chybu p0299|Octavia TDI P0299 00|P0299 a P029900
-/auto-ztraci-vykon/~elektrický signál|P0237 na golfu|P0238-00
-/auto-ztraci-vykon/~palivové soustavě|VW Golf P008700|P0088 00
-/prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/~spojky 1|DSG hlasi chybu P173500|P1735 00
-/prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/~spojky 2|Audi S tronic P173600
-/prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/~potvrdil|Audi Q3 B1162 29
-/acc-front-assist-nedostupny/~omezený výhled|ACC nefunguje C110B F0|C110BF0
-/acc-front-assist-nedostupny/~791|audi q8 c110300
-/vymena-celniho-skla-a-kalibrace-kamery/~662|po vymene skla nefunguje kamera C1106F0
-/adblue-a-odpocet-do-zakazu-startu/~tlak|sviti adblue P20E800|p20e8-00
-/adblue-a-odpocet-do-zakazu-startu/~SCR|hlasi mi to P20EE00
+/co-znamena-chybovy-kod/~název řídicí jednotky a přesný text závady|P0237 na golfu|P0238-00
+/co-znamena-chybovy-kod/~název řídicí jednotky a přesný text závady|VW Golf P008700|P0088 00
+/co-znamena-chybovy-kod/~název řídicí jednotky a přesný text závady|DSG hlasi chybu P173500|P1735 00
+/co-znamena-chybovy-kod/~název řídicí jednotky a přesný text závady|Audi S tronic P173600
+/co-znamena-chybovy-kod/~název řídicí jednotky a přesný text závady|Audi Q3 B1162 29
+/co-znamena-chybovy-kod/~název řídicí jednotky a přesný text závady|ACC nefunguje C110B F0|C110BF0
+/co-znamena-chybovy-kod/~název řídicí jednotky a přesný text závady|audi q8 c110300
+/co-znamena-chybovy-kod/~název řídicí jednotky a přesný text závady|po vymene skla nefunguje kamera C1106F0
+/co-znamena-chybovy-kod/~název řídicí jednotky a přesný text závady|sviti adblue P20E800|p20e8-00
+/co-znamena-chybovy-kod/~název řídicí jednotky a přesný text závady|hlasi mi to P20EE00
 /co-znamena-chybovy-kod/~nemáme ověřené|C110B|C1106F1|B116200|P173501
 /co-znamena-chybovy-kod/~neověřen|P0201 P12000|P0299 a P12000
 /co-znamena-chybovy-kod/~protokolu|P02990|P17350|C11030|C110BF00
 /co-znamena-chybovy-kod/~společnou příčinu|P173500 P173600|P0401 + P200200|P0299 a P0234
-#polozka-diagnostika-dsg|cena diagnostiky P173500|kolik stoji diagnostika P2711
-#polozka-kalibrace-asistent|kolik stoji kalibrace C110300|cena kalibrace C1106F0
+#polozka-diagnostika-odis~základní diagnostiku|cena diagnostiky P173500|kolik stoji diagnostika P2711
+#kontakt-kancelar~VIN|kolik stoji kalibrace C110300|cena kalibrace C1106F0
 /kontakt/#kontakt-kancelar~VIN|cena opravy P173600|co stoji oprava P20E800|kolik stoji vymena radaru C110300
 /cervena-vystraha-tlaku-oleje/~vypněte|P029900 P023400 sviti cervena olejnicka
 /kour-nebo-pozar-auta/~112|P173500 a hori auto
@@ -149,7 +151,6 @@
 #kontakt-kancelar~aktuální nájezd|chci se objednat na pondeli|můžu se objednat na pátek
 /kompletni-diagnostika-vaseho-vozu/~+420 605 399 448|zxqwvbnm
 /prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/~zastavte|blbne mi automat DSG a vypadl pohon|cuka s tronic a nejde zaradit
-
 /autoservis/~neservisujeme|Chci objednat čištění sání na Mazdě CX-5|cena diagnostiky na mazde cx5 P0301|Mechanické čištění sání Mazda CX-5 2.2 SKYACTIV-D
 /autoservis/~Pro kterou značku|Kolik stojí diagnostika na Mazdě a na Golfu?
 /rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/~dál nejeďte|Nebrzdi mi Mazda
@@ -158,7 +159,6 @@
 /kontakt/#kontakt-kancelar~VIN|Rozvdy s pumpou na oktávku cena
 /kompletni-diagnostika-vaseho-vozu/~trvale nebo bliká|sviti kure
 /serizeni-svetlometu/~nebo je chcete seřídit|svtla
-
 /kompletni-diagnostika-vaseho-vozu/~vyčíst paměť|načtení chyb|pamet zavad|vycist zavady
 /kompletni-diagnostika-vaseho-vozu/~ODIS|vas|vag|vcds|kabel|diagnostický kabel|cena diagnostiky VCDS
 /specializovana-diagnostika/~změřit|osciloskop|měření|mereni osciloskopem
@@ -211,27 +211,29 @@
 /cisteni-vyfukovych-plynu/|regenerace gpf|regenerace opf|regenerace filtru pevnych castic|dpf regenerace|regenerace dpf jak poznat|porad vypaluje dpf|jak vypalit dpf|dpfko vypaluje|regenerace dpf sahara|sahara po vypnuti motoru dpf|vyssi volnobeh pri regeneraci|vypaluje se filtr|prerusena regenerace|regenerace depeef|regenerace dfp|vypalovani gpf|popel v dpf|saze v dpf|diferencni tlak dpf|snímač diferenčního tlaku dpf|dpf a blika zhaveni|sahara po vypnuti motoru|po vypnuti bezi sahara|po vypnuti bezi ventilator|ventilator bezi po vypnuti motoru|dobeh ventilatoru chladice|sahara po vypnuti|sviti dpf a blika zhaveni|proc bezi sahara|po vypnuti motoru bezi vetrak|sahara bezi po vypnuti motoru|dpf a kontrolka motoru|blika zhaveni a sviti dpf|dpf a blika zhaveni muzu jet
 /adblue-a-odpocet-do-zakazu-startu/|adblue odpocet|adblue odpočet do zákazu startu|adblue nejde nastartovat|adblue po doliti nezhaslo|dolil jsem adblue a porad sviti|kolik dolit adblue|adblue plna nadrz|porucha scr|zavada adblue|adblu odpocet|adblue start nebude mozny|adblue po doplneni|krystaly adblue|preplnena nadrz adblue|kolik mocoviny dolit|adblue nestartuje
 /kdy-menit-rozvody/|tsi řemen nebo řetěz|rozvody tsi|rozvody tdi|tdi remen nebo retez|rozvody po kolika km|interval rozvodu tdi|kdy měnit rozvody tsi|kdy delat rozvody tdi|rozvody bez historie|rozvody po koupi ojetiny|rozvodovy remen nebo retez|rozvodak interval|rozvodi interval|remen olejoveho cerpadla|rozvodovy retaz|rozvody ea211|rozvody ea288|kontrola casovani rozvodu|vytahany rozvodovy retez|kdy vymenit rozvody
-/kdy-menit-rozvody/#timing-correlation~P0016|chyba P0016|P0016 00
-/udrzba-pohonu-4x4/#haldex-pump~J492|chyba C111204|C1112 04
-/prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/~Pouze pokud|P1735|P1736
-/prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/~otáčky motoru|P0726|pise mi to chybu p0726
-/prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/~hydraulického čerpadla|chyba p17bf
-/prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/~hydraulický tlak|P189C
-/co-znamena-chybovy-kod/~Bez komunikace|vag 01314|co znamena 01314|chyba01314
-/slaba-12v-baterie/~Napětí|00446|zavada 00446
-/co-znamena-chybovy-kod/~U112100|U1121|U1121 00
-/co-znamena-chybovy-kod/~U112300|U1123|U1123-00
-/tlak-pneumatik/~C102D00|C102D|C102D 00
+/co-znamena-chybovy-kod/~název řídicí jednotky a přesný text závady|chyba P0016|P0016 00
+/co-znamena-chybovy-kod/~název řídicí jednotky a přesný text závady|chyba C111204|C1112 04
+/co-znamena-chybovy-kod/~název řídicí jednotky a přesný text závady|P1735|P1736
+/co-znamena-chybovy-kod/~název řídicí jednotky a přesný text závady|P0726|pise mi to chybu p0726
+/co-znamena-chybovy-kod/~název řídicí jednotky a přesný text závady|chyba p17bf
+/co-znamena-chybovy-kod/~název řídicí jednotky a přesný text závady|P189C
+/co-znamena-chybovy-kod/~název řídicí jednotky a přesný text závady|vag 01314|co znamena 01314|chyba01314
+/co-znamena-chybovy-kod/~název řídicí jednotky a přesný text závady|00446|zavada 00446
+/co-znamena-chybovy-kod/~název řídicí jednotky a přesný text závady|U1121
+/co-znamena-chybovy-kod/~U112100|U1121 00
+/co-znamena-chybovy-kod/~název řídicí jednotky a přesný text závady|U1123
+/co-znamena-chybovy-kod/~U112300|U1123-00
+/co-znamena-chybovy-kod/~název řídicí jednotky a přesný text závady|C102D|C102D 00
 /co-znamena-chybovy-kod/~pětimístný|chyba 98765|98765
 /co-znamena-chybovy-kod/~komunikace|U112301|U1234
 /co-znamena-chybovy-kod/~karoserie|B1903F1
 /co-znamena-chybovy-kod/~podvozek|C102D01
 /co-znamena-chybovy-kod/~pohonné|P173502
 /auto-ztraci-vykon/~plnicí tlak|svítí mi chyba P0299|kodp0299|p 0299|P0299 2.0 TDI|P0299 1,8 TSI|P0299 60000 km
-/auto-ztraci-vykon/~klapek|co znamena kod P2015
-/motor-po-startu-vynechava/~3. válci|kód p0203
-/motor-se-prehriva/~elektrického|p2681 00
-#polozka-diagnostika-dsg|cena diagnostiky p189c
+/co-znamena-chybovy-kod/~název řídicí jednotky a přesný text závady|co znamena kod P2015
+/co-znamena-chybovy-kod/~název řídicí jednotky a přesný text závady|kód p0203
+/co-znamena-chybovy-kod/~název řídicí jednotky a přesný text závady|p2681 00
+#polozka-diagnostika-odis~základní diagnostiku|cena diagnostiky p189c
 /motor-se-prehriva/#article-now~vypněte motor|sviti cervena kontrolka chladici kapaliny P2181|P2681 motor se prehriva|muzu s tim jet p00b7 prehriva se motor|cena opravy P2181 cervena kontrolka teploty
 /auto-tahne-ke-strane/|auto táhne po přezutí|po výměně kol táhne doprava|auto táhne doleva|křivý volant po výměně kol|volant nakřivo po výmolu|křivý volant po díře|volant po geometrii nakřivo|volant je nakřivo|auto táhne ke straně po výměně kol
 /nerovnomerne-opotrebeni-pneumatik/|pilka|pilka na pneumatikách|pilka na zadní nápravě|pilka na gumách|zubaté gumy|oskákané gumy|odskákané pneumatiky|pneumatiky do pilky|zubaté pneumatiky|hučí zadní gumy|nerovnoměrně sjeté pneumatiky|sjíždí se vnitřní hrana|sjeté vnitřky pneumatik|zubatý vzorek na zadní nápravě|pilovité opotřebení
@@ -252,3 +254,5 @@
 #cenik-pneuservis~průměr|cena přezutí pneumatik na Octavii rok 2017|cena přezutí pneumatik v 17 hodin
 #kontakt-kancelar~čtyři kola|cena přezutí pneumatik17 a 19|cena přezutí pneumatik R17 a R19|cena přezutí 2 pneumatik17|cena přezutí pneumatik17/19
 /zakladni-nastaveni-po-vymene-dilu/#practice-dsg-setting~Samotná výměna oleje|adaptace po vymene oleje dsg
+/co-znamena-chybovy-kod/~název řídicí jednotky a přesný text závady|P2453|U112100|C111204
+#chybove-kody~označení řídicí jednotky|chybovy kod A1234|diagnosticky kod A1234
