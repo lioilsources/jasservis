@@ -3086,6 +3086,17 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
 
 
   // The workshop's intake scope is not the first year shown in the labour tariff.
+  const yearLabel = {cs:'(?:rok vyroby|rocnik|r v)',en:'(?:year of manufacture|production year|build year)',de:'(?:baujahr|herstellungsjahr)'}[language];
+  const yearNeedle = new RegExp('^(?:'+yearLabel+' )?((?:19|20)[0-9]{1,2})$');
+  function vehicleYearCompletions(text) {
+    const input = text.trim();
+    if (!/\d$/.test(input) || /[%€$£]/.test(input)) return [];
+    const query = yearNeedle.exec(fold(input))?.[1];
+    if (!query) return [];
+    const first = Number(query.length===3 ? query+'0' : query);
+    const last = Math.min(query.length===3 ? first+9 : first, new Date().getFullYear());
+    return Array.from({length:Math.max(0,last-first+1)},(_,i)=>String(first+i));
+  }
   function serviceVehicleAge(q) {
     const title = shopText('Servis Volkswagen: rozsah služeb','Volkswagen service: scope','Volkswagen-Service: Leistungsumfang');
     const page = {title,href:'../autoservis/servis-vw/',description:serviceConfig.label};
@@ -3113,8 +3124,9 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       de:/\b(?:alter\w* (?:autos?|fahrzeug\w*|wagen|pkw)|(?:baujahr|gebaut) vor 2010)\b/
     }[language];
     const year = q.match(/\b(19\d{2}|20[0-2]\d)\b/)?.[1];
-    const yearLabel = {cs:'(?:rok vyroby|rocnik|r v)',en:'(?:year of manufacture|production year|build year)',de:'(?:baujahr|herstellungsjahr)'}[language];
     const onlyLabel = new RegExp('^'+yearLabel+'$').test(q);
+    const incompleteYear = yearNeedle.exec(q)?.[1]?.length === 3 && vehicleYearCompletions(q).length;
+    if (incompleteYear) return {...answer(shopText('Pokud jde o rok výroby, dopište čtvrtou číslici. Vozy pro evropský trh servisujeme od roku výroby 2010 včetně.','If this is the build year, enter the fourth digit. We service European-market vehicles built in 2010 or later.','Wenn Sie das Baujahr meinen, ergänzen Sie die vierte Ziffer. Fahrzeuge für den europäischen Markt betreuen wir ab Baujahr 2010.'),page),noIntake:true};
     const onlyNumber = year && q === year;
     const listedYear = year && new RegExp('^(?:'+yearLabel+' )?'+year+'(?: '+yearLabel+')?$').test(q);
     // A short identification such as “I have an Octavia from 2008” needs no service keyword.
@@ -3676,6 +3688,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const caption = document.createElement('div');
     caption.className = 'advisor-hint-label';
     caption.textContent = copy[0];
+    const yearCaption = shopText('Rok výroby: vyberte rok','Build year: choose a year','Baujahr: Jahr auswählen');
     const list = document.createElement('div');
     list.id = 'advisor-suggestions';
     list.setAttribute('role','listbox');
@@ -3750,6 +3763,9 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       activeHint = -1;
       hintBox.hidden = true;
       list.replaceChildren();
+      list.classList.remove('advisor-year-options');
+      caption.textContent = copy[0];
+      list.setAttribute('aria-label',copy[0]);
       field.setAttribute('aria-expanded','false');
       field.removeAttribute('aria-activedescendant');
     }
@@ -3802,7 +3818,13 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       const q = (czech ? typed.replace(/^proc /,'') : typed).replace(pricePhrase,priceWord);
       if (!q || q.length > 64) return;
       const rawPrefix = q===typed ? value.trim().toLowerCase().normalize('NFC') : '';
-      if (/^[pbcu][0-3][0-9a-f]{0,5}$/.test(q)) {
+      const years = !topic?.awaitTyreSize ? vehicleYearCompletions(value) : [];
+      if (years.length) {
+        caption.textContent = yearCaption;
+        list.setAttribute('aria-label',yearCaption);
+        list.classList.add('advisor-year-options');
+        visibleHints = years.map(year=>({label:year,kind:'',action:{query:year}}));
+      } else if (/^[pbcu][0-3][0-9a-f]{0,5}$/.test(q)) {
         // Require an explicit selection. Never complete an unknown suffix or
         // change what Enter submits when no suggestion has been highlighted.
         const seen = new Set();
@@ -3832,9 +3854,12 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         option.setAttribute('aria-selected','false');
         const title=document.createElement('span');
         title.textContent=label;
-        const type=document.createElement('small');
-        type.textContent=kind;
-        option.append(title,type);
+        option.append(title);
+        if (kind) {
+          const type=document.createElement('small');
+          type.textContent=kind;
+          option.append(type);
+        }
         option.onmousedown=e=>e.preventDefault();
         option.onclick=()=>pickHint(i);
         list.append(option);

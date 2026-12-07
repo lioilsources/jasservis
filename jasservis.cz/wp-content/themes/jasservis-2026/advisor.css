@@ -147,6 +147,8 @@ body > #advisor {
 #advisor .advisor-hint-label {color:#bfc3c8; font-size:.82rem; font-weight:700; margin:0 0 4px}
 #advisor [role=listbox] {border-top:1px solid #494b4e}
 #advisor [role=option] {display:flex; align-items:center; justify-content:space-between; gap:10px; min-height:44px; padding:6px 4px; box-sizing:border-box; border-bottom:1px solid #414346; cursor:pointer; font:600 1rem/1.3 Arial,Helvetica,sans-serif}
+#advisor .advisor-year-options {display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:4px; padding-top:5px}
+#advisor .advisor-year-options [role=option] {justify-content:center; padding-inline:1px; border:1px solid #494b4e; border-radius:5px; font-size:.86rem}
 #advisor [role=option] span {min-width:0; overflow-wrap:anywhere}
 #advisor [role=option] small {flex:none; color:#c0c4c8; font-weight:400; font-size:.78rem}
 #advisor [role=option]:hover, #advisor [role=option][aria-selected=true] {background:#323438; color:#ffb27b}
