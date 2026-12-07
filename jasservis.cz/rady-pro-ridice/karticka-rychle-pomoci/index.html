@@ -90,7 +90,7 @@
 
 
 	<div id="guide-post" class="page type-page status-publish hentry"><article class="guide-article card-article" data-guide-article="karticka-rychle-pomoci">
-<p class="guide-article__back"><a href="../../kontrolky-a-vystrazna-hlaseni/#advice-trip-title"><span class="guide-back-arrow" aria-hidden="true">←</span> Zpět na Rady pro řidiče</a></p>
+<p class="guide-article__back"><a id="card-return-link" href="../../kontrolky-a-vystrazna-hlaseni/#advice-trip-title"><span class="guide-back-arrow" aria-hidden="true">←</span> <span>Zpět na Rady pro řidiče</span></a></p>
 <div id="warning-lights" class="warning-lights standalone-guide"><div class="driver-article-body guide-article__body" id="guide-article-body">
 <section class="article-section article-first-step" id="article-now" aria-labelledby="article-now-title">
  <h2 id="article-now-title">Nejdřív bezpečí</h2>
@@ -144,4 +144,20 @@
 
 </div>		</main><footer class="wrap footer"><div class="business-details"><strong>J&amp;S SERVIS © 2026</strong><span>Jaroslav Matějů</span><span class="business-id">IČO 62555821</span><a class="business-contact" href="../../kontakt/#adresa-provozovny">Identifikační údaje</a></div><nav class="customer-links" aria-label="Informace pro zákazníky"><a href="../../ochrana-osobnich-udaju/">Zásady ochrany osobních údajů</a><a href="../../reklamacni-podminky/">Reklamační podmínky</a><a href="../../mimosoudni-reseni-sporu/">Mimosoudní řešení sporů</a></nav><a href="#nahoru" class="top-link">Zpět nahoru <svg viewbox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-5 5 5-5 5 5"></path></svg></a></footer>
 <script src="../../wp-content/themes/jasservis-2026/site.js?v=22"></script><script defer src="../../wp-content/themes/theme53985/js/driver-article-page.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  if (!document.referrer) return;
+  const source = new URL(document.referrer);
+  if (source.origin !== location.origin) return;
+  const destinations = {
+    '/': ['/#quick-card-home-title', 'Zpět na úvod'],
+    '/index.html': ['/#quick-card-home-title', 'Zpět na úvod']
+  };
+  if (!Object.hasOwn(destinations, source.pathname)) return;
+  const [href, label] = destinations[source.pathname];
+  const link = document.getElementById('card-return-link');
+  link.href = href;
+  link.lastElementChild.textContent = label;
+});
+</script>
 </body></html>
