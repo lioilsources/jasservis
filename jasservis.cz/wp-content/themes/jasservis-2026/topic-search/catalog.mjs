@@ -44,12 +44,24 @@ export function build(site,advice,sections){
  words.forEach(w=>hash(w+'|'));records.forEach(r=>hash(r.path+'|'+r.title+'|'));
  return {records,words,ids,table,max,version:version.toString(36)};
 }
+// Restore only unrecognized spellings in an identified topic. Keep the
+// recognized words, especially negations, and never broaden data sent to AI.
+const topicTypos=[
+ [/\b(?:potkavacky|potkavaci svetla)\b/, {nesvyti:'nesviti'}],
+ [/\b(?:tailgate|taylgate)\b/, {taylgate:'tailgate',dwn:'down'}],
+ [/\b(?:fenster|fenstr)\b/, {fenstr:'fenster',runtr:'runter'}]
+];
 export function termsFor(s,cat){
  if(typeof s!=='string'||s.length>280||s.length<3||/[@+\n\r_:<>/\\=]|(?:\d[\s().-]*){5}|\b[a-z0-9]{16,18}\b/i.test(s)||
  /\b(?:VIN|SPZ|RZ|kennzeichen|telephone number|telefonni cislo|telefonnummer|rodne cislo|cislo zakazky|jmenuji se|my name|ich heisse|email|call me)\b/i.test(normalize(s))||
  /\b[0-9][a-z][a-z0-9][ -]?[0-9]{3,4}\b/i.test(s))return [];
  const all=split(s);if(all.some(w=>deny.has(w)))return [];
- return [...new Set(all.map(w=>cat.ids.get(w)).filter(Number.isInteger))].slice(0,10);
+ const context=all.join(' '),rules=topicTypos.filter(([topic])=>topic.test(context));
+ const idFor=w=>{
+   if(cat.ids.has(w))return cat.ids.get(w);
+   for(const [,map] of rules)if(Object.hasOwn(map,w)&&cat.ids.has(map[w]))return cat.ids.get(map[w]);
+ };
+ return [...new Set(all.map(idFor).filter(Number.isInteger))].slice(0,10);
 }
 export function rank(cat,ids){
  const score=new Map(),matches=new Map();

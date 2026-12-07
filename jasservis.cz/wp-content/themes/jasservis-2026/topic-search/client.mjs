@@ -1,4 +1,4 @@
-import {api,production,preview,liveOrigins,loadCatalog,termsFor,rank,strongLocal} from './catalog.mjs';
+import {api,production,preview,liveOrigins,loadCatalog,termsFor,rank,strongLocal} from './catalog.mjs?v=2';
 let loads=new Map();
 const copy={
 cs:['Vyhledat související téma pomocí AI','Po klepnutí dostane Cloudflare Workers AI jen tyto výrazy z veřejného katalogu J&S','Hledám vhodnou stránku…','AI nenašla spolehlivou shodu. Původní výsledky zůstávají.','Související stránka J&S','AI teď není dostupná. Původní výsledky zůstávají.'],
