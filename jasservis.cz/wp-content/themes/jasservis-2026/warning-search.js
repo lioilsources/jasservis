@@ -2972,8 +2972,11 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       return simple('Návod vysvětluje, kam vede QR kód, jak najít první pomoc na cestě a jak vyhledat konkrétní radu.',guide('karticka-rychle-pomoci/','Jak kartička rychlé pomoci funguje'));
     if (/\b(?:vod[auy]|zateka\w*|louze|mokro)\b/.test(q) && /\b(?:v kufru|do kufru|v zavazadlovem prostoru|v interieru|do interieru)\b/.test(q))
       return simple('Kde je voda a kdy se tam objevuje? Popište, jestli po dešti, mytí, nebo za jízdy.',guide('voda-v-interieru-a-elektricke-zavady/','Voda v interiéru nebo zavazadlovém prostoru'));
-    if (/\b(?:pach\w*|zapach\w*|citit|smrdi|cit\w*)\b/.test(q) && /\b(?:vyfuk\w*|spalin\w*)\b/.test(q) && /\b(?:kabin\w*|interier\w*|uvnitr|v aute)\b/.test(q))
+    if (/^(?:spaliny|vyfukove plyny) (?:v kabine|v interieru|uvnitr|v aute)$/.test(q) ||
+        (/\b(?:pach\w*|zapach\w*|citit|smrdi|cit\w*)\b/.test(q) && /\b(?:vyfuk\w*|spalin\w*)\b/.test(q) && /\b(?:kabin\w*|interier\w*|uvnitr|v aute)\b/.test(q)))
       return {...simple('Bezpečně zastavte, vypněte motor a po bezpečném vystoupení dostaňte posádku na čerstvý vzduch. Dál nejeďte. Při podezření na otravu volejte v Česku 155 nebo 112.',guide('spaliny-v-kabine/#article-now','Spaliny v kabině: co udělat hned')),drivingAdvice:true,emergency:true};
+    if (/^(?:jen(?:om)? )?(?:to )?(?:cvakne|cvaka|cvaklo)$/.test(q))
+      return simple('Ozve se jen cvaknutí při pokusu nastartovat? Pokud ano, podívejte se na postup pro nestartující vůz. Samotné cvaknutí neurčuje vadný díl.',guide('auto-nestartuje/','Auto nestartuje'));
     if (/^(?:wi ?fi|wlan|internet) (?:v aute|ve voze)$/.test(q))
       return simple('Myslíte připojení telefonu k Wi-Fi, bezdrátové Android Auto nebo Apple CarPlay, nebo online služby samotného vozu?',guide('prihlaseni-online-sluzby/','Přihlášení a online služby'));
     if (/^(?:jen )?porucha(?: jsem v bezpeci)?$/.test(q))
@@ -2997,6 +3000,8 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         ]
       }};
     }
+    if (/^(?:(?:nejde|nelze|nemuzu|nemohu) (?:mi )?(?:uvolnit|povolit) (?:(?:elektrick\w*|parkovac\w*|rucn\w*) )?(?:ruck\w*|brzd\w*|epb)|(?:elektrick\w* ruck\w*|parkovac\w* brzd\w*|epb) nejde (?:uvolnit|povolit))$/.test(q))
+      return guide('parkovaci-brzda-nejde-uvolnit','article-now','Parkovací brzda nejde uvolnit','Pokud brzda zůstává zatažená, nesnažte se vůz silou rozjet. Zajistěte vůz proti pohybu a zavolejte asistenci.');
     const mentionsKey = /\b(?:klic\w*|kessy|keyless)\b/.test(q);
     const noKey = /\b(?:nenalez\w*|nenas\w*|nerozpozn\w*|nedetek\w*|nebere|nedetekov\w*|nevidi|nepozna|vybit\w*|slab\w*)\b/.test(q);
     const turnKey = /\b(?:nejde|nelze|nemuzu|nemohu) (?:otocit|pootocit)\b/.test(q);
@@ -3025,6 +3030,60 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       return guide('pomocny-start-auta','article-jump-start-earth-point','Startovací kabely: kam připojit zápornou svorku','Použijte jen výrobcem určené připojovací body pro svůj vůz. Je-li v návodu uvedený kostřicí bod, připojte zápornou svorku tam. Nepoužívejte univerzální postup podle jiné značky nebo modelu.');
   }
 
+  // Ask about the observation, not a component guessed from a single word.
+  // Only short, explicitly supported follow-ups carry a category in this dialog.
+  function clarifySymptom(q) {
+    const clarify = (message, label, choices = []) => ({...answer(message),clarification:{label,choices}});
+    if (language === 'en') {
+      if (/^(?:something (?:is )?(?:beeping|flashing)|something beeped)$/.test(q)) return clarify('What symbol or exact message appears on the dashboard when it happens?', 'Dashboard');
+      if (/^(?:something (?:is )?(?:rattling|knocking|humming|vibrating)|there is a noise)$/.test(q)) return clarify('When does it happen: at idle, over bumps, or when braking?', 'Noise or vibration');
+      if (/^(?:something smells|there is a strange smell)$/.test(q)) return clarify('Where does the smell come from: inside the car, under the bonnet, or from a wheel?', 'Smell');
+      if (/^(?:(?:the |my )?car is acting weird|i (?:do not|don t) know what is wrong)$/.test(q)) return clarify('What does the car do differently, or what exact message does it show?', 'Symptom');
+      return;
+    }
+    if (language === 'de') {
+      if (/^(?:etwas|irgendetwas|irgendwas) (?:piept|blinkt)$/.test(q)) return clarify('Welches Symbol oder welche genaue Meldung erscheint dabei im Display?', 'Anzeige');
+      if (/^(?:etwas|irgendetwas|irgendwas) (?:klappert|klopft|brummt|vibriert)$/.test(q)) return clarify('Wann tritt es auf: im Leerlauf, auf Unebenheiten oder beim Bremsen?', 'Geräusch oder Vibration');
+      if (/^(?:etwas|irgendetwas|irgendwas) (?:riecht|stinkt)$/.test(q)) return clarify('Woher kommt der Geruch: aus dem Innenraum, dem Motorraum oder von einem Rad?', 'Geruch');
+      if (/^(?:(?:das |mein )?auto verhalt sich komisch|ich wei(?:ss|ß) nicht was los ist)$/.test(q)) return clarify('Was macht das Auto anders als sonst, oder was steht genau im Display?', 'Symptom');
+      return;
+    }
+    const short = q.replace(/^(?:(?:jen |neco |nejak |to |auto |vuz |se |mi |tam |obcas |zacalo |zacina |porad ))+/, '');
+    if (/^(?:neco|hlaseni|text) (?:mi )?(?:sviti )?na displeji$/.test(q))
+      return clarify('Co přesně se ukazuje na displeji? Opište hlášení, nebo popište tvar a barvu kontrolky.', 'Hlášení na displeji');
+    if (/^(?:pipa|pipne|piplo|blika|blikne)$/.test(short))
+      return clarify('Co přesně se při pípnutí nebo blikání ukáže na displeji? Opište hlášení nebo popište symbol a barvu.', 'Hlášení nebo pípání', [
+        ['Za jízdy','Pípá za jízdy',/^(?:behem jizdy|pri jizde|za jizdy)$/],
+        ['Bez kontrolky','Pípá a nic nesvítí',/^(?:nic nesviti|bez kontrolky|zadna kontrolka|nic se nezobrazuje)$/]
+      ]);
+    if (/^pipa(?: za jizdy)? a nic nesviti$/.test(q))
+      return clarify('Kdy přesně to pípne: při rozjezdu, při přejezdu nerovnosti, nebo třeba až při určité rychlosti?', 'Pípání bez hlášení');
+    if (/^pipa za jizdy$/.test(q))
+      return clarify('Rozsvítí se při pípnutí nějaký symbol nebo se zobrazí hlášení? Pokud ano, opište ho.', 'Pípání za jízdy', [
+        ['Bez kontrolky','Pípá za jízdy a nic nesvítí',/^(?:nic nesviti|bez kontrolky|zadna kontrolka|nic se nezobrazuje)$/]
+      ]);
+    if (/^(?:huci|huceni)$/.test(short))
+      return clarify('Odkud se hučení ozývá a mění se s rychlostí jízdy, nebo s otáčkami motoru?', 'Hučení', [
+        ['Od kola','Hučení od kola za jízdy',/^(?:od kola|z kola)$/]
+      ]);
+    if (/^(?:klepe|klepani|praska|praskani|vrze|rachoti)$/.test(short))
+      return clarify('Kdy se zvuk ozývá: na nerovnostech, nebo i při běhu motoru na místě?', 'Zvuk', [
+        ['Na nerovnostech','Klepání od nápravy při přejezdu nerovností',/^(?:pri (?:prejezdu )?nerovnosti|(?:na|pres) nerovnost\w*|na kostkach)$/],
+        ['Na volnoběh','Klepání na volnoběh',/^(?:na volnobeh|pri volnobehu|na miste)$/]
+      ]);
+    if (/^(?:cuka|cukat|cukne|skube|skubat|trha|trhat|vibruje|vibrovat|trese)$/.test(short))
+      return clarify('Kdy to dělá: při rozjezdu, při brzdění, nebo na volnoběh?', 'Cukání nebo vibrace', [
+        ['Při rozjezdu','Auto při rozjezdu cuká',/^(?:pri|po) rozjezdu$/],
+        ['Při brzdění','Brzdy vibrují při brzdění',/^(?:pri brzdeni|kdyz brzdim)$/],
+        ['Na volnoběh','Motor na volnoběh vibruje',/^(?:na volnobeh|pri volnobehu|na miste)$/]
+      ]);
+    if (/^(?:smrdi|zapacha|je citit zapach)$/.test(short))
+      return clarify('Odkud zápach jde: z kabiny, od motoru, nebo od některého kola?', 'Zápach');
+    if (/^(?:(?:auto|vuz) se chova divne|nefunguje to|neco nejde|(?:jen )?nevim co s autem|nevim co s tim|[a-z]{2,6} neco divne)$/.test(q) ||
+        /^(?:(?:skoda|vw|volkswagen|audi|seat|cupra) )?[a-z0-9]{2,16} co se deje$/.test(q))
+      return clarify('Co vůz dělá jinak než obvykle, nebo jaké přesné hlášení se zobrazuje?', 'Příznak');
+  }
+
   async function lookup(raw, selectedBrand, original = raw) {
     const base = raw.replace(/\bad blue\b/g, 'adblue');
     const customer = normalizeCustomerQuery(raw);
@@ -3041,6 +3100,8 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const fuelMixup = misfuelQuestion(normalized, selectedBrand);
     if (fuelMixup) return fuelMixup;
     const scope = outsideServiceScope(normalized);
+    const clarification = !scope && clarifySymptom(normalized);
+    if (clarification) return clarification;
     const audited = !scope && auditIntents(normalized, selectedBrand);
     if (audited) return audited;
     if (czech) {
@@ -3305,7 +3366,8 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
 
   // Only a closed set of short answers can continue the last topic. A full
   // question always goes through lookup on its own, including all warnings.
-  function nextTopic(q, {items, message = '', drivingAdvice, intake, scopeOnly, mixedScope, noIntake, oilQuestion}) {
+  function nextTopic(q, {items, message = '', drivingAdvice, intake, scopeOnly, mixedScope, noIntake, oilQuestion, clarification}) {
+    if (clarification) return clarification;
     if (scopeOnly) return {label:'Značka vozu', scopeOnly, mixedScope};
     if (noIntake) return;
     const target = items[0]?.href || '';
@@ -3985,7 +4047,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         }
         // Explicit submission only. Never offer an AI link alongside urgent
         // instructions, fault codes, quotations, or a request for customer details.
-        const protectedTopic = result.drivingAdvice || result.intake || result.scopeOnly ||
+        const protectedTopic = result.drivingAdvice || result.intake || result.scopeOnly || result.clarification ||
           items.some(it=>it.href?.includes('#polozka-') || it.quote) ||
           /\b(?:cena|cenu|ceny|cenik|kolik|stoji|cenov\w*|nacen\w*|price|costs?|how much|preis\w*|kostet|kosten|stop|brzd\w*|brak\w*|brems\w*|olejnicka|tlak oleje|oil pressure|oldruck|nehoda|pozar|fire|unfall|cerven\w*|red|rote?\w*|[pbcu]\s?\d[a-z0-9]{2,}|vin)\b/.test(query) ||
           /bezpečně zastavte|dál nejeďte|nepokračujte|stop safely|do not drive|nicht weiterfahren|sicher anhalten/i.test(feedback.textContent);
