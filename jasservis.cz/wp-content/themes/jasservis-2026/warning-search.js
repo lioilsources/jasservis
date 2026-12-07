@@ -1038,7 +1038,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     // A real vehicle fire takes priority over a coolant message to leave the engine idling.
     if (clauses.some(s => /\b(?:vidim plameny|jsou videt plameny|(?:i|we) (?:can )?see flames|(?:ich sehe|wir sehen) flammen)\b/.test(s)) &&
         clauses.some(s => /\b(?:zpod kapoty|pod kapotou|z motoru|motorovem prostoru|v kabine|(?:engine bay|hood|bonnet|cabin)|motorhaube|motorraum|innenraum)\b/.test(s))) return urgent('fire');
-    if (clauses.some(s=>/\b(?:hori (?:mi )?(?:auto|motor|vuz)|(?:auto|motor) (?:mi )?hori|plameny (?:z|pod)|(?:car|engine|vehicle) (?:is )?on fire|flames (?:under|from)|(?:auto|motor|fahrzeug) brennt|flammen (?:unter|aus)|kour (?:zpod kapoty|z motoru|v kabine)|(?:zpod kapoty|z motoru) (?:mi )?(?:jde|unika|stoupa|se vali) (?:husty |cerny )?kour|smoke (?:under the (?:hood|bonnet)|from the engine bay|in the cabin)|rauch (?:unter der motorhaube|aus dem motorraum|im innenraum))\b/.test(s))) return urgent('fire');
+    if (clauses.some(s=>/\b(?:hori (?:mi )?(?:auto|motor|vuz)|(?:auto|motor) (?:mi )?hori|plameny (?:z|pod)|(?:car|engine|vehicle) (?:is )?on fire|flames (?:under|from)|(?:auto|motor|fahrzeug) brennt|flammen (?:unter|aus)|kour (?:zpod kapoty|z motoru|v kabine)|(?:od|z) motoru (?:se vali|vyvali se|stoupa|unika) (?:husty |cerny )?kour|(?:zpod kapoty|z motoru) (?:mi )?(?:jde|unika|stoupa|se vali) (?:husty |cerny )?kour|smoke (?:under the (?:hood|bonnet)|from the engine bay|in the cabin)|rauch (?:unter der motorhaube|aus dem motorraum|im innenraum))\b/.test(s))) return urgent('fire');
     const namedSteam = /\b(?:zpod kapoty|z motoru) (?:mi )?(?:se kouri|kouri se|kouri) (?:jen |pouze )?par[ay]\b/;
     const separateSmoke = /\b(?:(?:zpod kapoty|z motoru) (?:jde|stoupa|unika|se vali) (?:take |i |navic |taky )?(?:husty |cerny )?kour|(?:husty |cerny )?kour (?:jde|stoupa|unika) (?:zpod kapoty|z motoru)|par[ay] a (?:take |i |navic )?(?:husty |cerny )?kour(?! z vyfuku))\b/;
     if (clauses.some(s => separateSmoke.test(s)) && clauses.some(s => /\b(?:zpod kapoty|z motoru)\b/.test(s))) return urgent('fire');
@@ -1047,11 +1047,11 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     // establish that the moving car cannot be steered.
     const moving = /\b(?:za jizdy|pri jizde|behem jizdy|(?:while|whilst) (?:i (?:am |was )?)?driving|(?:car|vehicle) (?:is|was) moving|wahrend der fahrt|bei der fahrt|beim fahren)\b/;
     const lockedSteering = [
-      /\b(?:nejde (?:mi )?(?:vubec )?ridit|nemohu (?:vubec )?ridit|nemuzu (?:vubec )?ridit|(?:nejde|nelze) (?:vubec )?(?:otocit|tocit) volantem|(?:rizeni|volant) (?:se )?(?:mi )?(?:za jizdy |pri jizde |behem jizdy )?(?:se )?(?:uplne )?za(?:blokoval[oa]?|sekl[oa]?))\b/,
+      /\b(?:nejde (?:mi )?(?:vubec )?ridit|nemohu (?:vubec )?ridit|nemuzu (?:vubec )?ridit|(?:nejde|nelze) (?:vubec )?(?:(?:otocit|tocit) volantem|zatocit)|(?:rizeni|volant) (?:se )?(?:mi )?(?:za jizdy |pri jizde |behem jizdy )?(?:se )?(?:uplne )?za(?:blokoval[oa]?|sekl[oa]?))\b/,
       /\b(?:(?:can t|can not|cannot|couldn t|could not|unable to) (?:steer|turn (?:my |the )?(?:steering )?wheel)|(?:steering|steering wheel) (?:has |is |was |had )?(?:completely )?(?:locked|seized|jammed)(?: up)?)\b/,
       /\b(?:(?:kann|konnte) (?:beim fahren |wahrend der fahrt )?(?:gar )?nicht (?:mehr )?lenken|(?:lenkrad|lenkung) (?:ist |hat sich |war |hat )?(?:wahrend der fahrt |beim fahren )?(?:vollig )?(?:blockiert|verklemmt|gesperrt)|lenkrad (?:lasst|laesst) sich (?:gar )?nicht (?:mehr )?drehen)\b/
     ];
-    const redSteering = /\b(?:cerven\w* (?:volant|(?:kontrolk\w* )?rizeni)|red (?:steering|power steering)(?: wheel| warning| light)?|rot\w* (?:lenkrad\w*|lenkung\w*))\b/;
+    const redSteering = /\b(?:cerven\w* (?:volant|(?:(?:kontrolk\w*|vystrah\w*|symbol) )?rizeni)|red (?:steering|power steering)(?: wheel| warning| light)?|rot\w* (?:lenkrad\w*|lenkung\w*))\b/;
     if (clauses.some(s => (moving.test(s) || redSteering.test(s)) && lockedSteering.some(re => re.test(s)))) return urgent('steering');
     // Match an actual reported fuel leak without treating water under a
     // petrol car, a past repair or an explicitly denied leak as one.
@@ -1124,7 +1124,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     }
     const redBrake = /\b(?:cerven\w* (?:(?:kontrolk\w*|vystrah\w*|symbol) (?:poruch\w* )?)?brzd(?:y|ova|ove|ovou)?\b|red brake (?:system )?(?:light|warning|lamp|symbol)|rot\w* brems(?:warn\w*|leucht\w*|kontroll\w*)\b)/;
     const parkingReleased = /\b(?:(?:rucni|parkovaci) (?:brzda (?:je |uz je )?(?:uvolnena|povolena|odbrzdena|dole)|brzdu (?:mam )?(?:povolenou|uvolnenou|dole))|po (?:uvolneni|odbrzdeni) (?:parkovaci|rucni) brzdy|(?:parking brake|handbrake) (?:is |was |has been )?(?:released|off)|(?:parkbremse|handbremse) (?:ist )?geloest|(?:parkbremse|handbremse) (?:ist )?gelost|(?:bei |trotz )?(?:geloster|geloester) (?:parkbremse|handbremse))\b/;
-    const sinkingPedal = /\b(?:pedal (?:se (?:mi )?)?(?:propad\w*|pada (?:az |skoro )?(?:k podlaze|na podlahu|na zem)|jde (?:az |skoro )?(?:k podlaze|na podlahu|na zem))|propadne (?:mi )?pedal)\b/;
+    const sinkingPedal = /\b(?:pedal (?:brzdy )?(?:se (?:mi )?)?(?:propad\w*|pada (?:az |skoro )?(?:k podlaze|na podlahu|na zem)|jde (?:az |skoro )?(?:k podlaze|na podlahu|na zem))|propadne (?:mi )?pedal)\b/;
     if (brakeClauses.some((s, i) => serviceBrakes(s, brakeClauses[i - 1] || '') || (redBrake.test(s) && (parkingReleased.test(s) || !/\b(?:parkovac\w*|rucni|parking|handbrake|parkbrems\w*|handbrems\w*|feststellbrems\w*|epb|brzdov\w* svet\w*|brake light bulb|rear brake lights?|brake lights?|bremslicht\w*)\b/.test(s.replace(/red brake light\b/,'red brake lamp')))))) return urgent('brake');
     const redOil = /\b(?:cerven\w* (?:(?:kontrolk\w*|vystrah\w*|symbol) )?(?:(?:tlak\w* )?(?:motorov\w* )?olej\w*|mazani)|olej cerven\w* (?:vystrah\w*|kontrolk\w*)|red (?:engine )?oil (?:pressure|can|light|warning|symbol|lamp)|rote?[nrs]? (?:oel|ol)(?:druck\w*|lampe\w*|kanne\w*|warnung\w*)|(?:olejnick\w*|olejov\w* kontrolk\w*) (?:sviti |blika )?cerven\w*)\b/;
     const pressureWarning = /\b(?:sviti|blika|hlasi|vystraha) (?:mi )?(?:nizk\w* )?tlak\w* (?:motorov\w* )?oleje\b|\b(?:oil pressure (?:warning|light) (?:is )?(?:on|flashing)|(?:oel|ol)druckwarnung (?:ist an|leuchtet|blinkt))\b/;
@@ -2859,11 +2859,11 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const scenarios = {
       cs:{
         accident:/\b(?:nehod\w*|bour\w*|nabour\w*|sraz\w*|naraz\w*)\b/,
-        injured:/\b(?:zranen\w*|krvac\w*|bezvedom\w*|zaklinen\w*|nedycha\w*|zranil[aiy]?|(?:nekdo|jeden|clovek|ridic|spolujezdec|osoba|dite) (?:vubec )?nereaguje)\b/,
+        injured:/\b(?:zranen\w*|krvac\w*|bezvedom\w*|zaklinen\w*|nedycha\w*|zranil[aiy]?|(?:nekdo|jeden|clovek|ridic|spolujezdec|osoba|dite|nikdo)(?: z posadky)? (?:vubec )?nereaguje|nejde (?:ho |ji |je )?probudit)\b/,
         denied:/\b(?:bez (?:znamek |viditelneho )?zranen\w*|nikdo neni zranen\w*|nikdo nebyl zranen\w*|nikdo se nezranil|nikdo neni zaklinen\w*|zadn\w* (?:zranen\w*|krvac\w*)|neni nikdo zranen\w*|nikdo nekrvaci|neni v bezvedomi|vsichni (?:jsou pri vedomi|reaguji))\b/g,
         crossing:/\b(?:zelez(nicn\w*|nic\w*) (?:prejezd\w*|trat\w*)|(?:na|v) (?:zelez(nicn\w*|nic\w*) )?(?:prejezdu|kolejich|kolejisti)|na trat[iy])\b/,
-        stuck:/\b(?:uviz\w*|uvaz\w*|zasek\w*|zhasl\w*|zdech\w*|stojim|stoji|zastavil\w*|nepojidn\w*|nejede|nestartuje|nejde nastartovat|nechce jet)\b/,
-        motorway:/\b(?:dalnic\w*|dalnci|dalncii)\b/,
+        stuck:/\b(?:uviz\w*|uvaz\w*|zasek\w*|zhasl\w*|zdech\w*|stojim|stoji|zastavil\w*|nepojiz?dn\w*|nejede|nestartuje|nejde nastartovat|nechce jet)\b/,
+        motorway:/\b(?:dalnic\w*|dalnci|dalncii|d ?[1-9]\d?)\b/,
         lane:/\b(?:v|ve|na|blokuj\w*) (?:aktivn\w* |lev\w* |prav\w* |prostred\w* |jizdn\w* ){0,2}pruh\w*\b/,
         wheel:/\b(?:(?:utrhlo|upadlo|odpadlo|uletelo) (?:se )?(?:mi )?kolo|kolo (?:se )?(?:utrhlo|upadlo|odpadlo|uletelo))\b/,
         here:'Volejte hned 112. Řekněte, kde jste a co se stalo. Pokud jste v provozu, dostaňte se do bezpečí, jakmile to jde. Řiďte se pokyny operátora, nečekejte na načtení článku.',
@@ -2873,12 +2873,12 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       },
       en:{
         accident:/\b(?:crash\w*|accident\w*|collision\w*)\b/,
-        injured:/\b(?:injur\w*|bleed\w*|unconscious|unresponsive|not (?:breathing|responding)|isn t (?:breathing|responding)|trapped|hurt)\b/,
+        injured:/\b(?:injur\w*|bleed\w*|unconscious|unresponsive|not breathing|isn t breathing|(?:someone|anyone|nobody|person|people|passenger|driver|child|man|woman|he|she|they) (?:(?:is |are |has been )?(?:not responding|unresponsive)|(?:will not|won t|does not|doesn t) wake up)|trapped|hurt)\b/,
         denied:/\b(?:(?:no|without) (?:visible )?(?:injur\w*|bleeding)|(?:nobody|no one) (?:was |is |got )?(?:hurt|injured|bleeding|trapped)|(?:everybody|everyone) (?:is )?(?:conscious|responding|unhurt)|not (?:hurt|injured|bleeding|trapped|unconscious))\b/g,
         crossing:/\b(?:(?:railway|railroad|level) crossing|(?:on|across) (?:the )?(?:railway |railroad |train )?tracks)\b/,
         stuck:/\b(?:stuck|stalled|broken down|stranded|stopped|won t start|will not start|can t move|not moving)\b/,
         motorway:/\b(?:motorway|highway|freeway)\b/,
-        lane:/\b(?:in|blocking) (?:the |a )?(?:live |left |right |middle |traffic |driving )?lane\b/,
+        lane:/\b(?:in|blocking) (?:the |a )?(?:live |left |right |middle |traffic |driving |fast |slow |outside |inside |overtaking )?lane\b/,
         wheel:/\b(?:wheel (?:has )?(?:fallen|fell|come|came) off|lost (?:a|one) wheel)\b/,
         here:'Call 112 now. Tell the operator where you are and what happened. Move away from traffic if you can do so safely and follow the operator’s instructions. Do not wait for this page.',
         rail:'Get everyone clear of the tracks and call 112 immediately from a safe place. Give the crossing number if you know it. Do not delay the call to look it up or try to restart the car.',
@@ -2887,10 +2887,10 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       },
       de:{
         accident:/\b(?:unfall|unfalle|verkehrsunfall|zusammenstoss|kollision)\b/,
-        injured:/\b(?:verletzt\w*|blut\w*|bewusstlos\w*|reagiert nicht|atmet nicht|eingeklemmt\w*)\b/,
+        injured:/\b(?:verletzt\w*|blut\w*|bewusstlos\w*|(?:fahrer|beifahrer(?:in)?|insasse\w*|person|kind|jemand|niemand|er|sie) reagiert nicht|(?:wacht (?:(?:der|die|das|mein|meine) (?:beifahrer(?:in)?|fahrer(?:in)?|kind|person|insasse\w*) )?nicht auf|lasst sich nicht wecken|laesst sich nicht wecken)|atmet nicht|eingeklemmt\w*)\b/,
         denied:/\b(?:(?:keine?\w*|ohne) (?:sichtbare )?(?:verletz\w*|blut\w*)|niemand (?:ist |wurde )?(?:verletzt|eingeklemmt|blutet)|nicht (?:verletzt|eingeklemmt|bewusstlos)|alle (?:sind bei bewusstsein|reagieren))\b/g,
         crossing:/\b(?:bahnubergang|bahnuebergang|(?:auf|uber) (?:den |dem |die )?(?:gleis\w*|schienen))\b/,
-        stuck:/\b(?:feststeck\w*|steck\w*(?: [a-z]+){0,6} fest|liegen ?geblieben|liegen ?bleib\w*|steht|stehe|ausgegangen|springt nicht an|fahrt nicht)\b/,
+        stuck:/\b(?:feststeck\w*|steck\w*(?: [a-z]+){0,6} fest|liegen ?geblieben|liegen ?bleib\w*|steht|stehe|liegt|ausgegangen|springt nicht an|fahrt nicht)\b/,
         motorway:/\bautobahn\b/,
         lane:/\b(?:auf|in|blockier\w*) (?:der |die |dem |den )?(?:link\w* |recht\w* |mittler\w* |befahren\w* )?(?:fahrstreifen|spur)\b/,
         wheel:/\b(?:rad (?:ist |hat sich )?(?:abgefallen|abgerissen|gelost)|rad verloren)\b/,
@@ -2903,7 +2903,20 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const guide = (slug, anchor, title) => ({title, href:guideHref('../rady-pro-ridice/'+slug+'/#'+anchor,make),description:ui.guide});
     const urgent = (message,item) => ({...answer(message,item),noIntake:true,drivingAdvice:true,emergency:true});
     const t = scenarios;
-    if (t.crossing.test(q) && t.stuck.test(q))
+    // Being parked near a crossing is not the same as being on the tracks.
+    // Remove only the local proximity phrase, not a separate on-track report.
+    const nearCrossing = {
+      cs:/\b(?:(?:kousek |nedaleko )?od|u|vedle|mimo|pred|za|pobliz|v blizkosti) (?:zeleznicn\w* )?prejezd\w*\b/g,
+      en:/\b(?:near|next to|beside|before|past|by|away from) (?:the |a )?(?:railway |railroad |level )?crossing\b/g,
+      de:/\b(?:neben|vor|hinter|unweit|in der nahe von) (?:den |dem |der |des |einem )?bahn(?:u|ue)bergang\w*\b/g
+    }[language];
+    const trappedAtGates = {
+      cs:/\b(?:mezi (?:zeleznicnimi |spustenymi )?zavorami|zavory (?:nas |me )?zavrel\w*|zavrel\w* (?:nas |me )?zavory)\b/,
+      en:/\b(?:stuck|trapped|stranded|stopped) between (?:the )?(?:crossing |railway |railroad )?(?:gates|barriers)\b/,
+      de:/\b(?:zwischen (?:den |geschlossenen )?(?:bahnschranken|schranken)|(?:bahnschranken|schranken) (?:haben |sind )?(?:uns |mich )?eingeschlossen)\b/
+    }[language];
+    const railReport = q.replace(nearCrossing,' ');
+    if (t.crossing.test(railReport) && (t.stuck.test(railReport) || trappedAtGates.test(railReport)))
       return urgent(t.rail, guide('odtah-nepojizdneho-vozu','article-now',t.titles[1]));
     if (t.accident.test(q) && t.injured.test(q.replace(t.denied,' ')))
       return urgent(t.here, guide('dopravni-nehoda-v-cesku','article-now',t.titles[0]));

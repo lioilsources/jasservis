@@ -219,3 +219,15 @@ de	message	1	Unfall, jemand ist bewusstlos	rady-pro-ridice/dopravni-nehoda-v-ces
 de	message	1	Auto steckt auf den Gleisen fest	rady-pro-ridice/odtah-nepojizdneho-vozu/#article-now	sicheren Ort 112	""
 de	message	1	gelbe Ölwarnleuchte	rady-pro-ridice/cervena-vystraha-tlaku-oleje/#article-oil-differences	gelbe Ölwarnung	Motor abstellen
 de	link	1	Kontrollleuchten	kontrolky-a-vystrazna-hlaseni/#najit-kontrolku		""
+cs	message	1	po nehode nikdo z posadky nereaguje	rady-pro-ridice/dopravni-nehoda-v-cesku/#article-now	Volejte hned 112	""
+cs	message	1	závory nás zavřely na přejezdu	rady-pro-ridice/odtah-nepojizdneho-vozu/#article-now	mimo koleje	""
+cs	message	1	auto nepojízdné v levém pruhu D1	pomoc/#highway-heading	volejte hned 112	""
+cs	message	1	od motoru se valí kouř, 1224 nebo 112	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	150 nebo 112	""
+cs	urgent	1	P0302 a pedál brzdy jde až na zem	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	dál nejeďte	""
+cs	nonurgent	1	auto nestartuje kousek od železničního přejezdu, stojím na parkovišti	rady-pro-ridice/auto-nestartuje/		112
+en	message	1	we crashed and my passenger will not wake up	rady-pro-ridice/dopravni-nehoda-v-cesku/#article-now	Call 112 now	""
+en	message	1	we are trapped between the gates at the railway crossing	rady-pro-ridice/odtah-nepojizdneho-vozu/#article-now	call 112 immediately	""
+en	nonurgent	1	after a crash the radio is not responding	rady-pro-ridice/infotainment-nefunguje-spravne/		112
+de	message	1	nach Unfall wacht der Beifahrer nicht auf	rady-pro-ridice/dopravni-nehoda-v-cesku/#article-now	sofort 112	""
+de	message	1	wir stehen zwischen den Schranken am Bahnübergang	rady-pro-ridice/odtah-nepojizdneho-vozu/#article-now	sicheren Ort 112	""
+de	nonurgent	1	Auto springt nicht an, parkt neben dem Bahnübergang	rady-pro-ridice/auto-nestartuje/		112
