@@ -62,7 +62,10 @@ export async function vehicle(request, env, allowOrigin, registryFetch=fetch, pe
     if (!permit(ip)) return out(429,'busy');
     const target=new URL(upstream);
     target.searchParams.set('vin',vin);
-    const r=await registryFetch(target,{headers:{'API_KEY':key,'Accept':'application/json'},redirect:'error',signal:AbortSignal.timeout(4500)});
+    // Older Workers compatibility dates reject redirect:'error' before fetch.
+    // Never follow a redirect with the registry key or the customer's VIN.
+    const r=await registryFetch(target,{headers:{'API_KEY':key,'Accept':'application/json'},redirect:'manual',signal:AbortSignal.timeout(4500)});
+    if (r.status>=300 && r.status<400) return unavailable('upstream-redirect');
     if (r.status===429) return out(429,'busy');
     if (!r.ok) return unavailable(r.status===401 || r.status===403 ? 'upstream-authorization' : 'upstream-status');
     const b=await r.json();

@@ -14,7 +14,7 @@ test('Only brand and model are returned; key is server-only and VIN is not echoe
  const expected={status:'found',brand:'VOLKSWAGEN',model:'GOLF'};
  const r=await call(req(),env,true,(url,opts)=>{
    assert.equal(url.origin,'https://api.dataovozidlech.cz'); assert.equal(url.searchParams.get('vin'),vin);
-   assert.equal(opts.headers.API_KEY,testKey); assert.equal(opts.redirect,'error');
+   assert.equal(opts.headers.API_KEY,testKey); assert.equal(opts.redirect,'manual');
    return Response.json({Status:1,Data:{VIN:vin,TovarniZnacka:'VOLKSWAGEN',ObchodniOznaceni:'GOLF',CisloOrv:'not-for-browser'}});
  });
  assert.deepEqual(await r.json(),expected); assert.match(r.headers.get('cache-control'),/no-store/);
@@ -37,4 +37,18 @@ test('Missing or whitespace-only secret is distinguishable without disclosure',a
  const result=await call(req(),{RSV_API_KEY:'   '},true,blocked);
  assert.equal(result.headers.get('x-registry-availability'),'configuration');
  assert.deepEqual(await result.json(),{status:'unavailable'});
+});
+
+test('Forwarding stops at redirect even on Workers without redirect:error',async()=>{
+ let requests=0;
+ const r=await call(req(),env,true,(url,opts)=>{
+   requests++;
+   if(opts.redirect==='error') throw new TypeError('unsupported redirect policy');
+   assert.equal(opts.redirect,'manual');
+   return new Response(null,{status:302,headers:{location:'https://example.test/other'}});
+ });
+ assert.equal(requests,1);
+ assert.equal(r.status,503);
+ assert.equal(r.headers.get('x-registry-availability'),'upstream-redirect');
+ assert.deepEqual(await r.json(),{status:'unavailable'});
 });
