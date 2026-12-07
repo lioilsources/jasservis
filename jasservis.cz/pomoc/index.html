@@ -128,6 +128,12 @@ a:focus-visible,summary:focus-visible,.tow-actions button:focus-visible{outline:
 .quick a:only-child{grid-column:1/-1}
 .location-help,.assist,.tow{margin-top:8px}
 .location-help summary{gap:10px}
+.assist.rescue-app{border-color:var(--line)}
+.rescue-app p a{text-underline-offset:3px}
+.rescue-app-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.rescue-app-links a{display:inline-flex;align-items:center;min-height:44px;padding:6px 11px;border:1px solid var(--line);border-radius:8px;color:var(--ink);font-weight:700;text-decoration:none}
+.rescue-app-links a:hover{background:#313031;text-decoration:underline}
+
 .assist h2,.tow h2{margin:0 0 6px;color:#f8f2ed;font-size:1rem}
 .tow-actions a,.tow-actions button:not([hidden]){background:#242527;border-color:var(--brand-orange);color:var(--brand-orange)}
 .tow-actions a:hover,.tow-actions button:hover{background:#533624}
@@ -272,6 +278,15 @@ body.help-page > .js-assistant.near-call {visibility:hidden;pointer-events:none}
 </div>
 <p><strong>Jak najít souřadnice:</strong> Až budete v bezpečí, otevřete Mapy Google. Přibližte modrou tečku a podržte prst na místě, kde stojíte, aby se objevil špendlík. Na Androidu najdete souřadnice nahoře ve vyhledávacím poli, na iPhonu v detailu špendlíku. Odtud můžete místo také sdílet.</p>
 </details>
+<section class="assist rescue-app" id="zachranka" aria-labelledby="rescue-app-heading">
+<h2 id="rescue-app-heading">Záchranka: připravte si ji před cestou</h2>
+<p>Aplikace Záchranka může při tísňovém volání předat záchranářům vaši polohu. Nainstalujte si ji předem a <a href="https://www.zachrankaapp.cz/cs/jak-aplikaci-pouzivat">ověřte telefonní číslo</a>.</p>
+<p><strong>V akutní situaci nečekejte na instalaci a volejte rovnou <a href="tel:155">155</a> nebo <a href="tel:112">112</a>.</strong></p>
+<div class="rescue-app-links">
+<a href="https://play.google.com/store/apps/details?id=com.medicalit.zachranka">Google Play pro Android</a>
+<a href="https://apps.apple.com/cz/app/z%C3%A1chranka/id1071831457">App Store pro iPhone</a>
+</div>
+</section>
 <section class="assist" aria-labelledby="abroad-heading"><h2 id="abroad-heading">Asistence v zahraničí</h2><p>Až budete v bezpečí, zavolejte na číslo své asistenční služby pro zahraničí. Najdete ho v dokladech k pojištění nebo na rubu kartičky, pokud jste si ho tam zapsali.</p>
 </section>
 <section class="tow" aria-labelledby="tow-heading">
