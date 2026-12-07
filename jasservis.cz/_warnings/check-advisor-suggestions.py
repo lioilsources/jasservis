@@ -82,7 +82,7 @@ def run(origin, engine):
                 f.fill('200');f.press('Enter')
                 expect(d.locator('[role=status]').first).to_contain_text('dopište čtvrtou číslici')
                 f.fill('')
-                symptoms = ['Drhnou brzdy', 'Drhne řízení', 'Drhne řazení', 'Něco drhne u kola']
+                symptoms = ['Drhnou brzdy', 'Drhne řízení', 'Drhne řazení', 'Něco drhne u kola', 'Drhne okno při stahování']
                 f.press_sequentially('drhn')
                 expect(d.get_by_role('listbox', name='Co přesně drhne?')).to_be_visible()
                 expect(opts).to_have_text(symptoms)
@@ -93,6 +93,12 @@ def run(origin, engine):
                 expect(d.locator('.advisor-choices button')).to_have_text(symptoms)
                 d.get_by_role('button', name='Drhnou brzdy', exact=True).tap()
                 expect(d.locator('li:first-child a')).to_have_attribute('href',re.compile('brzdy-hluci-nebo-vibruji'))
+                f.fill('drh')
+                opts.filter(has_text='Drhne okno při stahování').tap()
+                expect(d.locator('[role=status]').first).to_contain_text('Při stahování okna')
+                expect(d.locator('li:first-child a')).to_have_attribute('href',re.compile('elektricke-okno-se-vraci-nebo-nejde-zavrit'))
+                f.fill('při stahování drhne okno');f.press('Enter')
+                expect(d.locator('[role=status]').first).to_contain_text('Při stahování okna')
                 f.fill('dhrne')
                 expect(opts).to_have_text(symptoms)
                 opts.filter(has_text='Drhne řazení').tap()
