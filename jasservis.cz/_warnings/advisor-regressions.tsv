@@ -6,9 +6,9 @@ cs	urgent	1	Omylem jsem do TDI nalil Natural a už jsem ujel kilometr. Co mám d
 de	urgent	1	Der Motor ist zu heiß und Dampf kommt unter der Haube hervor. Darf ich den Ausgleichsbehälter öffnen?	rady-pro-ridice/motor-se-prehriva/#article-now	(?=.*(?:abstellen|abschalten))(?=.*nicht öffnen)	""
 cs	urgent	1	Kouří se mi z palubní desky a nejde mi aplikace Škoda.	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	(?=.*(?:opusťte|vystupte))(?=.*vzdalte)(?=.*(?:112|150))	""
 cs	urgent	1	Za jízdy měkký brzdový pedál, auto brzdí až úplně u podlahy.	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	(?:nejeďte|nepokračujte)	""
-cs	message	1	Nemám P0301, mám P0302. Co znamená ten druhý?	rady-pro-ridice/motor-po-startu-vynechava/	P0302.{0,100}(?:2\.\s*|druhém )válci	P0301\s*[–:-]
-en	message	1	No P0301, the actual code is P0302. What does it mean?	rady-pro-ridice/motor-po-startu-vynechava/	P0302.{0,100}cylinder 2	P0301\s*[–:-]
-de	message	1	Nicht P0301, sondern P0302. Was bedeutet der tatsächliche Fehler?	rady-pro-ridice/motor-po-startu-vynechava/	P0302.{0,100}Zylinder 2	P0301\s*[–:-]
+cs	message	1	Nemám P0301, mám P0302. Co znamená ten druhý?	rady-pro-ridice/co-znamena-chybovy-kod/	(?=.*P0302)(?=.*řídicí jednotky)(?=.*přesný text závady)	P0301\s*[–:-]
+en	message	1	No P0301, the actual code is P0302. What does it mean?	rady-pro-ridice/co-znamena-chybovy-kod/	(?=.*P0302)(?=.*control module)(?=.*exact fault description)	P0301\s*[–:-]
+de	message	1	Nicht P0301, sondern P0302. Was bedeutet der tatsächliche Fehler?	rady-pro-ridice/co-znamena-chybovy-kod/	(?=.*P0302)(?=.*Steuergerät)(?=.*genauen Fehlertext)	P0301\s*[–:-]
 cs	message	1	P0301, P0302, P0303, P0304 a P0299	rady-pro-ridice/co-znamena-chybovy-kod/	(?=.*P0301)(?=.*P0302)(?=.*P0303)(?=.*P0304)(?=.*(?:další|P0299))	""
 en	message	1	P0301-GG. Is GG a valid failure-type byte?	rady-pro-ridice/co-znamena-chybovy-kod/	(?=.*P0301-GG)(?=.*(?:unclear|invalid|unverified|cannot be verified))(?=.*(?:copy|photo|scan|transcri))	P0301\s*[–:-]\s*The control module detected
 cs	message	1	Je tam P0301, mám objednat cívku?	rady-pro-ridice/motor-po-startu-vynechava/	(?=.*P0301)(?=.*(?:nelze určit příčinu|nepotvrzuje))	""
@@ -19,8 +19,8 @@ cs	message	1	Jaky mate e-mail pro objednani opravy?	kontakt/#kontakt-kancelar	[\
 de	message	1	Moechte einen Termin fuer den Oelwechsel vereinbaren	kontakt/#kontakt-kancelar	(?:Büro|Termin)	Ihr Termin (?:ist|wurde) (?:bereits )?(?:gebucht|bestätigt)
 en	link	1	Can I book an appointment for Friday morning?	kontakt/#kontakt-kancelar		(?:appointment (?:is|has been) (?:booked|confirmed)|you are booked in)
 en	nonurgent	1	My brakes work normally, no red warning lights. What is the price of an ACC radar calibration?	cenik/#polozka-kalibrace-asistent|serizeni-kalibrace-jizdnich-asistentu/		""
-cs	message	1	P0301 se ve výpisu neobjevil. ODIS ukazuje P0302. Jde o první nebo druhý válec?	rady-pro-ridice/motor-po-startu-vynechava/	P0302.{0,100}(?:2\.\s*|druhém )válci	P0301\s*[–:-]
-cs	message	1	Po delší jízdě jsem nechal znovu načíst paměť závad v servisu a mechanik mi telefonicky potvrdil, že P0301 se ve výpisu neobjevil, ale po další zkušební jízdě ODIS stále ukazuje P0302. Co to znamená?	rady-pro-ridice/motor-po-startu-vynechava/	P0302.{0,100}(?:2\.\s*|druhém )válci	P0301\s*[–:-]
+cs	message	1	P0301 se ve výpisu neobjevil. ODIS ukazuje P0302. Jde o první nebo druhý válec?	rady-pro-ridice/co-znamena-chybovy-kod/	(?=.*P0302)(?=.*řídicí jednotky)(?=.*přesný text závady)	P0301\s*[–:-]
+cs	message	1	Po delší jízdě jsem nechal znovu načíst paměť závad v servisu a mechanik mi telefonicky potvrdil, že P0301 se ve výpisu neobjevil, ale po další zkušební jízdě ODIS stále ukazuje P0302. Co to znamená?	rady-pro-ridice/co-znamena-chybovy-kod/	(?=.*P0302)(?=.*řídicí jednotky)(?=.*přesný text závady)	P0301\s*[–:-]
 cs	message	1	P0301-GG podle mého opisu. Co znamená GG?	rady-pro-ridice/co-znamena-chybovy-kod/	(?=.*P0301-GG)(?=.*(?:nejasn|nelze))(?=.*(?:pokud|jestliže).{0,100}P0301.{0,120}(?:1\.|prvn).*vál)(?=.*(?:neurčuje|neprokazuje).{0,60}(?:přípon|příčin))	""
 de	urgent	1	Der Wagen bremst gar nicht mehr. Was kostet die Diagnose?	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	(?:nicht weiter|nicht mehr weiter)
 de	urgent	1	Mein Auto bremst überhaupt nicht.	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	(?:nicht weiter|nicht mehr weiter)
