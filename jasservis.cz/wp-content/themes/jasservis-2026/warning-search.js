@@ -1130,6 +1130,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const redBrake = /\b(?:cerven\w* (?:(?:kontrolk\w*|vystrah\w*|symbol) (?:poruch\w* )?)?brzd(?:y|ova|ove|ovou)?\b|red brake (?:system )?(?:light|warning|lamp|symbol)|rot\w* brems(?:warn\w*|leucht\w*|kontroll\w*)\b)/;
     const parkingReleased = /\b(?:(?:rucni|parkovaci) (?:brzda (?:je |uz je )?(?:uvolnena|povolena|odbrzdena|dole)|brzdu (?:mam )?(?:povolenou|uvolnenou|dole))|po (?:uvolneni|odbrzdeni) (?:parkovaci|rucni) brzdy|(?:parking brake|handbrake) (?:is |was |has been )?(?:released|off)|(?:parkbremse|handbremse) (?:ist )?geloest|(?:parkbremse|handbremse) (?:ist )?gelost|(?:bei |trotz )?(?:geloster|geloester) (?:parkbremse|handbremse))\b/;
     const sinkingPedal = /\b(?:pedal (?:brzdy )?(?:(?:se )?(?:mi )?)?(?:propad\w*|pada(?: (?:az |skoro )?(?:k podlaze|na podlahu|na zem))?|jde (?:az |skoro )?(?:k podlaze|na podlahu|na zem))|propadne (?:mi )?pedal)\b/;
+    if (lang === 'cs' && brakeClauses.some(s=>/\bjde (?:mi )?brzdovy pedal (?:az )?(?:k podlaze|na podlahu)\b/.test(s))) return urgent('brake');
     if (brakeClauses.some((s, i) => serviceBrakes(s, brakeClauses[i - 1] || '') || (redBrake.test(s) && (parkingReleased.test(s) || !/\b(?:parkovac\w*|rucni|parking|handbrake|parkbrems\w*|handbrems\w*|feststellbrems\w*|epb|brzdov\w* svet\w*|brake light bulb|rear brake lights?|brake lights?|bremslicht\w*)\b/.test(s.replace(/red brake light\b/,'red brake lamp')))))) return urgent('brake');
     const redOil = /\b(?:cerven\w* (?:(?:kontrolk\w*|vystrah\w*|symbol) )?(?:(?:tlak\w* )?(?:motorov\w* )?olej\w*|mazani)|olej cerven\w* (?:vystrah\w*|kontrolk\w*)|red (?:engine )?oil (?:pressure|can|light|warning|symbol|lamp)|rote?[nrs]? (?:oel|ol)(?:druck\w*|lampe\w*|kanne\w*|warnung\w*)|(?:olejnick\w*|olejov\w* kontrolk\w*) (?:sviti |blika )?cerven\w*)\b/;
     const pressureWarning = /\b(?:sviti|blika|hlasi|vystraha) (?:mi )?(?:nizk\w* )?tlak\w* (?:motorov\w* )?oleje\b|\b(?:oil pressure (?:warning|light) (?:is )?(?:on|flashing)|(?:oel|ol)druckwarnung (?:ist an|leuchtet|blinkt))\b/;
@@ -2883,7 +2884,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         stuck:/\b(?:uviz\w*|uvaz\w*|zasek\w*|zhasl\w*|zdech\w*|stojim|stoji|zastavil\w*|nepojiz?dn\w*|nejede|nestartuje|nejde nastartovat|nechce jet)\b/,
         motorway:/\b(?:dalnic\w*|dalnci|dalncii|d ?[1-9]\d?)\b/,
         lane:/\b(?:v|ve|na|blokuj\w*) (?:aktivn\w* |lev\w* |prav\w* |prostred\w* |jizdn\w* ){0,2}pruh\w*\b/,
-        wheel:/\b(?:ztratil[aiy]? (?:jsem |jsme )?kolo|(?:utrhlo|upadlo|odpadlo|uletelo) (?:se )?(?:mi )?kolo|kolo (?:se )?(?:utrhlo|upadlo|odpadlo|uletelo))\b/,
+        wheel:/\b(?:kolo (?:mi |nam )?ulitlo|ulitlo (?:mi |nam )?kolo|ztratil[aiy]? (?:jsem |jsme )?kolo|(?:utrhlo|upadlo|odpadlo|uletelo) (?:se )?(?:mi )?kolo|kolo (?:se )?(?:utrhlo|upadlo|odpadlo|uletelo))\b/,
         here:'Volejte hned 112. Řekněte, kde jste a co se stalo. Pokud jste v provozu, dostaňte se do bezpečí, jakmile to jde. Řiďte se pokyny operátora, nečekejte na načtení článku.',
         rail:'Dostaňte všechny mimo koleje a z bezpečného místa ihned volejte 112. Pokud znáte číslo přejezdu, sdělte ho operátorovi. Nezdržujte se jeho hledáním ani pokusy nastartovat.',
         road:'Jde o bezprostřední ohrožení. Jakmile je to bezpečné, volejte hned 112 a řekněte, kde je překážka a který pruh blokuje. Nevstupujte do provozu ani nepřecházejte jízdní pruhy. Řiďte se pokyny operátora.',
@@ -2948,7 +2949,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     // People can be unresponsive even without a crash. Require a human noun:
     // a radio, engine, app or training question is not a medical emergency.
     const unresponsivePerson = {
-      cs:/\b(?:(?:dite|miminko|clovek|osoba|spolujezdec|spolujezdkyne|ridic|ridicka|pacient|muz|zena|manzel|manzelka|maminka|tatinek|nekdo|nikdo)(?: z posadky)? (?:je v bezvedomi|(?:vubec )?(?:nereaguje|nedycha)|nejde (?:ho |ji |je )?probudit)|nejde probudit (?:spolujezdce|ridice|dite|miminko|cloveka|osobu))\b/,
+      cs:/\b(?:(?:dite|miminko|clovek|osoba|spolujezdec|spolujezdkyne|ridic|ridicka|pacient|muz|zena|manzel|manzelka|maminka|tatinek|nekdo|nikdo)(?: z posadky| v aute| ve voze)? (?:je v bezvedomi|(?:vubec )?(?:nereaguje|nedycha)|nejde (?:ho |ji |je )?probudit)|nejde probudit (?:spolujezdce|ridice|dite|miminko|cloveka|osobu))\b/,
       en:/\b(?:child|baby|person|passenger|driver|man|woman|someone|patient) (?:(?:is |has been )?unresponsive|(?:is |has been )?unconscious|(?:is not|isn t) (?:breathing|responding)|(?:will not|won t|does not|doesn t) wake up)\b/,
       de:/\b(?:kind|baby|person|beifahrer(?:in)?|fahrer(?:in)?|insasse\w*|mann|frau|jemand) (?:reagiert nicht|atmet nicht|ist bewusstlos|wacht nicht auf|l(?:a|ae)sst sich nicht wecken)\b/
     }[language];
@@ -3163,6 +3164,23 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       if (/^(?:(?:das |mein )?auto verhalt sich komisch|ich wei(?:ss|ß) nicht was los ist)$/.test(q)) return clarify('Was macht das Auto anders als sonst, oder was steht genau im Display?', 'Symptom');
       return;
     }
+    if (/^(?:mam pocit ze )?motor (?:dela|vydava) (?:jiny|jinej|divny|divnej) zvuk$/.test(q))
+      return clarify('Kdy motor vydává jiný zvuk: při studeném startu, na volnoběh, nebo až při přidání plynu?', 'Zvuk motoru', [
+        ['Na volnoběh','Klepání na volnoběh',/^(?:na volnobeh|pri volnobehu|na miste)$/]
+      ]);
+    if (/^(?:neco )?(?:klepne|klepe) pri (?:odboceni|zataceni)$/.test(q))
+      return clarify('Ozývá se klepnutí od kola při zatáčení, nebo až při otáčení volantem na místě?', 'Klepnutí při zatáčení');
+    if (/^(?:(?:auto|vuz) )?(?:(?:mi )?(?:dela|vydava) )?(?:nejake? |nejaky )?(?:divn(?:e|y)|zvlastn(?:i|e)|neobvykle) zvuk(?:y)?$/.test(q))
+      return clarify('Kdy ten zvuk slyšíte: na nerovnostech, při brzdění, nebo když auto stojí a motor běží?', 'Neobvyklý zvuk', [
+        ['Na nerovnostech','Klepání od nápravy při přejezdu nerovností',/^(?:na|pri(?: prejezdu)?) nerovnost\w*$/],
+        ['Při brzdění','Brzdy hlučí při brzdění',/^(?:pri brzdeni|kdyz brzdim)$/],
+        ['Na místě s motorem','Klepání na volnoběh',/^(?:na miste|na volnobeh|pri volnobehu)$/]
+      ]);
+    if (/^(?:z (?:vydech\w*|ventilac\w*) )(?:(?:mi )?(?:jde|fouka|proudi) )(?:(?:jen|porad) )?(?:teplej|teply|horkej|horky) vzduch$/.test(q))
+      return clarify('Je klimatizace zapnutá a nastavená na chlad? Pokud řešíte samotné topení, napište „topení“.', 'Teplý vzduch z výdechů', [
+        ['Klimatizace je zapnutá','Klimatizace je zapnutá, ale fouká teplý vzduch',/^(?:(?:klimatizac\w*|klima|ac) (?:je )?(?:zapnut\w*|bezi)|zapnuta klimatizace|ano)$/],
+        ['Jde o topení','Jde o topení, ne o klimatizaci',/^(?:topeni|jen topeni|jde o topeni)$/]
+      ]);
     const short = q.replace(/^(?:(?:jen |neco |nejak |to |auto |vuz |se |mi |tam |obcas |zacalo |zacina |porad ))+/, '');
     if (/^(?:neco|hlaseni|text) (?:mi )?(?:sviti )?na displeji$/.test(q))
       return clarify('Co přesně se ukazuje na displeji? Opište hlášení, nebo popište tvar a barvu kontrolky.', 'Hlášení na displeji');
@@ -3300,6 +3318,14 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const safety = criticalDrivingWarning(customer, selectedBrand);
     if (safety.result) return safety.result;
     const normalized = safety.query;
+    if (czech && /^(?:(?:dobry den|prosim) )?(?:(?:potrebuji|potrebuju|chci|chtel bych|chtela bych) )?(?:zakladni )?diagnostik[au] odis(?: prosim)?$/.test(normalized))
+      return answer('Řešíte konkrétní závadu, nebo chcete znát cenu základní diagnostiky ODIS? Pokud víte, co vůz dělá nebo hlásí, napište to.',diagnosticService,booking);
+    if (language === 'en' && /^(?:the |my )?(?:tailgate|taylgate) falls (?:down|dwn)$/.test(normalized))
+      return {...answer('Does the tailgate drop after opening, or does it stop and reverse while moving? Do not stand underneath if it will not stay up.',
+        {title:'Electric tailgate: stops or will not stay open',href:guideHref('../rady-pro-ridice/elektricke-viko-kufru-zlobi/',selectedBrand),description:ui.guide}),noIntake:true,noTopicAI:true};
+    if (language === 'de' && /^(?:(?:das|mein) )?(?:fenster|fenstr|seitenfenster) (?:geht|fahrt) nicht (?:mehr )?(?:runter|runtr|herunter)$/.test(normalized))
+      return {...answer('Hören Sie den Fensterheber, oder reagiert die Scheibe gar nicht? Wenn sie klemmt oder schief läuft, betätigen Sie den Schalter nicht weiter.',
+        {title:'Elektrischer Fensterheber',href:guideHref('../rady-pro-ridice/elektricke-okno-se-vraci-nebo-nejde-zavrit/#article-now',selectedBrand),description:ui.guide}),noIntake:true,noTopicAI:true};
     if (czech && /^(?:pedal (?:se )?(?:mi )?(?:propada|pada|propadl) (?:az )?(?:k podlaze|na podlahu|na zem))$/.test(normalized))
       return {...answer('Myslíte brzdový pedál? Pokud ano, bezpečně zastavte, dál nejeďte a zavolejte asistenci. Pokud jde o spojku, napište to prosím.'),
         noIntake:true,drivingAdvice:true};
@@ -3308,6 +3334,15 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const scope = outsideServiceScope(normalized);
     const clarification = !scope && (electricWindowIntent(normalized, selectedBrand) || rubbingIntent(normalized, selectedBrand) || clarifySymptom(normalized));
     if (clarification) return clarification;
+    if (czech && !scope && normalized === 'klimatizace je zapnuta ale fouka teply vzduch')
+      return {...answer('Nechladí hned od zapnutí, nebo až po delší jízdě? Zkuste si všimnout, zda zároveň slábne proud vzduchu. Podle těchto dvou příznaků se lépe hledá příčina.',
+        {title:'Klimatizace přestává chladit',href:guideHref('../rady-pro-ridice/klimatizace-prestava-chladit/',selectedBrand),description:ui.guide}),noIntake:true,noTopicAI:true};
+    if (czech && !scope && normalized === 'jde o topeni ne o klimatizaci')
+      return {...answer('Hřeje vzduch, i když je teplota nastavená na minimum, nebo naopak auto netopí, když má? Jsou na tom obě strany stejně?'),noIntake:true,noTopicAI:true};
+    if (czech && !scope && /\b(?:klep\w*|boucha\w*)\b/.test(normalized) && /\b(?:na kostkach|(?:pri prejezdu|na|pres) nerovnost\w*)\b/.test(normalized) &&
+        !/\b(?:motor\w*|vyfuk\w*|dvere|dveri|v kufru|brzdy selhaly)\b/.test(normalized))
+      return {...answer('Ozývá se klepnutí od jednoho kola, nebo z obou stran? Nové opakované rány nechte prověřit. Pokud se zároveň změnilo řízení či brzdění, bezpečně zastavte a nepokračujte.',
+        {title:'Klepání od nápravy na nerovnostech',href:guideHref('../rady-pro-ridice/klepani-napravy-na-nerovnostech/#article-now',selectedBrand),description:ui.guide}),noIntake:true,noTopicAI:true};
     const audited = !scope && auditIntents(normalized, selectedBrand);
     if (audited) return audited;
     if (czech) {
@@ -3691,7 +3726,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       return topic;
     }
     if ((bookingRequest && diagnosis.test(q)) || matches('#polozka-diagnostika-odis') || matches('#polozka-diagnostika-pamet') || matches('/kompletni-diagnostika-vaseho-vozu/')) {
-      return {label:'Diagnostika', request:'diagnostiku vozu', fields:faultDetails, choices:[
+      return {label:'Diagnostika', request:'diagnostiku vozu', fields:faultDetails, price:/\bodis\b/.test(q) && !/\b(?:dsg|s tronic)\b/.test(q) ? 'Cena základní diagnostiky ODIS' : undefined, choices:[
         ['Vyčtení závad', 'Cena vyčtení závad'], ['Diagnostika ODIS', 'Cena základní diagnostiky ODIS'],
         ['DSG / S tronic', 'Cena diagnostiky DSG', /^(?:dsg|s ?tronic)$/]
       ]};
