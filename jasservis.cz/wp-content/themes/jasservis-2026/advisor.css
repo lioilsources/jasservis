@@ -71,7 +71,7 @@ body > #advisor {
   overscroll-behavior: contain;
   padding: 20px 24px;
   background: #202225;
-  border: 1px solid #515357;
+  border: 1px solid #ff6b1a;
   border-radius: 16px;
   color: #fafafa;
   font: 16px/1.45 Arial, Helvetica, sans-serif;
@@ -167,4 +167,16 @@ body > #advisor {
   #advisor .advisor-title {gap:5px}
   #advisor .advisor-new {font-size:.8rem}
   #advisor li a {padding-block:9px}
+}
+
+body > .js-assistant.can-move {touch-action:none; -webkit-user-select:none; user-select:none; cursor:grab}
+body > .js-assistant.dragging {cursor:grabbing; opacity:1; pointer-events:auto}
+@media (prefers-reduced-motion:no-preference) {
+  html:not([data-assistant-quiet]) #advisor[open] .advisor-title .friend {
+    animation:advisor-greeting 220ms ease-out both;
+  }
+}
+@keyframes advisor-greeting {
+  from {transform:translateY(3px) scale(.93)}
+  to {transform:none}
 }
