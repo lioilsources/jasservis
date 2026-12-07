@@ -133,6 +133,20 @@ a:focus-visible,summary:focus-visible,.tow-actions button:focus-visible{outline:
 .rescue-app-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .rescue-app-links a{display:inline-flex;align-items:center;min-height:44px;padding:6px 11px;border:1px solid var(--brand-orange);border-radius:8px;background:var(--brand-orange);color:#1b1715;font-weight:700;text-decoration:none}
 .rescue-app-links a:hover{background:#ff9353;text-decoration:underline}
+.map-coordinates{margin:0 12px 12px;border:0;border-top:1px solid var(--line);border-radius:0;background:transparent}
+.map-coordinates summary{padding:0;min-height:44px;font-size:.86rem}
+.map-coordinates summary::before{content:"";flex:none;width:7px;height:7px;margin:0 3px;border:solid var(--brand-orange);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.map-coordinates[open] summary::before{transform:rotate(225deg)}
+.map-coordinates p{padding:2px 0 4px}
+.assist[aria-labelledby="abroad-heading"]{padding:12px}
+@media(max-width:619px){
+  #kde-stojim,.location-help + .assist,.rescue-app + .assist,.assist + .tow{margin-top:14px}
+  .assist.rescue-app,.assist[aria-labelledby="abroad-heading"]{padding:14px}
+  .rescue-app p + p{margin-top:8px}
+  .rescue-app-links{margin-top:12px}
+  .rescue-app-links a{flex:1;justify-content:center;text-align:center}
+}
+
 
 .assist h2,.tow h2{margin:0 0 6px;color:#f8f2ed;font-size:1rem}
 .tow-actions a,.tow-actions button:not([hidden]){background:#242527;border-color:var(--brand-orange);color:var(--brand-orange)}
@@ -218,6 +232,7 @@ a.trip-check:hover,.trip-check summary:hover{background:#313031;border-radius:10
 .trip-check summary{cursor:pointer;position:relative;padding-right:34px;list-style:none}
 .trip-check summary::-webkit-details-marker{display:none}
 .trip-check summary::after{content:"";position:absolute;right:14px;top:24px;width:8px;height:8px;border:solid var(--brand-orange);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.trip-check[open]{grid-column:auto}
 .trip-check[open] summary::after{transform:rotate(225deg)}
 .trip-check p{margin:0;padding:0 12px 12px;color:var(--muted);font-size:.86rem}
 .trip-check p a{text-underline-offset:3px}
@@ -291,18 +306,18 @@ a.trip-check:hover,.trip-check summary:hover{background:#313031;border-radius:10
 </div>
 <p class="geo-privacy">Poloha se zjišťuje až na požádání a zůstává v tomto prohlížeči.</p>
 </div>
-<p><strong>Jak najít souřadnice:</strong> Až budete v bezpečí, otevřete Mapy Google. Přibližte modrou tečku a podržte prst na místě, kde stojíte, aby se objevil špendlík. Na Androidu najdete souřadnice nahoře ve vyhledávacím poli, na iPhonu v detailu špendlíku. Odtud můžete místo také sdílet.</p>
+<details class="map-coordinates"><summary>Jak najít souřadnice v Mapách Google</summary><p>Až budete v bezpečí, podržte v Mapách Google prst na místě, kde stojíte. Na Androidu se souřadnice zobrazí ve vyhledávacím poli, na iPhonu v detailu špendlíku.</p></details>
 </details>
 <section class="assist rescue-app" id="zachranka" aria-labelledby="rescue-app-heading">
 <h2 id="rescue-app-heading">Záchranka: připravte si ji před cestou</h2>
-<p>Aplikace Záchranka může při tísňovém volání předat záchranářům vaši polohu. Nainstalujte si ji předem a <a href="https://www.zachrankaapp.cz/cs/jak-aplikaci-pouzivat">ověřte telefonní číslo</a>.</p>
-<p><strong>V akutní situaci nečekejte na instalaci a volejte rovnou <a href="tel:155">155</a> nebo <a href="tel:112">112</a>.</strong></p>
+<p>Záchranka může při tísňovém volání předat vaši polohu. Nainstalujte ji před cestou a <a href="https://www.zachrankaapp.cz/cs/jak-aplikaci-pouzivat">ověřte své číslo</a>.</p>
+<p><strong>V nouzi nečekejte na instalaci. Volejte <a href="tel:155">155</a> nebo <a href="tel:112">112</a>.</strong></p>
 <div class="rescue-app-links">
-<a href="https://play.google.com/store/apps/details?id=com.medicalit.zachranka">Google Play pro Android</a>
-<a href="https://apps.apple.com/cz/app/z%C3%A1chranka/id1071831457">App Store pro iPhone</a>
+<a href="https://play.google.com/store/apps/details?id=com.medicalit.zachranka" aria-label="Google Play pro Android">Google Play</a>
+<a href="https://apps.apple.com/cz/app/z%C3%A1chranka/id1071831457" aria-label="App Store pro iPhone">App Store</a>
 </div>
 </section>
-<section class="assist" aria-labelledby="abroad-heading"><h2 id="abroad-heading">Asistence v zahraničí</h2><p>Až budete v bezpečí, zavolejte na číslo své asistenční služby pro zahraničí. Najdete ho v dokladech k pojištění nebo na rubu kartičky, pokud jste si ho tam zapsali.</p>
+<section class="assist" aria-labelledby="abroad-heading"><h2 id="abroad-heading">Asistence v zahraničí</h2><p>Až budete v bezpečí, volejte svou asistenční službu pro zahraničí. Číslo najdete v dokladech od pojišťovny nebo na rubu vyplněné kartičky.</p>
 </section>
 <section class="tow" aria-labelledby="tow-heading">
 <h2 id="tow-heading">Kam nechat auto odtáhnout?</h2>
