@@ -55,7 +55,33 @@ def run(origin, engine):
             expect(d.locator('li:first-child a .advice-price')).to_be_visible()
             f.fill('xxzzqqrr');expect(opts).to_have_count(0)
             f.fill(prefix);expect(opts.first).to_be_visible();f.fill('');expect(opts).to_have_count(0)
+            # Three digits show choices without submitting; one tap chooses the exact year.
+            year_label, old_vehicle, current_vehicle = {
+                'cs':('Rok výroby', 'před rokem 2010 standardně nepřijímáme', 'od roku výroby 2010 včetně'),
+                'en':('Build year', 'do not accept vehicles built before 2010', 'built in 2010 or later'),
+                'de':('Baujahr', 'vor Baujahr 2010 nehmen wir in der Regel nicht an', 'ab Baujahr 2010'),
+            }[lang]
+            f.press_sequentially('200')
+            expect(d.get_by_role('listbox',name=re.compile(year_label))).to_be_visible()
+            expect(opts).to_have_text([str(y) for y in range(2000,2010)])
+            expect(d.locator('[role=status]').first).to_be_empty()
+            opts.filter(has_text='2008').tap()
+            expect(d.locator('[role=status]').first).to_contain_text(old_vehicle)
+            expect(opts).to_have_count(0)
+            f.fill('201')
+            expect(opts.first).to_have_text('2010')
+            f.press('ArrowDown');f.press('Enter')
+            expect(d.locator('[role=status]').first).to_contain_text(current_vehicle)
+            f.fill('2008');expect(opts).to_have_text(['2008'])
+            f.fill('20080');expect(d.locator('.advisor-year-options')).to_have_count(0)
+            f.fill('P200');expect(opts.first).to_contain_text('P200')
+            expect(d.locator('.advisor-year-options')).to_have_count(0)
+            f.fill('')
             if lang=='cs':
+                f.fill('rok výroby 200');expect(opts).to_have_count(10)
+                f.fill('200');f.press('Enter')
+                expect(d.locator('[role=status]').first).to_contain_text('dopište čtvrtou číslici')
+                f.fill('')
                 # Exact mobile keystrokes, including backspace from Pro to Pr.
                 labels=d.locator('[role=option] > span')
                 f.press_sequentially('Pr')
