@@ -149,16 +149,28 @@ document.addEventListener('click',event=>{if(event.target.closest('[data-guide-b
   // A template keeps the rest of the downloaded page inert. Only the dialog
   // is displayed. All data, links and translations come from the same hub.
   async function load() {
-    const [response] = await Promise.all([
-      fetch(hub, {signal: AbortSignal.timeout?.(15000)}),
-      import(new URL('warning-search.js?v=62', assets).href)
-    ]);
+    // Revalidate the hub even in a tab where this launcher was loaded before
+    // the latest release. Read the assistant version from the hub itself so
+    // its data and the script stay together, without reloading the visitor's tab.
+    const response = await fetch(hub, {
+      cache: 'no-cache',
+      signal: globalThis.AbortSignal?.timeout?.(15000)
+    });
     if (!response.ok || new URL(response.url).origin !== location.origin) throw new Error('Advice unavailable');
     const template = document.createElement('template');
     template.innerHTML = await response.text();
     const source = template.content;
     const content = source.getElementById('advisor');
     if (!content || !source.getElementById('warning-search')) throw new Error('Invalid advice page');
+    const module = new URL('warning-search.js?v=62', assets);
+    const script = source.querySelector('script[src*="warning-search.js?v="]');
+    if (script) {
+      const published = new URL(script.getAttribute('src'), response.url);
+      if (published.origin === module.origin && published.pathname === module.pathname && /^\?v=\d+$/.test(published.search)) {
+        module.search = published.search;
+      }
+    }
+    await import(module.href);
     for (const link of content.querySelectorAll('a[href]')) {
       link.href = new URL(link.getAttribute('href'), hub).href;
     }
