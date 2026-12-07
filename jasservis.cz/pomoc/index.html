@@ -208,6 +208,21 @@ body.help-page > .js-assistant.near-call {visibility:hidden;pointer-events:none}
 .breakdown-warning summary{cursor:pointer;list-style:none}
 .breakdown-warning summary small{color:var(--muted);font-size:.77rem;font-weight:550;margin-left:4px}
 .breakdown-link:focus-visible{outline-offset:-3px}
+.trip-checks{margin-top:16px}
+.trip-checks h2{margin:0 0 8px}
+.trip-checks-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;align-items:start}
+.trip-check{min-width:0;border:1px solid var(--tile-edge);border-radius:11px;background:#242527;color:var(--ink)}
+a.trip-check,.trip-check summary{display:flex;flex-direction:column;justify-content:center;gap:4px;min-height:68px;padding:10px 12px;color:var(--ink);text-decoration:none}
+a.trip-check:hover,.trip-check summary:hover{background:#313031;border-radius:10px}
+.trip-check span{color:var(--muted);font-size:.82rem}
+.trip-check summary{cursor:pointer;position:relative;padding-right:34px;list-style:none}
+.trip-check summary::-webkit-details-marker{display:none}
+.trip-check summary::after{content:"";position:absolute;right:14px;top:24px;width:8px;height:8px;border:solid var(--brand-orange);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.trip-check[open] summary::after{transform:rotate(225deg)}
+.trip-check p{margin:0;padding:0 12px 12px;color:var(--muted);font-size:.86rem}
+.trip-check p a{text-underline-offset:3px}
+@media(min-width:700px){.trip-checks-grid{grid-template-columns:repeat(3,minmax(0,1fr))}a.trip-check,.trip-check summary{min-height:96px}}
+
 </style>
 </head>
 <body class="help-page">
@@ -299,6 +314,21 @@ body.help-page > .js-assistant.near-call {visibility:hidden;pointer-events:none}
 <a href="https://www.google.com/maps/dir/?api=1&amp;destination=J%26S+servis%2C+Kralupsk%C3%A1+90%2C+252+62+Statenice">Otevřít navigaci</a>
 </div>
 <p class="copy-status" role="status" id="tow-copy-status"></p>
+</section>
+<section class="trip-checks" id="pred-cestou" aria-labelledby="trip-checks-title">
+<h2 id="trip-checks-title">Ověřte si před cestou</h2>
+<div class="trip-checks-grid">
+<a class="trip-check" href="../kontrolky-a-vystrazna-hlaseni/#temata">
+<strong>Nepropadá mi STK?</strong><span>Ověření podle VIN</span>
+</a>
+<a class="trip-check" href="https://edalnice.gov.cz/cs#validity-section">
+<strong>Mám zaplacenou dálniční známku?</strong><span>Ověření podle SPZ a státu registrace</span>
+</a>
+<details class="trip-check trip-insurance">
+<summary><strong>Mám aktivní povinné ručení?</strong><span>Jak ověřit platnost u pojišťovny</span></summary>
+<p>V klientské zóně své pojišťovny nebo na její lince si ověřte, zda je smlouva aktivní a platba připsaná. Pokud nevíte, kde je vozidlo pojištěné, <a href="https://www.ckp.cz/">Česká kancelář pojistitelů</a> pomůže dohledat pojišťovnu podle SPZ, ne stav platby.</p>
+</details>
+</div>
 </section>
 <nav class="card-note" aria-label="Rady pro řidiče a návod ke kartičce">
 <a href="../kontrolky-a-vystrazna-hlaseni/">Rady pro řidiče</a>
