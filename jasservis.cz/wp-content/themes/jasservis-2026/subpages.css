@@ -302,3 +302,25 @@ main#obsah > #main-content.source-content .guide-article__service a.btn[href^="t
     width: 100%;
   }
 }
+
+main#obsah > #main-content.source-content .guide-article__service > p:has(> a.btn[href^="tel:"]) {
+  width: 100%;
+  max-width: none !important;
+  margin-inline: 0 !important;
+}
+
+body:has(main .guide-article) > .footer.wrap {
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  align-items: center;
+  text-align: center;
+}
+body:has(main .guide-article) > .footer.wrap > .business-details:first-child,
+body:has(main .guide-article) > .footer.wrap > .customer-links {
+  justify-content: center;
+  align-items: center;
+}
+body:has(main .guide-article) > .footer.wrap > .top-link {
+  grid-area: 3 / 1;
+  align-self: center;
+}
