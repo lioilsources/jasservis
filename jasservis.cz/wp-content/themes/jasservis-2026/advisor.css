@@ -54,7 +54,6 @@ html:has(.js-assistant) {scroll-padding-bottom: 108px}
     bottom: calc(14px + env(safe-area-inset-bottom, 0px));
     right: max(13px, env(safe-area-inset-right, 0px));
   }
-  body > .js-assistant.reading:not(:focus-visible) {opacity: 0; pointer-events: none}
   body > .js-assistant svg {width: 22px; height: 19px; margin-bottom: 2px}
   body:has(> .js-assistant) {padding-bottom: calc(94px + env(safe-area-inset-bottom, 0px))}
 }
@@ -179,4 +178,8 @@ body > .js-assistant.dragging {cursor:grabbing; opacity:1; pointer-events:auto}
 @keyframes advisor-greeting {
   from {transform:translateY(3px) scale(.93)}
   to {transform:none}
+}
+
+@media (max-width:700px) and (hover:none) and (pointer:coarse) {
+  body > .js-assistant.reading:not(:focus-visible):not(.dragging) {opacity:0; pointer-events:none}
 }

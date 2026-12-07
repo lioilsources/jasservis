@@ -78,6 +78,19 @@ def run(origin, engine):
             expect(d.locator('.advisor-year-options')).to_have_count(0)
             f.fill('')
             if lang=='cs':
+                for prefix,want in [('žá','Kontrolka žárovky'),('zá','Žárovka nebo lampa'),('za','Žárovka nebo lampa'),
+                                    ('lamp','Kontrolka žárovky'),('smrad','Spaliny v kabině'),
+                                    ('puch','Zápach paliva'),('gum','Tlak v pneumatikách'),('cep','Čep řízení'),
+                                    ('silent','Silentblok motoru'),('long','LongLife: servisní interval'),('a4','Audi A4: servis a podmínky'),('gvo','GVO: servis vozu v záruce')]:
+                    f.fill(prefix)
+                    expect(opts.filter(has_text=want)).to_be_visible()
+                f.fill('gum')
+                opts.filter(has_text='Píchlá guma nebo defekt').tap()
+                expect(d.locator('li:first-child a')).to_have_attribute('href',re.compile('defekt-pneumatiky'))
+                f.fill('puch'); f.press('Enter')
+                expect(d.locator('[role=status]').first).to_contain_text('Odkud zápach jde')
+                f.fill('spaliny'); f.press('Enter')
+                expect(d.locator('[role=status]').first).to_contain_text('čerstvý vzduch')
                 f.fill('rok výroby 200');expect(opts).to_have_count(10)
                 f.fill('200');f.press('Enter')
                 expect(d.locator('[role=status]').first).to_contain_text('dopište čtvrtou číslici')
