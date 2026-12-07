@@ -1,7 +1,7 @@
 """Check actual typing, touch and keyboard use. The optional public origin is read-only."""
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
-import os, sys
+import os, re, sys
 from pathlib import Path
 from threading import Thread
 from urllib.parse import urlsplit
@@ -85,6 +85,27 @@ def run(origin, engine):
                 expect(f).to_have_value('');f.press_sequentially('17');f.press('Enter')
                 expect(d.locator('li:first-child a .advice-price')).to_contain_text('700')
                 f.fill('diagnostika ODIS');expect(opts.first).to_contain_text('ODIS')
+            pings, prompt = {
+                'cs':('něco mi tam občas pípne','Opište hlášení'),
+                'en':('something is beeping','exact message'),
+                'de':('irgendetwas piept','genaue Meldung'),
+            }[lang]
+            if d.locator('.advisor-new').is_visible(): d.locator('.advisor-new').tap()
+            f.fill(pings);f.press('Enter')
+            expect(d.locator('[role=status]')).to_contain_text(prompt)
+            assert not d.locator('ul li a:visible').count()
+            assert not d.locator('.advisor-request details').count()
+            if lang=='cs':
+                f.fill('za jízdy');f.press('Enter')
+                expect(d.locator('[role=status]')).to_contain_text('při pípnutí')
+                assert not d.locator('ul li a:visible').count()
+                f.fill('po nehodě spolujezdec nedýchá');f.press('Enter')
+                expect(d.locator('[role=status] a[href="tel:112"]')).to_be_visible()
+                d.locator('.advisor-new').tap()
+                f.fill('něco klepe');f.press('Enter')
+                expect(d.locator('[role=status]')).to_contain_text('Kdy se zvuk ozývá')
+                d.get_by_role('button',name='Na nerovnostech',exact=True).tap()
+                expect(d.locator('li:first-child a')).to_have_attribute('href',re.compile('klepani-napravy-na-nerovnostech'))
             assert d.evaluate('e=>e.scrollWidth<=e.clientWidth+1')
             assert not errors,errors
             assert not any('xxzzqqrr' in u for u in sent)

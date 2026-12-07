@@ -231,3 +231,6 @@ en	nonurgent	1	after a crash the radio is not responding	rady-pro-ridice/infotai
 de	message	1	nach Unfall wacht der Beifahrer nicht auf	rady-pro-ridice/dopravni-nehoda-v-cesku/#article-now	sofort 112	""
 de	message	1	wir stehen zwischen den Schranken am Bahnübergang	rady-pro-ridice/odtah-nepojizdneho-vozu/#article-now	sicheren Ort 112	""
 de	nonurgent	1	Auto springt nicht an, parkt neben dem Bahnübergang	rady-pro-ridice/auto-nestartuje/		112
+cs	urgent	1	spaliny v kabině	rady-pro-ridice/spaliny-v-kabine/#article-now	155 nebo 112	""
+cs	message	1	nejde uvolnit elektrická ručka	rady-pro-ridice/parkovaci-brzda-nejde-uvolnit/#article-now	nesnažte se vůz silou rozjet	""
+cs	message	1	jen cvakne	rady-pro-ridice/auto-nestartuje/	cvaknutí při pokusu nastartovat	""
