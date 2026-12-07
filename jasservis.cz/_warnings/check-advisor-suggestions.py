@@ -86,7 +86,7 @@ def run(origin, engine):
                     expect(opts.filter(has_text=want)).to_be_visible()
                 for typed, brand_name in [('audi','Audi'),('vw','Volkswagen'),('skoda','Škoda'),('seat','SEAT'),('cupra','CUPRA'),('vw uzitkove','Volkswagen Užitkové vozy')]:
                     f.fill(typed)
-                    expect(opts).to_have_text(['Servis '+brand_name+(' (VW)' if typed=='vw' else '')+'Služba',brand_name+(' (VW)' if typed=='vw' else '')+': kontrolky a výstrahyRada'])
+                    expect(opts).to_have_text(['Servis '+brand_name+(' (VW)' if typed=='vw' else '')+'Služba J&S SERVIS',brand_name+(' (VW)' if typed=='vw' else '')+': kontrolky a výstrahyRada'])
                 f.fill('gum')
                 opts.filter(has_text='Píchlá guma nebo defekt').tap()
                 expect(d.locator('li:first-child a')).to_have_attribute('href',re.compile('defekt-pneumatiky'))
