@@ -960,7 +960,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       .replace(/\b(?:(?:blika|sviti) (?:mi )?(?:kontrolka (?:mazani|(?:tlaku )?oleje)|olejnicka) cervene|(?:kontrolka (?:mazani|(?:tlaku )?oleje)|olejnicka) (?:(?:mi )?(?:blika|sviti) cervene|je cervena)|cervene (?:mi )?(?:blika|sviti) (?:mi )?(?:kontrolka (?:mazani|(?:tlaku )?oleje)|olejnicka))\b/g, 'cervena olejnicka')
       .replace(/\b(?:engine )?oil (?:pressure )?(?:light|lamp|can|warning) (?:flashes|blinks|glows|is (?:flashing|blinking|glowing)) red\b/g, 'red oil can')
       .replace(/\b(?:oe|o)l(?:druckleuchte|kanne|lampe) (?:blinkt|leuchtet) (?:(?:nach dem warmfahren|bei warmem motor) )?rot\b/g, 'rote olkanne')
-      .replace(/\boilcan\b/g, 'oil can').replace(/\bkonvick\w* (?:s olejem|oleje)\b/g, 'olejnicka')
+      .replace(/\boilcan\b/g, 'oil can').replace(/\b(cerven\w*) konvick\w* s kapk\w*\b/g, '$1 olejnicka').replace(/\bkonvick\w* (?:s olejem|oleje)\b/g, 'olejnicka')
       .replace(/\b(?:ol|oel)kanne (?:leuchtet |blinkt |ist )?rot\b/g, 'rote olkanne')
       .replace(/\boil can (?:is )?(?:(?:flashing|glowing|lit) )?red\b/g, 'red oil can');
     const fragments = warningInput.split(/\b(?:ale|av[cs]ak|zato|but|however|aber|jedoch|sondern)\b/);
@@ -1713,7 +1713,10 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       (otherMake.test(q) && /\b(?:vycistite|vycistil[ia] byste|vymenite|vymenil[ia] byste|udelate|udelal[ia] byste|provedete|provedl[ia] byste|zkalibrujete|seridite|zmerite)\b/.test(q)) ||
       (/\b(chci|potrebuju|potrebuji|chtel bych|chtela bych)\b/.test(q) && /\b(cisteni sani|vymen\w*|oprav\w*|diagnostik\w*|seriz\w*|kalibr\w*|prezut\w*|plneni)\b/.test(q)) :
       /\b(?:price\w*|costs?|how much (?:do|does|is|for|would|to)|quote|charge for|book(?:ing)?|appointment|do you (?:work on|accept|repair|service)|can you (?:service|repair|calibrate)|servic(?:e|ing)|preis\w*|\w*kosten|kostet|wie teuer|angebot|termin\w*|buchen|reparieren|repariert ihr|serviciert ihr|warten sie|wartet ihr|betreuen sie|betreut ihr|nehmt ihr|nehmen sie|wartung|inspektion)\b/.test(q);
-    if (!commercial) return;
+    if (!commercial) {
+      if (czech && /^(?:mam|mame|je to) (?:vw )?id ?[3457] (?:dovezen\w*|z dovozu) z (?:ciny|usa|kanady|japonska)$/.test(q)) return scopeAnswer('origin');
+      return;
+    }
     // These words in English describe parts, and do not identify the SEAT marque.
     const vehicle = language === 'en' ? q.replace(/\b(?:(?:heated|driver|passenger|car|rear|front) seats?|seat (?:belt\w*|heater\w*|heating|cover\w*|rail\w*|motor\w*))\b/g,' ') : q;
     const knownVehicle = supportedMake.test(vehicle) || sharedModel.test(vehicle) || vehiclePages.some(([re]) => re.test(vehicle));
@@ -3017,8 +3020,8 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const guide = (path,title) => ({title,href:guideHref('../rady-pro-ridice/'+path,make),description:ui.guide});
     const simple = (message,...items) => ({...answer(message,...items),noIntake:true});
     if (/^(?:kon|kont|kontr|kontro|kontrol|kontrolk)$/.test(q)) return simple('Hledáte přehled kontrolek, nebo kontakt na servis?',overview,booking);
-    if (/\b(?:vlastn\w*|dodany\w*|privezu|privezt|prinesu|dovezu|dovezt|svuj|svoje)\b/.test(q) &&
-        /\b(?:dil\w*|soucastk\w*|nahradn\w* soucast\w*)\b/.test(q) &&
+    if (/\b(?:vlastn\w*|dodany\w*|privezu|privezt|prinesu|dovezu|dovezt|svuj|svoje|svoji)\b/.test(q) &&
+        /\b(?:dil\w*|soucastk\w*|nahradn\w* soucast\w*|zarovk\w*)\b/.test(q) &&
         /\b(?:mont\w*|namont\w*|vymen\w*|privez\w*|prines\w*|dovez\w*|muzu|mohu|udelat)\b/.test(q))
       return {...simple('Díly dodané zákazníkem nemontujeme. Pokud chcete opravu s dílem od nás, obraťte se na kancelář servisu.',booking),noTopicAI:true};
     if (/\b(?:troj[uú]hel\w*|troj[uú]helnik\w*|troj[uú]hlenik\w*)\b/.test(q) &&
@@ -3031,8 +3034,19 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     if (/\b(?:vod[auy]|zateka\w*|louze|mokro)\b/.test(q) && /\b(?:v kufru|do kufru|v zavazadlovem prostoru|v interieru|do interieru)\b/.test(q))
       return simple('Kde je voda a kdy se tam objevuje? Popište, jestli po dešti, mytí, nebo za jízdy.',guide('voda-v-interieru-a-elektricke-zavady/','Voda v interiéru nebo zavazadlovém prostoru'));
     if (/^(?:spaliny|vyfukove plyny) (?:v kabine|v interieru|uvnitr|v aute)$/.test(q) ||
-        (/\b(?:pach\w*|zapach\w*|citit|smrdi|smrad|puch|cit\w*)\b/.test(q) && /\b(?:vyfuk\w*|vejfuk\w*|spalin\w*)\b/.test(q) && /\b(?:kabin\w*|interier\w*|uvnitr|v aute)\b/.test(q)))
+        (/\b(?:pach\w*|zapach\w*|citit|smrdi|smrad|puch|cit\w*)\b/.test(q) && /\b(?:vyfuk\w*|vejfuk\w*|spalin\w*)\b/.test(q) && /\b(?:kabin\w*|interier\w*|uvnitr|vevnitr|v aute|ve voze)\b/.test(q)))
       return {...simple('Bezpečně zastavte, vypněte motor a po bezpečném vystoupení dostaňte posádku na čerstvý vzduch. Dál nejeďte. Při podezření na otravu volejte v Česku 155 nebo 112.',guide('spaliny-v-kabine/#article-now','Spaliny v kabině: co udělat hned')),drivingAdvice:true,emergency:true};
+    if (/\b(?:pneu\w*|gum\w*)\b/.test(q) && /\b(?:boul[ei]|vydu[tť]\w*|bubli[nň]\w*)\b/.test(q) &&
+        /\b(?:na boku|bocnic\w*)\b/.test(q) && !/\bbez (?:boule|vydu[tť]\w*)\b/.test(q))
+      return {...simple('S boulí na bočnici pneumatiky dál nejeďte. Bezpečně zastavte a domluvte si pomoc s výměnou kola nebo odtah.',guide('defekt-pneumatiky/#article-now','Poškozená pneumatika: co udělat hned')),drivingAdvice:true,noTopicAI:true};
+    if (/\b(?:pneu\w*|gum\w*)\b/.test(q) && /\b(?:u?plne prazdn\w*|uplne splask\w*|bez vzduchu)\b/.test(q))
+      return {...simple('Na prázdné pneumatice dál nejeďte. Bezpečně zastavte a řiďte se návodem k rezervě nebo zavolejte asistenci.',guide('defekt-pneumatiky/#article-now','Defekt pneumatiky: co udělat hned')),drivingAdvice:true,noTopicAI:true};
+    if (/\b(?:vrz\w*|skrip\w*)\b/.test(q) && /\b(?:pri (?:toceni|otaceni) volantem|kdyz tocim volantem)\b/.test(q))
+      return simple('Vrže to při otáčení volantem na místě, nebo za jízdy? Je volant také těžší nebo se zadrhává? Pokud se změnilo řízení, bezpečně zastavte a nepokračujte.',diagnosticService);
+    if (/\b(?:sjizd\w*|ojizd\w*)\b/.test(q) && /\b(?:(?:jedn\w*|vnitrn\w*|vnejs\w*) (?:stran\w*|okraj\w*))\b/.test(q) && /\b(?:pneu\w*|gum\w*)\b/.test(q))
+      return simple('Sjíždí se vnitřní, nebo vnější strana pneumatiky? Nechte zkontrolovat tlak, geometrii a stav nápravy.',guide('nerovnomerne-opotrebeni-pneumatik/','Nerovnoměrně sjeté pneumatiky'),serviceLink('geometrie-vozidla'));
+    if (/\b(?:sviti|blika|rozsvit\w*)\b/.test(q) && /\b(?:baterk[auy]|kontrolk\w* dobijeni)\b/.test(q) && !/\b(?:klic\w*|ovladac\w*|telefon\w*)\b/.test(q))
+      return {...simple('Jakou barvu a přesné hlášení vidíte? Pokud vůz požaduje zastavit, bezpečně zastavte a zajistěte odbornou pomoc.',guide('kontrolka-dobijeni-za-jizdy/#article-now','Kontrolka dobíjení: co udělat hned')),drivingAdvice:true,noTopicAI:true};
     if (/^(?:jen(?:om)? )?(?:to )?(?:cvakne|cvaka|cvaklo)$/.test(q))
       return simple('Ozve se jen cvaknutí při pokusu nastartovat? Pokud ano, podívejte se na postup pro nestartující vůz. Samotné cvaknutí neurčuje vadný díl.',guide('auto-nestartuje/','Auto nestartuje'));
     if (/^(?:wi ?fi|wlan|internet) (?:v aute|ve voze)$/.test(q))
@@ -3240,7 +3254,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const bareLight = /^(?:(?:predni|zadni) )?(?:lamp[ayu]?|zarovk[ayu]|svetlo|svetlomet)$/;
     const lightFault = /\b(?:nesviti|nefunguje|praskla|spalena|zhasl\w*)\b/.test(q);
     const lampTerm = /\b(?:lamp\w*|zarov\w*)\b/.test(q);
-    if (lampTerm && /\b(?:kontrolk\w*|symbol|palubc\w*|displej\w*|hlasen\w*)\b/.test(q))
+    if (lampTerm && /\b(?:kontrolk\w*|symbol|palubc\w*|displej\w*|hlasen\w*|s vykricnikem)\b/.test(q))
       return clarify('Svítí symbol žárovky na palubce? Po bezpečném odstavení zkontrolujte vnější osvětlení. Které světlo nefunguje, nebo jaké přesné hlášení vidíte?','Kontrolka osvětlení',lampChoices.slice(1,3));
     if (lampTerm && lightFault && /\b(?:brzdov\w*|stop svetl\w*)\b/.test(q))
       return {...answer('Nesvítí jedno, nebo víc brzdových světel? S nespolehlivými brzdovými světly nevyjíždějte. Závadu řešte z bezpečného místa.',guide('nesviti-brzdova-svetla-auta','article-now','Nesvítí brzdová světla')),noIntake:true,drivingAdvice:true};
@@ -3360,7 +3374,10 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
   }
   function serviceVehicleAge(q) {
     const title = shopText('Servis Volkswagen: rozsah služeb','Volkswagen service: scope','Volkswagen-Service: Leistungsumfang');
-    const page = {title,href:'../autoservis/servis-vw/',description:serviceConfig.label};
+    const namedBrands = vehiclePages.filter(([pattern])=>pattern.test(q));
+    const audi = czech && namedBrands.length===1 && namedBrands[0][1]==='Audi';
+    const page = {title:audi ? 'Servis Audi: rozsah služeb' : title,
+      href:audi ? '../servis-audi/' : '../autoservis/servis-vw/',description:serviceConfig.label};
     const history = {
       cs:/^(?:(?:od kdy|od jakeho roku) (?:funguje|pusobi|je tu) (?:vas |j s )?(?:auto)?servis|kdy (?:byl zalozen|vznikl) (?:vas |j s )?(?:auto)?servis|od kdy (?:fungujete|podnikate))$/,
       en:/^(?:when (?:did (?:your |the )?workshop (?:open|start)|was (?:your |the )?workshop founded)|how long have you been in business)$/,
@@ -3398,7 +3415,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       !/\b(?:sviti|blika|nefunguje|nestartuje|nejede|mam problem|hlasi|interval\w*|fails?|flash\w*|warning|leuchtet|blinkt|springt nicht)\b/.test(q) &&
       !otherMake.test(q);
     const olderQuery = olderWords.test(q);
-    if (otherDate && (namedModel || workshop.test(q))) return {...answer(askBuildYear(),page,booking),noIntake:true};
+    if (otherDate && (namedModel || workshop.test(q) || (czech && /\brok vyroby\b/.test(q)))) return {...answer(askBuildYear(),page,booking),noIntake:true};
     if (!onlyLabel && !listedYear && !bareYear && !(workshop.test(q) && (age.test(q) || olderQuery || year))) return;
     const older = olderQuery || (!age.test(q) && year && Number(year) < 2010);
     const message = older ? shopText(
