@@ -195,7 +195,7 @@ en	nonurgent	1	I did not fill my diesel car with petrol.	rady-pro-ridice/pohonne
 de	nonurgent	1	Ich habe meinen Diesel mit Diesel betankt.	rady-pro-ridice/pohonne-hmoty/	Tankklappe
 cs	link	1	Od jakého roku děláme auta?	autoservis/servis-vw/	2010.*VIN
 cs	link	1	od kteryho rocniku delate auta	autoservis/servis-vw/	2010.*VIN
-cs	link	1	Berete Golf z roku 2009?	autoservis/servis-vw/	2010.*staršího.*VIN
+cs	link	1	Berete Golf z roku 2009?	autoservis/servis-vw/	před rokem 2010.*nepřijímáme.*VIN
 cs	link	1	Servisujete Octavii z roku 2010?	autoservis/servis-vw/	2010.*VIN
 cs	link	1	Od kdy funguje servis?	autoservis/	1994.*nikoli
 cs	scope	1	Berete Mazdu z roku 2010?	autoservis/	neservisujeme
@@ -204,3 +204,15 @@ en	link	1	From what year do you service cars?	autoservis/servis-vw/	2010.*VIN
 de	link	1	Ab welchem Baujahr repariert ihr Autos?	autoservis/servis-vw/	2010.*FIN
 cs	link	1	Jaká je hodinová sazba pro Golf 2009?	cenik/#cenik-hodinove-sazby	2010.*staršího
 cs	link	1	Jaká je hodinová sazba pro Golf 2010?	cenik/#cenik-hodinove-sazby	Golf.*2010
+cs	link	1	Od jakého roku výroby mi vůz opraví?	autoservis/servis-vw/	2010.*VIN
+cs	link	1	Opravují i starší vozy?	autoservis/servis-vw/	před rokem 2010.*nepřijímáme.*VIN
+cs	link	1	Mám Octavii z roku 2008	autoservis/servis-vw/	před rokem 2010.*nepřijímáme.*VIN
+cs	link	1	mam oktavku 2008	autoservis/servis-vw/	před rokem 2010.*nepřijímáme.*VIN
+cs	link	1	Mám Octavii z roku 2010	autoservis/servis-vw/	2010 včetně.*VIN
+cs	urgent	1	Mám Octavii z roku 2008 a svítí červená olejnička	rady-pro-ridice/cervena-vystraha-tlaku-oleje/#article-now	vypněte motor
+en	link	1	Do you work on older cars?	autoservis/servis-vw/	not accept.*before 2010.*VIN
+de	link	1	Repariert ihr auch ältere Autos?	autoservis/servis-vw/	vor Baujahr 2010.*nicht.*FIN
+cs	link	1	rok výroby	autoservis/servis-vw/	2010.*Napište model a rok výroby
+cs	link	1	rok výroby 2008	autoservis/servis-vw/	před rokem 2010.*nepřijímáme
+cs	link	1	2008	autoservis/servis-vw/	Pokud jde o rok výroby 2008.*nepřijímáme
+cs	link	1	2010	autoservis/servis-vw/	Pokud jde o rok výroby 2010.*včetně
