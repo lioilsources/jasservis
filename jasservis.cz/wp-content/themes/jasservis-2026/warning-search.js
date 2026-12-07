@@ -2960,7 +2960,8 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     }
     // A gate may belong to a car park. For an ambiguous report, give the
     // immediate rail instruction conditionally; don't tell everyone to call.
-    if (trappedAtGates.test(railReport) && t.stuck.test(railReport) &&
+    const shortGateReport = czech && /^(?:primo |jsme |jsem )?mezi (?:spustenymi )?zavorami$/.test(railReport);
+    if (trappedAtGates.test(railReport) && (t.stuck.test(railReport) || shortGateReport) &&
         !/\b(?:parkovist\w*|garaz\w*|parkovaci|parking lot|car park|garage|parkplatz|parkhaus|tiefgarage)\b/.test(q)) {
       const gate = shopText('Jste na železničním přejezdu? Pokud ano, dostaňte všechny hned mimo koleje a z bezpečného místa volejte 112. Nečekejte na odpověď Asistenta.',
         'Are you on a railway crossing? If so, get everyone clear of the tracks at once and call 112 from a safe place. Do not wait for this assistant.',
@@ -3011,7 +3012,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     if (/\b(?:vlastn\w*|dodany\w*|privezu|privezt|prinesu|dovezu|dovezt|svuj|svoje)\b/.test(q) &&
         /\b(?:dil\w*|soucastk\w*|nahradn\w* soucast\w*)\b/.test(q) &&
         /\b(?:mont\w*|namont\w*|vymen\w*|privez\w*|prines\w*|dovez\w*|muzu|mohu|udelat)\b/.test(q))
-      return simple('Díly dodané zákazníkem nemontujeme. Pokud chcete opravu s dílem od nás, obraťte se na kancelář servisu.',booking);
+      return {...simple('Díly dodané zákazníkem nemontujeme. Pokud chcete opravu s dílem od nás, obraťte se na kancelář servisu.',booking),noTopicAI:true};
     if (/\b(?:troj[uú]hel\w*|troj[uú]helnik\w*|troj[uú]hlenik\w*)\b/.test(q) &&
         /\b(?:jak|kam|kde|kolik|daleko|metru|m|dalnic\w*|umist\w*|postav\w*)\b/.test(q))
       return simple('Nejdřív se dostaňte do bezpečí. Trojúhelník umístěte jen tehdy, pokud to zvládnete bezpečně. Postup pro dálnici i jiné silnice najdete v návodu.',guide('dopravni-nehoda-v-cesku/#article-now','Dopravní nehoda: bezpečí a výstražný trojúhelník'));
@@ -3283,7 +3284,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       'Wir sind auf Fahrzeuge der Volkswagen Group für den europäischen Markt ab Baujahr 2010 spezialisiert. Annahme und Arbeitsumfang prüfen wir anhand der FIN (VIN).');
     const intro = onlyNumber ? shopText('Pokud jde o rok výroby '+year+': ', 'If '+year+' is the build year: ', 'Falls '+year+' das Baujahr ist: ') : '';
     const followUp = onlyLabel ? shopText(' Napište model a rok výroby.', ' Tell us the model and build year.', ' Bitte nennen Sie Modell und Baujahr.') : '';
-    return {...answer(intro + message + followUp,page,booking),noIntake:true};
+    return {...answer(intro + message + followUp,page,booking),noIntake:true,noTopicAI:true};
   }
 
   async function lookup(raw, selectedBrand, original = raw) {
@@ -4274,7 +4275,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         }
         // Explicit submission only. Never offer an AI link alongside urgent
         // instructions, fault codes, quotations, or a request for customer details.
-        const protectedTopic = result.drivingAdvice || result.intake || result.scopeOnly || result.clarification ||
+        const protectedTopic = result.noTopicAI || result.drivingAdvice || result.intake || result.scopeOnly || result.clarification ||
           items.some(it=>it.href?.includes('#polozka-') || it.quote) ||
           /\b(?:cena|cenu|ceny|cenik|kolik|stoji|cenov\w*|nacen\w*|price|costs?|how much|preis\w*|kostet|kosten|stop|brzd\w*|brak\w*|brems\w*|olejnicka|tlak oleje|oil pressure|oldruck|nehoda|pozar|fire|unfall|cerven\w*|red|rote?\w*|[pbcu]\s?\d[a-z0-9]{2,}|vin)\b/.test(query) ||
           /bezpečně zastavte|dál nejeďte|nepokračujte|stop safely|do not drive|nicht weiterfahren|sicher anhalten/i.test(feedback.textContent);
