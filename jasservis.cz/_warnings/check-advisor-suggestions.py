@@ -70,6 +70,9 @@ def run(origin, engine):
                 f.fill('predni radar');expect(opts).to_contain_text(['Seřízení a kalibrace jízdních asistentů'])
                 f.fill('ACC');expect(opts.filter(has_text='Seřízení a kalibrace')).to_be_visible()
                 f.fill('prev');expect(opts.filter(has_text='Převodovky DSG a S tronic')).to_be_visible()
+                for prefix in ('kon', 'kontrolka', 'kontrolky'):
+                    f.fill(prefix)
+                    expect(opts.first).to_contain_text('Kontrolky a výstražná hlášení')
                 f.fill('Diagnostika');f.press('Enter');expect(opts.first).to_be_visible()
                 assert 'ojet' not in d.inner_text().lower()
                 f.fill('P0301, nemám brzdy');expect(opts).to_have_count(0);f.press('Enter')

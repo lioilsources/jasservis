@@ -200,3 +200,22 @@ cs	link	1	co nafotit po tukanci	pomoc/#fotky-pri-nehode	Až bude bezpečno	\bVIN
 cs	link	1	prijela neobjednana odtahovka	pomoc/#overeni-odtahu	asistence	\bVIN\b
 cs	link	1	jak si ulozit rychlou pomoc jako ikonku na plochu	pomoc/#pridat-na-plochu	Chrome na Androidu	\bVIN\b
 cs	link	1	zraneni pri nehode jak vyfotit auta a zjistit polohu	rady-pro-ridice/dopravni-nehoda-v-cesku/#article-now	Volejte hned 112	\bVIN\b
+cs	message	1	po nehodě jeden nereaguje	rady-pro-ridice/dopravni-nehoda-v-cesku/#article-now	Volejte hned 112	""
+cs	message	1	stojím v levém pruhu na dálnici a auto nejede	pomoc/#highway-heading	volejte hned 112	""
+cs	message	1	utrhlo se kolo na dálnici	pomoc/#highway-heading	volejte hned 112	""
+cs	urgent	1	rozsvítil se červený volant a nejde řídit	rady-pro-ridice/volant-za-jizdy-ztezkne/#article-now	dál nejeďte	""
+cs	urgent	1	pach vyfuku v kabine	rady-pro-ridice/spaliny-v-kabine/#article-now	155 nebo 112	""
+cs	message	1	chci zjistit gps	pomoc/#kde-stojim	souřadnice	""
+cs	message	1	přijela odtahovka neobjednal jsem	pomoc/#overeni-odtahu	ověřte	""
+cs	message	1	jak funguje kartička rychlé pomoci	rady-pro-ridice/karticka-rychle-pomoci/	QR kód	""
+cs	message	1	jak daleko za auto dat trojuhelnik	rady-pro-ridice/dopravni-nehoda-v-cesku/#article-now	bezpečně	""
+cs	message	1	stojí mi voda v kufru	rady-pro-ridice/voda-v-interieru-a-elektricke-zavady/	po dešti	""
+cs	message	1	namontujete mi vlastní díly	kontakt/#kontakt-kancelar	nemontujeme	""
+cs	link	1	kontrolky	kontrolky-a-vystrazna-hlaseni/#najit-kontrolku		""
+en	message	1	accident and someone is unconscious	rady-pro-ridice/dopravni-nehoda-v-cesku/#article-now	Call 112 now	""
+en	message	1	car stuck on railway tracks	rady-pro-ridice/odtah-nepojizdneho-vozu/#article-now	call 112 immediately	""
+en	link	1	warning lights	kontrolky-a-vystrazna-hlaseni/#najit-kontrolku		""
+de	message	1	Unfall, jemand ist bewusstlos	rady-pro-ridice/dopravni-nehoda-v-cesku/#article-now	sofort 112	""
+de	message	1	Auto steckt auf den Gleisen fest	rady-pro-ridice/odtah-nepojizdneho-vozu/#article-now	sicheren Ort 112	""
+de	message	1	gelbe Ölwarnleuchte	rady-pro-ridice/cervena-vystraha-tlaku-oleje/#article-oil-differences	gelbe Ölwarnung	Motor abstellen
+de	link	1	Kontrollleuchten	kontrolky-a-vystrazna-hlaseni/#najit-kontrolku		""
