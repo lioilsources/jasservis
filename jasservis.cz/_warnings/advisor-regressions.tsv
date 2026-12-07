@@ -284,3 +284,11 @@ cs	link	1	Kde zjistim gps	pomoc/#kde-stojim	Zjistit moji polohu	""
 cs	text	0	Kde zjistim GPS anténu	""	""	Zjistit moji polohu
 cs	text	0	Ztratil jsem rezervní kolo na dálnici	""	""	volejte hned 112
 cs	text	0	Pedál spojky se propadá k podlaze	""	""	Myslíte brzdový pedál
+cs	medical_dial	0	Někdo v autě vůbec nereaguje	""	volejte hned 155	kancelář
+cs	message	1	Kolo mi ulítlo na dálnici	pomoc/#highway-heading	bezprostřední ohrožení.*112	""
+cs	urgent	1	Při sešlápnutí jde brzdový pedál až k podlaze	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	bezpečně zastavte	""
+cs	text	0	Z výdechů jde teplej vzduch	""	Je klimatizace zapnutá	""
+cs	text	0	Auto dělá nějaký divný zvuky	""	Kdy ten zvuk	""
+cs	message	1	Vzadu to divně klepne na kostkách	rady-pro-ridice/klepani-napravy-na-nerovnostech/#article-now	od jednoho kola	""
+en	message	1	Taylgate falls dwn	rady-pro-ridice/elektricke-viko-kufru-zlobi/	Does the tailgate drop	""
+de	message	1	Mein Seitenfenster fährt nicht mehr runter	rady-pro-ridice/elektricke-okno-se-vraci-nebo-nejde-zavrit/#article-now	Hören Sie den Fensterheber	""
