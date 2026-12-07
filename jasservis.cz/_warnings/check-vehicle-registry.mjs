@@ -30,5 +30,11 @@ test('Missing and mismatched records never receive a fabricated model',async()=>
 });
 test('Failed API response is not a no-match',async()=>{
  const r=await call(req(),env,true,()=>Response.json({Success:false,Message:'not for client'},{status:401}));
- assert.equal(r.status,503); assert.deepEqual(await r.json(),{status:'unavailable'});
+ assert.equal(r.status,503); assert.equal(r.headers.get('x-registry-availability'),'upstream-authorization'); assert.deepEqual(await r.json(),{status:'unavailable'});
+});
+
+test('Missing or whitespace-only secret is distinguishable without disclosure',async()=>{
+ const result=await call(req(),{RSV_API_KEY:'   '},true,blocked);
+ assert.equal(result.headers.get('x-registry-availability'),'configuration');
+ assert.deepEqual(await result.json(),{status:'unavailable'});
 });

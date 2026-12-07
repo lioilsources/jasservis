@@ -42,6 +42,12 @@ export async function vehicle(request, env, allowOrigin, registryFetch=fetch, pe
     headers['access-control-allow-headers']='Content-Type';
   }
   const out=(status, code, info={})=>Response.json({status:code,...info},{headers,status});
+  // Categorical service health only; never send or log VINs, credentials,
+  // upstream response bodies, IPs, or raw exception messages.
+  function unavailable(reason) {
+    headers['x-registry-availability']=reason;
+    return out(503,'unavailable');
+  }
   if (u.pathname!==route || u.search) return out(404,'unavailable');
   if (!headers['access-control-allow-origin']) return out(403,'unavailable');
   if (request.method==='OPTIONS') return new Response(null,{status:204,headers});
@@ -49,25 +55,27 @@ export async function vehicle(request, env, allowOrigin, registryFetch=fetch, pe
   if (request.headers.get('content-type')!=='application/json') return out(415,'invalid');
   let vin; try {vin=await readVin(request);} catch {return out(400,'invalid');}
   const ip=request.headers.get('CF-Connecting-IP');
-  if (!ip || !env.RSV_API_KEY) return out(503,'unavailable');
+  const key=typeof env.RSV_API_KEY==='string' ? env.RSV_API_KEY.trim() : '';
+  if (!key) return unavailable('configuration');
+  if (!ip) return unavailable('network-context');
   try {
     if (!permit(ip)) return out(429,'busy');
     const target=new URL(upstream);
     target.searchParams.set('vin',vin);
-    const r=await registryFetch(target,{headers:{'API_KEY':env.RSV_API_KEY,'Accept':'application/json'},redirect:'error',signal:AbortSignal.timeout(4500)});
+    const r=await registryFetch(target,{headers:{'API_KEY':key,'Accept':'application/json'},redirect:'error',signal:AbortSignal.timeout(4500)});
     if (r.status===429) return out(429,'busy');
-    if (!r.ok) return out(503,'unavailable');
+    if (!r.ok) return unavailable(r.status===401 || r.status===403 ? 'upstream-authorization' : 'upstream-status');
     const b=await r.json();
     if (b?.Status===3 && b.Data===null) return out(200,'not-found');
-    if (!(b?.Status===1 || b?.Success===true)) return out(503,'unavailable');
+    if (!(b?.Status===1 || b?.Success===true)) return unavailable('upstream-format');
     if (b.Data==null) return out(200,'not-found');
     if (Array.isArray(b.Data)) {
       if (!b.Data.length) return out(200,'not-found');
-      return out(503,'unavailable');
+      return unavailable('upstream-format');
     }
     const d=b.Data;
     const brand=field(d.TovarniZnacka), model=field(d.ObchodniOznaceni);
     if (d.VIN!==vin || !brand || !model) return out(200,'unconfirmed');
     return out(200,'found',{brand,model});
-  } catch {return out(503,'unavailable');}
+  } catch {return unavailable('upstream-connectivity');}
 }
