@@ -4281,7 +4281,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
           /bezpečně zastavte|dál nejeďte|nepokračujte|stop safely|do not drive|nicht weiterfahren|sicher anhalten/i.test(feedback.textContent);
         if (aiAllowed && !next && !pickedAnswer && !protectedTopic && !topic?.choices?.length) {
           const base = new URL(panel.dataset.site,hub);
-          import(new URL('wp-content/themes/jasservis-2026/topic-search/client.mjs',base).href)
+          import(new URL('wp-content/themes/jasservis-2026/topic-search/client.mjs?v=2',base).href)
             .then(({offer})=>offer({box:aiBox,question:submitted,lang:language,hub,valid:()=>current===turn&&dialog.open}))
             .catch(()=>{});
         }

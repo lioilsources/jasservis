@@ -29,3 +29,18 @@ mode='not a link';r=await run({body:input('Dvirka u nadrze zustala zavrena')});c
 mode='error';const q=input('nezávislé topení nefunguje');r=await run({body:q});check(r.status===503);
 for(let i=0;i<10;i++)await run({body:q,ip:'rate-test'});const last=calls;r=await run({body:q,ip:'rate-test'});check(r.status===429&&calls===last);
 check((await run({host:preview,from:origin})).status===403);console.log(n,'assertions passed. Real inference tested separately.');
+
+const typoCases=[
+ ['cs','potkávačky nesvítí','potkavacky nesvyti','nesviti-potkavaci-svetla','nesvyti'],
+ ['en','tailgate falls down','taylgate falls dwn','elektricke-viko-kufru-zlobi','dwn'],
+ ['de','Fenster geht nicht runter','Fenstr geht nicht runtr','elektricke-okno-se-vraci-nebo-nejde-zavrit','runtr'],
+];
+for(const [locale,valid,typo,slug,unknown] of typoCases){
+ const c=catalogs[locale],keywords=termsFor(typo,c);
+ assert.deepEqual(keywords,termsFor(valid,c),typo);
+ assert.ok(c.records[rank(c,keywords)[0]].path.includes(slug),typo);
+ assert.deepEqual(termsFor(unknown,c),[],'Ambiguous fragment must not be guessed');
+ assert.deepEqual(termsFor(typo+' test@example.invalid',c),[],'Do not accept personal details');
+ assert.deepEqual(termsFor(typo+' SPZ 1A1 0000',c),[],'Do not accept registration numbers');
+}
+console.log('Three matched typo pairs now preserve the shortlist in Czech, English and German.');
