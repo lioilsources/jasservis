@@ -3103,17 +3103,40 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       de:/\b(?:ab welchem (?:baujahr|jahr)|altest\w* baujahr|wie alt (?:darf|durfen|sind)|(?:mindestbaujahr|baujahrgrenze))\b/
     }[language];
     const workshop = {
-      cs:/\b(?:delate|delame|delaj|berete|berem|vezmete|opravite|opravujete|servisujete|prijimate|prijmete|servis|u vas|k vam|vozidla berete)\b/,
+      cs:/\b(?:delate|delame|delaj|berete|berem|vezmete|oprav\w*|servisujete|prijimate|prijmete|servis|u vas|k vam)\b/,
       en:/\b(?:service|work on|accept|repair|workshop|bring)\b/,
       de:/\b(?:service|reparier\w*|werkstatt|warten|wartet|betreu\w*|nehm\w*|annehmen)\b/
     }[language];
-    if (!workshop.test(q) || !(age.test(q) || /\b(?:19\d{2}|20[0-2]\d)\b/.test(q))) return;
-    const older = !age.test(q) && /\b(?:19\d{2}|200\d)\b/.test(q);
-    const message = shopText(
-      'Specializujeme se na vozy Volkswagen Group pro evropský trh od roku výroby 2010 včetně. ' + (older ? 'U staršího vozu přijetí nepotvrzujeme automaticky. ' : '') + 'Přijetí konkrétního vozu a rozsah práce ověříme podle VIN.',
-      'We specialise in European-market Volkswagen Group vehicles built in 2010 or later. ' + (older ? 'We cannot automatically confirm that we can accept an older vehicle. ' : '') + 'We use the VIN to confirm whether we can accept the vehicle and which work we can do.',
-      'Wir sind auf Fahrzeuge der Volkswagen Group für den europäischen Markt ab Baujahr 2010 spezialisiert. ' + (older ? 'Die Annahme eines älteren Fahrzeugs können wir nicht pauschal zusagen. ' : '') + 'Annahme und Arbeitsumfang prüfen wir anhand der FIN (VIN).');
-    return {...answer(message,page,booking),noIntake:true};
+    const olderWords = {
+      cs:/\b(?:(?:stars\w*|starsiho|pred rokem 2010) (?:auto|auta|aut|voz\w*)|(?:auto|auta|aut|voz\w*) (?:stars\w*|pred rokem 2010))\b/,
+      en:/\b(?:older (?:cars?|vehicles?)|(?:cars?|vehicles?) (?:built |made )?(?:before|pre) 2010)\b/,
+      de:/\b(?:alter\w* (?:autos?|fahrzeug\w*|wagen|pkw)|(?:baujahr|gebaut) vor 2010)\b/
+    }[language];
+    const year = q.match(/\b(19\d{2}|20[0-2]\d)\b/)?.[1];
+    const yearLabel = {cs:'(?:rok vyroby|rocnik|r v)',en:'(?:year of manufacture|production year|build year)',de:'(?:baujahr|herstellungsjahr)'}[language];
+    const onlyLabel = new RegExp('^'+yearLabel+'$').test(q);
+    const onlyNumber = year && q === year;
+    const listedYear = year && new RegExp('^(?:'+yearLabel+' )?'+year+'(?: '+yearLabel+')?$').test(q);
+    // A short identification such as “I have an Octavia from 2008” needs no service keyword.
+    const identification = q.replace(/^(?:(?:mam|mame|moje|muj|je to|i have(?: a| an)?|my|ich habe(?: einen?| eine)?|mein\w*) )/,'');
+    const namedModel = [supportedMake,sharedModel,...vehiclePages.map(([model])=>model)].some(re=>re.exec(identification)?.index === 0);
+    const bareYear = year && namedModel && q.split(' ').length <= 14 &&
+      /\b(?:19\d{2}|20[0-2]\d)$/.test(q) &&
+      !/\b(?:sviti|blika|nefunguje|nestartuje|nejede|mam problem|hlasi|interval\w*|fails?|flash\w*|warning|leuchtet|blinkt|springt nicht)\b/.test(q) &&
+      !otherMake.test(q);
+    const olderQuery = olderWords.test(q);
+    if (!onlyLabel && !listedYear && !bareYear && !(workshop.test(q) && (age.test(q) || olderQuery || year))) return;
+    const older = olderQuery || (!age.test(q) && year && Number(year) < 2010);
+    const message = older ? shopText(
+      'Vozy vyrobené před rokem 2010 standardně nepřijímáme. Servisujeme vozy Volkswagen Group pro evropský trh od roku výroby 2010 včetně. Pokud si rokem výroby nejste jistí, ověříme ho podle VIN.',
+      'As a rule, we do not accept vehicles built before 2010. We service European-market Volkswagen Group vehicles built in 2010 or later. If you are unsure of the build year, we can check it using the VIN.',
+      'Fahrzeuge vor Baujahr 2010 nehmen wir in der Regel nicht an. Wir betreuen Fahrzeuge der Volkswagen Group für den europäischen Markt ab Baujahr 2010. Bei unklarem Baujahr prüfen wir die FIN (VIN).') : shopText(
+      'Specializujeme se na vozy Volkswagen Group pro evropský trh od roku výroby 2010 včetně. Přijetí konkrétního vozu a rozsah práce ověříme podle VIN.',
+      'We specialise in European-market Volkswagen Group vehicles built in 2010 or later. We use the VIN to confirm whether we can accept the vehicle and which work we can do.',
+      'Wir sind auf Fahrzeuge der Volkswagen Group für den europäischen Markt ab Baujahr 2010 spezialisiert. Annahme und Arbeitsumfang prüfen wir anhand der FIN (VIN).');
+    const intro = onlyNumber ? shopText('Pokud jde o rok výroby '+year+': ', 'If '+year+' is the build year: ', 'Falls '+year+' das Baujahr ist: ') : '';
+    const followUp = onlyLabel ? shopText(' Napište model a rok výroby.', ' Tell us the model and build year.', ' Bitte nennen Sie Modell und Baujahr.') : '';
+    return {...answer(intro + message + followUp,page,booking),noIntake:true};
   }
 
   async function lookup(raw, selectedBrand, original = raw) {
