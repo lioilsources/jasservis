@@ -132,7 +132,9 @@ a:focus-visible,summary:focus-visible,.tow-actions button:focus-visible{outline:
 .tow-actions a:hover,.tow-actions button:hover{background:#533624}
 .assist p{color:var(--muted)}
 .tow address,.tow-phone{color:#fff0e4}
-.site-footer{background:#1d1e20}
+.site-footer{background:#1d1e20;text-align:center}
+.site-footer nav{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 8px;margin-top:4px}
+.site-footer nav a{margin:0}
 @media(min-width:650px){.urgent-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.emergency,.assistance-cta{min-height:84px}}
 
 :root{--brand-orange:#ff6b1a;--tile-edge:var(--brand-orange)}
@@ -163,7 +165,7 @@ body.help-page > .js-assistant.near-call {visibility:hidden;pointer-events:none}
 .highway-help p{margin:0;color:var(--muted);font-size:.86rem}
 .highway-help p+p{margin-top:6px}
 .highway-help strong{color:var(--ink)}
-.card-note{margin:12px 0 0;font-size:.86rem;color:var(--muted)}
+.card-note{margin:12px 0 0;font-size:.86rem;color:var(--muted);text-align:center}
 .card-note a{display:inline-flex;align-items:center;min-height:44px;color:var(--brand-orange);text-underline-offset:3px}
 .assistance-cta .assist-tow-check{grid-column:1/-1;color:var(--muted)}
 .assistance-cta .assist-tow-check strong{display:inline;font-size:inherit;margin:0;color:var(--ink)}
