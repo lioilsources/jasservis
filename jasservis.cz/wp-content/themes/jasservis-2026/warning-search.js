@@ -3150,7 +3150,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
   // Ask about the observation, not a component guessed from a single word.
   // Only short, explicitly supported follow-ups carry a category in this dialog.
   const lampPrefix = /^(?:zar(?:o(?:v(?:k[ayu]?)?)?)?|lam(?:p[ayu]?)?)$/;
-  const smellPrefix = /^(?:smr(?:a(?:d)?)?|zapach|pu(?:c(?:h)?)?|pach)$/;
+  const smellPrefix = /^(?:smr(?:a(?:d)?)?|zapach|puc(?:h)?|pach)$/;
   const lampChoices = [
     ['Kontrolka žárovky','Svítí kontrolka žárovky',/^(?:kontrolka|na palubce|displej)$/],
     ['Nesvítí potkávací světlo','Nesvítí potkávací světlo',/^(?:potkavaci(?: svetlo)?|predni svetlo)$/],
@@ -4093,6 +4093,14 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       const years = !topic?.awaitTyreSize ? vehicleYearCompletions(value) : [];
       const common = czech && commonWordHints.find(([prefix])=>prefix.test(typed));
       const audiModel = czech && /^(?:audi )?((?:a[1345678]|q[234578]))$/.exec(typed)?.[1]?.toUpperCase();
+      const brandHint = czech && [
+        [/^(?:skoda|skodovka)$/, 'Škoda','servis-skoda','skoda'],
+        [/^(?:vw|volkswagen)$/, 'Volkswagen','autoservis/servis-vw','volkswagen'],
+        [/^(?:(?:vw|volkswagen) uzitkove(?: vozy)?|uzitkove vozy)$/, 'Volkswagen Užitkové vozy','servis-volkswagen-uzitkove-vozy','volkswagen-uzitkove-vozy'],
+        [/^(?:audi|audina)$/, 'Audi','servis-audi','audi'],
+        [/^seat$/, 'SEAT','servis-seat','seat'],
+        [/^cupra$/, 'CUPRA','servis-cupra','cupra']
+      ].find(([pattern])=>pattern.test(typed));
       if (years.length) {
         caption.textContent = yearCaption;
         list.setAttribute('aria-label',yearCaption);
@@ -4113,11 +4121,20 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         caption.textContent = label;
         list.setAttribute('aria-label',label);
         visibleHints = smellChoices.map(([name,query])=>({label:name,kind:'',action:{query}}));
+      } else if (brandHint) {
+        const [,name,service,guide] = brandHint;
+        caption.textContent = copy[0];
+        list.setAttribute('aria-label',copy[0]);
+        visibleHints = [
+          {label:'Servis '+name+(typed==='vw' ? ' (VW)' : ''),kind:serviceConfig.label,action:{href:'../'+service+'/'}},
+          {label:name+(typed==='vw' ? ' (VW)' : '')+': kontrolky a výstrahy',kind:copy[3],action:{href:'../rady-pro-ridice/kontrolky-'+guide+'/'}}
+        ];
       } else if (audiModel) {
         caption.textContent = 'Audi '+audiModel;
         list.setAttribute('aria-label',caption.textContent);
         visibleHints = [
           {label:'Audi '+audiModel+': servis a podmínky',kind:'',action:{query:'Servis Audi '+audiModel}},
+          {label:'Servis Audi',kind:serviceConfig.label,action:{href:'../servis-audi/'}},
           {label:'Audi: kontrolky a výstrahy',kind:copy[3],action:{href:'../rady-pro-ridice/kontrolky-audi/'}}
         ];
       } else if (common) {
