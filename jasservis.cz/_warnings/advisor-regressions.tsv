@@ -309,7 +309,7 @@ cs	text	0	silent	""	Myslíte silentblok	kancelá
 cs	message	1	čep ramene	diagnostika-podvozku/	potvrzenou vůli	""
 cs	message	1	silentblok ramene	vymena-ulozeni-napravnice-a-ramen/	Stav uložení	""
 
-cs	message	1	rady do auta	/pomoc/	v Radách do auta	""
+cs	message	1	rady do auta	pomoc/	v Radách do auta	""
 cs	message	1	jak funguje kartička Rady do auta	rady-pro-ridice/karticka-rychle-pomoci/	QR kód	""
 cs	message	1	vytisknout Rady do auta	rady-pro-ridice/karticka-rychle-pomoci/#tisk-karticky	100 %	""
 cs	link	1	přidat Rady do auta na plochu	pomoc/#pridat-na-plochu	Chrome na Androidu	""
