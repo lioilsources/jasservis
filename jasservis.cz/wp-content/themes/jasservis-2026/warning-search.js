@@ -3086,6 +3086,40 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     ['Něco drhne u kola','Něco drhne u kola',/^(?:kolo|u kola|od kola|neco drhne u kola)$/],
     ['Drhne okno při stahování','Drhne okno při stahování',/^(?:okno|stahovani|pri stahovani|drhne okno pri stahovani)$/]
   ];
+  const windowPrefix = /^(?:okn[oa]?|okenk?[oa]?|okynk?[oa]?)$/;
+  const windowChoices = [
+    ['Okno nejde stáhnout','Okno nejde stáhnout',/^(?:dolu|pri stahovani|nejde dolu|nejde stahnout)$/],
+    ['Okno nejde zavřít','Okno nejde zavřít',/^(?:nahoru|pri zavirani|nejde nahoru|nejde zavrit)$/],
+    ['Okno se při zavírání vrací','Okno se při zavírání vrací',/^(?:vraci se|sjede zpatky)$/]
+  ];
+  function electricWindowIntent(q, make) {
+    if (!czech) return;
+    if (/\b(?:stresn\w*|panoram\w*|sibr\w*|celni\w*|vyhriv\w*|sterac\w*|ostrik\w*|zamlz\w*|oros\w*)\b/.test(q)) return;
+    const window = /\b(?:okn[aoe]|oknem|oknu|oky[nm]k[aoe]|okenk[aoe]|okynku|okenku)\b/.test(q);
+    const glass = /\bskl[oa]\b/.test(q);
+    const down = /\b(?:stah\w*|spoust\w*|spust\w*|dolu)\b/.test(q);
+    const up = /\b(?:zavir\w*|zavr\w*|dovr\w*|vytahn\w*|vytahov\w*|nahoru)\b/.test(q);
+    const stuck = /\b(?:drhn\w*|dhrne|drne|skrip\w*|skrabe|zasek\w*|seka|zadrhav\w*|nakrivo|krizi|nejde|nefunguje|nelze|nemuzu|nemohu|nereag\w*)\b/.test(q);
+    const loose = (/\b(?:samovolne|samo|po uvolneni tlacitka)\b/.test(q) && /\b(?:sjede|sjizd\w*|kles\w*|spad\w*)\b/.test(q) && !/\bzpatky\b/.test(q) && !/\bpri zavirani\b/.test(q)) ||
+      /\b(?:nedrzi nahore|sklo je volne|sklo (?:mi )?spadlo do dveri)\b/.test(q);
+    const reverses = /\b(?:vraci|vrat\w*|sjede|sjizd\w*)\b/.test(q) && (/\b(?:zpet|zpatky)\b/.test(q) || up);
+    const frozen = /\b(?:primrz\w*|zamrz\w*|namraz\w*)\b/.test(q);
+    const looseGlass = glass && loose && /\b(?:dver\w*|tlacitk\w*|nahore|volne)\b/.test(q);
+    if (!window && !looseGlass && !(glass && ((up || down) && stuck || reverses && up))) return;
+    const reply = (message, anchor = 'article-now') => ({...answer(message,
+      {title:'Potíže s elektrickým oknem',href:guideHref('../rady-pro-ridice/elektricke-okno-se-vraci-nebo-nejde-zavrit/#'+anchor,make),description:ui.guide}),noIntake:true});
+    const caution = ' Pokud se sklo zasekne nebo jde nakřivo, přestaňte okno ovládat a netlačte na sklo.';
+    if (loose) return reply('Jestli sklo nedrží nahoře, je volné nebo hrozí jeho pád, na sklo nesahejte, dál nejeďte a zavolejte asistenci.', 'article-loose-glass');
+    if (frozen) return reply('Přimrzlé okno nechte rozmrznout. Nezkoušejte ho odtrhnout silou ani opakovaně ovládat tlačítkem.', 'article-window-reverses');
+    if (reverses) return reply('Sklo se při zavírání zastaví a sjede zpět? Na místě zkontrolujte, jestli je v rámu vidět překážka nebo námraza. Pokud se to opakuje, okno dál nezavírejte.', 'article-window-reverses');
+    if (down && !up) return reply('Při stahování okna: sklo se zadrhává, nebo se po stisku tlačítka vůbec nepohne?'+caution);
+    if (up && !down) return reply('Při zavírání okna: sklo se zadrhává, nebo se po stisku tlačítka vůbec nepohne?'+caution);
+    if (stuck) return reply('Co dělá boční okno při stahování a při zavírání? Je slyšet motorek, nebo okno vůbec nereaguje?'+caution);
+    if (/^(?:(?:elektricke|bocni) )?(?:okn[oa]|okynk[oa]|okenk[oa])$/.test(q))
+      return {...answer('Co dělá boční okno? Nejde stáhnout, nejde zavřít, nebo sjede zpátky?'),noIntake:true,
+        clarification:{label:'Co dělá boční okno?',choices:windowChoices}};
+  }
+
   function rubbingIntent(q, make) {
     if (!czech) return;
     if (rubbingPrefix.test(q)) return {...answer('Co přesně drhne? Ozývá se to při brzdění, otáčení volantem, řazení, stahování okna, nebo od kola za jízdy?'),noIntake:true,
@@ -3094,14 +3128,6 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         /\b(?:po obrubnik\w*|po narazu|po vymol\w*|najel\w* na obrubnik\w*)\b/.test(q)) {
       return {...answer('Po nárazu bezpečně zastavte. Pokud kolo dře o podběh nebo je poškozené, dál nejeďte. Podívejte se na postup po nárazu do obrubníku.',
         {title:'Náraz do výmolu nebo obrubníku',href:guideHref('../rady-pro-ridice/naraz-do-vymolu-nebo-obrubniku/#article-now',make),description:ui.guide}),noIntake:true,drivingAdvice:true};
-    }
-    const loweringWindow = /^(?:(?:drhne|dhrne|drne) (?:mi )?)?(?:(?:bocni|elektricke) )?okno (?:(?:mi )?(?:drhne|dhrne|drne) )?pri (?:stahovani|spousteni)$|^pri (?:stahovani|spousteni) (?:mi )?(?:drhne|dhrne|drne) (?:mi )?(?:(?:bocni|elektricke) )?okno$|^stahuju okno a (?:mi )?(?:drhne|dhrne|drne)$/;
-    if (loweringWindow.test(q) || /^(?:drhne|dhrne|drne) (?:mi )?(?:elektricke )?okno$|^(?:elektricke )?okno (?:mi )?(?:drhne|dhrne|drne)$/.test(q)) {
-      const message = loweringWindow.test(q)
-        ? 'Při stahování okna: zadrhává se sklo, jde nakřivo, nebo jen slyšíte škrábání? Pokud se sklo kříží nebo se zasekne, dál ho nestahujte a netlačte na něj rukou.'
-        : 'Drhne boční okno při stahování, nebo při zavírání? Pokud se sklo kříží nebo se zasekne, nepohybujte s ním silou.';
-      return {...answer(message,
-        {title:'Potíže s elektrickým oknem',href:guideHref('../rady-pro-ridice/elektricke-okno-se-vraci-nebo-nejde-zavrit/#article-now',make),description:ui.guide}),noIntake:true};
     }
     if (!rubbingLanguage.test(q)) return;
     // Keep an explicit symptom distinct from a generic keyword or parts search.
@@ -3276,7 +3302,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const fuelMixup = misfuelQuestion(normalized, selectedBrand);
     if (fuelMixup) return fuelMixup;
     const scope = outsideServiceScope(normalized);
-    const clarification = !scope && (rubbingIntent(normalized, selectedBrand) || clarifySymptom(normalized));
+    const clarification = !scope && (electricWindowIntent(normalized, selectedBrand) || rubbingIntent(normalized, selectedBrand) || clarifySymptom(normalized));
     if (clarification) return clarification;
     const audited = !scope && auditIntents(normalized, selectedBrand);
     if (audited) return audited;
@@ -3933,6 +3959,11 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         list.setAttribute('aria-label',yearCaption);
         list.classList.add('advisor-year-options');
         visibleHints = years.map(year=>({label:year,kind:'',action:{query:year}}));
+      } else if (czech && windowPrefix.test(typed)) {
+        const label = 'Co dělá boční okno?';
+        caption.textContent = label;
+        list.setAttribute('aria-label',label);
+        visibleHints = windowChoices.map(([name,query])=>({label:name,kind:'',action:{query}}));
       } else if (czech && rubbingPrefix.test(typed)) {
         const label = 'Co přesně drhne?';
         caption.textContent = label;

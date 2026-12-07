@@ -262,3 +262,17 @@ cs	urgent	1	Pravé přední kolo dře po obrubníku	rady-pro-ridice/naraz-do-vym
 cs	urgent	1	Drhne kolo a smrdí spáleninou	rady-pro-ridice/jedno-kolo-je-nezvykle-horke/#article-action	Bezpečně zastavte	""
 cs	message	1	Svítí ABS a ESP	rady-pro-ridice/kontrolky-volkswagen/|rady-pro-ridice/kontrolky-audi/|rady-pro-ridice/kontrolky-skoda/	ABS a ESP.*červená výstraha	kancelář
 cs	link	2	Svítí motorcek	rady-pro-ridice/sviti-nebo-blika-kontrolka-motoru/	ve tvaru motoru	kancelář
+cs	link	1	při zavírání drhne okno	rady-pro-ridice/elektricke-okno-se-vraci-nebo-nejde-zavrit/#article-now	Při zavírání.*netlačte	""
+cs	link	1	okno řidiče drhne při stahování	rady-pro-ridice/elektricke-okno-se-vraci-nebo-nejde-zavrit/#article-now	Při stahování	""
+cs	link	1	sklo drhne cestou dolů	rady-pro-ridice/elektricke-okno-se-vraci-nebo-nejde-zavrit/#article-now	Při stahování	""
+cs	link	1	stahuju okýnko a drhne	rady-pro-ridice/elektricke-okno-se-vraci-nebo-nejde-zavrit/#article-now	Při stahování	""
+cs	link	1	okýnko se seká	rady-pro-ridice/elektricke-okno-se-vraci-nebo-nejde-zavrit/#article-now	boční okno.*netlačte	""
+cs	link	1	okno se v půlce zasekne	rady-pro-ridice/elektricke-okno-se-vraci-nebo-nejde-zavrit/#article-now	boční okno.*netlačte	""
+cs	link	1	okno vyjede nahoru a sjede zpátky	rady-pro-ridice/elektricke-okno-se-vraci-nebo-nejde-zavrit/#article-window-reverses	sjede zpět	""
+cs	link	1	okno nejde nahoru	rady-pro-ridice/elektricke-okno-se-vraci-nebo-nejde-zavrit/#article-now	Při zavírání	""
+cs	link	1	okno nereaguje na tlačítko	rady-pro-ridice/elektricke-okno-se-vraci-nebo-nejde-zavrit/#article-now	motorek	""
+cs	link	1	nejde stahnout okenko	rady-pro-ridice/elektricke-okno-se-vraci-nebo-nejde-zavrit/#article-now	Při stahování	""
+cs	link	1	zamrzlé okno nejde stáhnout	rady-pro-ridice/elektricke-okno-se-vraci-nebo-nejde-zavrit/#article-window-reverses	rozmrznout	""
+cs	link	1	okno samo sjede	rady-pro-ridice/elektricke-okno-se-vraci-nebo-nejde-zavrit/#article-loose-glass	dál nejeďte	""
+cs	link	1	sklo spadlo do dveří	rady-pro-ridice/elektricke-okno-se-vraci-nebo-nejde-zavrit/#article-loose-glass	dál nejeďte	""
+cs	text	1	okýnko		Co dělá boční okno	""
