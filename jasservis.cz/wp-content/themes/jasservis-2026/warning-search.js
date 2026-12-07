@@ -2986,7 +2986,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const location = /\b(?:kde stojim|kde jsem|kde (?:zjistim|najdu) gps|souradnic\w*|(?:sdil\w*|poslat|odeslat|ukazat|zjistit) poloh\w*|(?:zjistit|ukazat|poslat|sdilet) (?:moje |aktualni )?gps|gps poloh\w*|gps souradnic\w*|moji poloh\w*|moje poloh\w*|aktualn\w* poloh\w*|poloh\w* (?:pro|na) (?:odtah\w*|112|1224))\b/.test(q);
     const notLocation = /\b(?:volic\w*|radic\w* pak\w*|poloh\w* p|gps anten\w*|nefunguje navigac\w*|mapy v (?:aute|navigaci)|aktualiz\w* map\w*)\b/.test(q);
     if (location && !notLocation)
-      return route('kde-stojim','Kde stojím? Zjistit a zkopírovat polohu','Po bezpečném zastavení na stránce Rychlá pomoc otevřete Kde stojím? a zvolte Zjistit moji polohu. Po povolení uvidíte souřadnice a odhad přesnosti. V tísni volejte 112 hned, nečekejte na souřadnice.');
+      return route('kde-stojim','Kde stojím? Zjistit a zkopírovat polohu','Po bezpečném zastavení na stránce Rady do auta otevřete Kde stojím? a zvolte Zjistit moji polohu. Po povolení uvidíte souřadnice a odhad přesnosti. V tísni volejte 112 hned, nečekejte na souřadnice.');
     if (/\b(?:nehod\w*|po bouracc\w*|po bourac\w*|po tukanc\w*|pri tukanc\w*)\b/.test(q) &&
         /\b(?:vyfot\w*|fot\w*|nafot\w*|snim\w*)\b/.test(q))
       return route('fotky-pri-nehode','Co vyfotit při nehodě','Až bude bezpečno, vyfoťte celkovou situaci, značky a poškození. Kvůli fotkám nevstupujte do provozu ani neodkládejte volání o pomoc. Přehled najdete v dlaždici Nehoda.');
@@ -2995,8 +2995,8 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         /\b(?:lovc\w* nehod\w*)\b/.test(q))
       return route('overeni-odtahu','Jak ověřit nečekanou odtahovku','Před podpisem nebo naložením si u své asistence ověřte, koho vyslala, cíl odtahu a co kryje pojištění. Při nepojízdném voze v Česku můžete použít 1224.');
     if (/\b(?:na plochu|na domovskou obrazovku|ikon\w* (?:na|v) mobil\w*|zkratk\w* v mobil\w*)\b/.test(q) &&
-        /\b(?:rychl\w* pomoc\w*|pomoc|kartick\w*|strank\w*|uloz\w*|prid\w*|ikon\w*|zkratk\w*)\b/.test(q))
-      return route('pridat-na-plochu','Přidat Rychlou pomoc na plochu','Návod pokrývá Chrome na Androidu, Safari na iPhonu a iPadu i postup na počítači. Instalace platí jen pro zařízení, kde je stránka právě otevřená. Ikona otevírá web, nejedná se o aplikaci z obchodu ani režim bez internetu.');
+        /\b(?:rady do auta|rychl\w* pomoc\w*|pomoc|kartick\w*|strank\w*|uloz\w*|prid\w*|ikon\w*|zkratk\w*)\b/.test(q))
+      return route('pridat-na-plochu','Přidat Rady do auta na plochu','Návod pokrývá Chrome na Androidu, Safari na iPhonu a iPadu i postup na počítači. Instalace platí jen pro zařízení, kde je stránka právě otevřená. Ikona otevírá web, nejedná se o aplikaci z obchodu ani režim bez internetu.');
   }
 
   const warningOverview = {
@@ -3023,8 +3023,10 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     if (/\b(?:troj[uú]hel\w*|troj[uú]helnik\w*|troj[uú]hlenik\w*)\b/.test(q) &&
         /\b(?:jak|kam|kde|kolik|daleko|metru|m|dalnic\w*|umist\w*|postav\w*)\b/.test(q))
       return simple('Nejdřív se dostaňte do bezpečí. Trojúhelník umístěte jen tehdy, pokud to zvládnete bezpečně. Postup pro dálnici i jiné silnice najdete v návodu.',guide('dopravni-nehoda-v-cesku/#article-now','Dopravní nehoda: bezpečí a výstražný trojúhelník'));
-    if (/\bkartic\w*\b/.test(q) && /\b(?:rychl\w* pomoc\w*|qr|jak funguje|co umi|jak pouzit)\b/.test(q) && !/\b(?:na plochu|na domovskou obrazovku)\b/.test(q))
-      return simple('Návod vysvětluje, kam vede QR kód, jak najít první pomoc na cestě a jak vyhledat konkrétní radu.',guide('karticka-rychle-pomoci/','Jak kartička rychlé pomoci funguje'));
+    if (/\b(?:rady do auta|kartick(?:a|u|y))\b/.test(q) && /\b(?:tisk|tisknout|vytisknout|vytisknu|vytisknete|pdf)\b/.test(q))
+      return simple('Kartičku vytiskněte jednostranně na A4, ve skutečné velikosti (100 %).',guide('karticka-rychle-pomoci/#tisk-karticky','Vytisknout kartičku Rady do auta'));
+    if (/\bkartic\w*\b/.test(q) && /\b(?:rady do auta|rychl\w* pomoc\w*|qr|jak funguje|co umi|jak pouzit)\b/.test(q) && !/\b(?:na plochu|na domovskou obrazovku)\b/.test(q))
+      return simple('Návod vysvětluje, kam vede QR kód, jak najít první pomoc na cestě a jak vyhledat konkrétní radu.',guide('karticka-rychle-pomoci/','Jak funguje kartička Rady do auta'));
     if (/\b(?:vod[auy]|zateka\w*|louze|mokro)\b/.test(q) && /\b(?:v kufru|do kufru|v zavazadlovem prostoru|v interieru|do interieru)\b/.test(q))
       return simple('Kde je voda a kdy se tam objevuje? Popište, jestli po dešti, mytí, nebo za jízdy.',guide('voda-v-interieru-a-elektricke-zavady/','Voda v interiéru nebo zavazadlovém prostoru'));
     if (/^(?:spaliny|vyfukove plyny) (?:v kabine|v interieru|uvnitr|v aute)$/.test(q) ||
@@ -3034,8 +3036,10 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       return simple('Ozve se jen cvaknutí při pokusu nastartovat? Pokud ano, podívejte se na postup pro nestartující vůz. Samotné cvaknutí neurčuje vadný díl.',guide('auto-nestartuje/','Auto nestartuje'));
     if (/^(?:wi ?fi|wlan|internet) (?:v aute|ve voze)$/.test(q))
       return simple('Myslíte připojení telefonu k Wi-Fi, bezdrátové Android Auto nebo Apple CarPlay, nebo online služby samotného vozu?',guide('prihlaseni-online-sluzby/','Přihlášení a online služby'));
+    if (/^(?:(?:otevrit|ukazat|najit) )?(?:rady do auta|rychla pomoc(?: na ceste)?)$/.test(q))
+      return simple('Pokyny a kontakty při nehodě nebo poruše najdete v Radách do auta.',{title:'Rady do auta',href:'/pomoc/',description:ui.guide});
     if (/^(?:jen )?porucha(?: jsem v bezpeci)?$/.test(q))
-      return simple('Co se stalo: auto nestartuje, svítí kontrolka, nebo vůz nejede? Zvolte svou situaci v Rychlé pomoci.',{title:'Rychlá pomoc na cestě',href:'/pomoc/',description:ui.guide});
+      return simple('Co se stalo: auto nestartuje, svítí kontrolka, nebo vůz nejede? Zvolte svou situaci v Radách do auta.',{title:'Rady do auta',href:'/pomoc/',description:ui.guide});
     if (/^(?:\w{1,12} )?(?:nevim|nevim vubec|vubec nevim|nevim co delat)$/.test(q))
       return simple('Zatím jsem nenašel konkrétní radu. Co vůz dělá nebo jaké přesné hlášení vidíte na displeji?');
   }
@@ -3230,8 +3234,8 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       return {...answer('Ztěžkl volant za jízdy, nebo jen svítí výstraha? Pokud se auto špatně ovládá, bezpečně zastavte a dál nejeďte.',
         guide('volant-za-jizdy-ztezkne','article-now','Volant za jízdy ztěžkne')),noIntake:true,drivingAdvice:true};
     if (/^(?:odtah|odtahovka|odtah nepojizdneho vozu|kam nechat auto odtahnout)$/.test(q))
-      return {...answer('Jste v bezpečí a potřebujete objednat odtah, nebo už hledáte, kam vůz odvézt? Praktické kontakty a adresu servisu najdete v Rychlé pomoci.',
-        {title:'Rychlá pomoc: odtah a kontakty',href:'../pomoc/',description:ui.guide}),noIntake:true};
+      return {...answer('Jste v bezpečí a potřebujete objednat odtah, nebo už hledáte, kam vůz odvézt? Praktické kontakty a adresu servisu najdete v Radách do auta.',
+        {title:'Rady do auta: odtah a kontakty',href:'../pomoc/',description:ui.guide}),noIntake:true};
     const bareLight = /^(?:(?:predni|zadni) )?(?:lamp[ayu]?|zarovk[ayu]|svetlo|svetlomet)$/;
     const lightFault = /\b(?:nesviti|nefunguje|praskla|spalena|zhasl\w*)\b/.test(q);
     const lampTerm = /\b(?:lamp\w*|zarov\w*)\b/.test(q);
