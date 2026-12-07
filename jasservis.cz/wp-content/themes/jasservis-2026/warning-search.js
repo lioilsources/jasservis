@@ -3195,9 +3195,9 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     if (!czech) return;
     const clarify = (message,label,choices) => ({...answer(message),noIntake:true,clarification:{label,choices}});
     const guide = (slug,anchor,title) => ({title,href:guideHref('../rady-pro-ridice/'+slug+'/#'+anchor,make),description:ui.guide});
-    if (/^cep[uy]?$/.test(q))
+    if (/^cep$/.test(q))
       return clarify('Myslíte čep řízení, nebo čep ramene? Jestli to jen klepe a nevíte odkud, napište, kdy se to ozývá.','Který čep?',jointChoices);
-    if (/^silent(?:blok[uy]?)?$/.test(q))
+    if (/^silent(?:blok)?$/.test(q))
       return clarify('Myslíte silentblok ramene nebo nápravnice, nebo uložení motoru? Kdy se problém projevuje?','Který silentblok?',bushingChoices);
     if (/^cep (?:rizeni|ramene)$/.test(q))
       return {...answer('Máte potvrzenou vůli na konkrétním čepu, nebo hledáte příčinu klepání? Vůli na čepu nelze potvrdit jen podle zvuku. Pokud se řízení zhoršilo nebo je vůz nestabilní, bezpečně zastavte a dál nejeďte.',
