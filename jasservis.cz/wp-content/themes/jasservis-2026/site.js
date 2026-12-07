@@ -162,7 +162,7 @@ document.addEventListener('click',event=>{if(event.target.closest('[data-guide-b
     const source = template.content;
     const content = source.getElementById('advisor');
     if (!content || !source.getElementById('warning-search')) throw new Error('Invalid advice page');
-    const module = new URL('warning-search.js?v=64', assets);
+    const module = new URL('warning-search.js?v=65', assets);
     const script = source.querySelector('script[src*="warning-search.js?v="]');
     if (script) {
       const published = new URL(script.getAttribute('src'), response.url);
