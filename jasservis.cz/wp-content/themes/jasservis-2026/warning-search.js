@@ -1743,6 +1743,11 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       .replace(/^(?:na|u|pro) | (?:na|u|pro)$/g, '');
   }
 
+  const volkswagenId = /^(?:(?:vw|volkswagen) )?id(?: ?([3457]))?$/;
+  function volkswagenIdService(model) {
+    return {title:'Servis Volkswagen ID.'+(model || ''),href:'../servis-hybridnich-a-elektrickych-vozidel/',description:serviceConfig.label};
+  }
+
   function vehicleQuestion(q) {
     const name = q.replace(/^(?:(?:delate|berete|opravujete|servisujete|mam|servis pro|servis) (?:i )?)/, '');
     const pages = vehiclePages.filter(([pattern]) => pattern.test(name));
@@ -3430,6 +3435,13 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const fuelMixup = misfuelQuestion(normalized, selectedBrand);
     if (fuelMixup) return fuelMixup;
     const scope = outsideServiceScope(normalized);
+    const idName = czech && !scope && volkswagenId.exec(normalized.replace(/^(?:(?:chci )?servis(?: pro)?|servisujete|opravujete|delate|mam) /,''));
+    if (idName) {
+      const service = volkswagenIdService(idName[1]);
+      return normalized==='id'
+        ? {...answer('Myslíte elektromobil Volkswagen ID., nebo hledáte identifikační číslo vozu (VIN)?',service,...(vinGuide ? [fromAnchor(vinGuide, selectedBrand)] : [])),noIntake:true}
+        : {...answer('Provádíme údržbu a diagnostiku podle provedení vozu. Opravy trakčních baterií ani zásahy do vysokonapěťových dílů neprovádíme. Jakou práci potřebujete?',service),noIntake:true};
+    }
     const clarification = !scope && (electricWindowIntent(normalized, selectedBrand) || rubbingIntent(normalized, selectedBrand) || colloquialIntent(normalized, selectedBrand) || clarifySymptom(normalized));
     if (clarification) return clarification;
     if (czech && !scope && normalized === 'klimatizace je zapnuta ale fouka teply vzduch')
@@ -4093,6 +4105,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       const years = !topic?.awaitTyreSize ? vehicleYearCompletions(value) : [];
       const common = czech && commonWordHints.find(([prefix])=>prefix.test(typed));
       const audiModel = czech && /^(?:audi )?((?:a[1345678]|q[234578]))$/.exec(typed)?.[1]?.toUpperCase();
+      const idHint = czech && volkswagenId.exec(typed);
       const brandHint = czech && [
         [/^(?:skoda|skodovka)$/, 'Škoda','servis-skoda','skoda'],
         [/^(?:vw|volkswagen)$/, 'Volkswagen','autoservis/servis-vw','volkswagen'],
@@ -4121,6 +4134,13 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         caption.textContent = label;
         list.setAttribute('aria-label',label);
         visibleHints = smellChoices.map(([name,query])=>({label:name,kind:'',action:{query}}));
+      } else if (idHint) {
+        const service = volkswagenIdService(idHint[1]);
+        caption.textContent = copy[0];
+        list.setAttribute('aria-label',copy[0]);
+        visibleHints = [{label:service.title,kind:service.description,action:{href:service.href}}];
+        if (typed==='id' && vinGuide) visibleHints.push({label:'Identifikace mého vozu – VIN',kind:copy[3],action:{guide:vinGuide.getAttribute('href')}});
+        if (typed!=='id') visibleHints.push({label:'Volkswagen ID.'+(idHint[1] || '')+': kontrolky a výstrahy',kind:copy[3],action:{href:'../rady-pro-ridice/kontrolky-volkswagen/'}});
       } else if (brandHint) {
         const [,name,service,guide] = brandHint;
         caption.textContent = copy[0];
