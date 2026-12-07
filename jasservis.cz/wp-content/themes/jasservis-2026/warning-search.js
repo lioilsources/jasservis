@@ -3033,11 +3033,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       return simple('Návod vysvětluje, kam vede QR kód, jak najít první pomoc na cestě a jak vyhledat konkrétní radu.',guide('karticka-rychle-pomoci/','Jak funguje kartička Rady do auta'));
     if (/\b(?:vod[auy]|zateka\w*|louze|mokro)\b/.test(q) && /\b(?:v kufru|do kufru|v zavazadlovem prostoru|v interieru|do interieru)\b/.test(q))
       return simple('Kde je voda a kdy se tam objevuje? Popište, jestli po dešti, mytí, nebo za jízdy.',guide('voda-v-interieru-a-elektricke-zavady/','Voda v interiéru nebo zavazadlovém prostoru'));
-    if (/^(?:spaliny|vyfukove plyny) (?:v kabine|v interieru|uvnitr|v aute)$/.test(q) ||
-        (/\b(?:pach\w*|zapach\w*|citit|smrdi|smrad|puch|cit\w*)\b/.test(q) && /\b(?:vyfuk\w*|vejfuk\w*|spalin\w*)\b/.test(q) && /\b(?:kabin\w*|interier\w*|uvnitr|vevnitr|v aute|ve voze)\b/.test(q)))
-      return {...simple('Bezpečně zastavte, vypněte motor a po bezpečném vystoupení dostaňte posádku na čerstvý vzduch. Dál nejeďte. Při podezření na otravu volejte v Česku 155 nebo 112.',guide('spaliny-v-kabine/#article-now','Spaliny v kabině: co udělat hned')),drivingAdvice:true,emergency:true};
-    if (/\b(?:pneu\w*|gum\w*)\b/.test(q) && /\b(?:boul[ei]|vydu[tť]\w*|bubli[nň]\w*)\b/.test(q) &&
-        /\b(?:na boku|bocnic\w*)\b/.test(q) && !/\bbez (?:boule|vydu[tť]\w*)\b/.test(q))
+    if (sidewallBulge(q))
       return {...simple('S boulí na bočnici pneumatiky dál nejeďte. Bezpečně zastavte a domluvte si pomoc s výměnou kola nebo odtah.',guide('defekt-pneumatiky/#article-now','Poškozená pneumatika: co udělat hned')),drivingAdvice:true,noTopicAI:true};
     if (/\b(?:pneu\w*|gum\w*)\b/.test(q) && /\b(?:u?plne prazdn\w*|uplne splask\w*|bez vzduchu)\b/.test(q))
       return {...simple('Na prázdné pneumatice dál nejeďte. Bezpečně zastavte a řiďte se návodem k rezervě nebo zavolejte asistenci.',guide('defekt-pneumatiky/#article-now','Defekt pneumatiky: co udělat hned')),drivingAdvice:true,noTopicAI:true};
@@ -3520,6 +3516,37 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       'Přesný model tady neumím spolehlivě určit. U auta registrovaného v ČR ho můžete ověřit bez opětovného zadání VIN. '+localNotice,registry,guide), registryVin:vin};
   }
 
+  // Check each side of a contrast separately; a denied symptom must
+  // not hide a different, affirmative report in the same question.
+  const symptomClauses = q => q.split(/\b(?:ale|avsak|zatimco|ovsem|nybrz)\b/);
+  function sidewallBulge(q) {
+    const bulge = /\b(?:boul[ei]|vydu[tť]\w*|bubli[nň]\w*|hrbol\w*|vypouklin\w*)\b/;
+    return symptomClauses(q).some(clause=>{
+      const hit = bulge.exec(clause);
+      if (!hit || !/\b(?:pneu\w*|gum\w*)\b/.test(clause) || !/\b(?:na boku|bocnic\w*)\b/.test(clause)) return false;
+      const before=clause.slice(0,hit.index);
+      const after=clause.slice(hit.index+hit[0].length);
+      return !/\b(?:bez|zadn\w*|nema\w*|nevid\w*|neni|nepozor\w*) (?:\w+ ){0,5}$/.test(before) &&
+        !/^(?: (?!a |jen |pouze )\w+){0,4} (?:neni|nevid\w*|nepozor\w*)\b/.test(after);
+    });
+  }
+  function cabinExhaust(q, make) {
+    if (!czech) return;
+    const exhaust=/\b(?:spalin\w*|(?:vyfukov\w*|vejfukov\w*) plyn\w*|(?:pach\w*|zapach\w*|smrad|puch) (?:z|po) (?:vyfuk\w*|vejfuk\w*)|(?:vyfuk\w*|vejfuk\w*) (?:uvnitr|vevnitr|v aute|ve voze|v kabine))\b/;
+    const present=symptomClauses(q).some(clause=>{
+      const hit=exhaust.exec(clause);
+      if (!hit || !/\b(?:kabin\w*|interier\w*|uvnitr|vevnitr|v aute|ve voze)\b/.test(clause)) return false;
+      const before=clause.slice(0,hit.index);
+      const after=clause.slice(hit.index+hit[0].length);
+      return !/\b(?:neciti\w*|necuch\w*|zadn\w*|bez|nejsou|neni) (?:\w+ ){0,5}$/.test(before) &&
+        !/^(?: (?!a |jen |pouze )\w+){0,4} (?:neciti\w*|nejsou|neni)\b/.test(after);
+    });
+    if (!present) return;
+    const guide={title:'Spaliny v kabině: co udělat hned',href:guideHref('../rady-pro-ridice/spaliny-v-kabine/#article-now',make),description:ui.guide};
+    return {...answer('Bezpečně zastavte, vypněte motor a po bezpečném vystoupení dostaňte posádku na čerstvý vzduch. Dál nejeďte. Při podezření na otravu volejte v Česku 155 nebo 112.',guide),
+      noIntake:true,noTopicAI:true,drivingAdvice:true,emergency:true};
+  }
+
   async function lookup(raw, selectedBrand, original = raw) {
     const base = raw.replace(/\bad blue\b/g, 'adblue');
     const customer = normalizeCustomerQuery(raw);
@@ -3533,6 +3560,8 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const safety = criticalDrivingWarning(customer, selectedBrand);
     if (safety.result) return safety.result;
     const normalized = safety.query;
+    const exhaust = cabinExhaust(customer, selectedBrand);
+    if (exhaust) return exhaust;
     const decodedVin = vinResponse(vinInput(original),selectedBrand);
     if (decodedVin) return decodedVin;
     if (czech && /^(?:(?:dobry den|prosim) )?(?:(?:potrebuji|potrebuju|chci|chtel bych|chtela bych) )?(?:zakladni )?diagnostik[au] odis(?: prosim)?$/.test(normalized))
