@@ -987,7 +987,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const q = sections.join(' ').replace(/\s+/g,' ').trim();
     const texts = {
       cs:{
-        steering:'Držte volant, plynule zpomalte a pokuste se bezpečně zastavit. Za jízdy nevypínejte zapalování ani pohon. Po zastavení dál nejeďte a volejte asistenci.',
+        steering:'Držte volant, plynule zpomalte a jakmile to jde, bezpečně zastavte. Za jízdy nevypínejte zapalování ani pohon. Po zastavení dál nejeďte a volejte asistenci.',
         fuel:'Bezpečně zastavte. Po zastavení vypněte motor a znovu ho nestartujte. Nejeďte dál a zavolejte asistenci. Pokud unikající palivo bezprostředně ohrožuje posádku nebo vůz, vzdalte se, pokud je to bezpečné, a v Česku volejte 112.',
         oil:'Při výstraze tlaku oleje bezpečně zastavte a vypněte motor. Dál nejeďte. I při správné hladině může být tlak oleje nízký.',
         cool:'Při přehřátí motoru nebo červené výstraze chlazení bezpečně zastavte a dál nejeďte. Pokud displej výslovně nepožaduje ponechat spalovací motor při stání v chodu, vypněte motor. Horkou expanzní nádobku neotvírejte. Uniká-li zpod kapoty pára nebo horká kapalina, kapotu neotvírejte. Při nejasném hlášení volejte asistenci.',
@@ -1023,7 +1023,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       const path = '../rady-pro-ridice/' + slug;
       const link = source.querySelector('a[href^="'+path+'"][href$="#'+anchor+'"]:not([aria-label])') ||
         source.querySelector('a[href^="'+path+'"]:not([aria-label])') || stopHelp;
-      return {query:q,result:{message:texts[kind], noIntake:true, items:link ? [{...fromAnchor(link,make), href:guideHref(path+'#'+anchor,make)}] : []}};
+      return {query:q,result:{message:texts[kind], noIntake:true, drivingAdvice:true, emergency:kind==='fire', items:link ? [{...fromAnchor(link,make), href:guideHref(path+'#'+anchor,make)}] : []}};
     }
     const clauses = sections.map(part => part.replace(/ß/g,'ss')
       .replace(/\bcer ven(\w*)\b/g,'cerven$1').replace(/\b(?:olej nick\w*|olejnik[auy]|olejnika)\b/g,'olejnicka')
@@ -1051,7 +1051,8 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       /\b(?:(?:can t|can not|cannot|couldn t|could not|unable to) (?:steer|turn (?:my |the )?(?:steering )?wheel)|(?:steering|steering wheel) (?:has |is |was |had )?(?:completely )?(?:locked|seized|jammed)(?: up)?)\b/,
       /\b(?:(?:kann|konnte) (?:beim fahren |wahrend der fahrt )?(?:gar )?nicht (?:mehr )?lenken|(?:lenkrad|lenkung) (?:ist |hat sich |war |hat )?(?:wahrend der fahrt |beim fahren )?(?:vollig )?(?:blockiert|verklemmt|gesperrt)|lenkrad (?:lasst|laesst) sich (?:gar )?nicht (?:mehr )?drehen)\b/
     ];
-    if (clauses.some(s => moving.test(s) && lockedSteering.some(re => re.test(s)))) return urgent('steering');
+    const redSteering = /\b(?:cerven\w* (?:volant|(?:kontrolk\w* )?rizeni)|red (?:steering|power steering)(?: wheel| warning| light)?|rot\w* (?:lenkrad\w*|lenkung\w*))\b/;
+    if (clauses.some(s => (moving.test(s) || redSteering.test(s)) && lockedSteering.some(re => re.test(s)))) return urgent('steering');
     // Match an actual reported fuel leak without treating water under a
     // petrol car, a past repair or an explicitly denied leak as one.
     const leakingFuel = [
@@ -2173,11 +2174,13 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         }
       }
       for (const [page, score] of hits) {
-        const previous = scores.get(page) || {total:0, matches:0};
+        const previous = scores.get(page) || {total:0, matches:0, titled:false};
+        previous.titled ||= page.heading.includes(term);
         scores.set(page, {total:previous.total + score, matches:previous.matches + 1});
       }
     }
-    return [...scores].sort(([,a],[,b]) => b.matches - a.matches || b.total - a.total)
+    return [...scores].filter(([,score]) => terms.length===1 ? score.titled || score.total>=2 : score.titled || score.matches>=2)
+      .sort(([,a],[,b]) => b.matches - a.matches || b.total - a.total)
       .slice(0, 10).map(([{slug,title}]) => {
         const path = '../' + slug;
         return {title, href:slug.startsWith('rady-pro-ridice/') ? guideHref(path, make) : path,
@@ -2853,23 +2856,66 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
   }
 
   function roadsideEmergency(q, make) {
-    if (!czech) return;
+    const scenarios = {
+      cs:{
+        accident:/\b(?:nehod\w*|bour\w*|nabour\w*|sraz\w*|naraz\w*)\b/,
+        injured:/\b(?:zranen\w*|krvac\w*|bezvedom\w*|zaklinen\w*|nedycha\w*|zranil[aiy]?|(?:nekdo|jeden|clovek|ridic|spolujezdec|osoba|dite) (?:vubec )?nereaguje)\b/,
+        denied:/\b(?:bez (?:znamek |viditelneho )?zranen\w*|nikdo neni zranen\w*|nikdo nebyl zranen\w*|nikdo se nezranil|nikdo neni zaklinen\w*|zadn\w* (?:zranen\w*|krvac\w*)|neni nikdo zranen\w*|nikdo nekrvaci|neni v bezvedomi|vsichni (?:jsou pri vedomi|reaguji))\b/g,
+        crossing:/\b(?:zelez(nicn\w*|nic\w*) (?:prejezd\w*|trat\w*)|(?:na|v) (?:zelez(nicn\w*|nic\w*) )?(?:prejezdu|kolejich|kolejisti)|na trat[iy])\b/,
+        stuck:/\b(?:uviz\w*|uvaz\w*|zasek\w*|zhasl\w*|zdech\w*|stojim|stoji|zastavil\w*|nepojidn\w*|nejede|nestartuje|nejde nastartovat|nechce jet)\b/,
+        motorway:/\b(?:dalnic\w*|dalnci|dalncii)\b/,
+        lane:/\b(?:v|ve|na|blokuj\w*) (?:aktivn\w* |lev\w* |prav\w* |prostred\w* |jizdn\w* ){0,2}pruh\w*\b/,
+        wheel:/\b(?:(?:utrhlo|upadlo|odpadlo|uletelo) (?:se )?(?:mi )?kolo|kolo (?:se )?(?:utrhlo|upadlo|odpadlo|uletelo))\b/,
+        here:'Volejte hned 112. Řekněte, kde jste a co se stalo. Pokud jste v provozu, dostaňte se do bezpečí, jakmile to jde. Řiďte se pokyny operátora, nečekejte na načtení článku.',
+        rail:'Dostaňte všechny mimo koleje a z bezpečného místa ihned volejte 112. Pokud znáte číslo přejezdu, sdělte ho operátorovi. Nezdržujte se jeho hledáním ani pokusy nastartovat.',
+        road:'Jde o bezprostřední ohrožení. Jakmile je to bezpečné, volejte hned 112 a řekněte, kde je překážka a který pruh blokuje. Nevstupujte do provozu ani nepřecházejte jízdní pruhy. Řiďte se pokyny operátora.',
+        titles:['Dopravní nehoda: co udělat hned','Nepojízdné auto: první krok','Nehoda nebo překážka na dálnici']
+      },
+      en:{
+        accident:/\b(?:crash\w*|accident\w*|collision\w*)\b/,
+        injured:/\b(?:injur\w*|bleed\w*|unconscious|unresponsive|not (?:breathing|responding)|isn t (?:breathing|responding)|trapped|hurt)\b/,
+        denied:/\b(?:(?:no|without) (?:visible )?(?:injur\w*|bleeding)|(?:nobody|no one) (?:was |is |got )?(?:hurt|injured|bleeding|trapped)|(?:everybody|everyone) (?:is )?(?:conscious|responding|unhurt)|not (?:hurt|injured|bleeding|trapped|unconscious))\b/g,
+        crossing:/\b(?:(?:railway|railroad|level) crossing|(?:on|across) (?:the )?(?:railway |railroad |train )?tracks)\b/,
+        stuck:/\b(?:stuck|stalled|broken down|stranded|stopped|won t start|will not start|can t move|not moving)\b/,
+        motorway:/\b(?:motorway|highway|freeway)\b/,
+        lane:/\b(?:in|blocking) (?:the |a )?(?:live |left |right |middle |traffic |driving )?lane\b/,
+        wheel:/\b(?:wheel (?:has )?(?:fallen|fell|come|came) off|lost (?:a|one) wheel)\b/,
+        here:'Call 112 now. Tell the operator where you are and what happened. Move away from traffic if you can do so safely and follow the operator’s instructions. Do not wait for this page.',
+        rail:'Get everyone clear of the tracks and call 112 immediately from a safe place. Give the crossing number if you know it. Do not delay the call to look it up or try to restart the car.',
+        road:'This is an immediate danger. As soon as it is safe, call 112 and report where the obstruction is and which lane is blocked. Do not step into traffic or cross traffic lanes. Follow the operator’s instructions.',
+        titles:['Road crash: what to do now','Breakdown: first steps','Crash or obstruction on a motorway']
+      },
+      de:{
+        accident:/\b(?:unfall|unfalle|verkehrsunfall|zusammenstoss|kollision)\b/,
+        injured:/\b(?:verletzt\w*|blut\w*|bewusstlos\w*|reagiert nicht|atmet nicht|eingeklemmt\w*)\b/,
+        denied:/\b(?:(?:keine?\w*|ohne) (?:sichtbare )?(?:verletz\w*|blut\w*)|niemand (?:ist |wurde )?(?:verletzt|eingeklemmt|blutet)|nicht (?:verletzt|eingeklemmt|bewusstlos)|alle (?:sind bei bewusstsein|reagieren))\b/g,
+        crossing:/\b(?:bahnubergang|bahnuebergang|(?:auf|uber) (?:den |dem |die )?(?:gleis\w*|schienen))\b/,
+        stuck:/\b(?:feststeck\w*|steck\w*(?: [a-z]+){0,6} fest|liegen ?geblieben|liegen ?bleib\w*|steht|stehe|ausgegangen|springt nicht an|fahrt nicht)\b/,
+        motorway:/\bautobahn\b/,
+        lane:/\b(?:auf|in|blockier\w*) (?:der |die |dem |den )?(?:link\w* |recht\w* |mittler\w* |befahren\w* )?(?:fahrstreifen|spur)\b/,
+        wheel:/\b(?:rad (?:ist |hat sich )?(?:abgefallen|abgerissen|gelost)|rad verloren)\b/,
+        here:'Wählen Sie sofort 112. Sagen Sie, wo Sie sind und was passiert ist. Bringen Sie sich aus dem Verkehr, sobald das gefahrlos möglich ist. Folgen Sie den Anweisungen der Leitstelle und warten Sie nicht auf diese Seite.',
+        rail:'Bringen Sie alle Personen sofort von den Gleisen weg und wählen Sie von einem sicheren Ort 112. Nennen Sie die Nummer des Übergangs, falls bekannt. Suchen Sie nicht erst danach und versuchen Sie nicht, den Wagen erneut zu starten.',
+        road:'Es besteht unmittelbare Gefahr. Wählen Sie 112, sobald das sicher möglich ist. Nennen Sie den Ort des Hindernisses und die blockierte Spur. Betreten oder überqueren Sie keine Fahrstreifen. Folgen Sie den Anweisungen der Leitstelle.',
+        titles:['Verkehrsunfall: sofortige Maßnahmen','Panne: erste Schritte','Unfall oder Hindernis auf der Autobahn']
+      }
+    }[language];
     const guide = (slug, anchor, title) => ({title, href:guideHref('../rady-pro-ridice/'+slug+'/#'+anchor,make),description:ui.guide});
     const urgent = (message,item) => ({...answer(message,item),noIntake:true,drivingAdvice:true,emergency:true});
-    const crossing = /\b(?:zelez(nicn\w*|nic\w*) (?:prejezd\w*|trat\w*)|(?:na|v) (?:zelez(nicn\w*|nic\w*) )?(?:prejezdu|kolejich|kolejisti)|na trat[iy])\b/.test(q);
-    const stuck = /\b(?:uviz\w*|uvaz\w*|zasek\w*|zhasl\w*|zdech\w*|stojim|stoji|zastavil\w*|nepojidn\w*|nejede|nestartuje|nejde nastartovat|nechce jet)\b/.test(q);
-    if (crossing && stuck)
-      return urgent('Dostaňte všechny mimo koleje a z bezpečného místa ihned volejte 112. Pokud znáte číslo přejezdu, sdělte ho operátorovi. Nezdržujte se jeho hledáním ani pokusy nastartovat.', guide('odtah-nepojizdneho-vozu','article-now','Nepojízdné auto: první krok'));
-    const positive = q.replace(/\b(?:bez (?:znamek |viditelneho )?zranen\w*|nikdo neni zranen\w*|nikdo nebyl zranen\w*|nikdo se nezranil|nikdo neni zaklinen\w*|zadn\w* (?:zranen\w*|krvac\w*)|neni nikdo zranen\w*)\b/g,' ');
-    const accident = /\b(?:nehod\w*|bour\w*|nabour\w*|sraz\w*|naraz\w*)\b/.test(q);
-    if (accident && /\b(?:zranen\w*|krvac\w*|bezvedom\w*|zaklinen\w*|nedycha|zranil[aiy]?)\b/.test(positive))
-      return urgent('Volejte hned 112. Řekněte, kde jste a co se stalo. Pokud jste v provozu, dostaňte se do bezpečí, jakmile to jde. Řiďte se pokyny operátora, nečekejte na načtení článku.', guide('dopravni-nehoda-v-cesku','article-now','Dopravní nehoda: co udělat hned'));
+    const t = scenarios;
+    if (t.crossing.test(q) && t.stuck.test(q))
+      return urgent(t.rail, guide('odtah-nepojizdneho-vozu','article-now',t.titles[1]));
+    if (t.accident.test(q) && t.injured.test(q.replace(t.denied,' ')))
+      return urgent(t.here, guide('dopravni-nehoda-v-cesku','article-now',t.titles[0]));
+    if ((t.motorway.test(q) && t.wheel.test(q)) || (t.lane.test(q) && t.stuck.test(q) && t.motorway.test(q)))
+      return urgent(t.road, czech ? {title:t.titles[2],href:'/pomoc/#highway-heading',description:ui.guide} :
+        guide('odtah-nepojizdneho-vozu','article-now',t.titles[1]));
   }
 
   function quickPageIntent(q) {
     if (!czech) return;
     const route = (id, title, message) => ({...answer(message,{title,href:'../pomoc/#'+id,description:ui.guide}),noIntake:true});
-    const location = /\b(?:kde stojim|kde jsem|souradnic\w*|(?:sdil\w*|poslat|odeslat|ukazat|zjistit) poloh\w*|gps poloh\w*|gps souradnic\w*|moji poloh\w*|moje poloh\w*|aktualn\w* poloh\w*|poloh\w* (?:pro|na) (?:odtah\w*|112|1224))\b/.test(q);
+    const location = /\b(?:kde stojim|kde jsem|souradnic\w*|(?:sdil\w*|poslat|odeslat|ukazat|zjistit) poloh\w*|(?:zjistit|ukazat|poslat|sdilet) (?:moje |aktualni )?gps|gps poloh\w*|gps souradnic\w*|moji poloh\w*|moje poloh\w*|aktualn\w* poloh\w*|poloh\w* (?:pro|na) (?:odtah\w*|112|1224))\b/.test(q);
     const notLocation = /\b(?:volic\w*|radic\w* pak\w*|poloh\w* p|gps anten\w*|nefunguje navigac\w*|mapy v (?:aute|navigaci)|aktualiz\w* map\w*)\b/.test(q);
     if (location && !notLocation)
       return route('kde-stojim','Kde stojím? Zjistit a zkopírovat polohu','Po bezpečném zastavení na stránce Rychlá pomoc otevřete Kde stojím? a zvolte Zjistit moji polohu. Po povolení uvidíte souřadnice a odhad přesnosti. V tísni volejte 112 hned, nečekejte na souřadnice.');
@@ -2877,12 +2923,50 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         /\b(?:vyfot\w*|fot\w*|nafot\w*|snim\w*)\b/.test(q))
       return route('fotky-pri-nehode','Co vyfotit při nehodě','Až bude bezpečno, vyfoťte celkovou situaci, značky a poškození. Kvůli fotkám nevstupujte do provozu ani neodkládejte volání o pomoc. Přehled najdete v dlaždici Nehoda.');
     if (/\b(?:odtahovk\w*|odtahov\w* sluzb\w*|odtah)\b/.test(q) &&
-        /\b(?:neobjednan\w*|necekan\w*|nevyzadan\w*|nevolal\w*|lovc\w* nehod\w*|vnuc\w*|overit|proverit)\b/.test(q) ||
+        /\b(?:neobjednan\w*|necekan\w*|nevyzadan\w*|nevolal\w*|neobjednal\w*|lovc\w* nehod\w*|vnuc\w*|overit|proverit)\b/.test(q) ||
         /\b(?:lovc\w* nehod\w*)\b/.test(q))
       return route('overeni-odtahu','Jak ověřit nečekanou odtahovku','Před podpisem nebo naložením si u své asistence ověřte, koho vyslala, cíl odtahu a co kryje pojištění. Při nepojízdném voze v Česku můžete použít 1224.');
     if (/\b(?:na plochu|na domovskou obrazovku|ikon\w* (?:na|v) mobil\w*|zkratk\w* v mobil\w*)\b/.test(q) &&
         /\b(?:rychl\w* pomoc\w*|pomoc|kartick\w*|strank\w*|uloz\w*|prid\w*|ikon\w*|zkratk\w*)\b/.test(q))
-      return route('pridat-na-plochu','Přidat Rychlou pomoc na plochu','V návodu najdete kroky pro Chrome na Androidu a Safari na iPhonu. Ikona otevírá web, nejedná se o aplikaci z obchodu ani režim bez internetu.');
+      return route('pridat-na-plochu','Přidat Rychlou pomoc na plochu','Návod pokrývá Chrome na Androidu, Safari na iPhonu a iPadu i postup na počítači. Instalace platí jen pro zařízení, kde je stránka právě otevřená. Ikona otevírá web, nejedná se o aplikaci z obchodu ani režim bez internetu.');
+  }
+
+  const warningOverview = {
+    cs:{title:'Kontrolky a výstražná hlášení', terms:/^(?:kontrolka|kontrolky|prehled kontrolek|kontrolky a vystrazna hlaseni)$/},
+    en:{title:'Warning lights and driver messages', terms:/^(?:warning lights?|dashboard lights?|warning lights and driver messages)$/},
+    de:{title:'Kontrollleuchten und Fahrerhinweise', terms:/^(?:kontrollleuchte[n]?|warnleuchte[n]?|kontrollleuchten und fahrerhinweise)$/}
+  }[language];
+
+  function auditIntents(q, make) {
+    const overview = {title:warningOverview.title,href:brandLinks.get(make)?.href || '#najit-kontrolku',description:ui.guide};
+    if (warningOverview.terms.test(q)) return answer('',overview);
+    if (language==='de' && /^(?:gelbe[nr]? (?:olwarnleuchte|oelwarnleuchte|olwarnlampe|oelwarnlampe)|(?:olwarnleuchte|oelwarnleuchte) leuchtet gelb)$/.test(q)) {
+      const match = lubricationResults(['schmierung'], ['amber'], make);
+      if (match) return {...match, message:'Lesen Sie die genaue Meldung im Fahrzeug ab. Eine gelbe Ölwarnung kann auf den Ölstand oder einen Sensor hinweisen.'};
+    }
+    if (!czech) return;
+    const guide = (path,title) => ({title,href:guideHref('../rady-pro-ridice/'+path,make),description:ui.guide});
+    const simple = (message,...items) => ({...answer(message,...items),noIntake:true});
+    if (/^(?:kon|kont|kontr|kontro|kontrol|kontrolk)$/.test(q)) return simple('Hledáte přehled kontrolek, nebo kontakt na servis?',overview,booking);
+    if (/\b(?:vlastn\w*|dodany\w*|privezu|privezt|prinesu|dovezu|dovezt|svuj|svoje)\b/.test(q) &&
+        /\b(?:dil\w*|soucastk\w*|nahradn\w* soucast\w*)\b/.test(q) &&
+        /\b(?:mont\w*|namont\w*|vymen\w*|privez\w*|prines\w*|dovez\w*|muzu|mohu|udelat)\b/.test(q))
+      return simple('Díly dodané zákazníkem nemontujeme. Pokud chcete opravu s dílem od nás, obraťte se na kancelář servisu.',booking);
+    if (/\b(?:troj[uú]hel\w*|troj[uú]helnik\w*|troj[uú]hlenik\w*)\b/.test(q) &&
+        /\b(?:jak|kam|kde|kolik|daleko|metru|m|dalnic\w*|umist\w*|postav\w*)\b/.test(q))
+      return simple('Nejdřív se dostaňte do bezpečí. Trojúhelník umístěte jen tehdy, pokud to zvládnete bezpečně. Postup pro dálnici i jiné silnice najdete v návodu.',guide('dopravni-nehoda-v-cesku/#article-now','Dopravní nehoda: bezpečí a výstražný trojúhelník'));
+    if (/\bkartic\w*\b/.test(q) && /\b(?:rychl\w* pomoc\w*|qr|jak funguje|co umi|jak pouzit)\b/.test(q) && !/\b(?:na plochu|na domovskou obrazovku)\b/.test(q))
+      return simple('Návod vysvětluje, kam vede QR kód, jak najít první pomoc na cestě a jak vyhledat konkrétní radu.',guide('karticka-rychle-pomoci/','Jak kartička rychlé pomoci funguje'));
+    if (/\b(?:vod[auy]|zateka\w*|louze|mokro)\b/.test(q) && /\b(?:v kufru|do kufru|v zavazadlovem prostoru|v interieru|do interieru)\b/.test(q))
+      return simple('Kde je voda a kdy se tam objevuje? Popište, jestli po dešti, mytí, nebo za jízdy.',guide('voda-v-interieru-a-elektricke-zavady/','Voda v interiéru nebo zavazadlovém prostoru'));
+    if (/\b(?:pach\w*|zapach\w*|citit|smrdi|cit\w*)\b/.test(q) && /\b(?:vyfuk\w*|spalin\w*)\b/.test(q) && /\b(?:kabin\w*|interier\w*|uvnitr|v aute)\b/.test(q))
+      return {...simple('Bezpečně zastavte, vypněte motor a po bezpečném vystoupení dostaňte posádku na čerstvý vzduch. Dál nejeďte. Při podezření na otravu volejte v Česku 155 nebo 112.',guide('spaliny-v-kabine/#article-now','Spaliny v kabině: co udělat hned')),drivingAdvice:true,emergency:true};
+    if (/^(?:wi ?fi|wlan|internet) (?:v aute|ve voze)$/.test(q))
+      return simple('Myslíte připojení telefonu k Wi-Fi, bezdrátové Android Auto nebo Apple CarPlay, nebo online služby samotného vozu?',guide('prihlaseni-online-sluzby/','Přihlášení a online služby'));
+    if (/^(?:jen )?porucha(?: jsem v bezpeci)?$/.test(q))
+      return simple('Co se stalo: auto nestartuje, svítí kontrolka, nebo vůz nejede? Zvolte svou situaci v Rychlé pomoci.',{title:'Rychlá pomoc na cestě',href:'/pomoc/',description:ui.guide});
+    if (/^(?:\w{1,12} )?(?:nevim|nevim vubec|vubec nevim|nevim co delat)$/.test(q))
+      return simple('Zatím jsem nenašel konkrétní radu. Co vůz dělá nebo jaké přesné hlášení vidíte na displeji?');
   }
 
   function roadsideTopics(q, make) {
@@ -2944,6 +3028,8 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const fuelMixup = misfuelQuestion(normalized, selectedBrand);
     if (fuelMixup) return fuelMixup;
     const scope = outsideServiceScope(normalized);
+    const audited = !scope && auditIntents(normalized, selectedBrand);
+    if (audited) return audited;
     if (czech) {
       // Prefer explicit roadside scenarios to generic DSG, oil or price suggestions.
       if (!scope) {
@@ -3498,6 +3584,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       add(menuLabel,copy[4],[label,...priceNames,priceWord+' '+label,...(serviceConfig.pricing.find(row=>row[1]===id)?.[0] || '').split('|'),...(i===0?['OBD']:i===1?['ODIS']:['DSG','S tronic'])],
         {item:rate(id,label)},30);
     });
+    add(warningOverview.title,copy[3],{cs:['kontrolka','kontrolky','přehled kontrolek'],en:['warning light','dashboard light'],de:['Kontrollleuchte','Warnleuchte']}[language],{href:'#najit-kontrolku'},22);
     if (czech) {
       for (const [label,query,aliases] of [
         ['Přezutí pneumatik','Cena přezutí pneumatik',['cena přezutí pneumatik','přezout','pneuservis','pneumatiky','gumy','cena pneu']],
@@ -3544,6 +3631,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       de:'am an auf aus bei das dem den der des die ein fur im in mit oder um und von vor wie zu zur'
     }[language]).split(' '));
     function rankHint(entry,q,rawPrefix) {
+      if (entry.action.href==='#najit-kontrolku' && warningOverview.terms.test(q)) return 230;
       const title = entry.title || words(entry.label);
       const short = q.length <= 3 && !q.includes(' ');
       if (short) {
@@ -3839,12 +3927,12 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
           ? best.summary : '';
         const ambiguous = items.length > 1 && best.score !== undefined && best.score === items[1].score;
         feedback.textContent = message || (ambiguous ? local.choose : best?.section ? local.found : replies[slug] || summary || local.found);
-        // Only make the two published numbers dialable, never customer input.
+        // Only link published service numbers and approved emergency numbers, never customer input.
         const phoneText = feedback.textContent;
-        const knownPhones = [officePhone, workshopPhone, ...(result.emergency ? ['112'] : [])];
+        const knownPhones = [officePhone, workshopPhone, ...(result.emergency ? ['112','150','155'] : [])];
         if (knownPhones.some(phone => phoneText.includes(phone))) {
           feedback.replaceChildren();
-          const dialable = result.emergency ? /(\+420 605 399 448|\+420 608 313 437|\b112\b)/ : /(\+420 605 399 448|\+420 608 313 437)/;
+          const dialable = result.emergency ? /(\+420 605 399 448|\+420 608 313 437|\b112\b|\b150\b|\b155\b)/ : /(\+420 605 399 448|\+420 608 313 437)/;
           for (const part of phoneText.split(dialable)) {
             if (!knownPhones.includes(part)) { feedback.append(part); continue; }
             const call = document.createElement('a');
