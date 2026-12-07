@@ -1,0 +1,34 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {route,vehicle} from '../wp-content/themes/jasservis-2026/topic-search/vehicle-registry.mjs';
+const vin='WVWZZZAUZJ0000000';
+const origin='https://jasservis.cz';
+const testKey='synthetic-key-not-for-deploy';
+const env={RSV_API_KEY:testKey};
+const call=(req,env,active,f,permit=()=>true)=>vehicle(req,env,active,f,permit);
+function req({origin:o=origin,url=route,body={vin}}={}) {
+  return new Request('https://api.example.test'+url,{method:'POST',headers:{origin:o,'content-type':'application/json','CF-Connecting-IP':'192.0.2.1'},body:JSON.stringify(body)});
+}
+const blocked=()=>assert.fail('unexpected registry request');
+test('Only brand and model are returned; key is server-only and VIN is not echoed',async()=>{
+ const expected={status:'found',brand:'VOLKSWAGEN',model:'GOLF'};
+ const r=await call(req(),env,true,(url,opts)=>{
+   assert.equal(url.origin,'https://api.dataovozidlech.cz'); assert.equal(url.searchParams.get('vin'),vin);
+   assert.equal(opts.headers.API_KEY,testKey); assert.equal(opts.redirect,'error');
+   return Response.json({Status:1,Data:{VIN:vin,TovarniZnacka:'VOLKSWAGEN',ObchodniOznaceni:'GOLF',CisloOrv:'not-for-browser'}});
+ });
+ assert.deepEqual(await r.json(),expected); assert.match(r.headers.get('cache-control'),/no-store/);
+});
+test('Reject origin, extra fields, malformed VIN and VIN in URL before registry',async()=>{
+ for(const [args,status] of [[{origin:'https://example.test'},403],[{body:{vin,question:'x'}},400],[{body:{vin:vin+'\n'}},400],[{body:{vin:'11111111111111111'}},400],[{url:route+'?vin='+vin},404]]) assert.equal((await call(req(args),env,true,blocked)).status,status);
+});
+test('Missing secret, quota and off switch prevent upstream calls',async()=>{
+ for(const [e,on,status,permit] of [[{},true,503],[env,true,429,()=>false],[env,false,403]]) assert.equal((await call(req(),e,on,blocked,permit)).status,status);
+});
+test('Missing and mismatched records never receive a fabricated model',async()=>{
+ for(const [b,s] of [[{Status:3,Data:null},'not-found'],[{Status:1,Data:{VIN:'other',TovarniZnacka:'VW',ObchodniOznaceni:'GOLF'}},'unconfirmed']]) assert.equal((await (await call(req(),env,true,()=>Response.json(b))).json()).status,s);
+});
+test('Failed API response is not a no-match',async()=>{
+ const r=await call(req(),env,true,()=>Response.json({Success:false,Message:'not for client'},{status:401}));
+ assert.equal(r.status,503); assert.deepEqual(await r.json(),{status:'unavailable'});
+});
