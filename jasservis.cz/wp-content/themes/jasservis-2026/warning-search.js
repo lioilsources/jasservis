@@ -3446,12 +3446,50 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         (valid || (shaped && (compact.length===17 || recognized)) || (prefix && /^[A-Z0-9\s-]{5,30}$/i.test(rest) && /\d/.test(rest))))
       return valid ? {vin:compact} : {invalid:true};
   }
+  function registryControl(vin, parent, valid) {
+    if (!vin || !window.fetch) return;
+    const block=document.createElement('div');
+    const button=document.createElement('button');
+    const details=document.createElement('p');
+    const status=document.createElement('p');
+    button.type='button';
+    button.textContent='Ověřit model v registru vozidel ČR';
+    // The full VIN is held only in this closure. No DOM/data attribute,
+    // query-string, analytics, AI, or storage receives it.
+    details.textContent='Kliknutím odešlete zadané VIN přes Cloudflare do Registru silničních vozidel Ministerstva dopravy. Zobrazíme jen značku a model.';
+    status.setAttribute('aria-live','polite');
+    block.append(details,button,status);
+    parent.prepend(block);
+    button.addEventListener('click',async ()=>{
+      if (!valid() || button.disabled) return;
+      button.disabled=true;
+      status.textContent='Ověřuji model v českém registru…';
+      try {
+        const response=await fetch('https://jasservis-vibe.pages.dev/api/asistent-vin',{
+          method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({vin}),
+          credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer'
+        });
+        const data=await response.json();
+        if (!valid()) return;
+        if (response.ok && data.status==='found' && typeof data.brand==='string' && typeof data.model==='string') {
+          const label=data.model.toUpperCase().startsWith(data.brand.toUpperCase()+' ') ? data.model : data.brand+' '+data.model;
+          status.textContent='Podle registru: '+label+'.';
+          return;
+        }
+        status.textContent=response.ok && data.status==='not-found' ?
+          'Český registr tento vůz nenašel.' : 'Model se teď nepodařilo ověřit. Zkuste to později nebo použijte přímý odkaz na registr.';
+      } catch {
+        if (valid()) status.textContent='Registr je teď nedostupný. Použijte přímý odkaz nebo to zkuste později.';
+      }
+      if (valid()) button.disabled=false;
+    });
+  }
   function vinResponse(details, selectedBrand) {
     if (!details || !czech) return;
     const guide = vinGuide && {...fromAnchor(vinGuide,selectedBrand),title:'Kde najdu VIN?'};
     const registry = {title:'Ověřit údaje v registru vozidel ČR',href:'https://dataovozidlech.cz/vyhledavani',description:'Veřejný registr Ministerstva dopravy'};
     const reply = (message,...items) => ({...answer(message,...items),noIntake:true,noTopicAI:true});
-    const localNotice = 'VIN se z tohoto pole nikam neodesílá.';
+    const localNotice = 'Bez vašeho kliknutí se VIN nikam neodesílá.';
     if (details.prompt) return reply('Vložte sem celé 17znakové VIN. U známých typů vozů Volkswagen Group zobrazím model. '+localNotice,guide);
     if (details.invalid) return reply('Zkontrolujte VIN: má 17 znaků, bez písmen I, O a Q. Neúplný nebo chybný zápis nevyhodnotím.',guide);
     const {vin} = details;
@@ -3461,8 +3499,8 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const model = table && (maker==='TMB'||vin.slice(3,6)==='ZZZ') && Object.hasOwn(table,type) ? table[type] : '';
     if (model) return reply('Podle typové části VIN odpovídá model '+model+'. Motor, výbavu ani rok výroby tímto neověřuji. '+localNotice,registry,guide);
     const make = vinMakes[maker];
-    return reply((make ? 'Podle začátku VIN: '+make+'. ' : '')+
-      'Přesný model tady neumím spolehlivě určit. U auta registrovaného v ČR ho můžete ověřit v registru; VIN tam zadáte sami. '+localNotice,registry,guide);
+    return {...reply((make ? 'Podle začátku VIN: '+make+'. ' : '')+
+      'Přesný model tady neumím spolehlivě určit. U auta registrovaného v ČR ho můžete ověřit bez opětovného zadání VIN. '+localNotice,registry,guide), registryVin:vin};
   }
 
   async function lookup(raw, selectedBrand, original = raw) {
@@ -3764,10 +3802,11 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
   async function search(query, selectedBrand, requestedRevision) {
     setStatus(ui.loading);
     try {
-      const {items,message} = await lookup(query, selectedBrand, input.value);
+      const {items,message,registryVin} = await lookup(query, selectedBrand, input.value);
       if (revision !== requestedRevision) return;
       const shown = items.slice(0,10).map(item => resultLink(item.href, item.title, item.description, item.image));
       results.replaceChildren(...shown);
+      registryControl(registryVin,results,()=>revision===requestedRevision && vinInput(input.value)?.vin===registryVin);
       results.hidden = !shown.length;
       setStatus(message || ui.count.replace('{shown}', String(shown.length)).replace('{total}', String(items.length)),
         !shown.length && message !== ui.more_detail);
@@ -4524,6 +4563,11 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
           links.append(row);
         }
         shown.forEach(addResult);
+        if (result.registryVin) {
+          const row=document.createElement('li');
+          registryControl(result.registryVin,row,()=>current===turn && dialog.open && vinInput(field.value)?.vin===result.registryVin);
+          links.prepend(row);
+        }
         if (czech) {
           if (pickedAnswer && topic) topic.quiet = true;
           showTopic(next?.prepare);

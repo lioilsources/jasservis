@@ -1,0 +1,73 @@
+const upstream = 'https://api.dataovozidlech.cz/api/vehicletechnicaldata/v2';
+export const route = '/api/asistent-vin';
+const sites = ['https://jasservis.cz','https://www.jasservis.cz'];
+
+// Isolate-local budget; the provider also enforces 27/min across the key.
+const budget=new Map();
+let windowStart=0, total=0;
+function canRequest(ip) {
+  const now=Date.now();
+  if (now-windowStart>=60000) {windowStart=now; total=0; budget.clear();}
+  const n=budget.get(ip)||0;
+  if (n>=3 || total>=12) return false;
+  budget.set(ip,n+1);
+  total++;
+  return true;
+}
+
+async function readVin(request) {
+  const rd = request.body?.getReader();
+  if (!rd) throw Error();
+  let n=0, s='';
+  const dec = new TextDecoder('utf-8',{fatal:true});
+  for (;;) {
+    const {value,done}=await rd.read();
+    if (done) break;
+    n += value.length;
+    if (n>96) { await rd.cancel(); throw Error(); }
+    s += dec.decode(value,{stream:true});
+  }
+  const b = JSON.parse(s+dec.decode());
+  if (!b || Object.keys(b).join()!=='vin' || typeof b.vin!=='string' || b.vin.length!==17 || !/^[A-HJ-NPR-Z0-9]+$/.test(b.vin) || !/[A-Z]/.test(b.vin) || !/[0-9]/.test(b.vin)) throw Error();
+  return b.vin;
+}
+const field = v => typeof v==='string' && !/[\x00-\x1f\x7f]/.test(v) && v.trim().length <= 100 && !/^[.\s-]*$/.test(v) ? v.trim() : null;
+export async function vehicle(request, env, allowOrigin, registryFetch=fetch, permit=canRequest) {
+  const u=new URL(request.url);
+  const origin=request.headers.get('origin');
+  const headers={'cache-control':'private, no-store','vary':'Origin','x-content-type-options':'nosniff'};
+  if (allowOrigin && sites.includes(origin)) {
+    headers['access-control-allow-origin']=origin;
+    headers['access-control-allow-methods']='POST, OPTIONS';
+    headers['access-control-allow-headers']='Content-Type';
+  }
+  const out=(status, code, info={})=>Response.json({status:code,...info},{headers,status});
+  if (u.pathname!==route || u.search) return out(404,'unavailable');
+  if (!headers['access-control-allow-origin']) return out(403,'unavailable');
+  if (request.method==='OPTIONS') return new Response(null,{status:204,headers});
+  if (request.method!=='POST') return out(405,'unavailable');
+  if (request.headers.get('content-type')!=='application/json') return out(415,'invalid');
+  let vin; try {vin=await readVin(request);} catch {return out(400,'invalid');}
+  const ip=request.headers.get('CF-Connecting-IP');
+  if (!ip || !env.RSV_API_KEY) return out(503,'unavailable');
+  try {
+    if (!permit(ip)) return out(429,'busy');
+    const target=new URL(upstream);
+    target.searchParams.set('vin',vin);
+    const r=await registryFetch(target,{headers:{'API_KEY':env.RSV_API_KEY,'Accept':'application/json'},redirect:'error',signal:AbortSignal.timeout(4500)});
+    if (r.status===429) return out(429,'busy');
+    if (!r.ok) return out(503,'unavailable');
+    const b=await r.json();
+    if (b?.Status===3 && b.Data===null) return out(200,'not-found');
+    if (!(b?.Status===1 || b?.Success===true)) return out(503,'unavailable');
+    if (b.Data==null) return out(200,'not-found');
+    if (Array.isArray(b.Data)) {
+      if (!b.Data.length) return out(200,'not-found');
+      return out(503,'unavailable');
+    }
+    const d=b.Data;
+    const brand=field(d.TovarniZnacka), model=field(d.ObchodniOznaceni);
+    if (d.VIN!==vin || !brand || !model) return out(200,'unconfirmed');
+    return out(200,'found',{brand,model});
+  } catch {return out(503,'unavailable');}
+}

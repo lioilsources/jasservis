@@ -1,3 +1,4 @@
+import {route as vinRoute, vehicle as registryVehicle} from './wp-content/themes/jasservis-2026/topic-search/vehicle-registry.mjs';
 import {production,preview,api,liveOrigins,loadCatalog,rank} from './wp-content/themes/jasservis-2026/topic-search/catalog.mjs';
 const catalog=new Map(),recent=new Map(),limits=new Map();
 const model='@cf/meta/llama-3.3-70b-instruct-fp8-fast';
@@ -18,7 +19,9 @@ async function catalogFor(env,origin,lang){
 async function small(request){const rd=request.body?.getReader();if(!rd)throw Error();let n=0,s='';const d=new TextDecoder('utf-8',{fatal:true});
  for(;;){const {value,done}=await rd.read();if(done)break;n+=value.length;if(n>400){await rd.cancel();throw Error();}s+=d.decode(value,{stream:true});}return JSON.parse(s+d.decode());}
 export default {async fetch(request,env){
- const u=new URL(request.url);if(u.pathname!==api)return env.ASSETS.fetch(request);
+ const u=new URL(request.url);
+ if (u.pathname===vinRoute) return registryVehicle(request,env,u.origin===production);
+ if(u.pathname!==api)return env.ASSETS.fetch(request);
  if(u.search||![production,preview].includes(u.origin))return response({},404);
  const origin=request.headers.get('origin');
  if(!(u.origin===production?liveOrigins.includes(origin):origin===preview))return response({},403);
