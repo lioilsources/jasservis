@@ -2883,7 +2883,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         stuck:/\b(?:uviz\w*|uvaz\w*|zasek\w*|zhasl\w*|zdech\w*|stojim|stoji|zastavil\w*|nepojiz?dn\w*|nejede|nestartuje|nejde nastartovat|nechce jet)\b/,
         motorway:/\b(?:dalnic\w*|dalnci|dalncii|d ?[1-9]\d?)\b/,
         lane:/\b(?:v|ve|na|blokuj\w*) (?:aktivn\w* |lev\w* |prav\w* |prostred\w* |jizdn\w* ){0,2}pruh\w*\b/,
-        wheel:/\b(?:(?:utrhlo|upadlo|odpadlo|uletelo) (?:se )?(?:mi )?kolo|kolo (?:se )?(?:utrhlo|upadlo|odpadlo|uletelo))\b/,
+        wheel:/\b(?:ztratil[aiy]? (?:jsem |jsme )?kolo|(?:utrhlo|upadlo|odpadlo|uletelo) (?:se )?(?:mi )?kolo|kolo (?:se )?(?:utrhlo|upadlo|odpadlo|uletelo))\b/,
         here:'Volejte hned 112. Řekněte, kde jste a co se stalo. Pokud jste v provozu, dostaňte se do bezpečí, jakmile to jde. Řiďte se pokyny operátora, nečekejte na načtení článku.',
         rail:'Dostaňte všechny mimo koleje a z bezpečného místa ihned volejte 112. Pokud znáte číslo přejezdu, sdělte ho operátorovi. Nezdržujte se jeho hledáním ani pokusy nastartovat.',
         road:'Jde o bezprostřední ohrožení. Jakmile je to bezpečné, volejte hned 112 a řekněte, kde je překážka a který pruh blokuje. Nevstupujte do provozu ani nepřecházejte jízdní pruhy. Řiďte se pokyny operátora.',
@@ -2976,7 +2976,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
   function quickPageIntent(q) {
     if (!czech) return;
     const route = (id, title, message) => ({...answer(message,{title,href:'../pomoc/#'+id,description:ui.guide}),noIntake:true});
-    const location = /\b(?:kde stojim|kde jsem|souradnic\w*|(?:sdil\w*|poslat|odeslat|ukazat|zjistit) poloh\w*|(?:zjistit|ukazat|poslat|sdilet) (?:moje |aktualni )?gps|gps poloh\w*|gps souradnic\w*|moji poloh\w*|moje poloh\w*|aktualn\w* poloh\w*|poloh\w* (?:pro|na) (?:odtah\w*|112|1224))\b/.test(q);
+    const location = /\b(?:kde stojim|kde jsem|kde (?:zjistim|najdu) gps|souradnic\w*|(?:sdil\w*|poslat|odeslat|ukazat|zjistit) poloh\w*|(?:zjistit|ukazat|poslat|sdilet) (?:moje |aktualni )?gps|gps poloh\w*|gps souradnic\w*|moji poloh\w*|moje poloh\w*|aktualn\w* poloh\w*|poloh\w* (?:pro|na) (?:odtah\w*|112|1224))\b/.test(q);
     const notLocation = /\b(?:volic\w*|radic\w* pak\w*|poloh\w* p|gps anten\w*|nefunguje navigac\w*|mapy v (?:aute|navigaci)|aktualiz\w* map\w*)\b/.test(q);
     if (location && !notLocation)
       return route('kde-stojim','Kde stojím? Zjistit a zkopírovat polohu','Po bezpečném zastavení na stránce Rychlá pomoc otevřete Kde stojím? a zvolte Zjistit moji polohu. Po povolení uvidíte souřadnice a odhad přesnosti. V tísni volejte 112 hned, nečekejte na souřadnice.');
@@ -3021,7 +3021,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     if (/\b(?:vod[auy]|zateka\w*|louze|mokro)\b/.test(q) && /\b(?:v kufru|do kufru|v zavazadlovem prostoru|v interieru|do interieru)\b/.test(q))
       return simple('Kde je voda a kdy se tam objevuje? Popište, jestli po dešti, mytí, nebo za jízdy.',guide('voda-v-interieru-a-elektricke-zavady/','Voda v interiéru nebo zavazadlovém prostoru'));
     if (/^(?:spaliny|vyfukove plyny) (?:v kabine|v interieru|uvnitr|v aute)$/.test(q) ||
-        (/\b(?:pach\w*|zapach\w*|citit|smrdi|cit\w*)\b/.test(q) && /\b(?:vyfuk\w*|spalin\w*)\b/.test(q) && /\b(?:kabin\w*|interier\w*|uvnitr|v aute)\b/.test(q)))
+        (/\b(?:pach\w*|zapach\w*|citit|smrdi|cit\w*)\b/.test(q) && /\b(?:vyfuk\w*|vejfuk\w*|spalin\w*)\b/.test(q) && /\b(?:kabin\w*|interier\w*|uvnitr|v aute)\b/.test(q)))
       return {...simple('Bezpečně zastavte, vypněte motor a po bezpečném vystoupení dostaňte posádku na čerstvý vzduch. Dál nejeďte. Při podezření na otravu volejte v Česku 155 nebo 112.',guide('spaliny-v-kabine/#article-now','Spaliny v kabině: co udělat hned')),drivingAdvice:true,emergency:true};
     if (/^(?:jen(?:om)? )?(?:to )?(?:cvakne|cvaka|cvaklo)$/.test(q))
       return simple('Ozve se jen cvaknutí při pokusu nastartovat? Pokud ano, podívejte se na postup pro nestartující vůz. Samotné cvaknutí neurčuje vadný díl.',guide('auto-nestartuje/','Auto nestartuje'));
@@ -3300,6 +3300,9 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const safety = criticalDrivingWarning(customer, selectedBrand);
     if (safety.result) return safety.result;
     const normalized = safety.query;
+    if (czech && /^(?:pedal (?:se )?(?:mi )?(?:propada|pada|propadl) (?:az )?(?:k podlaze|na podlahu|na zem))$/.test(normalized))
+      return {...answer('Myslíte brzdový pedál? Pokud ano, bezpečně zastavte, dál nejeďte a zavolejte asistenci. Pokud jde o spojku, napište to prosím.'),
+        noIntake:true,drivingAdvice:true};
     const fuelMixup = misfuelQuestion(normalized, selectedBrand);
     if (fuelMixup) return fuelMixup;
     const scope = outsideServiceScope(normalized);

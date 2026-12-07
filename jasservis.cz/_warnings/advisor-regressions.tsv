@@ -277,3 +277,10 @@ cs	link	1	okno samo sjede	rady-pro-ridice/elektricke-okno-se-vraci-nebo-nejde-za
 cs	link	1	sklo spadlo do dveří	rady-pro-ridice/elektricke-okno-se-vraci-nebo-nejde-zavrit/#article-loose-glass	dál nejeďte	""
 cs	text	1	okýnko		Co dělá boční okno	""
 cs	message	1	přímo mezi závorami	rady-pro-ridice/odtah-nepojizdneho-vozu/#article-now	Jste na železničním přejezdu[?].*Pokud ano.*112	""
+cs	message	1	Ztratil jsem kolo na dálnici	pomoc/#highway-heading	bezprostřední ohrožení.*112	""
+cs	text	0	Pedál se propadá k podlaze	""	Myslíte brzdový pedál.*bezpečně zastavte	""
+cs	message	1	Pach vejfuku v kabine	rady-pro-ridice/spaliny-v-kabine/#article-now	Bezpečně zastavte.*čerstvý vzduch	""
+cs	link	1	Kde zjistim gps	pomoc/#kde-stojim	Zjistit moji polohu	""
+cs	text	0	Kde zjistim GPS anténu	""	""	Zjistit moji polohu
+cs	text	0	Ztratil jsem rezervní kolo na dálnici	""	""	volejte hned 112
+cs	text	0	Pedál spojky se propadá k podlaze	""	""	Myslíte brzdový pedál
