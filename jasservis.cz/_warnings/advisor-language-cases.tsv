@@ -193,3 +193,14 @@ cs	nonurgent	1	Do dieselového auta jsem nenatankoval benzín.	rady-pro-ridice/p
 en	nonurgent	1	I filled my diesel car with diesel.	rady-pro-ridice/pohonne-hmoty/	filler flap
 en	nonurgent	1	I did not fill my diesel car with petrol.	rady-pro-ridice/pohonne-hmoty/	filler flap
 de	nonurgent	1	Ich habe meinen Diesel mit Diesel betankt.	rady-pro-ridice/pohonne-hmoty/	Tankklappe
+cs	link	1	Od jakého roku děláme auta?	autoservis/servis-vw/	2010.*VIN
+cs	link	1	od kteryho rocniku delate auta	autoservis/servis-vw/	2010.*VIN
+cs	link	1	Berete Golf z roku 2009?	autoservis/servis-vw/	2010.*staršího.*VIN
+cs	link	1	Servisujete Octavii z roku 2010?	autoservis/servis-vw/	2010.*VIN
+cs	link	1	Od kdy funguje servis?	autoservis/	1994.*nikoli
+cs	scope	1	Berete Mazdu z roku 2010?	autoservis/	neservisujeme
+cs	scope	1	Servisujete Golf pro americký trh z roku 2010?	autoservis/	mimo EU
+en	link	1	From what year do you service cars?	autoservis/servis-vw/	2010.*VIN
+de	link	1	Ab welchem Baujahr repariert ihr Autos?	autoservis/servis-vw/	2010.*FIN
+cs	link	1	Jaká je hodinová sazba pro Golf 2009?	cenik/#cenik-hodinove-sazby	2010.*staršího
+cs	link	1	Jaká je hodinová sazba pro Golf 2010?	cenik/#cenik-hodinove-sazby	Golf.*2010

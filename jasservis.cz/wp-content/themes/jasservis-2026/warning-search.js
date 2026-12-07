@@ -1969,15 +1969,15 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
   }
 
   function hourlyPrice(list, q) {
+    const link = section('hodinove-sazby',shopText('Hodinové sazby mechanických prací','Mechanical labour rates','Stundensätze für mechanische Arbeiten'));
+    if (/\b(?:19\d\d|200[0-9])\b/.test(q)) return answer(shopText('Tabulka osobních vozů platí pro evropské modely od roku výroby 2010. U staršího vozu požádejte kancelář o individuální ověření.','The passenger-car table applies to European models built in 2010 or later. For an older car, ask the office to check your individual request.','Die Pkw-Tabelle gilt für europäische Modelle ab Baujahr 2010. Bei einem älteren Fahrzeug lassen Sie Ihre Anfrage vom Büro prüfen.'), link, booking);
     const electric = /\b(elektro\w*|hybrid\w*|phev|iv|gte|e hybrid|e golf|e up|e tron|id ?[3457]|id buzz|born|enyaq|elroq|tavascan|e crafter|e transporter)\b/.test(q);
     if (electric) return answer(shopText('Vyberte model a rozlište mechanické práce od elektroprací.','Choose the model and distinguish mechanical from electrical work.','Wählen Sie das Modell und unterscheiden Sie zwischen mechanischen Arbeiten und Elektroarbeiten.'), section('elektromobily',shopText('Hodinové sazby pro elektromobily a hybridy','Hourly rates for electric and hybrid vehicles','Stundensätze für Elektro- und Hybridfahrzeuge')), booking);
     if (/\b(crafter|transporter|multivan|caddy|caravelle|california|amarok|praktik|uzitkov\w*)\b/.test(q)) {
       return answer(shopText('Sazba za hodinu práce závisí na modelu vozu.','The hourly labour rate depends on the model.','Der Stundensatz hängt vom Fahrzeugmodell ab.'), section('uzitkove',shopText('Užitkové a obytné vozy','Commercial vehicles and camper vans','Nutzfahrzeuge und Wohnmobile')), booking);
     }
-    const link = section('hodinove-sazby',shopText('Hodinové sazby mechanických prací','Mechanical labour rates','Stundensätze für mechanische Arbeiten'));
-    if (/\b(?:19\d\d|200[0-8])\b/.test(q)) return answer(shopText('Tabulka osobních vozů platí pro evropské modely od roku 2009. U staršího vozu požádejte kancelář o individuální ověření.','The passenger-car table applies to European models from 2009. For an older car, ask the office to check your individual request.','Die Pkw-Tabelle gilt für europäische Modelle ab 2009. Bei einem älteren Fahrzeug lassen Sie Ihre Anfrage vom Büro prüfen.'), link, booking);
     let message = shopText('Vyberte model vozu v tabulce hodinových sazeb. Díly a materiál se účtují zvlášť.','Select the model in the hourly rate table. Parts and materials are extra.','Wählen Sie das Fahrzeugmodell in der Stundensatztabelle. Teile und Material werden separat berechnet.');
-    if (list && !/\b(?:19\d\d|200[0-8]|elektrik\w*|elektrisch\w*|elektroarbeit\w*|electrical)\b/.test(q)) {
+    if (list && !/\b(?:19\d\d|200[0-9]|elektrik\w*|elektrisch\w*|elektroarbeit\w*|electrical)\b/.test(q)) {
       const models = [...list.querySelectorAll('#cenik-hodinove-sazby .approved-model-line')].flatMap(line =>
         line.textContent.split(':').pop().split(/[,/]/).map(part => {
           const model = part.replace(/\(.*\)/g, '').trim();
@@ -1989,7 +1989,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       if (new Set(matches.map(x => x.row)).size === 1) {
         const {model, row} = matches[0];
         const amount = row.querySelector('.approved-price-value')?.textContent.trim();
-        if (amount) message = model + ' – ' + amount + ' ' + local.vat + shopText(' za hodinu mechanické práce. Platí pro evropské modely od roku 2009. Díly a materiál se účtují zvlášť.',' per hour of mechanical labour for European models from 2009. Parts and materials are extra.',' pro Stunde mechanische Arbeit für europäische Modelle ab 2009. Teile und Material werden separat berechnet.');
+        if (amount) message = model + ' – ' + amount + ' ' + local.vat + shopText(' za hodinu mechanické práce. Platí pro evropské modely od roku výroby 2010. Díly a materiál se účtují zvlášť.',' per hour of mechanical labour for European models built in 2010 or later. Parts and materials are extra.',' pro Stunde mechanische Arbeit für europäische Modelle ab Baujahr 2010. Teile und Material werden separat berechnet.');
       }
     }
     return answer(message, link, booking);
@@ -3084,6 +3084,38 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       return clarify('Co vůz dělá jinak než obvykle, nebo jaké přesné hlášení se zobrazuje?', 'Příznak');
   }
 
+
+  // The workshop's intake scope is not the first year shown in the labour tariff.
+  function serviceVehicleAge(q) {
+    const title = shopText('Servis Volkswagen: rozsah služeb','Volkswagen service: scope','Volkswagen-Service: Leistungsumfang');
+    const page = {title,href:'../autoservis/servis-vw/',description:serviceConfig.label};
+    const history = {
+      cs:/^(?:(?:od kdy|od jakeho roku) (?:funguje|pusobi|je tu) (?:vas |j s )?(?:auto)?servis|kdy (?:byl zalozen|vznikl) (?:vas |j s )?(?:auto)?servis|od kdy (?:fungujete|podnikate))$/,
+      en:/^(?:when (?:did (?:your |the )?workshop (?:open|start)|was (?:your |the )?workshop founded)|how long have you been in business)$/,
+      de:/^(?:seit wann gibt es (?:ihre|eure|die) werkstatt|wann wurde (?:ihre|eure|die) werkstatt gegrundet)$/
+    }[language];
+    if (history.test(q)) return {...answer(shopText('J&S SERVIS funguje od roku 1994. To je rok založení servisu, nikoli hranice roku výroby vozidel.','J&S SERVIS has been operating since 1994. This is the workshop’s founding year, not a vehicle production-year limit.','J&S SERVIS besteht seit 1994. Das ist das Gründungsjahr der Werkstatt, keine Grenze für das Baujahr von Fahrzeugen.'), serviceLink('autoservis')),noIntake:true};
+    // A year in a repair, price or diagnostic question is usually just vehicle context.
+    if (costWords.test(q) || /\b(?:kod\w*|code|fehler\w*|dtc|kontrolk\w*|warning|warnleucht\w*|klima\w*|rozvod\w*|olej\w*|brzd\w*|bremse\w*|brakes?|dsg|haldex|stk|svolav\w*|recall\w*)\b/.test(q)) return;
+    const age = {
+      cs:/\b(?:od (?:jakeho|ktereho|kteryho|jakyho|kolikateho) (?:roku|rocniku)|od (?:jake|ktere) vyroby|jak (?:stara|stare|stary|starych) (?:auto|auta|vozy|vuz|vozidla)|nejstars\w* (?:auto|auta|vozy|vuz|vozidla|rok vyroby|rocnik)|(?:minimalni|nejnizsi) rok vyroby)\b/,
+      en:/\b(?:from (?:what|which) (?:production |build |model )?year|oldest (?:production |build |model )?year|oldest (?:car|cars|vehicle|vehicles)|how old (?:a|can|are|of a))\b/,
+      de:/\b(?:ab welchem (?:baujahr|jahr)|altest\w* baujahr|wie alt (?:darf|durfen|sind)|(?:mindestbaujahr|baujahrgrenze))\b/
+    }[language];
+    const workshop = {
+      cs:/\b(?:delate|delame|delaj|berete|berem|vezmete|opravite|opravujete|servisujete|prijimate|prijmete|servis|u vas|k vam|vozidla berete)\b/,
+      en:/\b(?:service|work on|accept|repair|workshop|bring)\b/,
+      de:/\b(?:service|reparier\w*|werkstatt|warten|wartet|betreu\w*|nehm\w*|annehmen)\b/
+    }[language];
+    if (!workshop.test(q) || !(age.test(q) || /\b(?:19\d{2}|20[0-2]\d)\b/.test(q))) return;
+    const older = !age.test(q) && /\b(?:19\d{2}|200\d)\b/.test(q);
+    const message = shopText(
+      'Specializujeme se na vozy Volkswagen Group pro evropský trh od roku výroby 2010 včetně. ' + (older ? 'U staršího vozu přijetí nepotvrzujeme automaticky. ' : '') + 'Přijetí konkrétního vozu a rozsah práce ověříme podle VIN.',
+      'We specialise in European-market Volkswagen Group vehicles built in 2010 or later. ' + (older ? 'We cannot automatically confirm that we can accept an older vehicle. ' : '') + 'We use the VIN to confirm whether we can accept the vehicle and which work we can do.',
+      'Wir sind auf Fahrzeuge der Volkswagen Group für den europäischen Markt ab Baujahr 2010 spezialisiert. ' + (older ? 'Die Annahme eines älteren Fahrzeugs können wir nicht pauschal zusagen. ' : '') + 'Annahme und Arbeitsumfang prüfen wir anhand der FIN (VIN).');
+    return {...answer(message,page,booking),noIntake:true};
+  }
+
   async function lookup(raw, selectedBrand, original = raw) {
     const base = raw.replace(/\bad blue\b/g, 'adblue');
     const customer = normalizeCustomerQuery(raw);
@@ -3143,6 +3175,8 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     if (lamp) return lamp;
     const symptom = reportedWorkshopSymptom(normalized, selectedBrand);
     if (symptom) return symptom;
+    const vehicleAge = !scope && serviceVehicleAge(normalized);
+    if (vehicleAge) return vehicleAge;
     const commercial = await commercialQuestion(normalized, scope);
     if (commercial) return commercial;
     const practice = !scope && await practiceAnswer(normalized, selectedBrand);
