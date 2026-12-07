@@ -292,3 +292,19 @@ cs	text	0	Auto dělá nějaký divný zvuky	""	Kdy ten zvuk	""
 cs	message	1	Vzadu to divně klepne na kostkách	rady-pro-ridice/klepani-napravy-na-nerovnostech/#article-now	od jednoho kola	""
 en	message	1	Taylgate falls dwn	rady-pro-ridice/elektricke-viko-kufru-zlobi/	Does the tailgate drop	""
 de	message	1	Mein Seitenfenster fährt nicht mehr runter	rady-pro-ridice/elektricke-okno-se-vraci-nebo-nejde-zavrit/#article-now	Hören Sie den Fensterheber	""
+cs	text	0	žárovka	""	Řešíte kontrolku žárovky	kancelá
+cs	text	0	kontrolka žárovky	""	zkontrolujte vnější osvětlení	kancelá
+cs	text	0	jak vyměnit žárovku	""	model a rok výroby	kancelá
+cs	text	0	zadní lampa nesvítí	""	obrysové světlo, brzdu, blinkr	kancelá
+cs	message	1	nesvítí brzdová žárovka	rady-pro-ridice/nesviti-brzdova-svetla-auta/#article-now	nevyjíždějte	""
+cs	text	0	puch	""	Odkud zápach jde	kancelá
+cs	text	0	smrad	""	Odkud zápach jde	kancelá
+cs	urgent	1	smrad z vejfuku v kabine	rady-pro-ridice/spaliny-v-kabine/#article-now	čerstvý vzduch	""
+cs	urgent	1	puch benzinu	rady-pro-ridice/louze-pod-autem/#article-now	vypněte motor	""
+cs	text	0	guma	""	Řešíte přezutí, tlak v pneumatikách, defekt	kancelá
+cs	message	1	Tlak v gumách	rady-pro-ridice/tlak-pneumatik/#article-now	Správný tlak	""
+cs	urgent	1	píchlá guma	rady-pro-ridice/defekt-pneumatiky/#article-now	bezpečně zastavte	""
+cs	text	0	cep	""	Myslíte čep řízení	kancelá
+cs	text	0	silent	""	Myslíte silentblok	kancelá
+cs	message	1	čep ramene	diagnostika-podvozku/	potvrzenou vůli	""
+cs	message	1	silentblok ramene	vymena-ulozeni-napravnice-a-ramen/	Stav uložení	""

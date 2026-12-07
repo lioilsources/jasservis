@@ -74,7 +74,7 @@ document.addEventListener('click',event=>{if(event.target.closest('[data-guide-b
     'kontrolky-a-vystrazna-hlaseni/', assets);
   const css = document.createElement('link');
   css.rel = 'stylesheet';
-  css.href = new URL('advisor.css?v=6', assets);
+  css.href = new URL('advisor.css?v=7', assets);
 
   const slot = document.querySelector('[data-assistant-slot]');
   const inline = document.querySelector('#warning-search .ask-js');
@@ -112,6 +112,7 @@ document.addEventListener('click',event=>{if(event.target.closest('[data-guide-b
       en:'Drag to move. Keyboard: Shift and arrow keys, Shift + Home resets the position.',
       de:'Ziehen zum Verschieben. Tastatur: Umschalt und Pfeiltasten, Umschalt + Pos1 setzt die Position zurück.'};
     button.setAttribute('aria-description', moveHint[lang] || moveHint.cs);
+    button.title = ({cs:'Klepnutím otevřete, přetažením přesunete',en:'Click to open, drag to move',de:'Klicken zum Öffnen, ziehen zum Verschieben'})[lang] || 'Asistent J&S';
     const edge = 12;
     let suppressClickUntil = 0;
     const setPosition = (x,y,w,h) => {
@@ -188,9 +189,11 @@ document.addEventListener('click',event=>{if(event.target.closest('[data-guide-b
     });
     window.addEventListener('resize', resetPosition, {passive:true});
     // A scroll can bring an emergency number beneath the manually moved control.
-    window.addEventListener('scroll', () => {
+    const keepEmergencyClear = () => {
       if (!gesture && button.style.left && overlapsEmergencyCall()) resetPosition();
-    }, {passive:true});
+    };
+    window.addEventListener('scroll', keepEmergencyClear, {passive:true});
+    if (quietPage) document.querySelector('main')?.addEventListener('toggle', keepEmergencyClear, true);
   }
   // Leave the reading area free on a phone. Return on upward scroll or at the footer.
   let previous = scrollY;
@@ -252,7 +255,7 @@ document.addEventListener('click',event=>{if(event.target.closest('[data-guide-b
     const source = template.content;
     const content = source.getElementById('advisor');
     if (!content || !source.getElementById('warning-search')) throw new Error('Invalid advice page');
-    const module = new URL('warning-search.js?v=71', assets);
+    const module = new URL('warning-search.js?v=72', assets);
     const script = source.querySelector('script[src*="warning-search.js?v="]');
     if (script) {
       const published = new URL(script.getAttribute('src'), response.url);
