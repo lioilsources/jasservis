@@ -84,12 +84,12 @@
 /auto-ztraci-vykon/~plnicí tlak|pise mi to chybu p0299|Octavia TDI P0299 00|P0299 a P029900
 /auto-ztraci-vykon/~elektrický signál|P0237 na golfu|P0238-00
 /auto-ztraci-vykon/~palivové soustavě|VW Golf P008700|P0088 00
-/prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/~spojky 1|DSG hlasi chybu P173500|P1735 00
-/prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/~spojky 2|Audi S tronic P173600
-/prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/~potvrdil|Audi Q3 B1162 29
-/acc-front-assist-nedostupny/~omezený výhled|ACC nefunguje C110B F0|C110BF0
-/acc-front-assist-nedostupny/~791|audi q8 c110300
-/vymena-celniho-skla-a-kalibrace-kamery/~662|po vymene skla nefunguje kamera C1106F0
+/prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/~evropský vůz|DSG hlasi chybu P173500|P1735 00
+/prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/~evropský vůz|Audi S tronic P173600
+/prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/~evropský vůz|Audi Q3 B1162 29
+/acc-front-assist-nedostupny/~evropský vůz|ACC nefunguje C110B F0|C110BF0
+/acc-front-assist-nedostupny/~evropský vůz|audi q8 c110300
+/vymena-celniho-skla-a-kalibrace-kamery/~evropský vůz|po vymene skla nefunguje kamera C1106F0
 /adblue-a-odpocet-do-zakazu-startu/~tlak|sviti adblue P20E800|p20e8-00
 /adblue-a-odpocet-do-zakazu-startu/~SCR|hlasi mi to P20EE00
 /co-znamena-chybovy-kod/~nemáme ověřené|C110B|C1106F1|B116200|P173501
@@ -212,11 +212,11 @@
 /adblue-a-odpocet-do-zakazu-startu/|adblue odpocet|adblue odpočet do zákazu startu|adblue nejde nastartovat|adblue po doliti nezhaslo|dolil jsem adblue a porad sviti|kolik dolit adblue|adblue plna nadrz|porucha scr|zavada adblue|adblu odpocet|adblue start nebude mozny|adblue po doplneni|krystaly adblue|preplnena nadrz adblue|kolik mocoviny dolit|adblue nestartuje
 /kdy-menit-rozvody/|tsi řemen nebo řetěz|rozvody tsi|rozvody tdi|tdi remen nebo retez|rozvody po kolika km|interval rozvodu tdi|kdy měnit rozvody tsi|kdy delat rozvody tdi|rozvody bez historie|rozvody po koupi ojetiny|rozvodovy remen nebo retez|rozvodak interval|rozvodi interval|remen olejoveho cerpadla|rozvodovy retaz|rozvody ea211|rozvody ea288|kontrola casovani rozvodu|vytahany rozvodovy retez|kdy vymenit rozvody
 /kdy-menit-rozvody/#timing-correlation~P0016|chyba P0016|P0016 00
-/udrzba-pohonu-4x4/#haldex-pump~J492|chyba C111204|C1112 04
+/udrzba-pohonu-4x4/~evropský vůz|chyba C111204|C1112 04
 /prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/~Pouze pokud|P1735|P1736
-/prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/~otáčky motoru|P0726|pise mi to chybu p0726
-/prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/~hydraulického čerpadla|chyba p17bf
-/prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/~hydraulický tlak|P189C
+/prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/~evropský vůz|P0726|pise mi to chybu p0726
+/prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/~evropský vůz|chyba p17bf
+/prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/~evropský vůz|P189C
 /co-znamena-chybovy-kod/~Bez komunikace|vag 01314|co znamena 01314|chyba01314
 /slaba-12v-baterie/~Napětí|00446|zavada 00446
 /co-znamena-chybovy-kod/~U112100|U1121|U1121 00
