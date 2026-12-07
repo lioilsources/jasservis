@@ -97,6 +97,19 @@ def run(origin, engine):
                 f.fill('ID.4'); f.press('Enter')
                 expect(d.locator('[role=status]').first).to_contain_text('Opravy trakčních baterií')
                 expect(d.locator('li:first-child a')).to_have_attribute('href',re.compile('servis-hybridnich-a-elektrickych-vozidel'))
+                # Synthetic serials. Full VIN must stay in the local browser.
+                synthetic = 'WVWZZZAUZJ0000000'
+                for query,match in [('VIN','17znakové VIN'),(synthetic,'Volkswagen Golf VII'),('VIN: TMBXX1NX0P1000000','Škoda Octavia IV'),('TMBXX1ZZ0G1000000','Přesný model tady neumím spolehlivě určit'),('VIN: TMBXI1NX0P1000000','Zkontrolujte VIN')]:
+                    f.fill(query); f.press('Enter')
+                    expect(d.locator('[role=status]').first).to_contain_text(match)
+                assert not any('000000' in u for u in sent)
+                if path=='kontrolky-a-vystrazna-hlaseni/':
+                    d.locator('.close-advisor').tap()
+                    search=page.locator('#warning-query'); status=page.locator('#warning-search [role=status]').first
+                    search.fill('VIN');search.press('Enter');expect(status).to_contain_text('17znakové VIN')
+                    search.fill(synthetic);search.press('Enter');expect(status).to_contain_text('Volkswagen Golf VII')
+                    assert not any('000000' in u for u in sent)
+                    search.fill('');page.locator('.js-assistant').first.tap()
                 f.fill('gum')
                 opts.filter(has_text='Píchlá guma nebo defekt').tap()
                 expect(d.locator('li:first-child a')).to_have_attribute('href',re.compile('defekt-pneumatiky'))

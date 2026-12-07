@@ -362,6 +362,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const meta = document.createElement('small');
     href = publicServiceHref(href);
     link.setAttribute('href', outsideHub ? new URL(href, hub).href : href);
+    if (href==='https://dataovozidlech.cz/vyhledavani') link.referrerPolicy='no-referrer';
     name.textContent = title;
     meta.textContent = description;
     if (image && /^wp-content\/uploads\/[a-z0-9/_-]+\.(?:svg|png|webp|jpe?g)$/i.test(image)) {
@@ -3412,6 +3413,58 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     return {...answer(intro + message + followUp,page,booking),noIntake:true,noTopicAI:true};
   }
 
+  // Local model-family hints, not a database of registered vehicles. Keys use
+  // a manufacturer plus type characters at positions 7–8, never a serial number.
+  // Sources: VW Newsroom Golf VII profile; Companies House masked UK Golf VIII
+  // VIN filing (May 2026); Australian Vehicle Recalls Audi A3 (8V) REC-000022;
+  // Škoda Storyboard "Co vše prozradí VIN?" and Czech public institutional fleet
+  // documents pairing model and type (Registr smluv, annex 45144125; SŽ 74869).
+  // Do not infer a body style, market version, engine or year from this table.
+  const vinModelFamilies = {
+    TMB:{NX:'Škoda Octavia IV',NE:'Škoda Octavia III','1Z':'Škoda Octavia II',
+      NJ:'Škoda Fabia III','5J':'Škoda Fabia II',NS:'Škoda Kodiaq I',
+      '3T':'Škoda Superb II',NP:'Škoda Superb III',NZ:'Škoda Superb IV'},
+    WVW:{AU:'Volkswagen Golf VII',CD:'Volkswagen Golf VIII'},
+    WAU:{'8V':'Audi A3 (8V)'}
+  };
+  const vinMakes = {TMB:'Škoda',WVW:'Volkswagen',WVG:'Volkswagen',WV1:'Volkswagen Užitkové vozy',
+    WV2:'Volkswagen Užitkové vozy',WAU:'Audi',WA1:'Audi',VSS:'SEAT nebo CUPRA'};
+  const vinDigits = /^[A-HJ-NPR-Z0-9]{17}$/;
+  function vinInput(value) {
+    const raw = value.trim();
+    const prefix = /^(?:(?:m[aá]m|moje|m[uů]j) )?vin(?:\s*[:=]\s*|\s+|$)/i.exec(raw);
+    const rest = prefix ? raw.slice(prefix[0].length).trim() : raw;
+    const compact = rest.replace(/[\s-]/g,'').toUpperCase();
+    if (prefix && !rest) return {prompt:true};
+    // A standalone 17-character identifier or a partial value with a known
+    // manufacturer prefix; ordinary descriptions continue through search.
+    const shaped = /^(?=[A-Z0-9]{12,24}$)(?=.*[A-Z])(?=.*[0-9])[A-Z0-9]+$/.test(compact);
+    const recognized = Object.hasOwn(vinMakes,compact.slice(0,3));
+    const valid = vinDigits.test(compact) && /[A-Z]/.test(compact) && /\d/.test(compact) && /\d{4}$/.test(compact);
+    const isStandalone = /^[A-Z0-9]+$/i.test(rest) || !!prefix || recognized;
+    if (rest && isStandalone && /^[A-Z0-9\s-]+$/i.test(rest) &&
+        (valid || (shaped && (compact.length===17 || recognized)) || (prefix && /^[A-Z0-9\s-]{5,30}$/i.test(rest) && /\d/.test(rest))))
+      return valid ? {vin:compact} : {invalid:true};
+  }
+  function vinResponse(details, selectedBrand) {
+    if (!details || !czech) return;
+    const guide = vinGuide && {...fromAnchor(vinGuide,selectedBrand),title:'Kde najdu VIN?'};
+    const registry = {title:'Ověřit údaje v registru vozidel ČR',href:'https://dataovozidlech.cz/vyhledavani',description:'Veřejný registr Ministerstva dopravy'};
+    const reply = (message,...items) => ({...answer(message,...items),noIntake:true,noTopicAI:true});
+    const localNotice = 'VIN se z tohoto pole nikam neodesílá.';
+    if (details.prompt) return reply('Vložte sem celé 17znakové VIN. U známých typů vozů Volkswagen Group zobrazím model. '+localNotice,guide);
+    if (details.invalid) return reply('Zkontrolujte VIN: má 17 znaků, bez písmen I, O a Q. Neúplný nebo chybný zápis nevyhodnotím.',guide);
+    const {vin} = details;
+    const maker = vin.slice(0,3);
+    const type = vin.slice(6,8);
+    const table = vinModelFamilies[maker];
+    const model = table && (maker==='TMB'||vin.slice(3,6)==='ZZZ') && Object.hasOwn(table,type) ? table[type] : '';
+    if (model) return reply('Podle typové části VIN odpovídá model '+model+'. Motor, výbavu ani rok výroby tímto neověřuji. '+localNotice,registry,guide);
+    const make = vinMakes[maker];
+    return reply((make ? 'Podle začátku VIN: '+make+'. ' : '')+
+      'Přesný model tady neumím spolehlivě určit. U auta registrovaného v ČR ho můžete ověřit v registru; VIN tam zadáte sami. '+localNotice,registry,guide);
+  }
+
   async function lookup(raw, selectedBrand, original = raw) {
     const base = raw.replace(/\bad blue\b/g, 'adblue');
     const customer = normalizeCustomerQuery(raw);
@@ -3425,6 +3478,8 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const safety = criticalDrivingWarning(customer, selectedBrand);
     if (safety.result) return safety.result;
     const normalized = safety.query;
+    const decodedVin = vinResponse(vinInput(original),selectedBrand);
+    if (decodedVin) return decodedVin;
     if (czech && /^(?:(?:dobry den|prosim) )?(?:(?:potrebuji|potrebuju|chci|chtel bych|chtela bych) )?(?:zakladni )?diagnostik[au] odis(?: prosim)?$/.test(normalized))
       return answer('Řešíte konkrétní závadu, nebo chcete znát cenu základní diagnostiky ODIS? Pokud víte, co vůz dělá nebo hlásí, napište to.',diagnosticService,booking);
     if (language === 'en' && /^(?:the |my )?(?:tailgate|taylgate) falls (?:down|dwn)$/.test(normalized))
@@ -4389,7 +4444,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         field.focus({preventScroll:true});
         return;
       }
-      const next = continuation(topic, query) || (czech && topic && continuation(topic, normalizeCustomerQuery(query)));
+      const next = czech && vinInput(field.value) ? undefined : continuation(topic, query) || (czech && topic && continuation(topic, normalizeCustomerQuery(query)));
       if (!next && czech && /^(?:chci |prosim o |potrebuji )?(?:nabidku|nabidka|poptavka|poptavku|cenovou nabidku|objednat se)$/.test(query)) {
         query = 'chci se objednat';
       }
@@ -4484,7 +4539,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         }
         // Explicit submission only. Never offer an AI link alongside urgent
         // instructions, fault codes, quotations, or a request for customer details.
-        const protectedTopic = result.noTopicAI || result.drivingAdvice || result.intake || result.scopeOnly || result.clarification ||
+        const protectedTopic = vinInput(submitted) || /\b(?=[A-Z0-9]{17}\b)(?=[A-Z0-9]*\d)[A-Z0-9]{17}\b/i.test(submitted) || result.noTopicAI || result.drivingAdvice || result.intake || result.scopeOnly || result.clarification ||
           items.some(it=>it.href?.includes('#polozka-') || it.quote) ||
           /\b(?:cena|cenu|ceny|cenik|kolik|stoji|cenov\w*|nacen\w*|price|costs?|how much|preis\w*|kostet|kosten|stop|brzd\w*|brak\w*|brems\w*|olejnicka|tlak oleje|oil pressure|oldruck|nehoda|pozar|fire|unfall|cerven\w*|red|rote?\w*|[pbcu]\s?\d[a-z0-9]{2,}|vin)\b/.test(query) ||
           /bezpečně zastavte|dál nejeďte|nepokračujte|stop safely|do not drive|nicht weiterfahren|sicher anhalten/i.test(feedback.textContent);
@@ -4593,7 +4648,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
   form.addEventListener('submit', event => {
     event.preventDefault();
     // Only an explicit submit opens the article. Keep typing and filtering in place.
-    if (input.value.length <= maxQuestionLength && fold(input.value) === 'vin' && vinGuide) {
+    if (!czech && input.value.length <= maxQuestionLength && fold(input.value) === 'vin' && vinGuide) {
       clearTimeout(timer);
       location.assign(guideHref(vinGuide.getAttribute('href'), brand.value));
       return;
