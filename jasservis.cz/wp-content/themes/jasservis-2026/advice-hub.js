@@ -12,6 +12,13 @@
   const panels = [...root.querySelectorAll('.sub')];
   const input = get('warning-query');
   const placeholder = input.placeholder;
+  const stk = get('overit-stk');
+  const label = get('warning-search-label');
+  const submit = input.form.querySelector('button[type="submit"]');
+  const labelDefault = label.textContent;
+  const submitDefault = submit.textContent;
+  const enterKeyDefault = input.getAttribute('enterkeyhint');
+
   const codes = get('chybove-kody');
   const codeLink = root.querySelector('.dtc-shortcut');
   const filter = get('specific');
@@ -58,25 +65,43 @@
   function render(navigate = false) {
     const target = current();
     const panel = target?.closest('.sub');
+    const stkMode = !!stk && target === stk;
     const searching = input.value.trim().length >= 2;
     const showTopics = !!selected || target === get('temata') || target === topics;
-    const initial = !showTopics && !panel && !searching;
-    codeLink.hidden = !!panel || searching;
-    input.placeholder = panel === codes ? codes.dataset.placeholder : placeholder;
+    const initial = !showTopics && !panel && !searching && !stkMode;
+    codeLink.hidden = !!panel || searching || stkMode;
+    if (stk) {
+      stk.hidden = !stkMode;
+      label.textContent = stkMode ? 'Zadejte VIN pro ověření STK' : labelDefault;
+      submit.textContent = stkMode ? 'Pokračovat' : submitDefault;
+      if (stkMode) {
+        input.setAttribute('enterkeyhint','go');
+        input.setAttribute('autocapitalize','characters');
+      } else {
+        if (enterKeyDefault) input.setAttribute('enterkeyhint',enterKeyDefault);
+        else input.removeAttribute('enterkeyhint');
+        input.removeAttribute('autocapitalize');
+      }
+    }
+    input.placeholder = stkMode ? 'VIN (17 znaků)' : panel === codes ? codes.dataset.placeholder : placeholder;
     brands.hidden = !initial;
     help.hidden = !initial;
     all.hidden = !initial;
     if (maintenance) maintenance.hidden = !initial;
-    topics.hidden = !showTopics || searching || !!panel;
-    change.hidden = !selected && !showTopics;
-    change.textContent = selected ? changeLabel : backLabel;
-    filter.hidden = !searching && (!make.value || !!selected);
+    topics.hidden = !showTopics || searching || !!panel || stkMode;
+    change.hidden = !selected && !showTopics && !stkMode;
+    change.textContent = stkMode ? 'Zpět na Rady pro řidiče' : selected ? changeLabel : backLabel;
+    filter.hidden = stkMode || (!searching && (!make.value || !!selected));
     feedback.hidden = !panel;
     root.classList.toggle('in-panel', !!panel && !searching);
+    root.classList.toggle('in-stk', stkMode);
     for (const item of panels) item.hidden = searching || item !== panel;
     urgentBack.setAttribute('href', selected || target === get('pomoc-temata') ? '#temata' : '#prehled');
     if (searching) return;
-    if (panel && target.matches('details')) {
+    if (stkMode && navigate) {
+      stk.querySelector('h2').focus({preventScroll:true});
+      window.scrollTo({top:0, behavior:'instant'});
+    } else if (panel && target.matches('details')) {
       target.open = true;
       if (navigate) target.querySelector('summary').focus({preventScroll:true});
       if (!input.matches(':focus')) target.scrollIntoView({block:'start'});
