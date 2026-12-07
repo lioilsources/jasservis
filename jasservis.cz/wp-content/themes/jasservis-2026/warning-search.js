@@ -1973,14 +1973,16 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
 
   function hourlyPrice(list, q) {
     const link = section('hodinove-sazby',shopText('Hodinové sazby mechanických prací','Mechanical labour rates','Stundensätze für mechanische Arbeiten'));
-    if (/\b(?:19\d\d|200[0-9])\b/.test(q)) return answer(shopText('Tabulka osobních vozů platí pro evropské modely od roku výroby 2010. U staršího vozu požádejte kancelář o individuální ověření.','The passenger-car table applies to European models built in 2010 or later. For an older car, ask the office to check your individual request.','Die Pkw-Tabelle gilt für europäische Modelle ab Baujahr 2010. Bei einem älteren Fahrzeug lassen Sie Ihre Anfrage vom Büro prüfen.'), link, booking);
+    const {year,otherDate} = statedVehicleYear(q);
+    if (otherDate) return {...answer(askBuildYear(),link,booking),noIntake:true};
+    if (year && Number(year)<2010) return answer(shopText('Tabulka osobních vozů platí pro evropské modely od roku výroby 2010. U staršího vozu požádejte kancelář o individuální ověření.','The passenger-car table applies to European models built in 2010 or later. For an older car, ask the office to check your individual request.','Die Pkw-Tabelle gilt für europäische Modelle ab Baujahr 2010. Bei einem älteren Fahrzeug lassen Sie Ihre Anfrage vom Büro prüfen.'), link, booking);
     const electric = /\b(elektro\w*|hybrid\w*|phev|iv|gte|e hybrid|e golf|e up|e tron|id ?[3457]|id buzz|born|enyaq|elroq|tavascan|e crafter|e transporter)\b/.test(q);
     if (electric) return answer(shopText('Vyberte model a rozlište mechanické práce od elektroprací.','Choose the model and distinguish mechanical from electrical work.','Wählen Sie das Modell und unterscheiden Sie zwischen mechanischen Arbeiten und Elektroarbeiten.'), section('elektromobily',shopText('Hodinové sazby pro elektromobily a hybridy','Hourly rates for electric and hybrid vehicles','Stundensätze für Elektro- und Hybridfahrzeuge')), booking);
     if (/\b(crafter|transporter|multivan|caddy|caravelle|california|amarok|praktik|uzitkov\w*)\b/.test(q)) {
       return answer(shopText('Sazba za hodinu práce závisí na modelu vozu.','The hourly labour rate depends on the model.','Der Stundensatz hängt vom Fahrzeugmodell ab.'), section('uzitkove',shopText('Užitkové a obytné vozy','Commercial vehicles and camper vans','Nutzfahrzeuge und Wohnmobile')), booking);
     }
     let message = shopText('Vyberte model vozu v tabulce hodinových sazeb. Díly a materiál se účtují zvlášť.','Select the model in the hourly rate table. Parts and materials are extra.','Wählen Sie das Fahrzeugmodell in der Stundensatztabelle. Teile und Material werden separat berechnet.');
-    if (list && !/\b(?:19\d\d|200[0-9]|elektrik\w*|elektrisch\w*|elektroarbeit\w*|electrical)\b/.test(q)) {
+    if (list && !/\b(?:elektrik\w*|elektrisch\w*|elektroarbeit\w*|electrical)\b/.test(q)) {
       const models = [...list.querySelectorAll('#cenik-hodinove-sazby .approved-model-line')].flatMap(line =>
         line.textContent.split(':').pop().split(/[,/]/).map(part => {
           const model = part.replace(/\(.*\)/g, '').trim();
@@ -3157,6 +3159,26 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
 
   // The workshop's intake scope is not the first year shown in the labour tariff.
   const yearLabel = {cs:'(?:rok vyroby|rocnik|r v)',en:'(?:year of manufacture|production year|build year)',de:'(?:baujahr|herstellungsjahr)'}[language];
+  const productionTag = {
+    cs:'(?:rok vyroby|vyroba|vyroben\\w*(?: v roce)?|r v)',
+    en:'(?:year of manufacture|production year|build year|built(?: in)?|manufactured(?: in)?)',
+    de:'(?:baujahr|herstellungsjahr|gebaut(?: im jahr)?|hergestellt(?: im jahr)?)'
+  }[language];
+  const otherDateTag = {
+    cs:'(?:prvni registrac\\w*|rok registrace|registrovan\\w*|prvni uvedeni do provozu|modelov\\w* (?:rok|rocnik))',
+    en:'(?:first registration(?: year)?|first registered(?: in)?|registration year|model year)',
+    de:'(?:erstzulassung|erstmals zugelassen(?: im jahr)?|zulassungsjahr|modelljahr)'
+  }[language];
+  const anyVehicleYear = '(19[0-9]{2}|20[0-2][0-9])';
+  function statedVehicleYear(q) {
+    const build = new RegExp('\\b'+productionTag+' '+anyVehicleYear+'\\b').exec(q)?.[1];
+    const otherDate = new RegExp('\\b'+otherDateTag+'(?: '+anyVehicleYear+')?\\b').test(q);
+    return {year:build || (!otherDate ? new RegExp('\\b'+anyVehicleYear+'\\b').exec(q)?.[1] : undefined),otherDate:otherDate&&!build};
+  }
+  const askBuildYear = () => shopText(
+    'Rozhoduje rok výroby 2010 včetně, nikoli datum první registrace ani modelový rok. Napište rok výroby; pokud ho nevíte, vůz ověříme podle VIN.',
+    'The cut-off is build year 2010 inclusive, not first registration or model year. Please give the build year; if unsure, we can check the vehicle by VIN.',
+    'Entscheidend ist Baujahr 2010 oder später, nicht Erstzulassung oder Modelljahr. Nennen Sie das Baujahr; falls es unklar ist, prüfen wir die FIN (VIN).');
   const yearNeedle = new RegExp('^(?:'+yearLabel+' )?((?:19|20)[0-9]{1,2})$');
   function vehicleYearCompletions(text) {
     const input = text.trim();
@@ -3193,7 +3215,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       en:/\b(?:older (?:cars?|vehicles?)|(?:cars?|vehicles?) (?:built |made )?(?:before|pre) 2010)\b/,
       de:/\b(?:alter\w* (?:autos?|fahrzeug\w*|wagen|pkw)|(?:baujahr|gebaut) vor 2010)\b/
     }[language];
-    const year = q.match(/\b(19\d{2}|20[0-2]\d)\b/)?.[1];
+    const {year,otherDate} = statedVehicleYear(q);
     const onlyLabel = new RegExp('^'+yearLabel+'$').test(q);
     const incompleteYear = yearNeedle.exec(q)?.[1]?.length === 3 && vehicleYearCompletions(q).length;
     if (incompleteYear) return {...answer(shopText('Pokud jde o rok výroby, dopište čtvrtou číslici. Vozy pro evropský trh servisujeme od roku výroby 2010 včetně.','If this is the build year, enter the fourth digit. We service European-market vehicles built in 2010 or later.','Wenn Sie das Baujahr meinen, ergänzen Sie die vierte Ziffer. Fahrzeuge für den europäischen Markt betreuen wir ab Baujahr 2010.'),page),noIntake:true};
@@ -3207,6 +3229,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       !/\b(?:sviti|blika|nefunguje|nestartuje|nejede|mam problem|hlasi|interval\w*|fails?|flash\w*|warning|leuchtet|blinkt|springt nicht)\b/.test(q) &&
       !otherMake.test(q);
     const olderQuery = olderWords.test(q);
+    if (otherDate && (namedModel || workshop.test(q))) return {...answer(askBuildYear(),page,booking),noIntake:true};
     if (!onlyLabel && !listedYear && !bareYear && !(workshop.test(q) && (age.test(q) || olderQuery || year))) return;
     const older = olderQuery || (!age.test(q) && year && Number(year) < 2010);
     const message = older ? shopText(
