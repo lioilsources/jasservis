@@ -288,3 +288,17 @@ main#obsah > #main-content.source-content .guide-article__service .btn {
 .guide-article__service .btn span {
   white-space: nowrap;
 }
+
+main#obsah > #main-content.source-content .guide-article__service a.btn[href^="tel:"] {
+  display: flex;
+  box-sizing: border-box;
+  width: fit-content;
+  margin-inline: auto;
+  justify-content: center;
+  text-align: center;
+}
+@media (max-width: 700px) {
+  main#obsah > #main-content.source-content .guide-article__service a.btn[href^="tel:"] {
+    width: 100%;
+  }
+}
