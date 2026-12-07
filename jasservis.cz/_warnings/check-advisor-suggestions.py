@@ -87,6 +87,16 @@ def run(origin, engine):
                 for typed, brand_name in [('audi','Audi'),('vw','Volkswagen'),('skoda','Škoda'),('seat','SEAT'),('cupra','CUPRA'),('vw uzitkove','Volkswagen Užitkové vozy')]:
                     f.fill(typed)
                     expect(opts).to_have_text(['Servis '+brand_name+(' (VW)' if typed=='vw' else '')+'Služba J&S SERVIS',brand_name+(' (VW)' if typed=='vw' else '')+': kontrolky a výstrahyRada'])
+                for typed,model in [('id',''),('id3','3'),('ID.4','4'),('VW ID 5','5'),('Volkswagen ID.7','7')]:
+                    f.fill(typed)
+                    expect(opts.first).to_contain_text('Servis Volkswagen ID.'+model)
+                    expect(opts.nth(1)).to_contain_text('Identifikace mého vozu' if typed=='id' else 'kontrolky a výstrahy')
+                f.fill('id'); f.press('Enter')
+                expect(d.locator('[role=status]').first).to_contain_text('nebo hledáte identifikační číslo')
+                expect(d.locator('li:first-child a')).to_have_attribute('href',re.compile('servis-hybridnich-a-elektrickych-vozidel'))
+                f.fill('ID.4'); f.press('Enter')
+                expect(d.locator('[role=status]').first).to_contain_text('Opravy trakčních baterií')
+                expect(d.locator('li:first-child a')).to_have_attribute('href',re.compile('servis-hybridnich-a-elektrickych-vozidel'))
                 f.fill('gum')
                 opts.filter(has_text='Píchlá guma nebo defekt').tap()
                 expect(d.locator('li:first-child a')).to_have_attribute('href',re.compile('defekt-pneumatiky'))
