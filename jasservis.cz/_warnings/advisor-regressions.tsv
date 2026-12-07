@@ -257,3 +257,8 @@ en	message	1	Do you service an Octavia, first registration 2010, built in 2009?	
 en	message	1	Do you service an Octavia, model year 2010?	autoservis/servis-vw/	not first registration or model year.*VIN	""
 de	message	1	Repariert ihr einen Octavia, Erstzulassung 2010, Baujahr 2009?	autoservis/servis-vw/	vor Baujahr 2010 nehmen wir in der Regel nicht an	""
 de	message	1	Repariert ihr einen Octavia, Erstzulassung 2010?	autoservis/servis-vw/	nicht Erstzulassung oder Modelljahr.*FIN	""
+cs	message	1	Drhne okno	rady-pro-ridice/elektricke-okno-se-vraci-nebo-nejde-zavrit/#article-now	boční okno	MEB
+cs	urgent	1	Pravé přední kolo dře po obrubníku	rady-pro-ridice/naraz-do-vymolu-nebo-obrubniku/#article-now	bezpečně zastavte	""
+cs	urgent	1	Drhne kolo a smrdí spáleninou	rady-pro-ridice/jedno-kolo-je-nezvykle-horke/#article-action	Bezpečně zastavte	""
+cs	message	1	Svítí ABS a ESP	rady-pro-ridice/kontrolky-volkswagen/|rady-pro-ridice/kontrolky-audi/|rady-pro-ridice/kontrolky-skoda/	ABS a ESP.*červená výstraha	kancelář
+cs	link	2	Svítí motorcek	rady-pro-ridice/sviti-nebo-blika-kontrolka-motoru/	ve tvaru motoru	kancelář

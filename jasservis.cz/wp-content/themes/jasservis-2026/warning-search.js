@@ -1066,7 +1066,9 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const deniedFuel = /\b(?:(?:kein(?:en)?|ohne) (?:benzin|diesel|kraftstoff) (?:tropft|spritzt|tritt aus|lauft aus|laeuft aus)|(?:benzin|diesel|kraftstoff) (?:tropft|spritzt|lauft|laeuft|tritt) nicht(?: mehr)?(?: aus)?|(?:no|without) (?:petrol|gasoline|diesel|fuel) (?:is )?(?:dripping|leaking|spraying)|(?:not|isn t) (?:leaking|dripping|spraying) (?:petrol|gasoline|diesel|fuel)|(?:no longer|has stopped) (?:leaking|dripping) (?:petrol|gasoline|diesel|fuel))\b/g;
     if (clauses.some(s => leakingFuel.some(re => re.test(s.replace(deniedFuel,' '))))) return urgent('fuel');
     const hotWheel = /\b(?:hork\w* (?:jedno |leve |prave |predni |zadni )?kolo|pali se (?:mi )?(?:(?:jedno|lev[eiy]|prav[eiy]|predni|zadni) ){0,2}kolo|(?:jedno|leve|prave|predni|zadni) kolo (?:je |se )?(?:hork\w*|pali|prehriva|smrdi)|(?:od|u) (?:jednoho |leveho |praveho )?kola (?:je |jde )?(?:smrad|zapach|citit spalenin\w*)|(?:one|a single|my) (?:very |extremely |unusually )?hot (?:(?:left|right|front|rear) ){0,2}wheel|(?:one|left|right|front|rear) wheel (?:is |gets |feels |smells )?(?:very |extremely |unusually )?(?:hot|burning|burnt)|(?:burning smell|burnt smell) (?:from|at) (?:one |the )?(?:left |right |front |rear )?wheel|(?:ein|linkes|rechtes) rad (?:ist |wird |riecht )?(?:sehr |ungewohnlich )?(?:heiss|heiß|verbrannt)|brandgeruch (?:an|von) (?:einem |einem einzelnen |einem der )?rad)\b/;
-    if (clauses.some(s=>hotWheel.test(s))) return urgent('wheel');
+    const wheelRubbing = /\b(?:(?:drhn\w*|dre|skrip\w*) (?:mi )?(?:u |od )?(?:(?:jedno|leve|prave|predni|zadni) ){0,2}kol[ao]|\bkol[ao] (?:mi )?(?:drhn\w*|dre|skrip\w*))\b/;
+    const burningNearWheel = /\b(?:smrdi|zapacha|citit|je citit|zapach) (?:to |tam )?(?:spalenin\w*|spalen\w* gum\w*)\b/;
+    if (clauses.some(s=>hotWheel.test(s) || lang==='cs' && wheelRubbing.test(s) && burningNearWheel.test(s))) return urgent('wheel');
     const brakeFailure = /\b(?:nebrzdi|selhal[ay]? (?:mi )?brzdy|brzdy (?:mi )?nefunguji|brzdov\w* pedal (?:se )?(?:propad\w*|pada (?:az |skoro )?(?:k podlaze|na podlahu|na zem)|jde (?:az |skoro )?(?:k podlaze|na zem)|zabira (?:az |skoro )?u (?:zeme|podlahy)|ztvrdl)|(?:car |vehicle )?(?:will not|won t|cannot|can t) brake|no brakes|brakes? (?:(?:are|have) )?(?:(?:just|suddenly|completely) )?(?:not working|failed|failing)|brake pedal (?:suddenly |just )?(?:sinks|goes) (?:all the way )?(?:to the floor|down)|bremst (?:gar |uberhaupt |ueberhaupt |plotzlich |ploetzlich )?nicht(?: mehr)?\b(?! (?:mehr )?(?:automatisch|selbststandig|selbststaendig|von allein|mit dem motor|beim loslassen|so (?:gut|stark)))|bremsen (?:funktionieren nicht|versagen|ausgefallen)|keine bremswirkung|ausfall der bremse|bremspedal (?:sinkt|fallt) (?:bis )?zum boden|(?:sinkt|fallt|faellt) (?:mir )?(?:mein|das) bremspedal (?:bis )?zum boden)\b/;
     // Require a loss of braking itself. A blown brake-light bulb, an EPB
     // fault or the absence of engine braking does not establish that.
@@ -2679,7 +2681,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     if (!abs && !airbag) return;
     const words = withoutVehicle(q).split(' ');
     const lampWords = abs
-      ? /^(?:abs|prosim|me|mi|mne|na|u|v|ve|a|porad|stale|trvale|za|jizdy|po|startu|zluta|zlute|kontrolka|sviti|rozsvitila|se|blika|[1-8]|ii|iii|iv)$/
+      ? /^(?:abs|esp|esc|prosim|me|mi|mne|na|u|v|ve|a|porad|stale|trvale|za|jizdy|po|startu|zluta|zlute|kontrolka|sviti|rozsvitila|se|blika|[1-8]|ii|iii|iv)$/
       : /^(?:airbag(?:kontroll|warn)?(?:leuchte|lampe)|die|meine|im|in|am|beim|meinem|leuchtet|brennt|bleibt|an|standig|staendig|dauernd|dauerhaft|permanent|immer|noch|gelb|nach|dem|start)$/;
     if (!words.every(w => lampWords.test(w))) return;
     if (abs && !/\b(?:sviti|rozsvitila|blika)\b/.test(q) || airbag && !/\b(?:leuchtet|brennt|bleibt an)\b/.test(q)) return;
@@ -2692,7 +2694,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       return {title:card.title, href:brand.href + '#' + encodeURIComponent(card.id), description:brand.name + ' · ' + card.signal, image:card.image};
     });
     if (items.length) return {noIntake:true,items,message:abs
-      ? 'Svítí pouze ABS, nebo také červená výstraha brzd? Jak přesně zní hlášení na displeji? Níže najdete vysvětlení podle značky.'
+      ? (/\b(?:esp|esc)\b/.test(q) ? 'Uvádíte ABS a ESP/ESC. Svítí také červená výstraha brzd? Opište přesné hlášení na displeji.' : 'Svítí pouze ABS, nebo také červená výstraha brzd? Jak přesně zní hlášení na displeji? Níže najdete vysvětlení podle značky.')
       : 'Welches Symbol und welcher genaue Text werden angezeigt? Unterscheiden Sie die Airbag-Kontrollleuchte von der Anzeige „PASSENGER AIR BAG OFF“. Wählen Sie unten den Eintrag für Ihre Marke.'};
   }
 
@@ -3087,7 +3089,16 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     if (!czech) return;
     if (rubbingPrefix.test(q)) return {...answer('Co přesně drhne? Ozývá se to při brzdění, otáčení volantem, řazení, nebo od kola za jízdy?'),noIntake:true,
       clarification:{label:'Co přesně drhne?',choices:rubbingChoices}};
+    if (/\b(?:kol[ao]|pneumatika) (?:mi )?(?:dre|drhn\w*)\b|\b(?:dre|drhn\w*) (?:mi )?(?:kol[ao]|pneumatika)\b/.test(q) &&
+        /\b(?:po obrubnik\w*|po narazu|po vymol\w*|najel\w* na obrubnik\w*)\b/.test(q)) {
+      return {...answer('Po nárazu bezpečně zastavte. Pokud kolo dře o podběh nebo je poškozené, dál nejeďte. Podívejte se na postup po nárazu do obrubníku.',
+        {title:'Náraz do výmolu nebo obrubníku',href:guideHref('../rady-pro-ridice/naraz-do-vymolu-nebo-obrubniku/#article-now',make),description:ui.guide}),noIntake:true,drivingAdvice:true};
+    }
     if (!rubbingLanguage.test(q)) return;
+    if (/^(?:drhne|dhrne|drne) (?:mi )?(?:elektricke )?okno$|^(?:elektricke )?okno (?:mi )?(?:drhne|dhrne|drne)$/.test(q)) {
+      return {...answer('Drhne boční okno při zavírání, nebo se vrací zpět? Netlačte na sklo. Podívejte se na postup pro elektrické okno.',
+        {title:'Elektrické okno se vrací nebo nejde zavřít',href:guideHref('../rady-pro-ridice/elektricke-okno-se-vraci-nebo-nejde-zavrit/#article-now',make),description:ui.guide}),noIntake:true};
+    }
     // Keep an explicit symptom distinct from a generic keyword or parts search.
     if (/\b(?:brzd[ay]|pri brzdeni|kdyz brzdim|pri seslapnuti brzdy)\b/.test(q)) {
       if (/\b(?:enyaq\w*|elroq\w*|id ?[3457]|tavascan\w*|born|meb)\b/.test(q)) return;
@@ -3276,7 +3287,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         const quick = quickPageIntent(normalized);
         if (quick) return quick;
       }
-      if (/^(?:sviti|blika) (?:mi )?(?:zlute )?kure(?: (?:na|u) motoru)?$/.test(withoutVehicle(normalized))) {
+      if (/^(?:sviti|blika) (?:mi )?(?:zlute )?(?:kure|motorcek|moturek)(?: (?:na|u) motoru)?$/.test(withoutVehicle(normalized))) {
         return {...answer('Myslíte žlutou kontrolku ve tvaru motoru? Napište, zda svítí trvale nebo bliká, a co přesně hlásí displej.', diagnosticService,
           {title:'Svítí nebo bliká kontrolka motoru',href:guideHref('../rady-pro-ridice/sviti-nebo-blika-kontrolka-motoru/', selectedBrand),description:ui.guide}),
           intake:{label:'Kontrolka motoru', choices:[['Svítí trvale','Svítí kontrolka motoru',/^(?:sviti|trvale|sviti trvale)$/],['Bliká','Bliká kontrolka motoru',/^blika$/]]}};
