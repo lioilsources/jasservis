@@ -271,3 +271,22 @@ body:has(.maintenance-links:not([hidden]))>.footer .top-link{margin-right:78px}
  .maintenance-links>div a{font-size:.88rem}
  #warning-lights .brand-heading{min-height:0}
 }
+
+/* Keep the Czech code glossary accessible without a prominent tile. */
+.find-row:has(>.dtc-shortcut--quiet){display:block}
+.dtc-shortcut.dtc-shortcut--quiet{
+ justify-content:flex-start;min-height:44px;padding:0 3px;background:transparent;
+ border:0;border-radius:4px;color:var(--ink);font-size:.875rem;font-weight:600;
+ text-decoration:underline;text-underline-offset:3px
+}
+.dtc-shortcut.dtc-shortcut--quiet:hover{color:var(--orange)}
+
+/* Make the article index a secondary link in the Czech hub. */
+.hub-actions.hub-actions--quiet{display:flex;flex-wrap:wrap}
+.hub-actions--quiet #all-topics{
+ padding:0 3px;border:0;background:transparent;font-size:.875rem;
+ text-decoration:underline;text-underline-offset:3px
+}
+.hub-actions--quiet #all-topics::after{content:none}
+.hub-actions--quiet #all-topics:hover{color:var(--orange)}
+.hub-actions--quiet .help-link{padding-inline:10px}
