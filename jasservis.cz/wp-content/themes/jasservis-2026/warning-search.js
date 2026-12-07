@@ -3083,22 +3083,27 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     ['Drhnou brzdy','Drhnou brzdy',/^(?:brzd[ay]|pri brzdeni|drhnou brzdy)$/],
     ['Drhne řízení','Drhne řízení',/^(?:rizeni|volant|pri zataceni|drhne rizeni)$/],
     ['Drhne řazení','Drhne řazení',/^(?:razeni|prevodovka|pri razeni|drhne razeni)$/],
-    ['Něco drhne u kola','Něco drhne u kola',/^(?:kolo|u kola|od kola|neco drhne u kola)$/]
+    ['Něco drhne u kola','Něco drhne u kola',/^(?:kolo|u kola|od kola|neco drhne u kola)$/],
+    ['Drhne okno při stahování','Drhne okno při stahování',/^(?:okno|stahovani|pri stahovani|drhne okno pri stahovani)$/]
   ];
   function rubbingIntent(q, make) {
     if (!czech) return;
-    if (rubbingPrefix.test(q)) return {...answer('Co přesně drhne? Ozývá se to při brzdění, otáčení volantem, řazení, nebo od kola za jízdy?'),noIntake:true,
+    if (rubbingPrefix.test(q)) return {...answer('Co přesně drhne? Ozývá se to při brzdění, otáčení volantem, řazení, stahování okna, nebo od kola za jízdy?'),noIntake:true,
       clarification:{label:'Co přesně drhne?',choices:rubbingChoices}};
     if (/\b(?:kol[ao]|pneumatika) (?:mi )?(?:dre|drhn\w*)\b|\b(?:dre|drhn\w*) (?:mi )?(?:kol[ao]|pneumatika)\b/.test(q) &&
         /\b(?:po obrubnik\w*|po narazu|po vymol\w*|najel\w* na obrubnik\w*)\b/.test(q)) {
       return {...answer('Po nárazu bezpečně zastavte. Pokud kolo dře o podběh nebo je poškozené, dál nejeďte. Podívejte se na postup po nárazu do obrubníku.',
         {title:'Náraz do výmolu nebo obrubníku',href:guideHref('../rady-pro-ridice/naraz-do-vymolu-nebo-obrubniku/#article-now',make),description:ui.guide}),noIntake:true,drivingAdvice:true};
     }
-    if (!rubbingLanguage.test(q)) return;
-    if (/^(?:drhne|dhrne|drne) (?:mi )?(?:elektricke )?okno$|^(?:elektricke )?okno (?:mi )?(?:drhne|dhrne|drne)$/.test(q)) {
-      return {...answer('Drhne boční okno při zavírání, nebo se vrací zpět? Netlačte na sklo. Podívejte se na postup pro elektrické okno.',
-        {title:'Elektrické okno se vrací nebo nejde zavřít',href:guideHref('../rady-pro-ridice/elektricke-okno-se-vraci-nebo-nejde-zavrit/#article-now',make),description:ui.guide}),noIntake:true};
+    const loweringWindow = /^(?:(?:drhne|dhrne|drne) (?:mi )?)?(?:(?:bocni|elektricke) )?okno (?:(?:mi )?(?:drhne|dhrne|drne) )?pri (?:stahovani|spousteni)$|^pri (?:stahovani|spousteni) (?:mi )?(?:drhne|dhrne|drne) (?:mi )?(?:(?:bocni|elektricke) )?okno$|^stahuju okno a (?:mi )?(?:drhne|dhrne|drne)$/;
+    if (loweringWindow.test(q) || /^(?:drhne|dhrne|drne) (?:mi )?(?:elektricke )?okno$|^(?:elektricke )?okno (?:mi )?(?:drhne|dhrne|drne)$/.test(q)) {
+      const message = loweringWindow.test(q)
+        ? 'Při stahování okna: zadrhává se sklo, jde nakřivo, nebo jen slyšíte škrábání? Pokud se sklo kříží nebo se zasekne, dál ho nestahujte a netlačte na něj rukou.'
+        : 'Drhne boční okno při stahování, nebo při zavírání? Pokud se sklo kříží nebo se zasekne, nepohybujte s ním silou.';
+      return {...answer(message,
+        {title:'Potíže s elektrickým oknem',href:guideHref('../rady-pro-ridice/elektricke-okno-se-vraci-nebo-nejde-zavrit/#article-now',make),description:ui.guide}),noIntake:true};
     }
+    if (!rubbingLanguage.test(q)) return;
     // Keep an explicit symptom distinct from a generic keyword or parts search.
     if (/\b(?:brzd[ay]|pri brzdeni|kdyz brzdim|pri seslapnuti brzdy)\b/.test(q)) {
       if (/\b(?:enyaq\w*|elroq\w*|id ?[3457]|tavascan\w*|born|meb)\b/.test(q)) return;
