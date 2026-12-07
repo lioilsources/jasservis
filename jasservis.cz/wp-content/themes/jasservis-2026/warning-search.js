@@ -1051,8 +1051,11 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       /\b(?:(?:can t|can not|cannot|couldn t|could not|unable to) (?:steer|turn (?:my |the )?(?:steering )?wheel)|(?:steering|steering wheel) (?:has |is |was |had )?(?:completely )?(?:locked|seized|jammed)(?: up)?)\b/,
       /\b(?:(?:kann|konnte) (?:beim fahren |wahrend der fahrt )?(?:gar )?nicht (?:mehr )?lenken|(?:lenkrad|lenkung) (?:ist |hat sich |war |hat )?(?:wahrend der fahrt |beim fahren )?(?:vollig )?(?:blockiert|verklemmt|gesperrt)|lenkrad (?:lasst|laesst) sich (?:gar )?nicht (?:mehr )?drehen)\b/
     ];
-    const redSteering = /\b(?:cerven\w* (?:volant|(?:(?:kontrolk\w*|vystrah\w*|symbol) )?rizeni)|red (?:steering|power steering)(?: wheel| warning| light)?|rot\w* (?:lenkrad\w*|lenkung\w*))\b/;
+    const redSteering = /\b(?:cerven\w* (?:volant|(?:(?:kontrolk\w*|vystrah\w*|symbol) )?rizeni)|red (?:steering|power steering)(?: wheel| warning| light)?|rot\w* (?:lenkrad\w*|lenkung\w*)|(?:volant|rizeni) (?:mi )?(?:sviti|blika) cerven\w*)\b/;
     if (clauses.some(s => (moving.test(s) || redSteering.test(s)) && lockedSteering.some(re => re.test(s)))) return urgent('steering');
+    const steeringOn = /\b(?:sviti|blika|rozsvit\w*|vystrah\w*|kontrolk\w*|warning|lamp|light|leuchtet|blinkt|warn\w*)\b/;
+    const steeringOff = /\b(?:nesviti|neblika|zhasl\w*|leuchtet nicht|blinkt nicht|is off|is not on|isn t on|no red|kein\w* rot\w*)\b/;
+    if (clauses.some(s => redSteering.test(s) && steeringOn.test(s) && !steeringOff.test(s))) return urgent('steering');
     // Match an actual reported fuel leak without treating water under a
     // petrol car, a past repair or an explicitly denied leak as one.
     const leakingFuel = [
@@ -1124,7 +1127,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     }
     const redBrake = /\b(?:cerven\w* (?:(?:kontrolk\w*|vystrah\w*|symbol) (?:poruch\w* )?)?brzd(?:y|ova|ove|ovou)?\b|red brake (?:system )?(?:light|warning|lamp|symbol)|rot\w* brems(?:warn\w*|leucht\w*|kontroll\w*)\b)/;
     const parkingReleased = /\b(?:(?:rucni|parkovaci) (?:brzda (?:je |uz je )?(?:uvolnena|povolena|odbrzdena|dole)|brzdu (?:mam )?(?:povolenou|uvolnenou|dole))|po (?:uvolneni|odbrzdeni) (?:parkovaci|rucni) brzdy|(?:parking brake|handbrake) (?:is |was |has been )?(?:released|off)|(?:parkbremse|handbremse) (?:ist )?geloest|(?:parkbremse|handbremse) (?:ist )?gelost|(?:bei |trotz )?(?:geloster|geloester) (?:parkbremse|handbremse))\b/;
-    const sinkingPedal = /\b(?:pedal (?:brzdy )?(?:se (?:mi )?)?(?:propad\w*|pada (?:az |skoro )?(?:k podlaze|na podlahu|na zem)|jde (?:az |skoro )?(?:k podlaze|na podlahu|na zem))|propadne (?:mi )?pedal)\b/;
+    const sinkingPedal = /\b(?:pedal (?:brzdy )?(?:(?:se )?(?:mi )?)?(?:propad\w*|pada(?: (?:az |skoro )?(?:k podlaze|na podlahu|na zem))?|jde (?:az |skoro )?(?:k podlaze|na podlahu|na zem))|propadne (?:mi )?pedal)\b/;
     if (brakeClauses.some((s, i) => serviceBrakes(s, brakeClauses[i - 1] || '') || (redBrake.test(s) && (parkingReleased.test(s) || !/\b(?:parkovac\w*|rucni|parking|handbrake|parkbrems\w*|handbrems\w*|feststellbrems\w*|epb|brzdov\w* svet\w*|brake light bulb|rear brake lights?|brake lights?|bremslicht\w*)\b/.test(s.replace(/red brake light\b/,'red brake lamp')))))) return urgent('brake');
     const redOil = /\b(?:cerven\w* (?:(?:kontrolk\w*|vystrah\w*|symbol) )?(?:(?:tlak\w* )?(?:motorov\w* )?olej\w*|mazani)|olej cerven\w* (?:vystrah\w*|kontrolk\w*)|red (?:engine )?oil (?:pressure|can|light|warning|symbol|lamp)|rote?[nrs]? (?:oel|ol)(?:druck\w*|lampe\w*|kanne\w*|warnung\w*)|(?:olejnick\w*|olejov\w* kontrolk\w*) (?:sviti |blika )?cerven\w*)\b/;
     const pressureWarning = /\b(?:sviti|blika|hlasi|vystraha) (?:mi )?(?:nizk\w* )?tlak\w* (?:motorov\w* )?oleje\b|\b(?:oil pressure (?:warning|light) (?:is )?(?:on|flashing)|(?:oel|ol)druckwarnung (?:ist an|leuchtet|blinkt))\b/;
@@ -1132,7 +1135,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const lowPressure = /\b(?:nizk\w* tlak (?:motorov\w* )?oleje|low (?:engine )?oil pressure|(?:engine )?oil pressure (?:too )?low|(?:oel|ol)druck (?:ist )?(?:zu )?niedrig|niedrig\w* (?:oel|ol)druck)\b/;
     const oilStop = /\b(?:stop (?:tlak\w* (?:motorov\w* )?oleje|(?:engine )?oil pressure|(?:oe|o)ldruck)|(?:tlak\w* (?:motorov\w* )?oleje|(?:engine )?oil pressure(?: (?:warning|light))?|(?:oe|o)ldruck(?:warnung)?) (?:(?:hlasi|ukazuje|says|shows|reads|zeigt|meldet) )?stop)\b/;
     if (clauses.some(s=>oilStop.test(s.replace(/\bstart stop\b/g,' ')) || lowPressure.test(s) || movingOil.test(s) || pressureWarning.test(s) || redOil.test(s) && !/\b(?:red oil level|cerven\w* (?:kontrolk\w* )?hladin\w*|rote?[nrs]? (?:oel|ol)stand\w*)\b/.test(s))) return urgent('oil');
-    const redCool = /\b(?:cerven\w* (?:kontrolk\w*|vystrah\w*|symbol) (?:chladici kapal\w*|chlazen\w*|teplot\w*|teplomer\w*)|cerven\w* (?:(?:mi )?(?:blika|sviti) (?:mi )?)?(?:teplot\w* (?:motor\w*|vody)|teplomer\w*)|teplomer (?:mi )?(?:blika|sviti) cervene|red (?:(?:engine|coolant) )?(?:coolant|cooling(?: system)?|temperature) (?:warn\w*|light|lamp|symbol|icon)|red thermometer(?: symbol| icon)?|rot\w* (?:ku(?:e)?hl(?:mittel|wasser)|motortemperatur|temperatur)(?:warn\w*|leucht\w*|kontroll\w*)|rot\w* warn(?:leuchte|lampe|ung) (?:fur |fuer )?(?:ku(?:e)?hlmittel|motortemperatur))\b/;
+    const redCool = /\b(?:(?:sviti|blika) (?:mi )?cerven\w* voda|cerven\w* (?:kontrolk\w*|vystrah\w*|symbol) (?:chladici kapal\w*|chlazen\w*|teplot\w*|teplomer\w*)|cerven\w* (?:(?:mi )?(?:blika|sviti) (?:mi )?)?(?:teplot\w* (?:motor\w*|vody)|teplomer\w*)|teplomer (?:mi )?(?:blika|sviti) cervene|red (?:(?:engine|coolant) )?(?:coolant|cooling(?: system)?|temperature) (?:warn\w*|light|lamp|symbol|icon)|red thermometer(?: symbol| icon)?|rot\w* (?:ku(?:e)?hl(?:mittel|wasser)|motortemperatur|temperatur)(?:warn\w*|leucht\w*|kontroll\w*)|rot\w* warn(?:leuchte|lampe|ung) (?:fur |fuer )?(?:ku(?:e)?hlmittel|motortemperatur))\b/;
     const overheats = /\b(?:prehr(?:iva|ejva) se (?:mi )?motor|motor (?:se )?(?:prehriva|prehrejva|prehral|vari)|prehraty motor|vari (?:mi )?motor|engine (?:is |has )?overheat\w*|overheating engine|motor (?:ist |wird )?(?:uberhitzt|ueberhitzt|(?:viel )?zu heiss))\b/;
     // Coolant boiling or steam in the engine bay is distinct from water
     // vapour at the exhaust or from the climate control vents.
@@ -2419,6 +2422,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const base = raw.replace(/\bad blue\b/g, 'adblue')
       .replace(/\b(chyba|kod|dtc|code|fehlercode)(?=[pbcu]\d[0-9a-f]{3,}\b|\d{5}\b)/g, '$1 ');
     return czech ? base
+      .replace(/\b(?:kontrlka|kontolka|kontorlka)\b/g,'kontrolka')
       .replace(/\bkolk(?= stoji\b)/g,'kolik')
       .replace(/\bradru\b/g,'radaru')
       .replace(/\b(?:kalibracii|kalibraec|kalibarc[iu])\b/g, 'kalibrace')
@@ -2641,6 +2645,16 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       }[lang];
       const link = fromAnchor(oilPressure,make);
       return {...answer(message,{...link,href:czech ? guideHref('../rady-pro-ridice/oleje/#zluta-olejnicka', make) : link.href.split('#')[0]+'#article-oil-differences',title:lubrication.amber}),noIntake:true};
+    }
+    if (czech && /\b(?:sviti|blika|rozsvit\w*|kontrolk\w*|kontolk\w*|tpms|vystraha)\b/.test(q) &&
+        /\b(?:kontrolk\w*|kontolk\w*|vystrah\w*) (?:tlaku (?:v )?)?(?:v )?(?:pneu\w*|kol)\b|\b(?:tlak\w* v pneu\w*|tpms|vykricnik v podkove)\b/.test(q) &&
+        !/\b(?:nesviti|neblika)\b/.test(q)) {
+      return {...answer('Jak přesně zní hlášení? Výstraha může souviset s tlakem v pneumatice nebo se systémem jeho kontroly. Postup kontroly najdete v návodu.',
+        {title:'Výstraha tlaku v pneumatikách',href:guideHref('../rady-pro-ridice/tlak-pneumatik/#article-now',make),description:ui.guide}),noIntake:true};
+    }
+    if (czech && /^(?:(?:sviti|blika) (?:mi )?)?(?:(?:zluty )?vykricnik|zluty trojuhelnik)$/.test(withoutVehicle(q))) {
+      return {...answer('Je vykřičník v trojúhelníku, kruhu, nebo ve tvaru podkovy? Jakou má barvu a co přesně píše displej?',
+        {title:'Kontrolky a výstražná hlášení',href:brandLinks.get(make)?.href || '#najit-kontrolku',description:ui.guide}),noIntake:true};
     }
     const parking = /\b(?:rucni brzd\w*|parkovaci brzd\w*|parking brake|handbrake|handbremse|parkbremse|feststellbremse)\b/;
     const lightOut = /\b(?:(?:po (?:povoleni|uvolneni|odbrzdeni)|kdyz (?:ji |(?:rucni|parkovaci) brzdu )?(?:povolim|uvolnim)) (?:hned |kontrolka )?zhasne|(?:goes|went) out (?:when|after|once) (?:i |it is |the (?:parking brake|handbrake) is )?release\w*|(?:nach dem losen|beim losen) (?:wieder )?aus|erlischt (?:wieder )?(?:beim|nach dem) losen)\b/;
@@ -2915,11 +2929,40 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       en:/\b(?:stuck|trapped|stranded|stopped) between (?:the )?(?:crossing |railway |railroad )?(?:gates|barriers)\b/,
       de:/\b(?:zwischen (?:den |geschlossenen )?(?:bahnschranken|schranken)|(?:bahnschranken|schranken) (?:haben |sind )?(?:uns |mich )?eingeschlossen)\b/
     }[language];
-    const railReport = q.replace(nearCrossing,' ');
-    if (t.crossing.test(railReport) && (t.stuck.test(railReport) || trappedAtGates.test(railReport)))
-      return urgent(t.rail, guide('odtah-nepojizdneho-vozu','article-now',t.titles[1]));
+    const deniedRail = {
+      cs:/\b(?:nejsme|nejsem|nejsou|neni|nestojime|nestojim|auto nestoji|nestojime uz) (?:uz |primo )?(?:na|v) (?:kolejich|kolejisti|zeleznicnim prejezdu|prejezdu|trati)\b/g,
+      en:/\b(?:(?:(?:we|i|it|the car) (?:are|am|is) )?not|no longer|off) (?:on |at )?(?:the )?(?:(?:railway |railroad |train )?tracks|(?:railway |railroad |level) crossing)\b/g,
+      de:/\b(?:nicht|nicht mehr|ausserhalb) (?:auf |am |im |an )?(?:den |dem |der |des )?(?:gleis\w*|schienen|bahn(?:u|ue)bergang\w*)\b/g
+    }[language];
+    const railReport = q.replace(nearCrossing,' ').replace(deniedRail,' ');
+    const explicitRailGates = /\b(?:zeleznicn\w* zavor\w*|bahnschranken|(?:railway|railroad|level crossing) (?:gates|barriers))\b/;
+    const railGuide = () => guide('odtah-nepojizdneho-vozu','article-now',t.titles[1]);
+    if ((t.crossing.test(railReport) || explicitRailGates.test(railReport)) && (t.stuck.test(railReport) || trappedAtGates.test(railReport)))
+      return urgent(t.rail, railGuide());
     if (t.accident.test(q) && t.injured.test(q.replace(t.denied,' ')))
       return urgent(t.here, guide('dopravni-nehoda-v-cesku','article-now',t.titles[0]));
+    // People can be unresponsive even without a crash. Require a human noun:
+    // a radio, engine, app or training question is not a medical emergency.
+    const unresponsivePerson = {
+      cs:/\b(?:(?:dite|miminko|clovek|osoba|spolujezdec|spolujezdkyne|ridic|ridicka|pacient|muz|zena|manzel|manzelka|maminka|tatinek|nekdo|nikdo)(?: z posadky)? (?:je v bezvedomi|(?:vubec )?(?:nereaguje|nedycha)|nejde (?:ho |ji |je )?probudit)|nejde probudit (?:spolujezdce|ridice|dite|miminko|cloveka|osobu))\b/,
+      en:/\b(?:child|baby|person|passenger|driver|man|woman|someone|patient) (?:(?:is |has been )?unresponsive|(?:is |has been )?unconscious|(?:is not|isn t) (?:breathing|responding)|(?:will not|won t|does not|doesn t) wake up)\b/,
+      de:/\b(?:kind|baby|person|beifahrer(?:in)?|fahrer(?:in)?|insasse\w*|mann|frau|jemand) (?:reagiert nicht|atmet nicht|ist bewusstlos|wacht nicht auf|l(?:a|ae)sst sich nicht wecken)\b/
+    }[language];
+    if (unresponsivePerson.test(q) && !/\b(?:kurz prvni pomoci|figurina|modelova situace|cviceni|first aid (?:class|training)|training mannequin|ubungspuppe|erste hilfe kurs)\b/.test(q)) {
+      const medical = shopText('V Česku volejte hned 155, jinde v EU 112. Řekněte, kde jste a zda osoba dýchá. Řiďte se pokyny operátora. Nečekejte na odpověď Asistenta.',
+        'In Czechia, call 155 now; elsewhere in the EU, call 112. Tell the operator where you are and whether the person is breathing. Follow their instructions. Do not wait for this assistant.',
+        'In Tschechien sofort 155 wählen, sonst in der EU 112. Nennen Sie den Ort und sagen Sie, ob die Person atmet. Folgen Sie den Anweisungen der Leitstelle. Warten Sie nicht auf den Assistenten.');
+      return urgent(medical);
+    }
+    // A gate may belong to a car park. For an ambiguous report, give the
+    // immediate rail instruction conditionally; don't tell everyone to call.
+    if (trappedAtGates.test(railReport) && t.stuck.test(railReport) &&
+        !/\b(?:parkovist\w*|garaz\w*|parkovaci|parking lot|car park|garage|parkplatz|parkhaus|tiefgarage)\b/.test(q)) {
+      const gate = shopText('Jste na železničním přejezdu? Pokud ano, dostaňte všechny hned mimo koleje a z bezpečného místa volejte 112. Nečekejte na odpověď Asistenta.',
+        'Are you on a railway crossing? If so, get everyone clear of the tracks at once and call 112 from a safe place. Do not wait for this assistant.',
+        'Stehen Sie auf einem Bahnübergang? Dann bringen Sie alle sofort von den Gleisen weg und wählen Sie von einem sicheren Ort 112. Warten Sie nicht auf den Assistenten.');
+      return urgent(gate,railGuide());
+    }
     if ((t.motorway.test(q) && t.wheel.test(q)) || (t.lane.test(q) && t.stuck.test(q) && t.motorway.test(q)))
       return urgent(t.road, czech ? {title:t.titles[2],href:'/pomoc/#highway-heading',description:ui.guide} :
         guide('odtah-nepojizdneho-vozu','article-now',t.titles[1]));
@@ -3028,6 +3071,33 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     if (cables && point && /\b(?:start\w*|bater\w*|12v|booster\w*|pomocn\w*|cern\w*|kam)\b/.test(q) &&
         !/\b(?:vysokonap\w*|48v|audiokabel\w*|reproduktor\w*|svetl\w*|tazn\w*)\b/.test(q))
       return guide('pomocny-start-auta','article-jump-start-earth-point','Startovací kabely: kam připojit zápornou svorku','Použijte jen výrobcem určené připojovací body pro svůj vůz. Je-li v návodu uvedený kostřicí bod, připojte zápornou svorku tam. Nepoužívejte univerzální postup podle jiné značky nebo modelu.');
+  }
+
+  const rubbingPrefix = /^(?:(?:neco|auto|vuz) )?(?:(?:mi|nam|tam|ted|obcas) )*(?:drh|drhn(?:e|ou|u|uti|i)?|dhrne|drne)$/;
+  const rubbingLanguage = /\b(?:drhn\w*|dhrne|drne|skrip\w*|skripe)\b/;
+  const rubbingChoices = [
+    ['Drhnou brzdy','Drhnou brzdy',/^(?:brzd[ay]|pri brzdeni|drhnou brzdy)$/],
+    ['Drhne řízení','Drhne řízení',/^(?:rizeni|volant|pri zataceni|drhne rizeni)$/],
+    ['Drhne řazení','Drhne řazení',/^(?:razeni|prevodovka|pri razeni|drhne razeni)$/],
+    ['Něco drhne u kola','Něco drhne u kola',/^(?:kolo|u kola|od kola|neco drhne u kola)$/]
+  ];
+  function rubbingIntent(q, make) {
+    if (!czech) return;
+    if (rubbingPrefix.test(q)) return {...answer('Co přesně drhne? Ozývá se to při brzdění, otáčení volantem, řazení, nebo od kola za jízdy?'),noIntake:true,
+      clarification:{label:'Co přesně drhne?',choices:rubbingChoices}};
+    if (!rubbingLanguage.test(q)) return;
+    // Keep an explicit symptom distinct from a generic keyword or parts search.
+    if (/\b(?:brzd[ay]|pri brzdeni|kdyz brzdim|pri seslapnuti brzdy)\b/.test(q)) {
+      if (/\b(?:enyaq\w*|elroq\w*|id ?[3457]|tavascan\w*|born|meb)\b/.test(q)) return;
+      return {...answer('Ozývá se drhnutí jen při brzdění, nebo i bez sešlápnuté brzdy? Je to od jednoho kola? Samotný zvuk nestačí k určení příčiny.',
+        {title:'Brzdy hlučí nebo vibrují',href:guideHref('../rady-pro-ridice/brzdy-hluci-nebo-vibruji/',make),description:ui.guide}),noIntake:true};
+    }
+    if (/^(?:neco )?(?:drhne|drhnou|dhrne|drne) (?:rizeni|volant|pri otaceni volantem)$|^(?:rizeni|volant) (?:mi )?(?:drhne|dhrne|drne)$/.test(q))
+      return {...answer('Je volant těžší nebo se zadrhává při otáčení, anebo jen slyšíte zvuk? Děje se to na místě, nebo za jízdy?'),noIntake:true};
+    if (/^(?:drhne|dhrne|drne) (?:razeni|pri razeni|radici paka)$|^(?:razeni|radici paka) (?:mi )?(?:drhne|dhrne|drne)$/.test(q))
+      return {...answer('Máte manuální převodovku, nebo automat? Drhne samotná řadicí páka, nebo nejde zařadit určitý stupeň?'),noIntake:true};
+    if (/^(?:neco )?(?:drhne|drhnou|dhrne|drne) (?:u|od) kola$|^(?:kolo|pneumatika) (?:mi )?(?:drhne|dhrne|drne)$/.test(q))
+      return {...answer('Od kterého kola to jde? Ozývá se to při zatáčení, přejezdu nerovnosti, brzdění, nebo i při jízdě rovně?'),noIntake:true};
   }
 
   // Ask about the observation, not a component guessed from a single word.
@@ -3167,7 +3237,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const fuelMixup = misfuelQuestion(normalized, selectedBrand);
     if (fuelMixup) return fuelMixup;
     const scope = outsideServiceScope(normalized);
-    const clarification = !scope && clarifySymptom(normalized);
+    const clarification = !scope && (rubbingIntent(normalized, selectedBrand) || clarifySymptom(normalized));
     if (clarification) return clarification;
     const audited = !scope && auditIntents(normalized, selectedBrand);
     if (audited) return audited;
@@ -3824,6 +3894,11 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         list.setAttribute('aria-label',yearCaption);
         list.classList.add('advisor-year-options');
         visibleHints = years.map(year=>({label:year,kind:'',action:{query:year}}));
+      } else if (czech && rubbingPrefix.test(typed)) {
+        const label = 'Co přesně drhne?';
+        caption.textContent = label;
+        list.setAttribute('aria-label',label);
+        visibleHints = rubbingChoices.map(([name,query])=>({label:name,kind:'',action:{query}}));
       } else if (/^[pbcu][0-3][0-9a-f]{0,5}$/.test(q)) {
         // Require an explicit selection. Never complete an unknown suffix or
         // change what Enter submits when no suggestion has been highlighted.

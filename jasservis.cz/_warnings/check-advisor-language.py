@@ -50,7 +50,8 @@ def check(page, origin, case):
         field.press('Enter')
         cards = dialog.locator('ul li a:visible')
         status = dialog.locator('[role=status]')
-        if kind == 'not_brake_failure':
+        without_required_card = ('not_brake_failure', 'text', 'medical_dial')
+        if kind in without_required_card:
             # A request to clarify may have no links. Wait for the final message
             # and distinguish it from loading or a failed search in this locale.
             hub = document(prefix + 'kontrolky-a-vystrazna-hlaseni/')
@@ -76,7 +77,7 @@ def check(page, origin, case):
             if not parsed.fragment:
                 document(parsed.path)
             paths.append(parsed.path[len(prefix):] + ('#' + parsed.fragment if parsed.fragment else ''))
-        if not case['target'] and kind != 'not_brake_failure':
+        if not case['target'] and kind not in without_required_card:
             raise ValueError(f'missing expected link for {kind} test')
         expected = (case['target'] or '').split('|')
         if case['target'] and not any(
@@ -99,6 +100,9 @@ def check(page, origin, case):
                        'de': 'Ist die Bremswirkung beeinträchtigt'}[lang]
             if wording.casefold() in text.casefold() or (paths[:1] == [brake_advice] and re.search(STOP[lang], text, re.I)):
                 raise ValueError(f'issued a service-brake failure warning: {text}')
+        elif kind == 'medical_dial':
+            expect(status.locator('a[href="tel:155"]')).to_be_visible()
+            assert not dialog.locator('.advisor-request details:visible').count()
         elif kind == 'nonurgent':
             if re.search(STOP[lang], text, re.I):
                 raise ValueError(f'issued an emergency stop for a denied warning: {text}')
@@ -123,7 +127,7 @@ def check(page, origin, case):
                 shown = cards.nth(paths.index(target)).locator('.advice-price').inner_text(timeout=3000)
                 if shown.split() != expected_price.split():
                     raise ValueError(f'expected {expected_price}, got {shown}')
-        elif kind not in ('link', 'message'):
+        elif kind not in ('link', 'message', 'text'):
             raise ValueError(f'unknown check: {kind}')
     finally:
         dialog.locator('.close-advisor').click()
