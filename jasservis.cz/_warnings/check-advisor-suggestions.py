@@ -84,6 +84,20 @@ def run(origin, engine):
                                     ('silent','Silentblok motoru'),('long','LongLife: servisní interval'),('a4','Audi A4: servis a podmínky'),('gvo','GVO: servis vozu v záruce')]:
                     f.fill(prefix)
                     expect(opts.filter(has_text=want)).to_be_visible()
+                for typed,want in [('houk','Houkačka (klakson)'),('houkačka','Houkačka (klakson)'),
+                                   ('klakson','Houkačka (klakson)'),('klaxon','Houkačka (klakson)'),
+                                   ('auto netroubí','Houkačka (klakson)'),('skripo','Upřesnit skřípání'),
+                                   ('skripot','Upřesnit skřípání'),('skřípe při brzdění','Skřípání při brzdění')]:
+                    f.fill(typed)
+                    expect(opts.first).to_contain_text(want)
+                f.fill('houk')
+                opts.first.tap()
+                expect(d.locator('[role=status]').first).to_contain_text('Myslíte klakson')
+                d.locator('.advisor-new').tap()
+                f.fill('skripot')
+                f.press('ArrowDown');f.press('Enter')
+                expect(d.locator('[role=status]').first).to_contain_text('Kdy se skřípání ozývá')
+                d.locator('.advisor-new').tap()
                 for typed, brand_name in [('audi','Audi'),('vw','Volkswagen'),('skoda','Škoda'),('seat','SEAT'),('cupra','CUPRA'),('vw uzitkove','Volkswagen Užitkové vozy')]:
                     f.fill(typed)
                     expect(opts).to_have_text(['Servis '+brand_name+(' (VW)' if typed=='vw' else '')+'Služba J&S SERVIS',brand_name+(' (VW)' if typed=='vw' else '')+': kontrolky a výstrahyRada'])
