@@ -357,3 +357,12 @@ en	text	1	Smoke from behind the dashboard is not visible		What is happening now	
 en	urgent	1	No smoke from behind the dashboard, but thick smoke is coming from the left front wheel	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	150 or 112	""
 de	text	1	Rauch aus dem Armaturenbrett sehe ich nicht		Was passiert gerade	150 oder 112
 de	urgent	1	Ich sehe keinen Rauch aus dem Armaturenbrett, aber Rauch kommt vom linken Vorderrad	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	150 oder 112	""
+cs	urgent	1	Prázdná přední pneumatika, můžu s ní jet?	rady-pro-ridice/defekt-pneumatiky/#article-now	Na prázdné pneumatice dál nejeďte	""
+cs	urgent	1	Guma není bouchlá, ale pomalu utíká	rady-pro-ridice/defekt-pneumatiky/#article-now	tlak dál klesá	""
+cs	urgent	1	Omylem jsem natankoval jiné palivo a ještě jsem nenastartoval	rady-pro-ridice/spatne-natankovane-palivo/#article-now	Nezapínejte zapalování	""
+cs	urgent	1	Špatné palivo, teď jsem na pumpě a motor je vypnutý	rady-pro-ridice/spatne-natankovane-palivo/#article-now	Nezapínejte zapalování	""
+cs	urgent	1	Přestalo fungovat přední stírání za deště	rady-pro-ridice/sterace-prestaly-stirat/#article-now	bezpečně zastavte	""
+cs	text	1	Přední stěrače fungují, ale zadní nefunguje		""	nefunkčními předními stěrači
+cs	text	1	Nenatankoval jsem špatné palivo		""	Nezapínejte zapalování
+en	urgent	1	Flat front tyre, can I drive?	rady-pro-ridice/defekt-pneumatiky/#article-now	Do not drive on a flat tyre	""
+de	urgent	1	Der Vorderreifen ist platt	rady-pro-ridice/defekt-pneumatiky/#article-now	Mit einem platten Reifen nicht weiterfahren	""

@@ -2799,9 +2799,17 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       const isDiesel = fuel => /^(?:diesel|naft|tdi)/.test(fuel);
       return match && isDiesel(match[1]) !== isDiesel(match[2]);
     }
+    // A real filling error can be reported without naming the two fuels.
+    // Tie “different fuel” to a mistake, not to an intentional comparison.
+    const unspecifiedSwap = {
+      cs:/\b(?:(?:omylem|omylom) (?:jsem |jsme )?(?:natankoval\w*|nalil\w*|nacerpal\w*) (?:jsem |jsme )?(?:jin\w*|spatn\w*|nespravn\w*) paliv\w*|(?:natankoval\w*|nalil\w*|nacerpal\w*) (?:jsem |jsme )?omylem (?:jin\w*|spatn\w*|nespravn\w*) paliv\w*|omylem (?:jin\w*|spatn\w*) paliv\w* v nadrzi|(?:spatn\w*|nespravn\w*) paliv\w*(?: \w+){0,8} (?:na pumpe|na benzince|motor (?:je vypnuty|nebezi)|nenastartov\w*))\b/,
+      en:/\b(?:wrong fuel in (?:the |my |our )?tank|accidentally (?:put|pumped|added) (?:a |the )?(?:different|wrong) fuel)\b/,
+      de:/\b(?:falscher kraftstoff im tank|versehentlich (?:einen )?(?:anderen|falschen) kraftstoff getankt)\b/
+    };
     const rule = cases[lang];
     if (!rule) return;
-    if (!q.split(/\b(?:ale|but|aber|sondern)\b/).some(s => (rule.swap.test(s) || swappedVehicleFuel(s)) && !rule.excluded.test(s))) {
+    if (!q.split(/\b(?:ale|but|aber|sondern)\b/).some(s => (rule.swap.test(s) || unspecifiedSwap[lang].test(s) || swappedVehicleFuel(s)) && !rule.excluded.test(s) &&
+      !/\b(?:zadn\w* spatn\w* paliv\w*|no wrong fuel|kein falscher kraftstoff|uz jsme to opravili|uz jsem to opravil\w*|co kdyby|what if|was ware wenn)\b/.test(s))) {
       if (/\b(?:premiov\w* naft\w*|premium diesel|premiumdiesel)\b/.test(q) &&
           /\b(?:rozdil\w*|srovna\w*|porovna\w*|difference|compare|unterschied\w*|vergleich\w*)\b/.test(q)) {
         const message = {
@@ -3229,8 +3237,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       return simple('Návod vysvětluje, kam vede QR kód, jak najít první pomoc na cestě a jak vyhledat konkrétní radu.',guide('karticka-rychle-pomoci/','Jak funguje kartička Rady do auta'));
     if (/\b(?:vod[auy]|zateka\w*|louze|mokro)\b/.test(q) && /\b(?:v kufru|do kufru|v zavazadlovem prostoru|v interieru|do interieru)\b/.test(q))
       return simple('Kde je voda a kdy se tam objevuje? Popište, jestli po dešti, mytí, nebo za jízdy.',guide('voda-v-interieru-a-elektricke-zavady/','Voda v interiéru nebo zavazadlovém prostoru'));
-    if (/\b(?:pneu\w*|gum\w*)\b/.test(q) && /\b(?:u?plne prazdn\w*|uplne splask\w*|bez vzduchu)\b/.test(q))
-      return {...simple('Na prázdné pneumatice dál nejeďte. Bezpečně zastavte a řiďte se návodem k rezervě nebo zavolejte asistenci.',guide('defekt-pneumatiky/#article-now','Defekt pneumatiky: co udělat hned')),drivingAdvice:true,noTopicAI:true};
+
     if (/\b(?:vrz\w*|skrip\w*)\b/.test(q) && /\b(?:pri (?:toceni|otaceni) volantem|kdyz tocim volantem)\b/.test(q))
       return simple('Vrže to při otáčení volantem na místě, nebo za jízdy? Je volant také těžší nebo se zadrhává? Pokud se změnilo řízení, bezpečně zastavte a nepokračujte.',diagnosticService);
     if (/\b(?:sjizd\w*|ojizd\w*)\b/.test(q) && /\b(?:(?:jedn\w*|vnitrn\w*|vnejs\w*) (?:stran\w*|okraj\w*))\b/.test(q) && /\b(?:pneu\w*|gum\w*)\b/.test(q))
@@ -3885,6 +3892,46 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       !/\b(?:neni|neni tam|bez|zadn\w*|nevidim)(?: \w+){0,3} (?:rozriznut\w*|prorezan\w*|proriznut\w*|roztrzen\w*)\b/.test(s));
   }
 
+  function tyrePressureHazard(q, make) {
+    const clauses = q.split(/\b(?:ale|avsak|zatimco|ovsem|nybrz|but|however|aber|jedoch|sondern)\b/);
+    const tyres = {cs:/\b(?:pneu\w*|gum\w*)\b/,en:/\b(?:tyre|tire)s?\b/,de:/\b(?:reifen\w*|vorderreifen|hinterreifen|vorderrad|hinterrad)\b/};
+    const full = {
+      cs:/\b(?:(?:prazdn\w*|splaskl\w*) (?:(?:predn\w*|zadn\w*|lev\w*|prav\w*) ){0,2}(?:pneu\w*|gum\w*)|(?:pneu\w*|gum\w*)(?: (?:uz|mi|je|uplne|zcela|ted|predni|zadni)){0,6} (?:prazdn\w*|splaskl\w*|bez vzduchu))\b/,
+      en:/\b(?:flat (?:(?:front|rear|left|right) ){0,2}(?:tyre|tire)|(?:tyre|tire) (?:is )?(?:now |completely )?(?:flat|out of air))\b/,
+      de:/\b(?:platt\w* (?:(?:vorder\w*|hinter\w*) )?reifen|(?:reifen|vorderreifen|hinterreifen|vorderrad|hinterrad) (?:ist )?(?:ganz |vollig |komplett )?(?:platt|ohne luft))\b/
+    };
+    const denied = {
+      cs:/\b(?:neni (?:uplne )?(?:prazdn\w*|splaskl\w*|bez vzduchu)|nejsou (?:prazdn\w*|splaskl\w*)|nemam (?:prazdn\w*|splaskl\w*)|zadn\w* (?:prazdn\w*|splaskl\w*)|co kdyby)\b/,
+      en:/\b(?:no flat|not (?:completely )?flat|what if)\b/,
+      de:/\b(?:kein\w* platt\w*|nicht platt|was ware wenn)\b/
+    };
+    const path = {title:shopText('Defekt pneumatiky: co udělat hned','Flat tyre: what to do now','Reifenpanne: erste Schritte'),
+      href:guideHref('../rady-pro-ridice/defekt-pneumatiky/#article-now',make),description:ui.guide};
+    const reply = message => ({...answer(message,path),noIntake:true,noTopicAI:true,drivingAdvice:true});
+    if (clauses.some(s => full[language].test(s) && !denied[language].test(s))) return reply(shopText(
+      'Na prázdné pneumatice dál nejeďte. Bezpečně zastavte a řiďte se návodem k rezervě nebo zavolejte asistenci.',
+      'Do not drive on a flat tyre. Stop safely and follow the handbook for fitting the spare wheel, or call roadside assistance.',
+      'Mit einem platten Reifen nicht weiterfahren. Halten Sie sicher an und folgen Sie der Anleitung für das Ersatzrad oder rufen Sie die Pannenhilfe.'));
+    const loss = {
+      cs:/\b(?:pomalu (?:uchazi|utika|unika)|uchazi|unika (?:mi )?(?:vzduch|tlak)|utika (?:mi )?(?:vzduch|tlak)|ztraci tlak|nedrzi tlak)\b/,
+      en:/\b(?:slow (?:air )?leak|slow puncture|keeps losing (?:air|pressure)|(?:slowly )?losing (?:air|pressure))\b/,
+      de:/\b(?:verliert (?:langsam |standig )?(?:luft|druck)|schleichend\w* luftverlust|langsam luft verliert)\b/
+    };
+    const noLoss = {
+      cs:/\b(?:neuchazi|neutika|neunika|neztraci tlak|tlak neunika|co kdyby)\b/,
+      en:/\b(?:not losing|no (?:slow )?(?:air )?leak|what if)\b/,
+      de:/\b(?:verliert (?:keine luft|keinen druck)|kein\w* luftverlust|was ware wenn)\b/
+    };
+    const leaking = clauses.some((s,n) => !noLoss[language].test(s) && (
+      (tyres[language].test(s) || czech && /\bu (?:(?:predniho|zadniho|leveho|praveho) ){0,2}kola\b/.test(s)) && loss[language].test(s) ||
+      czech && n>0 && tyres.cs.test(clauses[n-1]) && /^\s*(?:mi |porad )?pomalu (?:utika|uchazi|unika)(?: (?:vzduch|tlak))?\s*$/.test(s)
+    ));
+    if (leaking) return reply(shopText(
+      'Bezpečně zastavte a zkontrolujte tlak a stav pneumatiky. Pokud tlak dál klesá, pneumatika je poškozená nebo viditelně splasklá, dál nejeďte a volejte asistenci. Samotné dohuštění příčinu neodstraní.',
+      'Stop safely and check the tyre pressure and condition. If pressure continues to drop or the tyre is damaged or visibly flat, do not drive on. Call roadside assistance. Adding air alone does not fix a leak.',
+      'Halten Sie sicher an und prüfen Sie Reifendruck und Zustand. Sinkt der Druck weiter oder ist der Reifen sichtbar platt oder beschädigt, fahren Sie nicht weiter und rufen Sie die Pannenhilfe. Aufpumpen allein behebt kein Leck.'));
+  }
+
   function additionalDrivingMessages(q, make, original) {
     const guide = (slug, title) => ({title,href:guideHref('../rady-pro-ridice/'+slug,make),description:ui.guide});
     const advice = (message,item) => ({...answer(message,item),noIntake:true,noTopicAI:true,drivingAdvice:true});
@@ -3912,8 +3959,11 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         clauses.some(s=>redElectric.test(s) && explicitStop.test(s) && !deniedStop.test(s)))
       return advice('Pokyn k odstavení berte vážně: jakmile je to bezpečné, zastavte a dál nejeďte. Řiďte se celým hlášením na displeji a zavolejte asistenci. Z hlášení samotného nelze určit příčinu.',
         {title:'Pomoc při poruše na cestě',href:'../pomoc/',description:ui.guide});
-    const wipeFailure = /\b(?:prestaly (?:mi )?(?:fungovat|stirat)|(?:nefunguj\w*|nestiraj\w*)|(?:(?:oba|obe) (?:ramena|sterac\w*)|sterac\w*) stoj\w*)\b/;
-    if (clauses.some(s => /\bsterac\w*\b/.test(s) && wipeFailure.test(s) && !/\b(?:zadni\w*|jen automat\w*|destov\w* senzor\w*)\b/.test(s)))
+    const wipeFailure = /\b(?:prestal[oy] (?:mi )?(?:fungovat|stirat)|(?:nefunguj\w*|nestira\w*)|(?:(?:oba|obe) (?:ramena|sterac\w*)|sterac\w*) stoj\w*)\b/;
+    const frontWiping = /\b(?:predn\w* (?:sterac\w*|stirani)|stirani (?:celniho|predniho) skla)\b/;
+    if (clauses.some(s => (frontWiping.test(s) || /\bsterac\w*\b/.test(s)) && wipeFailure.test(s) &&
+        (!/\bzadni\w*\b/.test(s) || /\bpredn\w* (?:sterac\w*|stirani) (?:mi )?(?:nefunguj\w*|nestira\w*|prestal[oy] fungovat)\b/.test(s)) &&
+        !/\b(?:jen automat\w*|destov\w* senzor\w*)\b/.test(s)))
       return advice('Pokud přes čelní sklo dobře nevidíte, bezpečně zastavte a dál nejeďte. Za deště s nefunkčními předními stěrači nevyjíždějte. Pokud závada trvá, zavolejte asistenci.',
         guide('sterace-prestaly-stirat/#article-now','Nefunkční stěrače: co udělat hned'));
     if (clauses.some(s => /\b(?:pedal spojky|spojkov\w* pedal) (?:se )?(?:mi )?(?:(?:pada|propad\w*) (?:az )?(?:na podlahu|k podlaze|na zem)|nevraci|zustava dole)\b/.test(s)))
@@ -3940,7 +3990,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       (czech && sidewallCut(customer) ? {...answer('S rozříznutou bočnicí pneumatiky dál nejeďte. Bezpečně zastavte. Na poškozenou bočnici nepoužívejte těsnicí sadu; domluvte si pomoc s výměnou kola nebo odtah.',
         {title:'Poškozená pneumatika: co udělat hned',href:guideHref('../rady-pro-ridice/defekt-pneumatiky/#article-now',make),description:ui.guide}),
         noIntake:true,noTopicAI:true,drivingAdvice:true} : undefined) ||
-      misfuelQuestion(critical.query, make) || ambiguousPedal(critical.query);
+      tyrePressureHazard(critical.query, make) || misfuelQuestion(critical.query, make) || ambiguousPedal(critical.query);
   }
 
   const stkLookupWords = /^(?:stk|konec technicke(?: kontroly)?|(?:propadla|prosla) stk|stk (?:propadla|prosla))$/;
