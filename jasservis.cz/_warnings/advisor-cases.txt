@@ -79,7 +79,7 @@
 #cenik-geometrie|cena geometrie po vymene ramen
 #polozka-pneu-23|cena přezutí pneumatik 18 Touareg|cena přezutí pneu 17 pro Audi Q7
 #polozka-baterie-2032~označení|cena vymeny baterie v klici
-#cenik-elektromobily|hodinova sazba golf gte
+#cenik-hodinove-sazby|hodinova sazba golf gte
 #cenik-hodinove-sazby~A8|kolik stoji hodina na audi a8
 #cenik-hodinove-sazby~Tiguan Allspace|hodinova sazba tiguan allspace
 #cenik-hodinove-sazby~Passat|kolik stoji hodina na passatu
