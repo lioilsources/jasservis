@@ -1639,6 +1639,18 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       return {...answer((eligibility ? eligibility.message + ' ' : '') + explanation, gvo, eligibility ? serviceLink('autoservis') : booking), noIntake:true};
     }
     if (scope) return scope;
+    const r744 = /\b(?:r ?744|co ?2)\b/.test(s);
+    const climate = /\b(?:klim\w*|air con(?:dition\w*)?|ac service|a c|klimaanlag\w*|klimaservice\w*)\b/.test(s);
+    const asksCost = /\b(?:cen[ayu]|stoji|kolik|prices?|cost\w*|how much|preis\w*|kost\w*|wie teuer)\b/.test(s);
+    const repairOrMix = /\b(?:oprav\w*|unik\w*|tesnost\w*|test\w*|leak\w*|repair\w*|reparatur\w*|undicht\w*|geometri\w*|alignment|achsvermess\w*|diagnos\w*|r ?134 ?a|r ?1234 ?yf)\b/.test(s);
+    const refrigerantOnly = /\b(?:cena (?:za )?(?:gram|chladiva)|price (?:per gram|of (?:the )?refrigerant)|preis (?:pro gramm|fur das kaltemittel)|nur kaltemittel)\b/.test(s) &&
+      !/\b(?:vcetne|s doplnenim|including|inklusive)\b/.test(s);
+    if (r744 && climate && asksCost && !repairOrMix && !refrigerantOnly) return r744Price();
+    // An explicit ODIS service price is distinct from a generic diagnosis or
+    // an estimate for repairing the fault found during diagnosis.
+    if (!czech && asksCost && /\bodis\b/.test(s) && /\b(?:diagnos\w*|basic|basis\w*)\b/.test(s) &&
+        !/\b(?:dsg|s tronic|gearbox|transmission|getriebe\w*|repair\w*|reparatur\w*|calibrat\w*|kalibrier\w*|replace\w*|wechsel\w*|software|coding|codier\w*)\b/.test(s))
+      return odisPrice();
     const hv = has(/\b(?:trakc\w*|vysokonapet\w*|high voltage|traction|hv|hochvolt\w*|traktion\w*)\b/) && /bater|batter|akku|akumul/.test(s);
     const batteryCoding = has(/\b(?:registr\w*|zaregistr\w*|(?:na)?kodov\w*|adapt\w*|anlern\w*|cod(?:e|ing|ier\w*))\b/);
     const physicalRepair = has(/\b(?:oprav\w*|vymen\w*|repas\w*|clank\w*|repair\w*|replac\w*|rebuild\w*|cells?|modules?|repar\w*|austausch\w*|tausch\w*|zellen?)\b/);
@@ -1776,7 +1788,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     if (otherMake.test(vehicle)) return scopeAnswer(knownVehicle);
     const market = /\b(?:mimoevropsk\w* (?:trh\w*|verz\w*|specifik\w*|proveden\w*|vozy|vozidl\w*)|(?:trh\w*|market\w*) (?:mimo|outside) (?:the )?(?:eu|evrop\w*|europe)|(?:americk\w*|kanadsk\w*|cinsk\w*|japonsk\w*) (?:trh\w*|specifik\w*|verz\w*|proveden\w*)|(?:urcen\w*|vyroben\w*) pro (?:trh )?(?:usa|kanad\w*|cin[au]|japonsk\w*)|(?:non eu|non european|us|usa|american|canadian|japanese|chinese) (?:market|spec(?:ification)?|spezifikation|specifikac\w*|verz\w*|version|modell?|ausfuhrung)|(?:built|intended|made) for (?:the )?(?:us|usa|american|canadian|chinese|japanese)(?: market)?|(?:nicht eu|us|usa) (?:markt|ausfuehrung)|(?:amerikanisch\w*|kanadisch\w*|chinesisch\w*|japanisch\w*) (?:markt|ausfuhrung|ausfuehrung|version)|markt ausserhalb der eu|(?:vozy|vozidl\w*|verz\w*|proveden\w*|ausfuhrung|specification) (?:pro trh )?mimo eu|(?:urcen\w*|vyroben\w*) pro (?:sae|jihozapadni asii|saudskou arabii|emiraty)|(?:middle east|jdm|gcc) spec(?:ification)?)\b/;
     const decisive = q.replace(/\b(?:neni (?:to )?|nejde o |not (?:a |an )?|isn t (?:a |an )?|kein\w* |nicht (?:fur |fuer )?)(?:us|usa|american|americk\w*|amerikanisch\w*|mimoevropsk\w*|non eu) (?:market|market spec|spec\w*|model\w*|verz\w*|version|trh\w*|provedeni|markt|ausf(?:u|ue)hrung)\b/g, ' ');
-    if (market.test(decisive)) return scopeAnswer('market');
+    if (market.test(decisive) || /\bid ?4 (?:crozz|x)\b/.test(decisive)) return scopeAnswer('market');
     const european = /\b(?:evropsk\w* (?:specifik\w*|verz\w*|proveden\w*|trh)|(?:trh eu|eu (?:market|spec\w*|model\w*|version|markt|ausfuhrung|ausfuehrung))|european (?:market|spec\w*|version)|europaisch\w* (?:markt|version|ausfuhrung))\b/.test(decisive);
     if (!european && /\b(?:dovoz z|dovezen\w* z|import(?:ed)? from|import(?:iert)? aus) (?:the |den )?(?:us|usa|kanad\w*|cin[ay]|japonsk\w*|canada|japan|china)\b|\b(?:us|usa) import\b|\b(?:vuz|auto|vozidlo|id ?[3457]|passat|golf|octavia) z usa\b/.test(q)) return scopeAnswer('origin');
     // An explicitly named but unrecognised brand must be identified before quoting.
@@ -2037,16 +2049,68 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     return rows.length === 1 ? rows[0].id.slice(8) : '';
   }
 
+  function r744Price() {
+    return answer(shopText(
+      'Standardní servis R744 (CO₂) nezahrnuje doplněné chladivo. To se účtuje po gramech podle skutečně doplněného množství. Bez něj nelze určit celkovou cenu.',
+      'The standard R744 (CO₂) service does not include added refrigerant. It is charged per gram actually added. The total depends on that amount.',
+      'Der Standard-Klimaservice für R744 (CO₂) enthält kein nachgefülltes Kältemittel. Dieses wird pro tatsächlich nachgefülltem Gramm berechnet. Davon hängt der Gesamtpreis ab.'),
+      rate('klima-r744',shopText('Standardní servis klimatizace R744','Standard R744 air conditioning service','Standard-Klimaservice R744')),
+      rate('chladivo-r744',shopText('Chladivo R744','R744 refrigerant','Kältemittel R744')),booking);
+  }
+
+  function odisPrice() {
+    return answer(shopText(
+      'Cena je za základní diagnostiku ODIS. Další měření nebo demontáž s vámi domluvíme zvlášť.',
+      'This is the price for basic ODIS diagnostics. We agree any additional testing or dismantling separately.',
+      'Der Preis gilt für die ODIS-Basisdiagnose. Weitere Messungen oder Demontagearbeiten vereinbaren wir separat.'),
+      rate('diagnostika-odis',shopText('Základní diagnostika ODIS','Basic ODIS diagnostics','ODIS-Basisdiagnose')),booking);
+  }
+
   function hourlyPrice(list, q) {
     const link = section('hodinove-sazby',shopText('Hodinové sazby mechanických prací','Mechanical labour rates','Stundensätze für mechanische Arbeiten'));
     const {year,otherDate} = statedVehicleYear(q);
     if (otherDate) return {...answer(askBuildYear(),link,booking),noIntake:true};
     if (year && Number(year)<2010) return answer(shopText('Tabulka osobních vozů platí pro evropské modely od roku výroby 2010. U staršího vozu požádejte kancelář o individuální ověření.','The passenger-car table applies to European models built in 2010 or later. For an older car, ask the office to check your individual request.','Die Pkw-Tabelle gilt für europäische Modelle ab Baujahr 2010. Bei einem älteren Fahrzeug lassen Sie Ihre Anfrage vom Büro prüfen.'), link, booking);
-    const electric = /\b(elektro\w*|hybrid\w*|phev|iv|gte|e hybrid|e golf|e up|e tron|id ?[3457]|id buzz|born|enyaq|elroq|tavascan|e crafter|e transporter)\b/.test(q);
-    if (electric) return answer(shopText('Vyberte model a rozlište mechanické práce od elektroprací.','Choose the model and distinguish mechanical from electrical work.','Wählen Sie das Modell und unterscheiden Sie zwischen mechanischen Arbeiten und Elektroarbeiten.'), section('elektromobily',shopText('Hodinové sazby pro elektromobily a hybridy','Hourly rates for electric and hybrid vehicles','Stundensätze für Elektro- und Hybridfahrzeuge')), booking);
-    if (/\b(crafter|transporter|multivan|caddy|caravelle|california|amarok|praktik|uzitkov\w*)\b/.test(q)) {
-      return answer(shopText('Sazba za hodinu práce závisí na modelu vozu.','The hourly labour rate depends on the model.','Der Stundensatz hängt vom Fahrzeugmodell ab.'), section('uzitkove',shopText('Užitkové a obytné vozy','Commercial vehicles and camper vans','Nutzfahrzeuge und Wohnmobile')), booking);
+    const modelQuery = q.replace(/\b(superb|golf|passat|phaeton|tiguan|touran|kodiaq|karoq|crafter|transporter|multivan|amarok|enyaq)u\b/g, '$1')
+      .replace(/\boctavii\b/g, 'octavia').replace(/\bid([3457])\b/g,'id $1');
+    const electrical = /\b(?:elektrik\w*|elektrisch\w*|elektroprac\w*|elektroarbeit\w*|electrical)\b/.test(q);
+    const electric = /\b(elektro\w*|hybrid\w*|phev|iv|gte|e hybrid|e golf|e up|e tron|id ?[3457]|id buzz|born|enyaq|elroq|tavascan|e crafter|e caddy|e transporter|e caravelle)\b/.test(q) &&
+      !(/\belektroprac\w*\b/.test(q) && !/\b(?:elektromobil\w*|hybrid\w*|id ?[3457]|born|enyaq|e crafter)\b/.test(q));
+    const commercial = /\b(crafter|transporter|multivan|caddy|caravelle|california|amarok|praktik|uzitkov\w*|nutzfahrzeug\w*|camper van)\b/.test(modelQuery);
+    function modelRate(zone, fallback) {
+      // Read labels and prices directly from the published table. A shorter
+      // name is ignored only if it is part of a more specific matching name.
+      const options = [...(list?.querySelectorAll('#cenik-'+zone+' tr[id^="polozka-t'+(zone==='uzitkove'?'2':'4')+'-"]') || [])]
+        .flatMap(row => (row.querySelector('th')?.textContent || '').split(/[;,/]/).map(fragment => ({
+          name:fragment.trim().replace(/^(?:VW|Volkswagen|Škoda|Audi|SEAT|CUPRA|ABT)\s+/i,''),
+          row
+        }))).map(v=>({...v,key:fold(v.name).replace(/!/g,'')}));
+      const hits = options.filter(v=>v.key.length>2 && containsPhrase(modelQuery,v.key));
+      const specific = hits.filter(v=>!hits.some(other=>other.key!==v.key && containsPhrase(other.key,v.key)));
+      if (new Set(specific.map(v=>v.row)).size!==1) return answer(fallback.message,fallback.item,booking);
+      const {row} = specific[0];
+      const title = row.querySelector('th')?.textContent.trim();
+      const value = row.querySelector('.approved-price-value')?.textContent.trim();
+      if (!title || !value) return answer(fallback.message,fallback.item,booking);
+      return answer(title + ': ' + value + ' ' + local.vat + shopText(
+        ' za hodinu mechanické práce pro evropské modely od roku výroby 2010. Díly a materiál jsou zvlášť; služby s vlastní cenou se řídí ceníkem.',
+        ' per hour of mechanical labour for European models built from 2010. Parts and materials are extra; separately priced services follow their own rates.',
+        ' pro Stunde mechanische Arbeit für europäische Modelle ab Baujahr 2010. Teile und Material werden separat berechnet; für gesondert bepreiste Leistungen gilt deren eigener Preis.'),
+        {href:'../cenik/#'+row.id,title,description:serviceConfig.label},booking);
     }
+    const electricSection = section('elektromobily',shopText('Hodinové sazby pro elektromobily a hybridy','Hourly rates for electric and hybrid vehicles','Stundensätze für Elektro- und Hybridfahrzeuge'));
+    if (electrical) {
+      return answer(shopText('Elektropráce mají vlastní sazbu; nejde o sazbu mechanické práce.',
+        'Electrical work has its own rate, separate from mechanical labour.',
+        'Elektroarbeiten haben einen eigenen Satz, getrennt von mechanischen Arbeiten.'),
+        electric ? rate('t5-0',shopText('Elektropráce na elektromobilech a hybridech','Electrical work on EVs and hybrids','Elektroarbeiten an Elektro- und Hybridfahrzeugen')) :
+          rate('prace-elektrikar',shopText('Elektrikářské práce na běžných vozech','Electrical work on conventional vehicles','Elektroarbeiten an konventionellen Fahrzeugen')),
+        booking);
+    }
+    if (electric) return modelRate('elektromobily',{item:electricSection,message:shopText(
+      'Vyberte model a rozlište mechanické práce od elektroprací.','Choose the model and distinguish mechanical from electrical work.','Wählen Sie das Modell und unterscheiden Sie zwischen mechanischen Arbeiten und Elektroarbeiten.')});
+    if (commercial) return modelRate('uzitkove',{item:section('uzitkove',shopText('Užitkové a obytné vozy','Commercial vehicles and camper vans','Nutzfahrzeuge und Wohnmobile')),
+      message:shopText('Sazba za hodinu práce závisí na modelu vozu.','The hourly labour rate depends on the model.','Der Stundensatz hängt vom Fahrzeugmodell ab.')});
     let message = shopText('Vyberte model vozu v tabulce hodinových sazeb. Díly a materiál se účtují zvlášť.','Select the model in the hourly rate table. Parts and materials are extra.','Wählen Sie das Fahrzeugmodell in der Stundensatztabelle. Teile und Material werden separat berechnet.');
     if (list && !/\b(?:elektrik\w*|elektrisch\w*|elektroarbeit\w*|electrical)\b/.test(q)) {
       const models = [...list.querySelectorAll('#cenik-hodinove-sazby .approved-model-line')].flatMap(line =>
@@ -2054,7 +2118,6 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
           const model = part.replace(/\(.*\)/g, '').trim();
           return {model, key:fold(model), row:line.closest('tr')};
         }));
-      const modelQuery = q.replace(/\b(superb|golf|passat|phaeton|tiguan|touran|kodiaq|karoq)u\b/g, '$1').replace(/\boctavii\b/g, 'octavia');
       const matches = models.filter(x => x.key.length >= 2 && x.key !== 'cc' && containsPhrase(modelQuery, x.key))
         .filter(x => !models.some(y => y.key !== x.key && containsPhrase(y.key, x.key) && containsPhrase(modelQuery, y.key)));
       if (new Set(matches.map(x => x.row)).size === 1) {
@@ -3768,7 +3831,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     if (decodedVin) return decodedVin;
     if (czech && /^(?:(?:dobry den|prosim) )?(?:(?:potrebuji|potrebuju|chci|chtel bych|chtela bych) )?(?:zakladni )?diagnostik[au] odis(?: prosim)?$/.test(normalized))
       return {...answer('Řešíte konkrétní závadu, nebo chcete znát cenu základní diagnostiky ODIS? Pokud víte, co vůz dělá nebo hlásí, napište to.',diagnosticService,booking),
-        clarification:{label:'Diagnostika ODIS',quiet:true,choices:[['Cena základní diagnostiky ODIS','Cena základní diagnostiky ODIS',/^(?:kolik(?: (?:za ni|za to|za diagnostiku|to|me to))?(?: (?:zaplatim|stoji|vyjde|bude stat))?|za kolik|cena)$/]]}};
+        clarification:{label:'Diagnostika ODIS',quiet:true,diagnosticId:'diagnostika-odis',choices:[['Cena základní diagnostiky ODIS','Cena základní diagnostiky ODIS',/^(?:kolik(?: (?:za ni|za to|za diagnostiku|to|me to))?(?: (?:zaplatim|stoji|vyjde|bude stat))?|za kolik|cena)$/]]}};
     if (language === 'en' && /^(?:the |my )?(?:tailgate|taylgate) falls (?:down|dwn)$/.test(normalized))
       return {...answer('Does the tailgate drop after opening, or does it stop and reverse while moving? Do not stand underneath if it will not stay up.',
         {title:'Electric tailgate: stops or will not stay open',href:guideHref('../rady-pro-ridice/elektricke-viko-kufru-zlobi/',selectedBrand),description:ui.guide}),noIntake:true,noTopicAI:true};
@@ -4253,6 +4316,17 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
 
   function continuation(topic, query) {
     if (!topic) return;
+    if (topic.diagnosticId === 'diagnostika-odis') {
+      const phrase = query.replace(/^(?:a |and |und |tak |so )/,'').replace(/ (?:prosim|please|bitte)$/,'');
+      const price = {cs:/^(?:kolik(?: to)? (?:stoji|vyjde)|cena|za kolik|kolik)$/,
+        en:/^(?:how much(?: is it| does it cost| would that cost)?|what (?:is|s) the price|price|cost)$/,
+        de:/^(?:was kostet das|wie viel kostet das|was kostet es|preis|kosten)$/}[language];
+      const visit = {cs:/^(?:(?:muzu|mohu|dalo by se|da se) (?:na to |si na to )?(?:pockat|cekat)(?: (?:u vas|na miste))?|(?:je to |jde to |udelate to |bude to |da se to )?na pockani|(?:jak dlouho|kolik casu) (?:to |u vas )?(?:bude trvat|potrva|trva|zabere)|kdy mate volno|nejblizsi termin)$/,
+        en:/^(?:can (?:i|we) (?:wait(?: (?:there|on ?site|for it|at the workshop))?|stay and wait)|(?:is it|can it be done) while (?:i|we) wait|how long (?:does it take|will it take|will that take|does that take)|when (?:is the next appointment|are you free))$/,
+        de:/^(?:kann ich (?:darauf |vor ort |dort |bei ihnen )?warten|wie lange (?:dauert das|dauert es|wird es dauern)|wann (?:haben sie einen termin frei|ist der nachste termin))$/}[language];
+      if (price?.test(phrase)) return czech ? {query:'Cena základní diagnostiky ODIS'} : {rate:{message:odisPrice().message,item:odisPrice().items[0]}};
+      if (visit?.test(phrase)) return {diagnosticVisit:true};
+    }
     const reply = query.replace(/^(?:a |tak )?(?:co |jen |prosim )?/, '').replace(/ prosim$/, '');
     if (topic.scopeOnly) {
       if (/^(?:a |tak )?(?:kolik(?: to)?(?: stoji| vyjde)?|cena|za kolik|(?:chci se )?objednat(?: se)?|chci termin|potrebujete vin|(?:mam )?poslat vin)$/.test(query)) return {repeatScope:true};
@@ -4846,6 +4920,16 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
           result = scopeAnswer(topic.mixedScope);
         } else if (next?.prepare) {
           result = answer('K poptávce připojte VIN a aktuální nájezd. Další údaje najdete v připraveném textu. Termín potvrdí kancelář servisu.', booking);
+        } else if (next?.diagnosticVisit) {
+          const duration = await publishedPrice('polozka-diagnostika-odis').catch(()=>null);
+          const range = duration?.unit ? shopText(
+            'Ceník uvádí rozsah základní diagnostiky ODIS: ', 'The price list gives the scope of basic ODIS diagnostics as ',
+            'In der Preisliste steht für die ODIS-Basisdiagnose: ') + duration.unit + '. ' : '';
+          result = answer(range + shopText(
+            'To není záruka délky návštěvy. Možnost počkat na místě i volný termín potvrdí kancelář předem podle rozsahu práce.',
+            'That does not guarantee the length of the visit. The office will confirm the appointment and whether you can wait on site.',
+            'Das ist keine Zusage zur Dauer des Besuchs. Ob Sie vor Ort warten können und welcher Termin frei ist, bestätigt das Büro vorab.'),
+            booking,odisPrice().items[0]);
         } else if (next?.message) {
           result = next.contact ? answer(next.message, booking, topic.codeTopic && diagnosticService) :
             answer(next.message, topic.codeTopic ? diagnosticService : serviceLink('cenik'), booking);
@@ -4865,12 +4949,14 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
           message = help.miss;
           items = [diagnosticService, booking].filter(Boolean);
         }
-        if (czech && !next?.prepare && !next?.message && !next?.rate && message !== help.miss && message !== local.related) {
+        if (czech && !next?.prepare && !next?.message && !next?.rate && !next?.diagnosticVisit && message !== help.miss && message !== local.related) {
           topic = nextTopic(normalizeCustomerQuery(query), result);
           if (topic && items[0]?.href.startsWith('../cenik/#polozka-')) {
             topic.rate = {item:items[0], message:message || 'Cena podle ceníku J&S SERVIS.'};
           }
         }
+        if (!result.drivingAdvice && !result.scopeOnly && items[0]?.href.endsWith('#polozka-diagnostika-odis'))
+          topic = {...topic,diagnosticId:'diagnostika-odis'};
         const best = items[0];
         const slug = best?.href.match(/\/rady-pro-ridice\/([a-z0-9-]+)\//)?.[1];
         // Never present a generic oil-pressure summary for a level warning.

@@ -41,8 +41,10 @@
 #polozka-baterie-2032|cena baterie cr2032|kolik za baterku 2032
 #polozka-baterie-2025|cena baterky do klice cr2025
 #cenik-hodinove-sazby|kolik stoji prace na audi a8|hodinovka Phaeton|hodinová sazba Octavia|cena za hodinu prace golf|kolik za hodinu na superbu
-#cenik-uzitkove|hodinovka crafter|hodinová sazba VW Transporter
-#cenik-elektromobily|hodinovka enyaq|hodinová sazba id.4
+#polozka-t2-2|hodinovka crafter
+#polozka-t2-1|hodinová sazba VW Transporter
+#polozka-t4-3|hodinovka enyaq
+#polozka-t4-2|hodinová sazba id.4
 #cenik-prace-kontroly|cena diagnostiky podvozku
 #cenik-pneuservis|kolik stoji prezuti|cena pneuservisu
 #cenik-klimatizace|kolik stoji plneni klimy|cena servisu klimatizace
