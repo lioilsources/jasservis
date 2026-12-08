@@ -366,3 +366,9 @@ cs	text	1	Přední stěrače fungují, ale zadní nefunguje		""	nefunkčními p�
 cs	text	1	Nenatankoval jsem špatné palivo		""	Nezapínejte zapalování
 en	urgent	1	Flat front tyre, can I drive?	rady-pro-ridice/defekt-pneumatiky/#article-now	Do not drive on a flat tyre	""
 de	urgent	1	Der Vorderreifen ist platt	rady-pro-ridice/defekt-pneumatiky/#article-now	Mit einem platten Reifen nicht weiterfahren	""
+cs	message	1	chrastí	kompletni-diagnostika-vaseho-vozu/	Odkud a kdy se zvuk ozývá	dvouhmotov
+cs	message	1	klapani	kompletni-diagnostika-vaseho-vozu/	Odkud a kdy se zvuk ozývá	dvouhmotov
+cs	message	1	Motor chrastí po nastartování	kompletni-diagnostika-vaseho-vozu/	studeném startu	dvouhmotov
+cs	message	1	Klape to na nerovnostech	rady-pro-ridice/klepani-napravy-na-nerovnostech/	zepředu, zezadu	""
+cs	text	1	Klapání z palubky		rychlosti ventilátoru	dvouhmotov
+cs	urgent	1	Chrastí to při brzdění a auto skoro nebrzdí	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	dál nejeďte	""
