@@ -134,6 +134,17 @@ try:
             ask('Můžu na to počkat?',r'60 minut.*možnost počkat.*kancelář','/#kontakt-kancelar',reset=False)
             ask('A kolik to stojí?',r'1.?350 Kč','/#polozka-diagnostika-odis',reset=False)
             ask('Za jízdy brzdy nefungují',r'zastavte.*dál nejeďte','/brzdovy-pedal-ztvrdl-nebo-se-propada/',reset=False)
+            for car in ('Škoda Elroq','Audi Q4 e-tron','VW ID. Buzz','VW e-Golf','e-Transporter','Octavia iV'):
+                ask('Hodinová sazba elektropráce na '+car,r'Elektropráce mají vlastní sazbu','/#polozka-t5-0')
+                expect(dialog.locator('a[href$="#polozka-t5-0"] .advice-price')).to_have_text(re.compile(r'2.?000 Kč'))
+                assert dialog.locator('a[href$="#polozka-prace-elektrikar"]').count()==0
+            ask('Hodinová sazba elektropráce na Crafteru',r'Elektropráce mají vlastní sazbu','/#polozka-prace-elektrikar')
+            ask('Hodinová sazba elektropráce',r'běžný vůz, elektromobil, nebo hybrid',None)
+            assert dialog.locator('a[href$="#polozka-t5-0"],a[href$="#polozka-prace-elektrikar"]').count()==0
+            ask('Hodinová sazba elektropráce na Octavia IV',r'běžný vůz, elektromobil, nebo hybrid',None)
+            ask('Hodinová sazba za vysokonapěťové elektropráce na Elroq',r'vysokonapěťových komponent neprovádíme',None)
+            assert dialog.locator('a[href$="#polozka-t5-0"]').count()==0
+            ask('Hodinová sazba za mechanické práce na Octavia iV',r'Octavia.*1.?200 Kč','/#cenik-hodinove-sazby')
             ask('Hodinová sazba práce na Crafteru',r'Crafter.*1.?500 Kč.*mechanické práce','/#polozka-t2-2')
             ask('Hodinová sazba Kodiaq',r'Kodiaq.*1.?400 Kč.*mechanické práce','/#cenik-hodinove-sazby')
             ask('Hodinová sazba mechanické práce na VW ID.4',r'ID.4.*1.?300 Kč.*mechanické práce','/#polozka-t4-2')
@@ -159,6 +170,8 @@ try:
             page.wait_for_url('**/#overit-stk')
             expect(page.locator('#overit-stk h2')).to_be_visible()
             inline=page.locator('#warning-query')
+            inline.fill('Hodinová sazba elektropráce na Škoda Elroq')
+            expect(page.locator('#warning-search li a[href$="#polozka-t5-0"] .advice-price')).to_have_text(re.compile(r'2.?000 Kč'))
             inline.fill('STK')
             expect(page.locator('#warning-search li a:visible').first).to_have_attribute('href',re.compile(r'/#overit-stk$'))
             inline.fill('auto hoří')

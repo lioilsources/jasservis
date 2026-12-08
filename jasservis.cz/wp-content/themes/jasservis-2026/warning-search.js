@@ -1615,7 +1615,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
   // Match a commercial intent only after driving warnings, DTCs and reported symptoms.
   // Linked sections are in the visitor's language; rates are read from the published table.
   const shopText = (cs, en, de) => ({cs, en, de})[language];
-  async function commercialQuestion(q, scope) {
+  async function commercialQuestion(q, scope, original) {
     const s = q.replace(/ß/g,'ss');
     const has = re => re.test(s);
     const gvo = {href:'../servis-novych-vozu-v-zaruce-gvo/', title:shopText('Servis nových vozů v záruce (GVO)','Servicing new vehicles under warranty (GVO)','Service für Neuwagen in der Garantiezeit (GVO)'),description:serviceConfig.label};
@@ -1679,7 +1679,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       // Do not turn a residual warning into a price or booking reply.
       if (/\b(?:stop(?! start)|oil pressure|(?:o|oe)ldruck\w*|warning (?:lights?|lamps?)|warnleuchte\w*)\b/.test(calibrationQuery)) return;
       const hourly = has(/\b(?:hourly (?:labou?r )?(?:rate|charge)|labou?r rate|per hour of (?:mechanical )?(?:work|labou?r)|arbeitsstunde\w*|stunden(?:satz|verrechnungssatz)|stunde (?:arbeit|arbeitszeit))\b/);
-      if (hourly) return hourlyPrice(await approvedPrices().catch(()=>null), q);
+      if (hourly) return hourlyPrice(await approvedPrices().catch(()=>null), q, original);
       const cost = has(/\b(?:prices?|cost\w*|how much|quote|preis\w*|kost\w*|wie teuer|angebot)\b/);
       // A denied warning or explicitly normal brakes are context, not a second service.
       // Keep other brake, warning and repair wording available to the diagnostic/visit paths.
@@ -2066,7 +2066,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       rate('diagnostika-odis',shopText('Základní diagnostika ODIS','Basic ODIS diagnostics','ODIS-Basisdiagnose')),booking);
   }
 
-  function hourlyPrice(list, q) {
+  function hourlyPrice(list, q, original = q) {
     const link = section('hodinove-sazby',shopText('Hodinové sazby mechanických prací','Mechanical labour rates','Stundensätze für mechanische Arbeiten'));
     const {year,otherDate} = statedVehicleYear(q);
     if (otherDate) return {...answer(askBuildYear(),link,booking),noIntake:true};
@@ -2074,8 +2074,18 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const modelQuery = q.replace(/\b(superb|golf|passat|phaeton|tiguan|touran|kodiaq|karoq|crafter|transporter|multivan|amarok|enyaq)u\b/g, '$1')
       .replace(/\boctavii\b/g, 'octavia').replace(/\bid([3457])\b/g,'id $1');
     const electrical = /\b(?:elektrik\w*|elektrisch\w*|elektroprac\w*|elektroarbeit\w*|electrical)\b/.test(q);
-    const electric = /\b(elektro\w*|hybrid\w*|phev|iv|gte|e hybrid|e golf|e up|e tron|id ?[3457]|id buzz|born|enyaq|elroq|tavascan|e crafter|e caddy|e transporter|e caravelle)\b/.test(q) &&
-      !(/\belektroprac\w*\b/.test(q) && !/\b(?:elektromobil\w*|hybrid\w*|id ?[3457]|born|enyaq|e crafter)\b/.test(q));
+    // Powertrain and work type are independent. “Elektropráce” alone does
+    // not tell us whether the car is electric. Distinguish the iV badge from
+    // the Roman numeral IV in an Octavia or Superb generation label.
+    const evModel = /\b(?:citigoe|e (?:golf|up|tron|crafter|caddy|transporter|caravelle)|id ?(?:[3457]|buzz)|mii electric|born|enyaq|elroq|tavascan)\b/.test(modelQuery);
+    const hybrid = /\b(?:hybrid\w*|phev|gte|e ?hybrid|tfsi e)\b/.test(modelQuery) ||
+      /\b(?:[Oo][Cc][Tt][Aa][Vv][Ii][Aa]|[Ss][Uu][Pp][Ee][Rr][Bb])\s+iV\b/.test(original);
+    const electric = evModel || hybrid || /\b(?:elektromobil\w*|elektrick\w* (?:vuz|vozidl\w*|auto)|electric (?:car|vehicles?)|ev|elektroauto\w*|elektrofahrzeug\w*)\b/.test(q);
+    const ambiguousBadge = !electric && /\b(?:octavia|superb) iv\b/.test(modelQuery);
+    if (/\b(?:vysokonapet\w*|hochvolt\w*|high voltage|trakcn\w* bater\w*|traction batter\w*|traktionsbatter\w*)\b/.test(q))
+      return {...answer(shopText('Opravy trakčních baterií ani zásahy do vysokonapěťových komponent neprovádíme.',
+        'We do not repair traction batteries or work on high-voltage components.',
+        'Wir reparieren keine Traktionsbatterien und führen keine Eingriffe an Hochvoltkomponenten durch.'),booking),noIntake:true};
     const commercial = /\b(crafter|transporter|multivan|caddy|caravelle|california|amarok|praktik|uzitkov\w*|nutzfahrzeug\w*|camper van)\b/.test(modelQuery);
     function modelRate(zone, fallback) {
       // Read labels and prices directly from the published table. A shorter
@@ -2100,6 +2110,13 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     }
     const electricSection = section('elektromobily',shopText('Hodinové sazby pro elektromobily a hybridy','Hourly rates for electric and hybrid vehicles','Stundensätze für Elektro- und Hybridfahrzeuge'));
     if (electrical) {
+      const explicitConventional = /\b(?:spalovac\w*|benzin\w*|diesel\w*|tdi|tsi|conventional|petrol|gasoline|verbrenner\w*)\b/.test(q);
+      const modelNamed = commercial || /\b(?:octavia|superb|fabia|polo|golf|passat|touran|tiguan|kodiaq|karoq|a[1-8]|q[2-9])\b/.test(modelQuery);
+      if (!electric && !explicitConventional && (!modelNamed || ambiguousBadge))
+        return answer(shopText('Jde o běžný vůz, elektromobil, nebo hybrid? Napište model a typ pohonu. Elektropráce mají různé sazby.',
+          'Is this a conventional, electric or hybrid car? Please give the model and powertrain. Electrical labour rates differ.',
+          'Handelt es sich um einen Verbrenner, ein Elektroauto oder einen Hybrid? Bitte nennen Sie Modell und Antriebsart. Die Stundensätze unterscheiden sich.'),
+          serviceLink('cenik'),booking);
       return answer(shopText('Elektropráce mají vlastní sazbu; nejde o sazbu mechanické práce.',
         'Electrical work has its own rate, separate from mechanical labour.',
         'Elektroarbeiten haben einen eigenen Satz, getrennt von mechanischen Arbeiten.'),
@@ -2107,7 +2124,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
           rate('prace-elektrikar',shopText('Elektrikářské práce na běžných vozech','Electrical work on conventional vehicles','Elektroarbeiten an konventionellen Fahrzeugen')),
         booking);
     }
-    if (electric) return modelRate('elektromobily',{item:electricSection,message:shopText(
+    if (electric && (!hybrid || evModel)) return modelRate('elektromobily',{item:electricSection,message:shopText(
       'Vyberte model a rozlište mechanické práce od elektroprací.','Choose the model and distinguish mechanical from electrical work.','Wählen Sie das Modell und unterscheiden Sie zwischen mechanischen Arbeiten und Elektroarbeiten.')});
     if (commercial) return modelRate('uzitkove',{item:section('uzitkove',shopText('Užitkové a obytné vozy','Commercial vehicles and camper vans','Nutzfahrzeuge und Wohnmobile')),
       message:shopText('Sazba za hodinu práce závisí na modelu vozu.','The hourly labour rate depends on the model.','Der Stundensatz hängt vom Fahrzeugmodell ab.')});
@@ -2171,7 +2188,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     }
   }
 
-  async function priceQuestion(q) {
+  async function priceQuestion(q, original = q) {
     if (quantityQuestion.test(q)) return;
     const battery = /\b((?:auto)?bater\w*|akumulator\w*)\b/.test(q) && !/\b(klic\w*|ovladac\w*|trakc\w*|vysokonapet\w*|48v|48 v|elektromobil\w*|hybrid\w*)\b/.test(q);
     const coding = battery && /\b(prihlas\w*|zaregistr\w*|registr\w*|(?:na)?kodov\w*|adapt\w*|prizpusob\w*)\b/.test(q) && !/\b(online|aplikac\w*|ucet|myskoda)\b/.test(q);
@@ -2232,7 +2249,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       return quote('Cena samotné kapaliny nezahrnuje její výměnu.', section('material','Ceny materiálu'));
     }
     const list = await approvedPrices().catch(() => null);
-    if (/\b(hodinov\w*|hodin[auy]|sazba|prace na (?!beznych))\b/.test(q) && !/\b(vymen\w*|rozvod\w*|diagnostik\w*)\b/.test(q)) return hourlyPrice(list, q);
+    if (/\b(hodinov\w*|hodin[auy]|sazba|prace na (?!beznych))\b/.test(q) && !/\b(vymen\w*|rozvod\w*|diagnostik\w*)\b/.test(q)) return hourlyPrice(list, q, original);
     const id = (list && namedRate(list, q)) || requestedRate(q);
     if (id) {
       const row = list?.getElementById('polozka-' + id);
@@ -3945,7 +3962,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     if (symptom) return symptom;
     const vehicleAge = !scope && serviceVehicleAge(normalized);
     if (vehicleAge) return vehicleAge;
-    const commercial = await commercialQuestion(normalized, scope);
+    const commercial = await commercialQuestion(normalized, scope, original);
     if (commercial) return commercial;
     const practice = !scope && await practiceAnswer(normalized, selectedBrand);
     if (practice) return practice;
@@ -3980,7 +3997,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       return answer('Jaký symbol svítí a co přesně píše displej? Při pokynu k zastavení bezpečně zastavte a dál nejeďte.', fromAnchor(stopHelp, selectedBrand), diagnosticService);
     }
     if (czech && !readColours(normalized.split(' ')).length) {
-      const direct = serviceQuestion(normalized, selectedBrand) || await priceQuestion(normalized);
+      const direct = serviceQuestion(normalized, selectedBrand) || await priceQuestion(normalized, original);
       if (direct?.intake?.tyres && direct.items[0]?.href.startsWith('../cenik/#polozka-')) {
         const id = direct.items[0].href.split('#')[1];
         const price = await publishedPrice(id).catch(() => null);
