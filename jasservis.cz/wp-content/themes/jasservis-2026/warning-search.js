@@ -3655,7 +3655,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     if (czech ? !present : !q.split(/\b(?:but|aber|sondern)\b/).some(s=>nearby.test(s) && foreign.test(s) && !denied.test(s))) return;
     const guide={title:shopText('Spaliny v kabině: co udělat hned','Exhaust fumes in the cabin: what to do now','Abgase im Innenraum: erste Schritte'),href:guideHref('../rady-pro-ridice/spaliny-v-kabine/#article-now',make),description:ui.guide};
     return {...answer(shopText(
-      'Bezpečně zastavte, vypněte motor a po bezpečném vystoupení dostaňte posádku na čerstvý vzduch. Dál nejeďte. Při bolesti hlavy, závrati nebo podezření na otravu volejte hned 155 v Česku nebo 112 v EU.',
+      'Bezpečně zastavte, vypněte motor a po bezpečném vystoupení dostaňte posádku na čerstvý vzduch. Dál nejeďte. Při bolesti hlavy, závrati nebo podezření na otravu volejte v Česku hned 155 nebo 112. Jinde v EU volejte 112.',
       'Stop safely, switch off the engine, and get everyone into fresh air as soon as it is safe to get out. Do not drive on. If anyone has a headache, feels dizzy, or may have been poisoned, call 155 in Czechia or 112 in the EU immediately.',
       'Halten Sie sicher an, stellen Sie den Motor ab und bringen Sie alle ins Freie, sobald ein sicheres Aussteigen möglich ist. Fahren Sie nicht weiter. Bei Kopfschmerzen, Schwindel oder Verdacht auf eine Vergiftung sofort 155 in Tschechien oder 112 in der EU wählen.'),guide),
       noIntake:true,noTopicAI:true,drivingAdvice:true,emergency:true};
