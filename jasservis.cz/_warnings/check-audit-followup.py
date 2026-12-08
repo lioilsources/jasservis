@@ -545,6 +545,40 @@ try:
                 expect(status).to_contain_text(pattern)
                 expect(dialog.locator('li a:visible').first).to_have_attribute('href',re.compile(target))
             ask('Na Enyaqu svítí želva a auto hoří',r'150 nebo 112','/kour-nebo-pozar-auta/')
+            for typed,title,pattern,target in (
+                ('Nehoda v zahraničí, jak postupovat?','Nehoda v zahraničí','v EU 112','/dopravni-nehoda-v-zahranici/#article-now'),
+                ('Mohu dolít G12evo do G13?','Dolití G12evo','Horkou nádržku neotvírejte','/chladici-kapaliny/'),
+                ('Android Auto se nepřipojí','Telefon se nepřipojí','datový kabel','/aktivace-android-auto-apple-carplay/#article-section-5-title'),
+                ('Keyless neodemkne auto','Keyless nereaguje','jedna klika, nebo všechny','/keyless-nereaguje-na-kliku/'),
+                ('Parkovací senzory pípají naprázdno','Parkovací senzory','zkontrolujte okolí přímo','/infotainment-nefunguje-spravne/#article-parking-sensors-warning'),
+            ):
+                ask('Jak zjistím datum STK?',r'platnost STK',None)
+                field.fill(typed)
+                hint=dialog.get_by_role('option').first
+                expect(hint).to_contain_text(title)
+                hint.tap() if width<500 else hint.click()
+                expect(status).to_contain_text(pattern)
+                expect(dialog.locator('li a:visible').first).to_have_attribute('href',re.compile(target))
+            ask('Jak upevnit střešní box nebo zapojit přívěs?',r'Vyberte','/nalozeni-auta-a-stresni-box/#article-upevneni-boxu')
+            expect(dialog.locator('li a:visible').nth(1)).to_have_attribute('href',re.compile('/jizda-s-privesem-nebo-karavanem/#article-pred-jizdou'))
+            ask('Máme nehodu v zahraničí, spolujezdec nedýchá',r'Volejte hned 112',None)
+            for typed,title,pattern,target in (
+                ('První jízda po výměně destiček','První jízda','držte větší odstup','/brzdy-hluci-nebo-vibruji/#article-new-brake-pads'),
+                ('Start-Stop vypnul motor a ten nenaskočil','Motor po Start-Stopu','neopakujte dlouhé pokusy','/auto-nestartuje/#article-start-stop-no-restart'),
+                ('Nesvítí potkávací světla','Nesvítí potkávací','Bez potřebného osvětlení nejeďte','/nesviti-potkavaci-svetla/#article-now'),
+                ('Jakou pojistku mám vyměnit?','Jak vybrat správnou pojistku','Nedávejte silnější pojistku','/pojistky/'),
+                ('Co je aquaplaning?','Aquaplaning','zvolna uberte plyn','/aquaplaning/#article-now'),
+                ('Jak do myčky s DSG?','DSG v myčce','Samotné N nemusí','/auto-v-mycce/#article-volne-odvalovani'),
+                ('Neprošel jsem STK, co dál?','Vůz neprošel STK','Se závadou C neodjíždějte','/co-delat-po-neuspesne-stk/#article-now'),
+            ):
+                ask('Jak zjistím datum STK?',r'platnost STK',None)
+                field.fill(typed)
+                hint=dialog.get_by_role('option').first
+                expect(hint).to_contain_text(title)
+                hint.tap() if width<500 else hint.click()
+                expect(status).to_contain_text(pattern)
+                expect(dialog.locator('li a:visible').first).to_have_attribute('href',re.compile(target))
+            ask('První jízda po výměně destiček a propadá se brzdový pedál',r'zastavte.*dál nejeďte','/brzdovy-pedal-ztvrdl-nebo-se-propada/')
             field.fill('Kolem panoramy nezatéká')
             expect(dialog.get_by_role('option').filter(has_text='Odtoky panoramatické střechy')).to_have_count(0)
             ask('Teče mi kolem šíbru a v kabině cítím výfuk',r'čerstvý vzduch',None)

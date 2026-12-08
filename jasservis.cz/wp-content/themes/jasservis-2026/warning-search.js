@@ -3570,6 +3570,16 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       /\b(?:podle|dle|z|pomoci) vin(?:u|ka)?\b/.test(q) &&
       !/\b(?:prevodov\w*|dsg|s tronic|haldex|diferencial\w*|olejnick\w*|kontrolk\w*|tlak\w*|mazani|cerven\w*)\b/.test(q);
     let name, message, href;
+    const guide = (slug,anchor='') => guideHref('../rady-pro-ridice/'+slug+'/'+anchor,make);
+    const roofBox = /\bstresn\w* box\w*\b/.test(q);
+    const trailer = /\b(?:prives\w*|karavan\w*)\b/.test(q);
+    const checkLoad = /\b(?:upevn\w*|zapoj\w*|pripevn\w*|naloz\w*|zkontrol\w*|pred cestou|pred jizdou)\b/.test(q);
+    if (roofBox && trailer && checkLoad) {
+      name='Střešní box a přívěs: dvě samostatné kontroly';
+      return {label:name,result:{...answer('U boxu ověřte upevnění a povolené zatížení střechy. U přívěsu se podle návodu kontroluje zajištění spojení, připojení a funkce světel. Vyberte, co právě potřebujete zkontrolovat.',
+        {title:'Upevnění střešního boxu',href:guide('nalozeni-auta-a-stresni-box','#article-upevneni-boxu'),description:ui.guide},
+        {title:'Kontrola přívěsu před jízdou',href:guide('jizda-s-privesem-nebo-karavanem','#article-pred-jizdou'),description:ui.guide}),noIntake:true,noTopicAI:true}};
+    }
     const drains = /\b(?:odtok\w*|kanalk\w*|odvodnen\w*)\b/.test(q);
     const roofDrain = /\b(?:panoram\w*|sibr\w*|stresn\w* okn\w*)\b/.test(q) &&
       !/\b(?:bez|nema(?:m)?) (?:panoram\w*|sibr\w*|stresn\w* okn\w*)\b/.test(q);
@@ -3593,6 +3603,62 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       name='Vybíjení 12V baterie při stání';
       message='Po jak dlouhém stání je baterie vybitá a opakuje se to i po nabití? Servis nejdřív ověří stav baterie a dobíjení. Klidový odběr se měří až po uspání elektroniky podle konkrétního vozu. Samotné vybití neprokazuje vadnou baterii.';
       href=guideHref('../rady-pro-ridice/slaba-12v-baterie/#article-overnight-12v',make);
+    } else if (/\bnehod\w*\b/.test(q) && /\b(?:v zahranici|mimo cr)\b/.test(q) &&
+        /\b(?:jak|postup\w*|co delat|co ted)\b/.test(q) && !/\b(?:pojistk\w*|cena|cenik)\b/.test(q)) {
+      name='Nehoda v zahraničí: první kroky';
+      message='Nejdřív se dostaňte mimo nebezpečí. Při zranění nebo bezprostředním ohrožení volejte v EU 112. Jste-li v bezpečí, kontaktujte asistenční službu pojišťovny a řiďte se místními pravidly pro přivolání policie.';
+      href=guide('dopravni-nehoda-v-zahranici','#article-now');
+    } else if (/\bg12 ?evo\b/.test(q) && /\bg13\b/.test(q) &&
+        /\b(?:dolit|doliv\w*|smich\w*|mich\w*|kombin\w*)\b/.test(q)) {
+      name='Dolití G12evo do G13: nejdřív ověřit specifikaci';
+      message='Neřiďte se barvou ani samotným označením na nádržce. Zda smíte použít G12evo do stávající náplně G13, ověřte podle návodu výrobce pro konkrétní motor a vůz. Horkou nádržku neotvírejte; při přehřívání nebo výzvě STOP bezpečně zastavte.';
+      href=guide('chladici-kapaliny');
+    } else if (/\b(?:android auto|apple carplay|carplay)\b/.test(q) &&
+        /\b(?:nepripoj\w*|nespoji|odpoj\w*|vypadav\w*)\b/.test(q) &&
+        !/\b(?:cena|aktivac\w*|aktivov\w*)\b/.test(q)) {
+      name='Telefon se nepřipojí k Android Auto nebo CarPlay';
+      message='Fungovalo připojení dřív? Napište, zda používáte kabel, nebo bezdrátové připojení. U kabelu po zaparkování vyzkoušejte datový kabel a port určený pro telefon. To, že se telefon nabíjí, ještě neznamená, že port a kabel přenášejí data.';
+      href=guide('aktivace-android-auto-apple-carplay','#article-section-5-title');
+    } else if (/\bkeyless\b/.test(q) && /\b(?:neodemk\w*|nereaguj\w*)\b/.test(q)) {
+      name='Keyless nereaguje na kliku';
+      message='Nereaguje jen jedna klika, nebo všechny? Ověřte, zda auto odemknete tlačítkem na klíči nebo náhradním klíčem. Popište rozdíl servisu; z jedné zkoušky nelze určit, zda je problém v klíči, klice nebo v autě.';
+      href=guide('keyless-nereaguje-na-kliku');
+    } else if (/\bparkovac\w* senzor\w*\b/.test(q) &&
+        /\b(?:pipa\w*|hlasi|ukaz\w*)\b/.test(q) && /\b(?:naprazdno|bez prekazk\w*|nic tam neni|plas\w*)\b/.test(q)) {
+      name='Parkovací senzory hlásí překážku naprázdno';
+      message='Před pohybem auta zkontrolujte okolí přímo, ne jen podle senzorů. U odstaveného vozu si všimněte nečistot nebo námrazy na senzorech a toho, zda hlásí stále stejné místo. Napište, zda to začalo po mytí, opravě nárazníku nebo připojení nosiče.';
+      href=guide('infotainment-nefunguje-spravne','#article-parking-sensors-warning');
+    } else if (/\b(?:prvni jizd\w*|zabeh\w*|zajizd\w*)\b/.test(q) &&
+        /\b(?:po vymene|nov\w*|vymenili)\b/.test(q) && /\bdestic\w*\b/.test(q)) {
+      name='První jízda po výměně brzdových destiček';
+      message='Řiďte se pokyny servisu k záběhu konkrétních dílů. Jeďte opatrně a držte větší odstup. Pokud brzdy výrazně zeslábnou, pedál se propadá nebo svítí červená výstraha brzd, bezpečně zastavte a dál nejeďte.';
+      href=guide('brzdy-hluci-nebo-vibruji','#article-new-brake-pads');
+    } else if (/\bstart stop\b/.test(q) && /\b(?:nenaskoc\w*|nenastart\w*|nerozbeh\w*|nestartuje)\b/.test(q)) {
+      name='Motor po Start-Stopu znovu nenastartoval';
+      message='Zajistěte vůz proti pohybu. Pokud displej vyzývá k ručnímu startu, řiďte se výzvou a návodem k vozu. Když se start nepodaří, neopakujte dlouhé pokusy a volejte asistenci. Pokud vůz přímo ohrožuje provoz, volejte 112.';
+      href=guide('auto-nestartuje','#article-start-stop-no-restart');
+    } else if (/\bpotkavac\w* svetl\w*\b/.test(q) && /\b(?:nesviti|zhasl\w*|nefunguj\w*)\b/.test(q) && !/\b(?:cena|cenik)\b/.test(q)) {
+      name='Nesvítí potkávací světla';
+      message='Bez potřebného osvětlení nejeďte. Pokud kvůli poruše nevidíte nebo nejste dobře vidět, za jízdy bezpečně zastavte; ze stání nevyjíždějte. Dálková ani mlhová světla nepoužívejte k dojezdu s poruchou.';
+      href=guide('nesviti-potkavaci-svetla','#article-now');
+    } else if (/\b(?:jakou|kterou|jaka|ktera)\b/.test(q) && /\bpojistk\w*\b/.test(q) && /\b(?:vymen\w*|pouzi\w*|dat)\b/.test(q)) {
+      name='Jak vybrat správnou pojistku';
+      message='Podle návodu pro konkrétní vůz a výbavu najděte správnou pozici a hodnotu pojistky. Nedávejte silnější pojistku ani ji nepřemosťujte. Pokud nová pojistka znovu selže nebo vidíte roztavený plast, dál ji neměňte a nechte závadu prověřit.';
+      href=guide('pojistky');
+    } else if (/^(?:co je|co znamena|jak (?:reagovat|se zachovat) pri|jak zvladnout) aquaplaning(?:u)?(?: a co delat)?$/.test(q)) {
+      name='Aquaplaning: co dělat';
+      message='Při aquaplaningu pneumatiky na vodě ztratí kontakt s vozovkou. Držte volant oběma rukama, zvolna uberte plyn a nezatáčejte prudce. Pokud nehrozí bezprostřední srážka, nebrzděte, dokud řízení nezačne znovu reagovat. Pak plynule zpomalte.';
+      href=guide('aquaplaning','#article-now');
+    } else if (/\bmyc\w*\b/.test(q) && /\b(?:dsg|s tronic|automat\w*)\b/.test(q) &&
+        /\b(?:jak|zarad\w*|volic\w*|neutral|dopravnik\w*|auto hold)\b/.test(q)) {
+      name='DSG v myčce: stání, nebo dopravník?';
+      message='Nejdřív se zeptejte, jestli vůz stojí, nebo ho veze dopravník. U dopravníku si před vjezdem v návodu ověřte, jak zachovat volné odvalování a jak nastavit Auto Hold a parkovací brzdu. Samotné N nemusí u všech vozů stačit.';
+      href=guide('auto-v-mycce','#article-volne-odvalovani');
+    } else if (/\bstk\b/.test(q) && /\b(?:neprose\w*|nepros\w*|neuspesn\w*)\b/.test(q) &&
+        !/\b(?:termin|cena|cenik)\b/.test(q)) {
+      name='Vůz neprošel STK: začněte protokolem';
+      message='Podívejte se, zda je v protokolu vážná závada B, nebo nebezpečná závada C. Se závadou C neodjíždějte, zajistěte odtah. U závady B začněte domluvou opravy a opakované prohlídky; z protokolu ověřte termín a pokud je jízda nebezpečná, využijte odtah.';
+      href=guide('co-delat-po-neuspesne-stk','#article-now');
     } else if (/\bzelv\w*\b/.test(q) &&
         /\b(?:sviti|rozsvit\w*|ukaz\w*|hlasi|kontrolk\w*|symbol\w*|ikon\w*)\b/.test(q) &&
         !/\b(?:nesviti|neukaz\w*|hrack\w*|zvire|zvirat\w*)\b/.test(q)) {
