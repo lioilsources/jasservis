@@ -43,6 +43,25 @@ additional = [
     ('ruční brzda vůbec nereaguje', r'!dál nejeďte', None),
     ('píská topení a výfuk v kabině nesmrdí', r'!čerstvý vzduch', None),
 ]
+second_audit = [
+    ('teď začal hořet motor', r'150 nebo 112', '/kour-nebo-pozar-auta/'),
+    ('brzdím a najednou vůbec nic, auto pořád jede', r'zastavte.*dál nejeďte', '/brzdovy-pedal-ztvrdl-nebo-se-propada/'),
+    ('za jízdy ztuhnul volant a auto skoro nezatočí', r'zastavte.*dál nejeďte', '/volant-za-jizdy-ztezkne/'),
+    ('teplota na max a od motoru se vali para', r'zastavte.*kapotu neotvírejte', '/motor-se-prehriva/'),
+    ('v kabině je cítit benzín', r'zastavte.*nestartujte', '/louze-pod-autem/'),
+    ('píchl jsem kolo a bok gumy je rozříznutý', r'rozříznutou bočnicí.*dál nejeďte', '/defekt-pneumatiky/'),
+    ('kouř z motoru nejde, jen nefunguje ventilátor topení', r'!volejte 150 nebo 112', None),
+    ('kouř z motoru nejde, ale motor začal hořet', r'150 nebo 112', '/kour-nebo-pozar-auta/'),
+    ('v kabině není cítit benzín', r'!dál.*nejeďte', None),
+    ('brzdím a auto pořád jede pomaleji', r'!dál nejeďte', None),
+    ('na boku gumy není nic rozříznutého', r'!dál nejeďte', None),
+    ('motor nehoří, jen mi nejde topení', r'!volejte 150 nebo 112', None),
+    ('auto udelalo divnej zvuk', r'Kdy ten zvuk', None),
+    ('na palubce svítí žlutý volant', r'Žlutý symbol volantu', '/volant-za-jizdy-ztezkne/'),
+    ('dlouho toci nez chytne za studena', r'startér točí', '/auto-nestartuje/'),
+    ('pyka to pri jizde a zmizi kdyz slapnu na brzdu', r'utichne při brzdění', '/brzdy-hluci-nebo-vibruji/'),
+    ('dpf a adblue je to to same?', r'DPF a AdBlue nejsou totéž', '/adblue-a-odpocet-do-zakazu-startu/'),
+]
 try:
     with sync_playwright() as pw:
         browser = getattr(pw, engine).launch(executable_path=os.getenv(engine.upper()))
@@ -64,17 +83,33 @@ try:
                 links=dialog.locator('li a:visible').evaluate_all('aa=>aa.map(a=>a.href)')
                 forbidden=pattern.startswith('!')
                 assert bool(re.search(pattern[1:] if forbidden else pattern,text,re.I|re.S)) != forbidden,(width,q,text,links)
+                if '150 nebo 112' in pattern and not forbidden:
+                    assert status.locator('a[href="tel:112"]').count() == 1, (width,q,text)
                 if href:
                     assert links and href in links[0],(width,q,text,links)
                 if re.search(r'přejezd|kolejích',q) and not forbidden:
                     assert status.locator('a[href="tel:112"]').count()==1,(width,q,text)
-            for q,pattern,href in cases+additional:
+            for q,pattern,href in cases+additional+second_audit:
                 ask(q,pattern,href)
             ask('P0299',r'P0299',None)
             ask('brzdy skoro vůbec nereagujou',r'zastavte',None,reset=False)
             ask('něco drhne',r'',None)
             ask('motor chcípl na kolejích',r'volejte 112',None,reset=False)
-            print(f'{width}px: {len(cases)} auditních, {len(additional)} dalších, 2 navazující bezpečnostní případy',flush=True)
+            ask('P0299',r'P0299',None)
+            ask('teď začal hořet motor',r'150 nebo 112','/kour-nebo-pozar-auta/',reset=False)
+            ask('klimatizace fouká teplý vzduch',r'klimatizace',None)
+            ask('jen na straně řidiče',r'Chladí|klimatizace chladí jen na jedné straně','/klimatizace-prestava-chladit/',reset=False)
+            ask('Do kdy platí STK podle VIN?',r'Platnost STK','/#overit-stk')
+            ask('Kde ho najdu?',r'kolonce E','/identifikace-vozu-vin/',reset=False)
+            page.goto(urljoin(base,'pomoc/'),wait_until='domcontentloaded')
+            assert page.locator('.highway-help a[href="tel:112"]').is_visible()
+            assert page.locator('#kde-stojim a[href="tel:112"]').count()==1
+            rescue=page.locator('details#zachranka')
+            assert rescue.evaluate("e => !e.open && !!(document.getElementById('tow-heading').compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING)")
+            rescue.locator('summary').click()
+            assert rescue.locator('a[href^="https://play.google.com/"]').is_visible()
+            assert rescue.locator('a[href^="https://apps.apple.com/"]').is_visible()
+            print(f'{width}px: {len(cases)} auditních, {len(additional)+len(second_audit)} dalších, navazující dotazy a stránka Pomoc',flush=True)
             page.close()
 finally:
     server.shutdown()
