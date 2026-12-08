@@ -3642,7 +3642,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       return advice('Pokud přes čelní sklo dobře nevidíte, bezpečně zastavte a dál nejeďte. Za deště s nefunkčními předními stěrači nevyjíždějte. Pokud závada trvá, zavolejte asistenci.',
         guide('sterace-prestaly-stirat/#article-now','Nefunkční stěrače: co udělat hned'));
     const motorLamp = /\b(?:kontrolk\w* motoru|(?:oranzov\w*|zlut\w*) motor|check engine)\b/;
-    if (clauses.some(s => motorLamp.test(s) && /\bblik\w*\b/.test(s) && !/\b(?:neblika|nesviti|uz zhasl\w*)\b/.test(s)))
+    if (!/\b(?:netahne|ztrac\w* vykon|nejede do otacek|nouzov\w* rezim)\b/.test(q) && clauses.some(s => motorLamp.test(s) && /\bblik\w*\b/.test(s) && !/\b(?:neblika|nesviti|uz zhasl\w*)\b/.test(s)))
       return advice('Pokud kontrolka motoru po nastartování dál bliká, bezpečně zastavte. Pokud motor škube nebo ztrácí výkon, dál nejeďte a volejte asistenci. Jinak ověřte přesné hlášení v návodu a při nejasnostech volejte asistenci.',
         guide('sviti-nebo-blika-kontrolka-motoru/#article-action','Blikající kontrolka motoru'));
   }
@@ -4732,7 +4732,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
           result = pickedAnswer || await lookup(query, brand.value, field.value);
           if (czech && result.items[0]?.href === '../cenik/#polozka-diagnostika-odis' && costWords.test(query)) {
             const price = await publishedPrice('polozka-diagnostika-odis').catch(() => null);
-            if (price) result = {...result,message:'Základní diagnostika ODIS stojí '+price.value+' včetně DPH ('+price.unit+'). Další měření nebo demontáž s vámi domluvíme zvlášť.'};
+            if (price) result = {...result,message:[result.message,'Cena základní diagnostiky ODIS: '+price.value+' včetně DPH ('+price.unit+').'].filter(Boolean).join(' ')};
           }
         }
         let {items,message} = result;
