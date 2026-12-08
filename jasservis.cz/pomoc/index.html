@@ -592,7 +592,7 @@ a.trip-check:hover,.trip-check summary:hover{background:#313031;border-radius:10
 (() => {
   const assistant = document.querySelector('body > .js-assistant');
   if (!assistant) return;
-  const calls = [...document.querySelectorAll('a[href="tel:112"], a[href="tel:1224"], #kontrolky-pomoc summary, #kontrolky-pomoc a')];
+  const calls = [...document.querySelectorAll('a[href="tel:112"], a[href="tel:1224"]')];
   let pending = false;
   function check() {
     pending = false;
@@ -612,7 +612,6 @@ a.trip-check:hover,.trip-check summary:hover{background:#313031;border-radius:10
   window.addEventListener('scroll', schedule, {passive:true});
   window.addEventListener('resize', schedule);
   window.addEventListener('pageshow', schedule);
-  document.getElementById('kontrolky-pomoc')?.addEventListener('toggle', schedule, true);
   if (typeof ResizeObserver !== 'undefined') {
     const observer = new ResizeObserver(schedule);
     observer.observe(assistant);

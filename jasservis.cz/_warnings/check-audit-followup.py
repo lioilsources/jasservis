@@ -251,6 +251,10 @@ try:
             page.reload(wait_until='domcontentloaded')
             held=[]
             page.route(lambda url:url.rstrip('/').endswith(hub.rstrip('/')),lambda route:held.append(route))
+            # Reload may restore a scrolled position where the floating
+            # launcher yields to a direct emergency phone link.
+            page.evaluate("window.scrollTo({top:0, behavior:'instant'})")
+            expect(page.locator('.js-assistant')).to_be_visible()
             page.locator('.js-assistant').click()
             expect(call).to_be_visible()
             for _ in range(50):
