@@ -579,6 +579,28 @@ try:
                 expect(status).to_contain_text(pattern)
                 expect(dialog.locator('li a:visible').first).to_have_attribute('href',re.compile(target))
             ask('První jízda po výměně destiček a propadá se brzdový pedál',r'zastavte.*dál nejeďte','/brzdovy-pedal-ztvrdl-nebo-se-propada/')
+            for typed,title,pattern,target in (
+                ('Kdy na prohlídku s Enyaqem nebo PHEV?','Servisní prohlídka elektromobilu','jiný rozsah údržby','/servisni-intervaly/'),
+                ('Suché nebo mokré DSG?','Jak rozlišit suché a mokré DSG','ne počet stupňů','/udrzba-dsg-s-tronic/#article-dsg-families'),
+                ('Nejde otevřít víčko nádrže','Nejdou otevřít dvířka','po jejich otevření','/dvirka-palivove-nadrze-nejdou-otevrit/#article-now'),
+                ('Mohu požádat o kulanci?','Jak požádat o kulanci','není automatické','/zaruka-mobilita-kulance/#article-observe'),
+                ('Kdy vyměnit brzdovou kapalinu?','Kdy vyměnit brzdovou kapalinu','Dolití kapaliny není výměna','/brzdova-kapalina/#article-fluid-replacement'),
+            ):
+                ask('Jak zjistím datum STK?',r'platnost STK',None)
+                field.fill(typed)
+                hint=dialog.get_by_role('option').first
+                expect(hint).to_contain_text(title)
+                hint.tap() if width<500 else hint.click()
+                expect(status).to_contain_text(pattern)
+                expect(dialog.locator('li a:visible').first).to_have_attribute('href',re.compile(target))
+            ask('Kdy vyměnit brzdovou kapalinu, teď se propadá brzdový pedál',r'zastavte.*dál nejeďte','/brzdovy-pedal-ztvrdl-nebo-se-propada/')
+            ask('Cítím benzín',r'zastavte.*vypněte motor','/louze-pod-autem/')
+            ask('Kouří z pod kapoty',r'150 nebo 112','/kour-nebo-pozar-auta/')
+            ask('Volant náhle ztěžkl',r'zastavte.*dál nejeďte','/volant-za-jizdy-ztezkne/')
+            ask('Hřeje se jedno kolo',r'zastavte','/jedno-kolo-je-nezvykle-horke/')
+            ask('Svítí tlak pneumatik',r'zkontrolujte tlak a stav pneumatik','/tlak-pneumatik/#article-now')
+            ask('Necítím benzín',r'!vypněte motor',None)
+            ask('Z pod kapoty se nekouří',r'!150 nebo 112',None)
             field.fill('Kolem panoramy nezatéká')
             expect(dialog.get_by_role('option').filter(has_text='Odtoky panoramatické střechy')).to_have_count(0)
             ask('Teče mi kolem šíbru a v kabině cítím výfuk',r'čerstvý vzduch',None)

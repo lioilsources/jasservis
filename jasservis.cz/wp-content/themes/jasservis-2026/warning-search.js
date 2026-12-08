@@ -1070,6 +1070,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         clauses.some(s => /\b(?:zpod kapoty|pod kapotou|z motoru|motorovem prostoru|v kabine|(?:engine bay|hood|bonnet|cabin)|motorhaube|motorraum|innenraum)\b/.test(s))) return urgent('fire');
     const engineSmoke = /\b(?:z motoru|zpod kapoty) (?:mi )?(?:jde|unika|stoupa|se vali) (?:husty |cerny )?dym\b/;
     if (lang === 'cs' && clauses.some(s => engineSmoke.test(s) && !/\b(?:neni pravda ze|neni to tak ze)\b/.test(s))) return urgent('fire');
+    if (lang==='cs' && clauses.some(s=>/^(?:mi )?(?:se )?(?:kouri|dymi)(?: se)? (?:z pod kapoty|zpod kapoty|pod kapotou)$/.test(s))) return urgent('fire');
     const fireReports = clauses.map(s => s.replace(/\b(?:neni pravda ze|neni to tak ze)\b.*$/, '').replace(/\b(?:motor|auto|vuz) (?:mi )?(?:uz )?(?:nehori|nehorel\w*)\b/g, ' ')
       .replace(/\b(?:no|without|not) (?:visible |any |thick )?smoke\b/g,' ')
       .replace(/\b(?:kein\w*|ohne) (?:sichtbaren |dichten )?rauch\b/g,' '));
@@ -1114,6 +1115,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     if (lang==='cs' && clauses.some(s=>/\bcerven\w* (?:kontrolk\w* |vystrah\w* )?dobijen\w*\b/.test(s) &&
         /\b(?:ztuhn\w*|ztezkl\w*) (?:mi )?volant\b|\bvolant (?:mi )?(?:ztuhn\w*|ztezkl\w*)\b/.test(s) &&
         !/\b(?:nesviti|uz zhasl\w*|neztuhl\w*|neztezkl\w*)\b/.test(s))) return urgent('steering');
+    if (lang==='cs' && clauses.some(s=>/^(?:(?:mi )?volant (?:mi )?nahle (?:ztezkl|ztuhl)|nahle (?:mi )?(?:ztezkl|ztuhl) volant)$/.test(s))) return urgent('steering');
     const steeringOn = /\b(?:sviti|blika|rozsvit\w*|vystrah\w*|kontrolk\w*|warning|lamp|light|leuchtet|blinkt|warn\w*)\b/;
     const steeringOff = /\b(?:nesviti|neblika|zhasl\w*|leuchtet nicht|blinkt nicht|is off|is not on|isn t on|no red|kein\w* rot\w*)\b/;
     if (clauses.some(s => redSteering.test(s) && steeringOn.test(s) && !steeringOff.test(s))) return urgent('steering');
@@ -1126,10 +1128,12 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     ];
     const deniedFuel = /\b(?:(?:kein(?:en)?|ohne) (?:benzin|diesel|kraftstoff) (?:tropft|spritzt|tritt aus|lauft aus|laeuft aus)|(?:benzin|diesel|kraftstoff) (?:tropft|spritzt|lauft|laeuft|tritt) nicht(?: mehr)?(?: aus)?|(?:no|without) (?:petrol|gasoline|diesel|fuel) (?:is )?(?:dripping|leaking|spraying)|(?:not|isn t) (?:leaking|dripping|spraying) (?:petrol|gasoline|diesel|fuel)|(?:no longer|has stopped) (?:leaking|dripping) (?:petrol|gasoline|diesel|fuel))\b/g;
     if (clauses.some(s => leakingFuel.some(re => re.test(s.replace(deniedFuel,' '))))) return urgent('fuel');
+    if (lang==='cs' && clauses.some(s=>/^citim (?:silne )?(?:benzin|naftu|palivo)$/.test(s))) return urgent('fuel');
     if (lang==='cs' && (q==='zapach paliva' || /^(?:puch|smrad|zapach) (?:z )?(?:benzinu|nafty|paliva)$/.test(q))) return urgent('fuel');
     if (lang === 'cs' && clauses.some(s => /\b(?:v kabine|v interieru|uvnitr(?: auta| vozu)?)\b/.test(s) &&
         /\b(?:(?:citim|citit|citime) (?:silne |silny |trochu )?(?:benzin\w*|naftu|palivo)|(?:smrdi|zapacha) (?:to )?(?:po )?(?:benzinem|benzinu|naftou|nafte|palivem|palivu)|(?:zapach|puch|smrad) (?:benzinu|nafty|paliva))\b/.test(s) &&
         !/\b(?:neciti\w*|nesmrdi|nezapacha|neni|zadn\w*|bez)\b(?: \w+){0,4} (?:benzin\w*|naft\w*|paliv\w*|citim|citit|zapach|puch|smrad)\b/.test(s))) return urgent('fuel');
+    if (lang==='cs' && clauses.some(s=>/^(?:hreje se (?:mi )?jedno kolo|jedno kolo se (?:mi )?hreje)$/.test(s))) return urgent('wheel');
     const hotWheel = /\b(?:hork\w* (?:jedno |leve |prave |predni |zadni )?kolo|pali se (?:mi )?(?:(?:jedno|lev[eiy]|prav[eiy]|predni|zadni) ){0,2}kolo|(?:jedno|leve|prave|predni|zadni) kolo (?:je |se )?(?:hork\w*|pali|prehriva|smrdi)|(?:od|u) (?:jednoho |leveho |praveho )?kola (?:je |jde )?(?:smrad|puch|zapach|citit spalenin\w*)|(?:one|a single|my) (?:very |extremely |unusually )?hot (?:(?:left|right|front|rear) ){0,2}wheel|(?:one|left|right|front|rear) wheel (?:is |gets |feels |smells )?(?:very |extremely |unusually )?(?:hot|burning|burnt)|(?:burning smell|burnt smell) (?:from|at) (?:one |the )?(?:left |right |front |rear )?wheel|(?:ein|linkes|rechtes) rad (?:ist |wird |riecht )?(?:sehr |ungewohnlich )?(?:heiss|heiß|verbrannt)|brandgeruch (?:an|von) (?:einem |einem einzelnen |einem der )?rad)\b/;
     const wheelRubbing = /\b(?:(?:drhn\w*|dre|skrip\w*) (?:mi )?(?:u |od )?(?:(?:jedno|leve|prave|predni|zadni) ){0,2}kol[ao]|\bkol[ao] (?:mi )?(?:drhn\w*|dre|skrip\w*))\b/;
     const burningNearWheel = /\b(?:smrdi|zapacha|citit|je citit|zapach) (?:to |tam )?(?:spalenin\w*|spalen\w* gum\w*)\b/;
@@ -3659,6 +3663,33 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       name='Vůz neprošel STK: začněte protokolem';
       message='Podívejte se, zda je v protokolu vážná závada B, nebo nebezpečná závada C. Se závadou C neodjíždějte, zajistěte odtah. U závady B začněte domluvou opravy a opakované prohlídky; z protokolu ověřte termín a pokud je jízda nebezpečná, využijte odtah.';
       href=guide('co-delat-po-neuspesne-stk','#article-now');
+    } else if (/\b(?:kdy|interval\w*)\b/.test(q) && /\b(?:prohlidk\w*|servis\w*)\b/.test(q) &&
+        /\benyaq\w*\b/.test(q) && /\b(?:phev|plug in)\b/.test(q) && !/\b(?:cena|cenik)\b/.test(q)) {
+      name='Servisní prohlídka elektromobilu a plug-in hybridu';
+      message='Enyaq je elektromobil; plug-in hybrid má navíc spalovací motor a jiný rozsah údržby. Uveďte přesný model, ročník a poslední servis. Termín a úkony ověříme podle servisního plánu konkrétního vozu, nikoli podle jednoho společného intervalu.';
+      href=guide('servisni-intervaly');
+    } else if (/^(?:(?:mam|je to) )?(?:(?:suche|mokre)|(?:mokre|suche) nebo (?:suche|mokre)) dsg$/.test(q)) {
+      name='Jak rozlišit suché a mokré DSG';
+      message='Rozhoduje konkrétní typ převodovky, ne počet stupňů. Napište kód převodovky, pokud ho znáte, případně model, ročník a motor. Podle provedení se ověřuje i servisní plán a náplně.';
+      href=guide('udrzba-dsg-s-tronic','#article-dsg-families');
+    } else if (/\b(?:nejde|nelze|nemuz\w*)\b/.test(q) && /\b(?:otevr\w*|odjist\w*|povol\w*)\b/.test(q) &&
+        /\b(?:vick\w*|dvirk\w*) (?:palivov\w* )?nadrz\w*\b/.test(q)) {
+      name='Nejdou otevřít dvířka nebo odšroubovat víčko nádrže';
+      message='Nejdou otevřít vnější dvířka, nebo po jejich otevření nejde odšroubovat víčko? Nic nepáčte ani nepovolujte silou. U dvířek nejprve ověřte, že je vůz odemčený. Nouzové otevření se liší podle modelu; hledejte postup v návodu.';
+      href=guide('dvirka-palivove-nadrze-nejdou-otevrit','#article-now');
+    } else if (/\b(?:muzu|mohu|lze|jak)\b/.test(q) && /\b(?:pozadat|zadat|zadost|ziskat|dostat)\b/.test(q) && /\bkulanc\w*\b/.test(q)) {
+      name='Jak požádat o kulanci';
+      message='O kulanci můžete požádat, ale její přiznání není automatické. Připravte servisní historii, doklady o údržbě a popis závady. Podmínky a rozhodnutí si ověřte u zastoupení značky nebo autorizovaného servisu.';
+      href=guide('zaruka-mobilita-kulance','#article-observe');
+    } else if (/\b(?:kdy|interval\w*)\b/.test(q) && /\b(?:vymen\w*|menit)\b/.test(q) &&
+        /\bbrzdov\w* kapalin\w*\b/.test(q) && !/\b(?:unik\w*|propad\w*|cerven\w*|cena|cenik)\b/.test(q)) {
+      name='Kdy vyměnit brzdovou kapalinu';
+      message='Podívejte se na datum poslední výměny v servisní historii. První výměna a další výměny mohou mít odlišné termíny; řiďte se plánem pro konkrétní vůz. Dolití kapaliny není výměna.';
+      href=guide('brzdova-kapalina','#article-fluid-replacement');
+    } else if (/^(?:(?:sviti|rozsvitila se) (?:mi )?(?:kontrolka )?(?:tlak|tlaku) (?:pneumatik|v pneumatikach)|kontrolka tlaku pneumatik (?:mi )?sviti)$/.test(q)) {
+      name='Svítí kontrolka tlaku pneumatik';
+      message='Bezpečně zastavte a zkontrolujte tlak a stav pneumatik. S poškozenou nebo zjevně splasklou pneumatikou ani při dalším úniku tlaku dál nejeďte. Řiďte se přesným hlášením vozu; pouhý reset upozornění nenahradí kontrolu.';
+      href=guide('tlak-pneumatik','#article-now');
     } else if (/\bzelv\w*\b/.test(q) &&
         /\b(?:sviti|rozsvit\w*|ukaz\w*|hlasi|kontrolk\w*|symbol\w*|ikon\w*)\b/.test(q) &&
         !/\b(?:nesviti|neukaz\w*|hrack\w*|zvire|zvirat\w*)\b/.test(q)) {
