@@ -372,3 +372,11 @@ cs	message	1	Motor chrastí po nastartování	kompletni-diagnostika-vaseho-vozu/
 cs	message	1	Klape to na nerovnostech	rady-pro-ridice/klepani-napravy-na-nerovnostech/	zepředu, zezadu	""
 cs	text	1	Klapání z palubky		rychlosti ventilátoru	dvouhmotov
 cs	urgent	1	Chrastí to při brzdění a auto skoro nebrzdí	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	dál nejeďte	""
+cs	urgent	1	špatně brzdí	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	dál nejeďte	""
+cs	urgent	1	spatne brzdi	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	dál nejeďte	""
+cs	urgent	1	propadá se brzdový pedál	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	dál nejeďte	""
+cs	urgent	1	propada se brzdovy pedal	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	dál nejeďte	""
+cs	text	1	brzdový pedál se nepropadá, jen brzdy pískají		""	Při zhoršeném brzdění nebo propadajícím se brzdovém pedálu
+cs	text	1	propadá se spojkový pedál		""	Při zhoršeném brzdění nebo propadajícím se brzdovém pedálu
+cs	text	1	parkovací brzda špatně brzdí		""	Při zhoršeném brzdění nebo propadajícím se brzdovém pedálu
+cs	text	1	brzdová světla nesvítí		""	Při zhoršeném brzdění nebo propadajícím se brzdovém pedálu

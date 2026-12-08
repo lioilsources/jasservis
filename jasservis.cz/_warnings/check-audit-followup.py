@@ -46,6 +46,8 @@ additional = [
 second_audit = [
     ('teď začal hořet motor', r'150 nebo 112', '/kour-nebo-pozar-auta/'),
     ('brzdová světla nesvítí a auto špatně brzdí', r'zastavte.*dál nejeďte', '/brzdovy-pedal-ztvrdl-nebo-se-propada/'),
+    ('brzdova svetla nesviti a propada se brzdovy pedal', r'zastavte.*dál nejeďte', '/brzdovy-pedal-ztvrdl-nebo-se-propada/'),
+    ('zadní brzdová světla nesvítí a spojkový pedál se propadá', r'!dál nejeďte', None),
     ('brzdy jsou v pořádku, zadní brzdové světlo nesvítí', r'nefunkčními brzdovými světly', '/nesviti-brzdova-svetla-auta/'),
     ('sviti zluta konvicka', r'žlutá olejnička.*hladinu', '/oleje/#zluta-olejnicka'),
     ('brzdím a najednou vůbec nic, auto pořád jede', r'zastavte.*dál nejeďte', '/brzdovy-pedal-ztvrdl-nebo-se-propada/'),
@@ -175,10 +177,38 @@ try:
                 ('Bílá pára z výfuku za studena',r'!kapotu neotvírejte'),
             ]:
                 ask(q,pattern,None)
-            ask('Něco mi bouchá',r'kdy to bouchá','/klepani-napravy-na-nerovnostech/')
+            ask('Něco mi bouchá',r'Kdy a odkud se klepání',None)
+            expect(dialog.locator('.advisor-choices button')).to_have_text(
+                ['Na nerovnostech','Při zatáčení nebo v rejdu','Na volnoběh nebo při vypnutí','Při brzdění'])
+            assert not dialog.locator('li a:visible').count()
             ask('Jen když přejedu díru',r'klepnutí od jednoho kola','/klepani-napravy-na-nerovnostech/',reset=False)
             ask('Zleva',r'vpředu, nebo vzadu','/klepani-napravy-na-nerovnostech/',reset=False)
             ask('Něco mi bouchá zleva přes díry',r'vpředu, nebo vzadu','/klepani-napravy-na-nerovnostech/')
+            for typed in ('Auto nejede','nejede to','Moje auto mi vůbec nejede'):
+                field.fill(typed)
+                hint=dialog.get_by_role('option').first
+                expect(hint).to_contain_text('Upřesnit, proč auto nejede')
+                hint.tap() if width<500 else hint.click()
+                expect(status).to_contain_text('Co přesně se děje?')
+                expect(dialog.locator('.advisor-choices button')).to_have_text(
+                    ['Motor nenastartuje','Motor běží, ale auto se nerozjede','Auto jede, ale ztrácí výkon'])
+                assert not dialog.locator('li a:visible').count()
+            for choice,pattern,target in (
+                ('Motor nenastartuje','úplné ticho','/auto-nestartuje/'),
+                ('Motor běží, ale auto se nerozjede','jde zařadit','/pomoc/'),
+                ('Auto jede, ale ztrácí výkon','přidání plynu','/auto-ztraci-vykon/'),
+            ):
+                ask('Auto nejede',r'Co přesně se děje',None)
+                dialog.get_by_role('button',name=choice,exact=True).click()
+                expect(status).to_contain_text(pattern)
+                expect(dialog.locator('li a:visible').first).to_have_attribute('href',re.compile(target))
+            ask('Auto nejede',r'Co přesně se děje',None)
+            ask('vrčí ale stojí',r'jde zařadit','/pomoc/',reset=False)
+            ask('Auto nejede',r'Co přesně se děje',None)
+            ask('netahne',r'přidání plynu','/auto-ztraci-vykon/',reset=False)
+            ask('Auto nejede',r'Co přesně se děje',None)
+            ask('Stojím v levém pruhu na dálnici a auto nejede',r'volejte hned 112','/pomoc/#highway-heading',reset=False)
+            ask('Auto nejede do kopce',r'ztrácí výkon','/auto-ztraci-vykon/')
             ask('Jak se dozvím datum STK?',r'platnost STK.*VIN','/#overit-stk')
             ask('Kde ho najdu?',r'kolonce E','/identifikace-vozu-vin/',reset=False)
             ask('Kam ho mám zadat?',r'platnost STK.*VIN','/#overit-stk',reset=False)
@@ -191,16 +221,419 @@ try:
             ask('Svítí kontrolka oleje',r'červená|žlutá',None)
             ask('Červená nesvítí, je žlutá',r'žlutá olejnička.*hladinu','/oleje/#zluta-olejnicka',reset=False)
             ask('Můžu pokračovat?',r'žlutá olejnička.*hladinu','/oleje/#zluta-olejnicka',reset=False)
+            for typed in ('Auto nestartuje','skodovka mi nechce chytnout','motor nenastartuje'):
+                field.fill(typed)
+                hint=dialog.get_by_role('option').first
+                expect(hint).to_contain_text('Auto nestartuje: upřesnit projev')
+                hint.tap() if width<500 else hint.click()
+                expect(status).to_contain_text('cvaknutí')
+                expect(dialog.locator('.advisor-choices button')).to_have_text(
+                    ['Je úplné ticho','Jen to cvakne nebo cvaká','Startér točí, ale motor nechytne'])
+            for choice,pattern in (
+                ('Je úplné ticho','přístrojový štít'),
+                ('Jen to cvakne nebo cvaká','nepotvrdí vadnou baterii'),
+                ('Startér točí, ale motor nechytne','obvyklou rychlostí'),
+            ):
+                ask('Auto nestartuje',r'cvaknutí','/auto-nestartuje/')
+                dialog.get_by_role('button',name=choice,exact=True).click()
+                expect(status).to_contain_text(pattern)
+                ask('Po delším stání',r'po delším stání.*'+pattern,'/auto-nestartuje/',reset=False)
+            ask('Auto nestartuje',r'cvaknutí','/auto-nestartuje/')
+            ask('ticho',r'přístrojový štít','/auto-nestartuje/',reset=False)
+            ask('Auto nestartuje',r'cvaknutí','/auto-nestartuje/')
+            ask('tocí a nechyta',r'obvyklou rychlostí','/auto-nestartuje/',reset=False)
+            ask('Auto nestartuje',r'cvaknutí','/auto-nestartuje/')
+            ask('Omylem jsem natankoval jiné palivo a ještě jsem nenastartoval',r'nezapínejte zapalování','/spatne-natankovane-palivo/',reset=False)
             ask('Auto nestartuje',r'cvaknutí','/auto-nestartuje/')
             ask('Jen cvakne',r'cvaknutí','/auto-nestartuje/',reset=False)
             ask('Za studena',r'za studena.*cvaknutí','/auto-nestartuje/',reset=False)
+            field.fill('skube')
+            hint=dialog.get_by_role('option').first
+            expect(hint).to_contain_text('Upřesnit cukání nebo škubání')
+            hint.tap() if width<500 else hint.click()
+            expect(dialog.locator('.advisor-choices button')).to_have_text(
+                ['Při rozjezdu','Při přeřazení','Motor vynechává po startu','Při brzdění'])
+            assert not dialog.locator('li a:visible').count()
+            for choice,pattern,target in (
+                ('Při rozjezdu','za studena','/auto-pri-rozjezdu-cuka/'),
+                ('Při přeřazení','manuální převodovku','/auto-pri-rozjezdu-cuka/'),
+                ('Motor vynechává po startu','po studeném startu','/motor-po-startu-vynechava/'),
+                ('Při brzdění','brzd','/brzdy-hluci-nebo-vibruji/'),
+            ):
+                ask('Auto cuká',r'Kdy vůz cuká',None)
+                dialog.get_by_role('button',name=choice,exact=True).click()
+                expect(status).to_contain_text(re.compile(pattern,re.I))
+                expect(dialog.locator('li a:visible').first).to_have_attribute('href',re.compile(target))
+            ask('Škube to',r'Kdy vůz cuká',None)
+            ask('pri prerazeni',r'manuální převodovku','/auto-pri-rozjezdu-cuka/',reset=False)
+            ask('Cuká',r'Kdy vůz cuká',None)
+            ask('bliká kontrolka motoru a auto cuká',r'zastavte','/sviti-nebo-blika-kontrolka-motoru/',reset=False)
+
+            for typed,title,pattern in (
+                ('huci','Upřesnit hučení','Kdy a odkud se hučení'),
+                ('piští','Upřesnit pískání','Kdy se pískání ozývá'),
+                ('skripe','Upřesnit skřípání','Kdy se skřípání ozývá'),
+            ):
+                ask('Jak zjistím datum STK?',r'platnost STK',None)
+                field.fill(typed)
+                hint=dialog.get_by_role('option').first
+                expect(hint).to_contain_text(title)
+                hint.tap() if width<500 else hint.click()
+                expect(status).to_contain_text(pattern)
+                assert not dialog.locator('li a:visible').count()
+                for label in ('Za jízdy od kola','Při brzdění','Při zrychlování'):
+                    expect(dialog.get_by_role('button',name=label,exact=True)).to_be_visible()
+                dialog.get_by_role('button',name='Za jízdy od kola',exact=True).click()
+                if typed=='huci':
+                    expect(dialog.locator('li a:visible').first).to_have_attribute('href',re.compile('/huceni-od-kola-za-jizdy/'))
+                else:
+                    expect(status).to_contain_text('Od kterého kola zvuk slyšíte?')
+            for label, reply in (
+                ('Při zrychlování','uby[l] výkon'),
+                ('Po startu nebo na volnoběh','motorového prostoru'),
+                ('Při brzdění','brzd'),
+            ):
+                ask('Bručí',r'Kdy a odkud se hučení',None)
+                dialog.get_by_role('button',name=label,exact=True).click()
+                expect(status).to_contain_text(re.compile(reply,re.I))
+            ask('Píská',r'Kdy se pískání ozývá',None)
+            ask('když přidám plyn',r'ubyl výkon',None,reset=False)
+            ask('houká turbo jako sanitka',r'neprokazuje závadu turba',None)
+            ask('Skřípe',r'Kdy se skřípání ozývá',None)
+            ask('auto teď špatně brzdí',r'zastavte.*dál nejeďte','/brzdovy-pedal-ztvrdl-nebo-se-propada/',reset=False)
+            for typed,title,pattern,target in (
+                ('Jaký motorový olej podle VIN?','Motorový olej podle VIN','Samotná viskozita','/rady-pro-ridice/oleje/'),
+                ('jaky olej dle vinu','Motorový olej podle VIN','dokumentaci výrobce','/rady-pro-ridice/oleje/'),
+                ('Po výměně ramen chci geometrii','Geometrie po výměně ramen','ověřit geometrii','/geometrie-vozidla/'),
+                ('Zavoláte mi před vícepracemi?','Domluva a schvalování víceprací','bez vašeho souhlasu','/cenik/#jak-probiha-zakazka'),
+            ):
+                ask('Jak zjistím datum STK?',r'platnost STK',None)
+                field.fill(typed)
+                hint=dialog.get_by_role('option').first
+                expect(hint).to_contain_text(title)
+                hint.tap() if width<500 else hint.click()
+                expect(status).to_contain_text(pattern)
+                expect(dialog.locator('li a:visible').first).to_have_attribute('href',re.compile(target))
+            field.fill('jaký olej do DSG podle VIN')
+            expect(dialog.get_by_role('option').filter(has_text='Motorový olej podle VIN')).to_have_count(0)
+            ask('Kde najdu VIN?',r'kolonc','/identifikace-vozu-vin/')
+            ask('Svítí červená olejnička a chci zjistit olej podle VIN',r'vypněte motor','/cervena-vystraha-tlaku-oleje/')
+            for typed,title,pattern in (
+                ('Svítí ABS nebo ESP','Kontrolka ABS nebo ESP','protiblokovací'),
+                ('bliká ESP','Kontrolka ESP nebo ESC','zásah stabilizace'),
+                ('sviti airbag srs','Kontrolka airbagu nebo SRS','zádržný systém'),
+                ('Svítí opotřebení brzdových destiček','Kontrolka brzdových destiček','kolik kilometrů'),
+                ('Svítí PASSENGER AIRBAG OFF','Vypnutý airbag spolujezdce','není to totéž'),
+            ):
+                ask('Jak zjistím datum STK?',r'platnost STK',None)
+                field.fill(typed)
+                hint=dialog.get_by_role('option').first
+                expect(hint).to_contain_text(title)
+                hint.tap() if width<500 else hint.click()
+                expect(status).to_contain_text(re.compile(pattern,re.I))
+            ask('Svítí ABS a červená kontrolka brzd',r'zastavte.*dál nejeďte','/brzdovy-pedal-ztvrdl-nebo-se-propada/')
+            ask('Airbag svítí červeně',r'bezpečné, zastavte','/kompletni-diagnostika-vaseho-vozu/')
+            ask('Svítí kontrolka opotřebení destiček a brzdy skoro vůbec nereagují',r'zastavte.*dál nejeďte','/brzdovy-pedal-ztvrdl-nebo-se-propada/')
+            ask('Airbag nesvítí a svítí ABS',r'protiblokovací','/kompletni-diagnostika-vaseho-vozu/')
+            ask('Svítí kontrolka opotřebení destiček a červená kontrolka brzd',r'zastavte.*dál nejeďte','/brzdovy-pedal-ztvrdl-nebo-se-propada/')
+            field.fill('ABS nesvítí')
+            expect(dialog.get_by_role('option').filter(has_text='Kontrolka ABS nebo ESP')).to_have_count(0)
+            for typed,title,pattern,target in (
+                ('Touareg přes noc klesne na jednu stranu','Vůz po stání klesne na jednu stranu','vzduchovým odpružením','/auto-se-houpe-nebo-je-nestabilni/#practice-air-level'),
+                ('Q7 nedrzi vysku podvozku','Vůz po stání klesne na jednu stranu','co hlásí displej','/auto-se-houpe-nebo-je-nestabilni/#practice-air-level'),
+                ('Praštím kolem do obrubníku, co ověřit?','Kontrola po nárazu do obrubníku nebo výmolu','pneumatiku a ráfek','/naraz-do-vymolu-nebo-obrubniku/#article-now'),
+                ('Po výměně škrticí klapky kolísá volnoběh','Kolísání volnoběhu po výměně škrticí klapky','základní nastavení','/zakladni-nastaveni-po-vymene-dilu/#practice-basic'),
+            ):
+                ask('Jak zjistím datum STK?',r'platnost STK',None)
+                field.fill(typed)
+                hint=dialog.get_by_role('option').first
+                expect(hint).to_contain_text(title)
+                hint.tap() if width<500 else hint.click()
+                expect(status).to_contain_text(pattern)
+                expect(dialog.locator('li a:visible').first).to_have_attribute('href',re.compile(target))
+            field.fill('Touareg přes noc klesne napětí baterie')
+            expect(dialog.get_by_role('option').filter(has_text='Vůz po stání klesne')).to_have_count(0)
+            ask('Najel jsem na obrubník a auto špatně brzdí',r'zastavte.*dál nejeďte','/brzdovy-pedal-ztvrdl-nebo-se-propada/')
+            for typed,title,pattern,target in (
+                ('Servis Škoda Octavia podle VIN','Servis Škoda Octavia podle VIN','pravidelnou údržbu','/servis-skoda/'),
+                ('servis oktavie dle vinu','Servis Škoda Octavia podle VIN','servisní plán z VIN nevyhledá','/servis-skoda/'),
+                ('P0016','P0016','nesoulad poloh','/kdy-menit-rozvody/#timing-correlation'),
+                ('P0016 00','P0016','Kód sám nepotvrzuje vadný snímač','/kdy-menit-rozvody/#timing-correlation'),
+            ):
+                ask('Jak zjistím datum STK?',r'platnost STK',None)
+                field.fill(typed)
+                hint=dialog.get_by_role('option').first
+                expect(hint).to_contain_text(title)
+                hint.tap() if width<500 else hint.click()
+                expect(status).to_contain_text(pattern)
+                expect(dialog.locator('li a:visible').first).to_have_attribute('href',re.compile(target))
+            ask('P0016 P0301',r'P0016.*nesoulad poloh.*P0301.*nepotvrzují společnou příčinu',None)
+            ask('P0016 P001600',r'nesoulad poloh','/kdy-menit-rozvody/#timing-correlation')
+            ask('P0016 a svítí červená olejnička',r'vypněte motor','/cervena-vystraha-tlaku-oleje/')
+            for typed,title,pattern,target in (
+                ('Nabíjecí kabel nejde vytáhnout','Nabíjecí kabel nejde odpojit','Konektor nepáčte','/elektromobil-nenabiji/#article-locked-plug'),
+                ('Neodemkne se volant','Zámek řízení se neuvolní','vůz odstavený','/volant-za-jizdy-ztezkne/#practice-steer-lock'),
+                ('Elektrický kufr padá dolů','Elektrické víko kufru nedrží','Ustupte z dráhy','/elektricke-viko-kufru-zlobi/#article-now'),
+                ('Odtah do J&S dnes večer','Odtah do J&S mimo otevírací dobu','po potvrzení převzetí','/pomoc/#tow-heading'),
+                ('Kde stáhnu kartičku Rady do auta?','Stáhnout nebo vytisknout kartičku','Tisk kartičky','/karticka-rychle-pomoci/#tisk-karticky'),
+            ):
+                ask('Jak zjistím datum STK?',r'platnost STK',None)
+                field.fill(typed)
+                hint=dialog.get_by_role('option').first
+                expect(hint).to_contain_text(title)
+                hint.tap() if width<500 else hint.click()
+                expect(status).to_contain_text(pattern)
+                expect(dialog.locator('li a:visible').first).to_have_attribute('href',re.compile(target))
+            ask('Za jízdy ztuhnul volant a auto skoro nezatočí',r'zastavte.*dál nejeďte','/volant-za-jizdy-ztezkne/')
+            for typed,title,pattern,target in (
+                ('Front Assist hlásí chybu','Front Assist hlásí závadu','Nespoléhejte','/acc-front-assist-nedostupny/'),
+                ('Ve světlometu stojí voda','Voda uvnitř světlometu','není totéž co lehké přechodné zamlžení','/svetlomet-se-mlzi-zevnitr/#article-action'),
+                ('Audi quattro: jaký olej se mění?','Olej v pohonu Audi quattro','samostatné náplně','/udrzba-pohonu-4x4/'),
+            ):
+                ask('Jak zjistím datum STK?',r'platnost STK',None)
+                field.fill(typed)
+                hint=dialog.get_by_role('option').first
+                expect(hint).to_contain_text(title)
+                hint.tap() if width<500 else hint.click()
+                expect(status).to_contain_text(pattern)
+                expect(dialog.locator('li a:visible').first).to_have_attribute('href',re.compile(target))
+            field.fill('Jaký motorový olej do Audi quattro?')
+            expect(dialog.get_by_role('option').filter(has_text='Olej v pohonu Audi quattro')).to_have_count(0)
+            field.fill('Světlomet se jen mlží, voda v něm není')
+            expect(dialog.get_by_role('option').filter(has_text='Voda uvnitř světlometu')).to_have_count(0)
+            ask('Front Assist hlásí chybu a brzdy skoro vůbec nereagují',r'zastavte.*dál nejeďte','/brzdovy-pedal-ztvrdl-nebo-se-propada/')
+            for typed,title,pattern,target in (
+                ('SOS svítí červeně','Červené SOS nebo porucha eCall','z telefonu','/cervena-kontrolka-ecall/#article-now'),
+                ('Golf eTSI hlásí závadu 48 V','Hlášení o síti 48 V','nelze určit, který díl','/porucha-48v-site/#article-now'),
+            ):
+                ask('Jak zjistím datum STK?',r'platnost STK',None)
+                field.fill(typed)
+                hint=dialog.get_by_role('option').first
+                expect(hint).to_contain_text(title)
+                hint.tap() if width<500 else hint.click()
+                expect(status).to_contain_text(pattern)
+                expect(dialog.locator('li a:visible').first).to_have_attribute('href',re.compile(target))
+            ask('Golf eTSI hlásí závadu 48 V a STOP',r'zastavte.*dál nejeďte','/porucha-48v-site/#article-now')
+            ask('SOS svítí červeně, měli jsme nehodu a spolujezdec nedýchá',r'112|155',None)
+            field.fill('SOS kontrolka už nesvítí červeně')
+            expect(dialog.get_by_role('option').filter(has_text='Červené SOS nebo porucha eCall')).to_have_count(0)
+            for typed,title,pattern,target in (
+                ('Emergency Assist nefunguje','Emergency Assist hlásí závadu','není totéž co Front Assist ani Travel Assist','/acc-front-assist-nedostupny/#article-travel-assist'),
+                ('Dekarbonizace TSI: poznám zanesené sání?','Karbon na sacích ventilech','neprokáže karbon','/karbonovani-motoru-tsi/'),
+                ('TDI vynechává, je to vstřikovač?','Vynechávání TDI a podezření na vstřikovač','nepotvrdí vadný vstřikovač','/auto-ztraci-vykon/#practice-rail-injectors'),
+                ('Hladina oleje stoupá a olej je cítit naftou','Hladina motorového oleje stoupá','Další olej nedoplňujte','/oleje/#article-rising-oil'),
+            ):
+                ask('Jak zjistím datum STK?',r'platnost STK',None)
+                field.fill(typed)
+                hint=dialog.get_by_role('option').first
+                expect(hint).to_contain_text(title)
+                hint.tap() if width<500 else hint.click()
+                expect(status).to_contain_text(pattern)
+                expect(dialog.locator('li a:visible').first).to_have_attribute('href',re.compile(target))
+            ask('Hladina oleje stoupá a svítí červená olejnička',r'vypněte motor','/cervena-vystraha-tlaku-oleje/')
+            field.fill('Hladina oleje nestoupá a olej není cítit naftou')
+            expect(dialog.get_by_role('option').filter(has_text='Hladina motorového oleje stoupá')).to_have_count(0)
+            for typed,title,pattern,target in (
+                ('DSG řadí jen sudé','DSG řadí jen liché nebo sudé stupně','neurčuje vadný díl','/prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/#article-odd-even-gears'),
+                ('jen liché a nejde zpátečka','DSG řadí jen liché nebo sudé stupně','bezpečně odstavte','/prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/#article-odd-even-gears'),
+                ('Tiguan eHybrid 1.5 je v režimu dvou válců?','ACT: režim dvou aktivních válců','eHybrid samo nepotvrzuje','/auto-pri-rozjezdu-cuka/#article-act-cylinder-mode'),
+            ):
+                ask('Jak zjistím datum STK?',r'platnost STK',None)
+                field.fill(typed)
+                hint=dialog.get_by_role('option').first
+                expect(hint).to_contain_text(title)
+                hint.tap() if width<500 else hint.click()
+                expect(status).to_contain_text(pattern)
+                expect(dialog.locator('li a:visible').first).to_have_attribute('href',re.compile(target))
+            ask('P173500 – co mám vyměnit?',r'P173500.*(?:protokolu|zápis|význam)','/co-znamena-chybovy-kod/')
+            ask('DSG řadí jen sudé a vůz špatně brzdí',r'zastavte.*dál nejeďte','/brzdovy-pedal-ztvrdl-nebo-se-propada/')
+            for typed,title,pattern,target in (
+                ('Climatronic cvaká pod palubkou','Cvakání Climatronicu','nepotvrzuje vadný servomotor','/auto-netopi-ventilator-fouka/#article-climatronic-clicking'),
+                ('Pod palubkou cvaka pri zmene teploty','Cvakání Climatronicu','při změně teploty','/auto-netopi-ventilator-fouka/#article-climatronic-clicking'),
+                ('Jedna strana topí a druhá strana fouká studeně','Topení funguje jen na jedné straně','stejnou teplotu','/auto-netopi-ventilator-fouka/#article-heating-one-side'),
+            ):
+                ask('Jak zjistím datum STK?',r'platnost STK',None)
+                field.fill(typed)
+                hint=dialog.get_by_role('option').first
+                expect(hint).to_contain_text(title)
+                hint.tap() if width<500 else hint.click()
+                expect(status).to_contain_text(pattern)
+                expect(dialog.locator('li a:visible').first).to_have_attribute('href',re.compile(target))
+            for typed,title,pattern,target in (
+                ('ucpane odtoky panoramy','Odtoky panoramatické střechy','nepotvrzuje ucpaný odtok','/voda-v-interieru-a-elektricke-zavady/#article-sunroof-drains'),
+                ('tece mi kolem sibru','Odtoky panoramatické střechy','nečistěte drátem','/voda-v-interieru-a-elektricke-zavady/#article-sunroof-drains'),
+                ('voda pod steraci po desti','Odtoky pod stěrači','bez demontáže krytu','/voda-v-interieru-a-elektricke-zavady/#article-water-from-windscreen-cowl'),
+                ('odtokove kanalky torpeda','Odtoky pod stěrači','Vlhkost může mít více příčin','/voda-v-interieru-a-elektricke-zavady/#article-water-from-windscreen-cowl'),
+            ):
+                ask('Jak zjistím datum STK?',r'platnost STK',None)
+                field.fill(typed)
+                hint=dialog.get_by_role('option').first
+                expect(hint).to_contain_text(title)
+                hint.tap() if width<500 else hint.click()
+                expect(status).to_contain_text(pattern)
+                expect(dialog.locator('li a:visible').first).to_have_attribute('href',re.compile(target))
+            for typed in ('fazovy posun vacky u V6 TDI','jak zmerit rozvodovy retez 2.0 TSI pres ODIS'):
+                ask('Jak zjistím datum STK?',r'platnost STK',None)
+                field.fill(typed)
+                hint=dialog.get_by_role('option').first
+                expect(hint).to_contain_text('Kontrola rozvodového řetězu')
+                hint.tap() if width<500 else hint.click()
+                expect(status).to_contain_text('není přímým měřením délky řetězu')
+                expect(dialog.locator('li a:visible').first).to_have_attribute('href',re.compile('/kdy-menit-rozvody/#article-chain-phase'))
+            ask('P0016 a svítí červená olejnička',r'vypněte motor','/cervena-vystraha-tlaku-oleje/')
+            for typed in ('P0401','cisteni sani u EA288','čištění EGR u TDI'):
+                ask('Jak zjistím datum STK?',r'platnost STK',None)
+                field.fill(typed)
+                hint=dialog.get_by_role('option').first
+                expect(hint).to_contain_text('Sání a EGR u TDI')
+                hint.tap() if width<500 else hint.click()
+                expect(status).to_contain_text('ne potvrzenou závadu ventilu')
+                expect(dialog.locator('li a:visible').first).to_have_attribute('href',re.compile('/auto-ztraci-vykon/#article-tdi-egr-cleaning'))
+            ask('Můžu pokračovat v jízdě P0401?',r'nestačí k posouzení bezpečnosti jízdy','/co-znamena-chybovy-kod/')
+            ask('P0401 a svítí červená olejnička',r'vypněte motor','/cervena-vystraha-tlaku-oleje/')
+            for typed in ('vybita 12v baterie a nejde odbrzdit','mrtva baterka a volic zustal v P','bez proudu a drzi rucka'):
+                ask('Jak zjistím datum STK?',r'platnost STK',None)
+                field.fill(typed)
+                hint=dialog.get_by_role('option').first
+                expect(hint).to_contain_text('Vybitá 12V baterie a zablokovaný vůz')
+                hint.tap() if width<500 else hint.click()
+                expect(status).to_contain_text('netahejte vůz na laně')
+                expect(dialog.locator('li a:visible').first).to_have_attribute('href',re.compile('/odtah-nepojizdneho-vozu/#article-locked-tow-12v'))
+            field.fill('vybitá baterie v klíči a volič zůstal v P')
+            expect(dialog.get_by_role('option').filter(has_text='Vybitá 12V baterie a zablokovaný vůz')).to_have_count(0)
+            field.fill('vybitá trakční baterie a nejde odbrzdit')
+            expect(dialog.get_by_role('option').filter(has_text='Vybitá 12V baterie a zablokovaný vůz')).to_have_count(0)
+            ask('Vybitá baterie, nejde odbrzdit a auto hoří',r'150 nebo 112','/kour-nebo-pozar-auta/')
+            for typed in ('vybiji se baterka pres noc','autobaterie je do rana mrtva','mereni klidoveho odberu'):
+                ask('Jak zjistím datum STK?',r'platnost STK',None)
+                field.fill(typed)
+                hint=dialog.get_by_role('option').first
+                expect(hint).to_contain_text('Vybíjení 12V baterie při stání')
+                hint.tap() if width<500 else hint.click()
+                expect(status).to_contain_text('po uspání elektroniky')
+                expect(dialog.locator('li a:visible').first).to_have_attribute('href',re.compile('/slaba-12v-baterie/#article-overnight-12v'))
+            for unrelated in ('baterie v klíči se vybíjí přes noc','trakční baterie je do rána vybitá','12V baterie se přes noc nevybíjí'):
+                field.fill(unrelated)
+                expect(dialog.get_by_role('option').filter(has_text='Vybíjení 12V baterie při stání')).to_have_count(0)
+            ask('Baterka je ráno vybitá a teď auto hoří',r'150 nebo 112','/kour-nebo-pozar-auta/')
+            for typed,title,pattern,target in (
+                ('EA888 mizí chladicí kapalina','Únik chladicí kapaliny','společný původ','/ubyva-chladici-kapalina/#article-ea888-coolant-leak'),
+                ('2.0 TSI teče vodní pumpa','Únik chladicí kapaliny','nádržku neotvírejte','/ubyva-chladici-kapalina/#article-ea888-coolant-leak'),
+                ('EA888 PCV podtlak u víčka oleje','Odvětrání klikové skříně','nepotvrzují vadné PCV','/motor-spotrebovava-olej/#practice-pcv'),
+            ):
+                ask('Jak zjistím datum STK?',r'platnost STK',None)
+                field.fill(typed)
+                hint=dialog.get_by_role('option').first
+                expect(hint).to_contain_text(title)
+                hint.tap() if width<500 else hint.click()
+                expect(status).to_contain_text(pattern)
+                expect(dialog.locator('li a:visible').first).to_have_attribute('href',re.compile(target))
+            ask('Škoda Octavia svítí ABS',r'[Ss]vítí pouze ABS',None)
+            expect(dialog.locator('li a:visible').first).to_have_attribute('href',re.compile(r'/kontrolky-skoda/(?:\?[^#]*)?#kontrolka-abs-fault-skoda$'))
+            ask('Svítí ABS a ESP',r'ABS a ESP.*červená výstraha',None)
+            expect(dialog.locator('li a:visible').filter(has_text=re.compile(r'ABS',re.I)).first).to_be_visible()
+            ask('EA888 PCV a svítí červená olejnička',r'vypněte motor','/cervena-vystraha-tlaku-oleje/')
+            for typed,title,pattern,target in (
+                ('Na Enyaqu svítí želva','Symbol želvy','doplňte stav nabití','/elektromobil-omezil-vykon/#article-now'),
+                ('Prohlídka auta před koupí','Checklist pro prohlídku','nenahrazuje nezávislou prohlídku','/kontrola-ojetiny-pred-koupi/#kontrola-ojetiny-checklist'),
+            ):
+                ask('Jak zjistím datum STK?',r'platnost STK',None)
+                field.fill(typed)
+                hint=dialog.get_by_role('option').first
+                expect(hint).to_contain_text(title)
+                hint.tap() if width<500 else hint.click()
+                expect(status).to_contain_text(pattern)
+                expect(dialog.locator('li a:visible').first).to_have_attribute('href',re.compile(target))
+            ask('Na Enyaqu svítí želva a auto hoří',r'150 nebo 112','/kour-nebo-pozar-auta/')
+            for typed,title,pattern,target in (
+                ('Nehoda v zahraničí, jak postupovat?','Nehoda v zahraničí','v EU 112','/dopravni-nehoda-v-zahranici/#article-now'),
+                ('Mohu dolít G12evo do G13?','Dolití G12evo','Horkou nádržku neotvírejte','/chladici-kapaliny/'),
+                ('Android Auto se nepřipojí','Telefon se nepřipojí','datový kabel','/aktivace-android-auto-apple-carplay/#article-section-5-title'),
+                ('Keyless neodemkne auto','Keyless nereaguje','jedna klika, nebo všechny','/keyless-nereaguje-na-kliku/'),
+                ('Parkovací senzory pípají naprázdno','Parkovací senzory','zkontrolujte okolí přímo','/infotainment-nefunguje-spravne/#article-parking-sensors-warning'),
+            ):
+                ask('Jak zjistím datum STK?',r'platnost STK',None)
+                field.fill(typed)
+                hint=dialog.get_by_role('option').first
+                expect(hint).to_contain_text(title)
+                hint.tap() if width<500 else hint.click()
+                expect(status).to_contain_text(pattern)
+                expect(dialog.locator('li a:visible').first).to_have_attribute('href',re.compile(target))
+            ask('Jak upevnit střešní box nebo zapojit přívěs?',r'Vyberte','/nalozeni-auta-a-stresni-box/#article-upevneni-boxu')
+            expect(dialog.locator('li a:visible').nth(1)).to_have_attribute('href',re.compile('/jizda-s-privesem-nebo-karavanem/#article-pred-jizdou'))
+            ask('Máme nehodu v zahraničí, spolujezdec nedýchá',r'Volejte hned 112',None)
+            for typed,title,pattern,target in (
+                ('První jízda po výměně destiček','První jízda','držte větší odstup','/brzdy-hluci-nebo-vibruji/#article-new-brake-pads'),
+                ('Start-Stop vypnul motor a ten nenaskočil','Motor po Start-Stopu','neopakujte dlouhé pokusy','/auto-nestartuje/#article-start-stop-no-restart'),
+                ('Nesvítí potkávací světla','Nesvítí potkávací','Bez potřebného osvětlení nejeďte','/nesviti-potkavaci-svetla/#article-now'),
+                ('Jakou pojistku mám vyměnit?','Jak vybrat správnou pojistku','Nedávejte silnější pojistku','/pojistky/'),
+                ('Co je aquaplaning?','Aquaplaning','zvolna uberte plyn','/aquaplaning/#article-now'),
+                ('Jak do myčky s DSG?','DSG v myčce','Samotné N nemusí','/auto-v-mycce/#article-volne-odvalovani'),
+                ('Neprošel jsem STK, co dál?','Vůz neprošel STK','Se závadou C neodjíždějte','/co-delat-po-neuspesne-stk/#article-now'),
+            ):
+                ask('Jak zjistím datum STK?',r'platnost STK',None)
+                field.fill(typed)
+                hint=dialog.get_by_role('option').first
+                expect(hint).to_contain_text(title)
+                hint.tap() if width<500 else hint.click()
+                expect(status).to_contain_text(pattern)
+                expect(dialog.locator('li a:visible').first).to_have_attribute('href',re.compile(target))
+            ask('První jízda po výměně destiček a propadá se brzdový pedál',r'zastavte.*dál nejeďte','/brzdovy-pedal-ztvrdl-nebo-se-propada/')
+            for typed,title,pattern,target in (
+                ('Kdy na prohlídku s Enyaqem nebo PHEV?','Servisní prohlídka elektromobilu','jiný rozsah údržby','/servisni-intervaly/'),
+                ('Suché nebo mokré DSG?','Jak rozlišit suché a mokré DSG','ne počet stupňů','/udrzba-dsg-s-tronic/#article-dsg-families'),
+                ('Nejde otevřít víčko nádrže','Nejdou otevřít dvířka','po jejich otevření','/dvirka-palivove-nadrze-nejdou-otevrit/#article-now'),
+                ('Mohu požádat o kulanci?','Jak požádat o kulanci','není automatické','/zaruka-mobilita-kulance/#article-observe'),
+                ('Kdy vyměnit brzdovou kapalinu?','Kdy vyměnit brzdovou kapalinu','Dolití kapaliny není výměna','/brzdova-kapalina/#article-fluid-replacement'),
+            ):
+                ask('Jak zjistím datum STK?',r'platnost STK',None)
+                field.fill(typed)
+                hint=dialog.get_by_role('option').first
+                expect(hint).to_contain_text(title)
+                hint.tap() if width<500 else hint.click()
+                expect(status).to_contain_text(pattern)
+                expect(dialog.locator('li a:visible').first).to_have_attribute('href',re.compile(target))
+            ask('Kdy vyměnit brzdovou kapalinu, teď se propadá brzdový pedál',r'zastavte.*dál nejeďte','/brzdovy-pedal-ztvrdl-nebo-se-propada/')
+            ask('Cítím benzín',r'zastavte.*vypněte motor','/louze-pod-autem/')
+            ask('Kouří z pod kapoty',r'150 nebo 112','/kour-nebo-pozar-auta/')
+            ask('Volant náhle ztěžkl',r'zastavte.*dál nejeďte','/volant-za-jizdy-ztezkne/')
+            ask('Hřeje se jedno kolo',r'zastavte','/jedno-kolo-je-nezvykle-horke/')
+            ask('Svítí tlak pneumatik',r'zkontrolujte tlak a stav pneumatik','/tlak-pneumatik/#article-now')
+            ask('Necítím benzín',r'!vypněte motor',None)
+            ask('Z pod kapoty se nekouří',r'!150 nebo 112',None)
+            for typed,target in (
+                ('autoservis Velké Přílepy VW Group','/autoservis/'),
+                ('autoservis Horomerice','/autoservis/'),
+                ('autoservis Praha 6 Suchdol','/autoservis/'),
+                ('autoservis Roztoky u Prahy','/autoservis/'),
+                ('autoservis Tuchoměřice','/autoservis/'),
+                ('autoservis Úholičky','/autoservis/'),
+                ('diagnostika ODIS Praha-západ','/kompletni-diagnostika-vaseho-vozu/'),
+                ('servis DSG Praha-západ','/prevodovky-dsg-s-tronic/'),
+                ('geometrie kol Praha-západ','/geometrie-vozidla/'),
+                ('kalibrace ADAS Praha-západ','/serizeni-kalibrace-jizdnich-asistentu/'),
+                ('pneuservis Statenice','/prezuti-a-prodej-pneumatik-pro-vas-vuz/'),
+                ('servis vozů v záruce GVO Praha 6','/servis-novych-vozu-v-zaruce-gvo/'),
+                ('geometrie Roztoky','/geometrie-vozidla/'),
+                ('servis DSG Tuchomerice','/prevodovky-dsg-s-tronic/'),
+            ):
+                ask(typed,r'Kralupská 90, 252 62 Statenice',target)
+            ask('stojím v jízdním pruhu na D7 u Tuchoměřic',r'volejte hned 112',None)
+            ask('nesvítí potkávací světla u Tuchoměřic',r'Bez potřebného osvětlení nejeďte','/nesviti-potkavaci-svetla/#article-now')
+            ask('jaké roztoky do ostřikovačů?',r'!Kralupská 90',None)
+            field.fill('Kolem panoramy nezatéká')
+            expect(dialog.get_by_role('option').filter(has_text='Odtoky panoramatické střechy')).to_have_count(0)
+            ask('Teče mi kolem šíbru a v kabině cítím výfuk',r'čerstvý vzduch',None)
+            field.fill('V Climatronicu nic necvaká')
+            expect(dialog.get_by_role('option').filter(has_text='Cvakání Climatronicu')).to_have_count(0)
+            ask('Topení při řízení netopí a motor se přehřívá',r'zastavte','/motor-se-prehriva/')
             field.fill('kontrkolka')
             expect(dialog.get_by_role('option').first).to_contain_text('Kontrolky a výstražná hlášení')
             field.fill('klepe')
             hint=dialog.get_by_role('option').first
             expect(hint).to_contain_text('Upřesnit klepání')
             hint.click()
-            expect(status).to_contain_text('Kdy se zvuk ozývá')
+            expect(status).to_contain_text('Kdy a odkud se klepání')
             field.fill('auto hoří')
             expect(hint).to_contain_text('Požár auta')
             expect(dialog.locator('.advisor-hints a[href="tel:112"]')).to_be_visible()

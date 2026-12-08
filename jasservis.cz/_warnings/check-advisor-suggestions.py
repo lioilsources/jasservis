@@ -137,6 +137,23 @@ def run(origin, engine):
                 expect(d.locator('[role=status]').first).to_contain_text('Kdy se pískání ozývá')
                 d.get_by_role('button',name='Při brzdění',exact=True).tap()
                 expect(d.locator('[role=status]').first).to_contain_text('Pískají brzdy')
+                # A new safety symptom must override the active noise dialogue.
+                f.fill('a teď se pedál propadá')
+                expect(opts.first).to_contain_text('Co udělat hned')
+                opts.first.tap()
+                expect(d.locator('[role=status]').first).to_contain_text('dál nejeďte')
+                for typed in ('špatně brzdí','spatne brzdi','propadá se brzdový pedál','propada se brzdovy pedal'):
+                    d.locator('.advisor-new').tap()
+                    f.fill(typed)
+                    expect(opts.first).to_contain_text('Co udělat hned')
+                    opts.first.tap()
+                    expect(d.locator('[role=status]').first).to_contain_text('dál nejeďte')
+                d.locator('.advisor-new').tap()
+                for typed in ('brzdový pedál se nepropadá, jen brzdy pískají','propadá se spojkový pedál','parkovací brzda špatně brzdí','brzdová světla nesvítí'):
+                    f.fill(typed)
+                    expect(opts.filter(has_text='Co udělat hned')).to_have_count(0)
+                f.press('Enter')
+                expect(d.locator('[role=status]').first).not_to_contain_text('Při zhoršeném brzdění')
                 d.locator('.advisor-new').tap()
                 for typed in ('chrastí','chrasti','chrastění','chrast','klapání','klapani','klape','něco mi klape'):
                     f.fill(typed)
@@ -178,7 +195,13 @@ def run(origin, engine):
                     d.locator('.close-advisor').tap()
                     search=page.locator('#warning-query'); status=page.locator('#warning-search [role=status]').first
                     search.fill('VIN');search.press('Enter');expect(status).to_contain_text('17znakové VIN')
-                    search.fill(synthetic);search.press('Enter');expect(status).to_contain_text('Volkswagen Golf VII')
+                    registry = 'https://jasservis-vibe.pages.dev/api/asistent-vin'
+                    expected_before = sent.count(registry)
+                    search.fill(synthetic)
+                    expect(page.get_by_role('button',name='Ověřit model a platnost STK')).to_be_visible()
+                    expect(page.locator('#vin-registry-inline-notice')).to_be_visible()
+                    expect(status).to_contain_text('Volkswagen Golf VII')
+                    assert sent.count(registry)==expected_before
                     assert not any('000000' in u for u in sent)
                     search.fill('');page.locator('.js-assistant').first.tap()
                 f.fill('gum')
@@ -282,7 +305,7 @@ def run(origin, engine):
                 expect(d.locator('[role=status] a[href="tel:112"]')).to_be_visible()
                 d.locator('.advisor-new').tap()
                 f.fill('něco klepe');f.press('Enter')
-                expect(d.locator('[role=status]')).to_contain_text('Kdy se zvuk ozývá')
+                expect(d.locator('[role=status]')).to_contain_text('Kdy a odkud se klepání')
                 d.get_by_role('button',name='Na nerovnostech',exact=True).tap()
                 expect(d.locator('li:first-child a')).to_have_attribute('href',re.compile('klepani-napravy-na-nerovnostech'))
             assert d.evaluate('e=>e.scrollWidth<=e.clientWidth+1')

@@ -45,6 +45,28 @@ try:
             page=ctx.new_page()
             page.goto(home,wait_until='domcontentloaded',timeout=25000)
             expect(page.locator('#offline-save-status')).to_have_text('Základní rady jsou v tomto prohlížeči uložené i bez internetu.',timeout=20000)
+            checks=page.locator('#pred-cestou')
+            guide=page.locator('#home-install-guide')
+            assert 'Otevřít jako webovou aplikaci' in guide.text_content()
+            assert 'Pokud se zobrazí přepínač' in guide.text_content()
+            tiles=checks.locator('.trip-checks-grid > .trip-check')
+            expect(tiles.locator('strong')).to_have_text([
+                'Nepropadá mi STK?', 'Mám zaplacenou dálniční známku?', 'Mám aktivní povinné ručení?'
+            ])
+            expect(tiles.first).to_contain_text('Platnost STK, značka a model podle VIN')
+            expect(tiles.first).to_have_attribute('href','../kontrolky-a-vystrazna-hlaseni/#overit-stk')
+            expect(tiles.nth(1)).to_have_attribute('href','https://edalnice.gov.cz/cs#validity-section')
+            assert checks.evaluate('e=>e.scrollWidth<=e.clientWidth+1')
+            tops=[tile.bounding_box()['y'] for tile in tiles.all()]
+            assert (tops[0]<tops[1]<tops[2] if w<700 else len(set(tops))==1), (w,tops)
+            insurance=tiles.nth(2)
+            expect(insurance.locator('p')).not_to_be_visible()
+            insurance.locator('summary').click()
+            expect(insurance.locator('p')).to_contain_text('platba připsaná')
+            insurance.locator('summary').click()
+            tiles.first.click()
+            expect(page.locator('#overit-stk h2')).to_be_visible()
+            page.goto(home,wait_until='domcontentloaded')
             page.wait_for_function('!!navigator.serviceWorker.controller')
             assert page.evaluate('navigator.serviceWorker.controller.scriptURL').endswith('/pomoc/offline-worker.js')
             assert page.evaluate('navigator.serviceWorker.ready.then(r=>r.scope)')==home
