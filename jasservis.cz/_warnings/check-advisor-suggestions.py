@@ -90,6 +90,17 @@ def run(origin, engine):
                                    ('skripot','Upřesnit skřípání'),('skřípe při brzdění','Skřípání při brzdění')]:
                     f.fill(typed)
                     expect(opts.first).to_contain_text(want)
+                for typed in ('pisti','piští','pisk','pískot','piškot','pískání','něco mi píská'):
+                    f.fill(typed)
+                    expect(opts.first).to_contain_text('Upřesnit pískání')
+                f.fill('píst motoru')
+                expect(opts.filter(has_text='Upřesnit pískání')).to_have_count(0)
+                f.fill('pisti')
+                opts.first.tap()
+                expect(d.locator('[role=status]').first).to_contain_text('Kdy se pískání ozývá')
+                d.get_by_role('button',name='Při brzdění',exact=True).tap()
+                expect(d.locator('[role=status]').first).to_contain_text('Pískají brzdy')
+                d.locator('.advisor-new').tap()
                 f.fill('houk')
                 opts.first.tap()
                 expect(d.locator('[role=status]').first).to_contain_text('Myslíte klakson')

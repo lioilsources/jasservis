@@ -3338,12 +3338,18 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
 
   const hornTerm = /\b(?:houkack\w*|kla(?:k[sz]|x)on\w*|zvukov\w* vystraz\w* zarizen\w*)\b/;
   const hornPrefix = /^(?:houk(?:a(?:c(?:k[ayu]?)?)?)?|kla(?:k(?:[sz](?:o(?:n[uy]?)?)?)?|x(?:o(?:n[uy]?)?)?)|trou(?:b(?:i|eni)?)?|troubit|troubeni)$/;
-  const squeakPrefix = /^(?:(?:neco|auto|vuz|to|v aute) )?(?:(?:mi|nam|tam|ted|obcas) )*(?:skri[pb](?:e|a|u|ani|eni|ot|o)?|pisk(?:a|ani)?|kvili|kvileni)$/;
+  const squeakPrefix = /^(?:(?:neco|auto|vuz|to|v aute) )?(?:(?:mi|nam|tam|ted|obcas) )*(?:skri[pb](?:e|a|u|ani|eni|ot|o)?|pisk(?:a(?:ni|ji|lo)?|ot|otem)?|pist(?:i|eni|et)?|kvili|kvileni)(?: (?:mi|nam|to|auto|vuz|v aute))?$/;
+  const squeakWord = /\b(?:skrip\w*|skrib\w*|pisk(?:a\w*|ot\w*)?|pist(?:i|eni|et)?|kvil\w*)\b/;
   const squeakChoices = [
     ['Při brzdění','Skřípe při brzdění',/^(?:jen )?(?:pri brzdeni|kdyz brzdim|od brzd)$/],
     ['Při otáčení volantem','Skřípe při otáčení volantem',/^(?:pri (?:toceni|otaceni) volantem|kdyz tocim volantem|pri zataceni|volant)$/],
     ['Na nerovnostech','Skřípe na nerovnostech',/^(?:jen )?(?:na nerovnostech|pres diry|na kostkach|pri prejezdu nerovnosti)$/],
     ['Na místě nebo při startu','Skřípe na místě',/^(?:na miste|na volnobeh|pri startu|po startu)$/]
+  ];
+  const whistleChoices = [
+    ...squeakChoices.map(([label, query, pattern])=>[label,query.replace('Skřípe','Píská'),pattern]),
+    ['Při zrychlování','Píská při zrychlování',/^(?:pri (?:zrychlovani|akceleraci|pridani plynu)|kdyz pridam plyn)$/],
+    ['Z palubní desky (signál)','Píská palubní deska',/^(?:z palubni desky|palubka|signal)$/]
   ];
   function hornOrNoise(q, make) {
     if (!czech) return;
@@ -3361,24 +3367,44 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       return {label:'Houkačka (klakson)',result:{...answer(message,
         {title:'Diagnostika nefunkční houkačky',href:'../kompletni-diagnostika-vaseho-vozu/',description:ui.guide}),noIntake:true,noTopicAI:true}};
     }
-    const normalizedNoise = /\b(?:skrip\w*|skrib\w*|pisk\w*|kvil\w*)\b/.test(q);
-    if (!normalizedNoise || /\b(?:kontrolk\w*|palubc\w*|displej\w*|hlasen\w*|alarm\w*|parkovaci senzor\w*)\b/.test(q)) return;
-    const hit = squeakChoices.find(([, , pattern])=>pattern.test(q.replace(/^.*?\b(?:skrip\w*|skrib\w*|pisk\w*|kvil\w*)\b\s*/, '')));
+    if (!squeakWord.test(q) || /\b(?:nepiska\w*|nepisti|bez piskani|zadn\w* piskot\w*)\b/.test(q)) return;
+    if (/\b(?:alarm\w*|parkovaci senzor\w*)\b/.test(q)) return;
+    const whistle = /\b(?:pisk\w*|pist(?:i|eni|et)?)\b/.test(q);
+    const title = whistle ? 'Pískání' : 'Skřípání';
+    const choices = whistle ? whistleChoices : squeakChoices;
+    const signal = /\b(?:palubc\w*|palubk\w*|palubni desk\w*|displej\w*|zvukov\w* signal\w*)\b/.test(q);
+    if (signal && whistle && !/\b(?:kontrolk\w*|hlasen\w*)\b/.test(q)) return {label:'Pískání z palubní desky',result:{...answer(
+      'Vidíte na přístrojovém štítu kontrolku nebo hlášku? Napište její přesné znění nebo popište symbol a barvu. Samotný zvuk nestačí k určení příčiny.'),noIntake:true,noTopicAI:true}};
+    if (signal || /\b(?:kontrolk\w*|hlasen\w*)\b/.test(q)) return;
+    const context = q.replace(squeakWord,' ').replace(/\s+/g,' ').trim();
+    if (whistle && /\b(?:brzdy|pri brzdeni|pri seslapnuti brzdy|kdyz brzdim|od brzd)\b/.test(context) &&
+        !/\b(?:ne pri brzdeni|bez brzdeni|mimo brzdeni|nebrzdim)\b/.test(context)) return {label:'Pískání brzd',result:{...answer(
+      'Pískají brzdy jen při sešlápnutí pedálu, nebo zvuk slyšíte i bez brzdění? Napište, zda vůz brzdí normálně a zda slyšíte kovové drhnutí. Pokud brzdy ztrácejí účinek, bezpečně zastavte a dál nejeďte.',
+      {title:'Brzdy hlučí nebo vibrují',href:guideHref('../rady-pro-ridice/brzdy-hluci-nebo-vibruji/',make),description:ui.guide}),noIntake:true,noTopicAI:true}};
+    const hit = choices.find(([label, , pattern])=>pattern.test(context) || (whistle && (
+      (label==='Při zrychlování' && /\b(?:pri (?:zrychlovani|akceleraci|pridani plynu)|kdyz pridam plyn)\b/.test(context)) ||
+      (label==='Na místě nebo při startu' && /\b(?:pri startu|po startu|na volnobeh)\b/.test(context))
+    )));
     if (hit && hit[0]==='Při brzdění') {
-      const brake = rubbingIntent(q.replace(/\b(?:skrib\w*|pisk\w*|kvil\w*)\b/,'skripe'),make);
+      const brake = rubbingIntent(q.replace(squeakWord,'skripe'),make);
       if (brake) return {label:'Skřípání při brzdění',result:brake};
     }
-    if (hit && hit[0]==='Při otáčení volantem') return {label:'Skřípání při otáčení volantem',result:{...answer(
-      'Ozývá se skřípání při otáčení volantem i na místě, nebo jen za jízdy? Pokud jde volant ztuha, zadrhává se nebo se vůz hůř ovládá, bezpečně zastavte a dál nejeďte. Ze zvuku samotného nelze určit příčinu.',
+    if (hit && hit[0]==='Při otáčení volantem') return {label:title+' při otáčení volantem',result:{...answer(
+      'Ozývá se zvuk při otáčení volantem i na místě, nebo jen za jízdy? Pokud jde volant ztuha, zadrhává se nebo se vůz hůř ovládá, bezpečně zastavte a dál nejeďte. Ze zvuku samotného nelze určit příčinu.',
       {title:'Potíže s řízením',href:guideHref('../rady-pro-ridice/volant-za-jizdy-ztezkne/#article-now',make),description:ui.guide}),noIntake:true,noTopicAI:true}};
-    if (hit && hit[0]==='Na nerovnostech') return {label:'Skřípání na nerovnostech',result:{...answer(
+    if (hit && hit[0]==='Na nerovnostech') return {label:title+' na nerovnostech',result:{...answer(
       'Ozývá se zvuk na nerovnostech z jednoho kola, nebo z obou stran? Napište, zda ho slyšíte i při brzdění či zatáčení. Samotný zvuk nestačí k určení příčiny.',
       {title:'Vrzání nápravy při zhoupnutí vozu',href:guideHref('../rady-pro-ridice/vrzani-napravy-pri-zhoupnuti/',make),description:ui.guide}),noIntake:true,noTopicAI:true}};
-    if (hit && hit[0]==='Na místě nebo při startu') return {label:'Skřípání na místě nebo při startu',result:{...answer(
+    if (hit && hit[0]==='Na místě nebo při startu') return {label:title+' na místě nebo při startu',result:{...answer(
       'Ozve se zvuk jen při startování, nebo pokračuje, když motor běží na volnoběh? Napište, odkud zvuk přibližně jde a zda se mění s otáčkami. Na pohyblivé části nesahejte.'),noIntake:true,noTopicAI:true}};
-    if (squeakPrefix.test(q)) return {label:'Upřesnit skřípání nebo pískání',query:'Skřípot',result:{...answer(
-      'Kdy se skřípání ozývá: při brzdění, otáčení volantem, na nerovnostech, nebo i na místě? Samotný zvuk nestačí k určení příčiny.'),noIntake:true,noTopicAI:true,
-      clarification:{label:'Kdy se skřípání ozývá?',choices:squeakChoices}}};
+    if (hit && hit[0]==='Při zrychlování') return {label:'Pískání při zrychlování',result:{...answer(
+      'Ozývá se pískání jen při přidání plynu, nebo i při stálé rychlosti? Napište, zda současně ubyl výkon nebo se objevila kontrolka. Ze samotného zvuku nelze určit vadný díl.'),noIntake:true,noTopicAI:true}};
+    if (squeakPrefix.test(q) || (whistle && /\b(?:od motoru|za jizdy|v aute|z motoru)\b/.test(q))) {
+      const question = whistle ? 'Kdy se pískání ozývá?' : 'Kdy se skřípání ozývá?';
+      return {label:whistle?'Upřesnit pískání':'Upřesnit skřípání nebo pískání',query:whistle?'Pískání':'Skřípot',result:{...answer(
+        question+' Vyberte, při čem ho slyšíte. Samotný zvuk nestačí k určení příčiny.'),noIntake:true,noTopicAI:true,
+        clarification:{label:question,choices}}};
+    }
   }
 
   // Ask about the observation, not a component guessed from a single word.
@@ -4742,7 +4768,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       ].find(([pattern])=>pattern.test(typed));
       const customer = normalizeCustomerQuery(typed);
       const critical = criticalDrivingWarning(customer,brand.value);
-      const roadSound = hornOrNoise(typed,brand.value);
+      const roadSound = hornOrNoise(customer,brand.value);
       const oilQuery = oilContinuation(topic,customer);
       const immediate = drivingPriority(customer,brand.value,critical) ||
         (oilQuery === 'Svítí červená olejnička' ? criticalDrivingWarning(fold(oilQuery),brand.value).result : undefined);
