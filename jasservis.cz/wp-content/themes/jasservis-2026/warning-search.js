@@ -1200,7 +1200,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     // A report about poor service braking or a sinking brake pedal overrides
     // lighting advice. A reported clutch/accelerator symptom does not.
     const softServiceBrake = {
-      cs:/\b(?:(?:auto|vuz) (?:mi )?(?:spatne|slabe) brzdi|(?:auto|vuz) (?:mi )?brzdi (?:spatne|slabe)|brzdy (?:mi )?skoro nezabiraj\w*)\b/,
+      cs:/\b(?:(?:(?:auto|vuz) (?:mi )?)?(?:spatne|slabe) brzdi|(?:auto|vuz) (?:mi )?brzdi (?:spatne|slabe)|brzdy (?:mi )?skoro nezabiraj\w*|propad\w* (?:(?:se|mi) ){0,2}(?:brzdov\w* pedal|pedal brzdy))\b/,
       de:/\bbremspedal (?:mir )?(?:sinkt|fallt|faellt)(?: deutlich| immer weiter| ganz)? (?:durch|ab)\b/,
       en:/\bbrake pedal (?:keeps sinking|slowly sinks|sinks under pressure)\b/
     }[lang];
@@ -1209,7 +1209,9 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       const germanFoot = lang === 'de' && /\b(?:das |mein )?pedal (?:mir )?(?:fallt|faellt|sinkt)(?: ganz| immer weiter)? (?:durch|ab)\b/.test(s) &&
         /\b(?:bremsen|bremswirkung|bremspedal|bremse)\b/.test(brakeClauses[i - 1] || '') &&
         !/\b(?:motorbrems\w*|parkbrems\w*|handbrems\w*|kupplung\w*)\b/.test(brakeClauses[i - 1] || '');
-      return softServiceBrake?.test(s) || germanFoot;
+      const weakBrakes = softServiceBrake?.test(s) &&
+        (lang !== 'cs' || !auxiliary.test(s) && !/\b(?:brzdov\w* svet\w*|neni pravda|nepropad\w*)\b/.test(s));
+      return weakBrakes || germanFoot;
     })) {
       const stop = urgent('brake');
       stop.result.message = shopText('Bezpečně zastavte a dál nejeďte. Při zhoršeném brzdění nebo propadajícím se brzdovém pedálu volejte asistenci.',
@@ -3446,7 +3448,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     if (whistle && /\b(?:brzdy|pri brzdeni|pri seslapnuti brzdy|kdyz brzdim|od brzd)\b/.test(context) &&
         !/\b(?:ne pri brzdeni|bez brzdeni|mimo brzdeni|nebrzdim)\b/.test(context)) return {label:'Pískání brzd',result:{...answer(
       'Pískají brzdy jen při sešlápnutí pedálu, nebo zvuk slyšíte i bez brzdění? Napište, zda vůz brzdí normálně a zda slyšíte kovové drhnutí. Pokud brzdy ztrácejí účinek, bezpečně zastavte a dál nejeďte.',
-      {title:'Brzdy hlučí nebo vibrují',href:guideHref('../rady-pro-ridice/brzdy-hluci-nebo-vibruji/',make),description:ui.guide}),noIntake:true,noTopicAI:true}};
+      {title:'Brzdy hlučí nebo vibrují',href:guideHref('../rady-pro-ridice/brzdy-hluci-nebo-vibruji/',make),description:ui.guide}),noIntake:true,noTopicAI:true,clarification:{label:'Pískání brzd',brakeNoise:true,quiet:true}}};
     const hit = choices.find(([label, , pattern])=>pattern.test(context) || (whistle && (
       (label==='Při zrychlování' && /\b(?:pri (?:zrychlovani|akceleraci|pridani plynu)|kdyz pridam plyn)\b/.test(context)) ||
       (label==='Na místě nebo při startu' && /\b(?:pri startu|po startu|na volnobeh)\b/.test(context))
@@ -4582,6 +4584,12 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       return topic.oilRed ? 'Svítí červená olejnička' : topic.oilLevel ? 'Svítí žlutá olejnička' : 'Svítí kontrolka oleje';
   }
 
+  function brakeFollowup(topic, customer) {
+    if (!czech || !topic?.brakeNoise) return;
+    if (/^(?:(?:a |ale )?(?:ted |nyni )?)?(?:(?:se )?pedal (?:(?:se|mi) ){0,2}propad\w*|propad\w* (?:(?:se|mi) ){0,2}pedal)(?: (?:az )?(?:k podlaze|na podlahu|na zem))?$/.test(customer))
+      return 'Propadá se brzdový pedál';
+  }
+
   function continuation(topic, query) {
     if (!topic) return;
     const oil = oilContinuation(topic, query);
@@ -4879,7 +4887,9 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       const critical = criticalDrivingWarning(customer,brand.value);
       const roadSound = hornOrNoise(customer,brand.value);
       const oilQuery = oilContinuation(topic,customer);
+      const brakeQuery = brakeFollowup(topic,customer);
       const immediate = drivingPriority(customer,brand.value,critical) ||
+        (brakeQuery ? criticalDrivingWarning(fold(brakeQuery),brand.value).result : undefined) ||
         (oilQuery === 'Svítí červená olejnička' ? criticalDrivingWarning(fold(oilQuery),brand.value).result : undefined);
       // Only generic autocomplete is limited to short input. Safety must also
       // cover complete phrases, including a denied symptom plus a real hazard.
@@ -4890,7 +4900,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         const fire = immediate.items[0]?.href?.includes('/kour-nebo-pozar-auta/');
         const label = fire ? shopText('Požár auta: co udělat hned','Vehicle fire: what to do now','Fahrzeugbrand: sofortige Maßnahmen')
           : shopText('Co udělat hned','What to do now','Sofortige Maßnahmen');
-        visibleHints = [{label,kind:copy[3],action:{query:oilQuery === 'Svítí červená olejnička' && !critical.result ? oilQuery : value}}];
+        visibleHints = [{label,kind:copy[3],action:{query:brakeQuery || (oilQuery === 'Svítí červená olejnička' && !critical.result ? oilQuery : value)}}];
       } else if (roadSound) {
         visibleHints = [{label:roadSound.label,kind:copy[3],action:{query:roadSound.query || value}}];
       } else if (modelHint) {
@@ -5176,7 +5186,10 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       }
       // Evaluate the driver's actual words before a saved topic can rewrite them.
       const customer = normalizeCustomerQuery(query);
-      const priority = topic || pickedAnswer ? drivingPriority(customer, brand.value, criticalDrivingWarning(customer, brand.value)) : undefined;
+      const brakeQuery = brakeFollowup(topic,customer);
+      const priority = topic || pickedAnswer ?
+        drivingPriority(customer, brand.value, criticalDrivingWarning(customer, brand.value)) ||
+          (brakeQuery ? criticalDrivingWarning(fold(brakeQuery),brand.value).result : undefined) : undefined;
       const next = priority || (czech && vinInput(field.value)) ? undefined : continuation(topic, query) || (czech && topic && continuation(topic, customer));
       if (!next && czech && /^(?:chci |prosim o |potrebuji )?(?:nabidku|nabidka|poptavka|poptavku|cenovou nabidku|objednat se)$/.test(query)) {
         query = 'chci se objednat';

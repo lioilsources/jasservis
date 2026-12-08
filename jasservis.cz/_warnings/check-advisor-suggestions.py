@@ -137,6 +137,23 @@ def run(origin, engine):
                 expect(d.locator('[role=status]').first).to_contain_text('Kdy se pískání ozývá')
                 d.get_by_role('button',name='Při brzdění',exact=True).tap()
                 expect(d.locator('[role=status]').first).to_contain_text('Pískají brzdy')
+                # A new safety symptom must override the active noise dialogue.
+                f.fill('a teď se pedál propadá')
+                expect(opts.first).to_contain_text('Co udělat hned')
+                opts.first.tap()
+                expect(d.locator('[role=status]').first).to_contain_text('dál nejeďte')
+                for typed in ('špatně brzdí','spatne brzdi','propadá se brzdový pedál','propada se brzdovy pedal'):
+                    d.locator('.advisor-new').tap()
+                    f.fill(typed)
+                    expect(opts.first).to_contain_text('Co udělat hned')
+                    opts.first.tap()
+                    expect(d.locator('[role=status]').first).to_contain_text('dál nejeďte')
+                d.locator('.advisor-new').tap()
+                for typed in ('brzdový pedál se nepropadá, jen brzdy pískají','propadá se spojkový pedál','parkovací brzda špatně brzdí','brzdová světla nesvítí'):
+                    f.fill(typed)
+                    expect(opts.filter(has_text='Co udělat hned')).to_have_count(0)
+                f.press('Enter')
+                expect(d.locator('[role=status]').first).not_to_contain_text('Při zhoršeném brzdění')
                 d.locator('.advisor-new').tap()
                 for typed in ('chrastí','chrasti','chrastění','chrast','klapání','klapani','klape','něco mi klape'):
                     f.fill(typed)
