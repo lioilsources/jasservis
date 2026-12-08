@@ -128,7 +128,10 @@ a:focus-visible,summary:focus-visible,.tow-actions button:focus-visible{outline:
 .quick a:only-child{grid-column:1/-1}
 .location-help,.assist,.tow{margin-top:8px}
 .location-help summary{gap:10px}
-.assist.rescue-app{border-color:var(--line);padding:12px}
+.assist.rescue-app{border-color:var(--line);padding:0}
+.rescue-app summary{gap:10px;padding:0 12px}
+.rescue-app-body{padding:0 12px 12px}
+.highway-help a[href="tel:112"],.location-help a[href="tel:112"]{color:#fff3ef;text-decoration:underline;text-underline-offset:3px}
 .rescue-app p a{text-underline-offset:3px}
 .rescue-app-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .rescue-app-links a{display:inline-flex;align-items:center;min-height:44px;padding:6px 11px;border:1px solid var(--brand-orange);border-radius:8px;background:var(--brand-orange);color:#1b1715;font-weight:700;text-decoration:none}
@@ -140,8 +143,8 @@ a:focus-visible,summary:focus-visible,.tow-actions button:focus-visible{outline:
 .map-coordinates p{padding:2px 0 4px}
 .assist[aria-labelledby="abroad-heading"]{padding:12px}
 @media(max-width:619px){
-  #kde-stojim,.location-help + .assist,.rescue-app + .assist,.assist + .tow{margin-top:14px}
-  .assist.rescue-app,.assist[aria-labelledby="abroad-heading"]{padding:14px}
+  #kde-stojim,.location-help + .assist,.tow + .rescue-app,.assist + .tow{margin-top:14px}
+  .assist[aria-labelledby="abroad-heading"]{padding:14px}
   .rescue-app p + p{margin-top:8px}
   .rescue-app-links{margin-top:12px}
   .rescue-app-links a{flex:1;justify-content:center;text-align:center}
@@ -290,10 +293,10 @@ a.trip-check:hover,.trip-check summary:hover{background:#313031;border-radius:10
 <aside class="highway-help" aria-labelledby="highway-heading">
 <h2 id="highway-heading">Nehoda na dálnici?</h2>
 <p>Zapněte výstražná světla. Vezměte si vestu, máte-li ji po ruce. <strong>Jakmile můžete bezpečně vystoupit, dostaňte se s posádkou za svodidla.</strong> Nepřecházejte jízdní pruhy.</p>
-<p><strong>Při zranění nebo bezprostředním ohrožení volejte hned 112.</strong> Výstražný trojúhelník dejte nejméně 100 m za vozidlo, jen pokud to zvládnete bezpečně.</p>
+<p><strong>Při zranění nebo bezprostředním ohrožení volejte hned <a href="tel:112" aria-label="Volejte tísňovou linku 112">112</a>.</strong> Výstražný trojúhelník dejte nejméně 100 m za vozidlo, jen pokud to zvládnete bezpečně.</p>
 </aside>
 <details class="location-help" id="kde-stojim"><summary><svg class="expand-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 9 7 7 7-7"/></svg>Kde stojím?</summary>
-<p><strong>Při ohrožení volejte 112 hned.</strong> Souřadnice předem nehledejte. Mobil může polohu odeslat automaticky, ale operátor ji nemusí dostat přesně.</p>
+<p><strong>Při ohrožení volejte <a href="tel:112" aria-label="Volejte tísňovou linku 112">112</a> hned.</strong> Souřadnice předem nehledejte. Mobil může polohu odeslat automaticky, ale operátor ji nemusí dostat přesně.</p>
 <p><strong>Při volání na 1224 polohu popište.</strong> Řekněte číslo silnice, směr jízdy a nejbližší výjezd, kilometr nebo orientační bod. Tyto údaje pomohou i na lince 112.</p>
 <div class="geo-tools" id="geo-tools" hidden>
 <button type="button" id="geo-find">Zjistit moji polohu</button>
@@ -308,15 +311,6 @@ a.trip-check:hover,.trip-check summary:hover{background:#313031;border-radius:10
 </div>
 <details class="map-coordinates"><summary>Jak najít souřadnice v Mapách Google</summary><p>Až budete v bezpečí, podržte v Mapách Google prst na místě, kde stojíte. Na Androidu se souřadnice zobrazí ve vyhledávacím poli, na iPhonu v detailu špendlíku.</p></details>
 </details>
-<section class="assist rescue-app" id="zachranka" aria-labelledby="rescue-app-heading">
-<h2 id="rescue-app-heading">Aplikace Záchranka</h2>
-<p>Při tísňovém volání může aplikace předat vaši polohu. Nainstalujte ji před cestou a <a href="https://www.zachrankaapp.cz/cs/jak-aplikaci-pouzivat">ověřte své číslo</a>.</p>
-<p><strong>V nouzi nečekejte na instalaci. Volejte <a href="tel:155">155</a> nebo <a href="tel:112">112</a>.</strong></p>
-<div class="rescue-app-links">
-<a href="https://play.google.com/store/apps/details?id=com.medicalit.zachranka" aria-label="Google Play pro Android">Google Play</a>
-<a href="https://apps.apple.com/cz/app/z%C3%A1chranka/id1071831457" aria-label="App Store pro iPhone">App Store</a>
-</div>
-</section>
 <section class="assist" aria-labelledby="abroad-heading"><h2 id="abroad-heading">Asistence v zahraničí</h2><p>Až budete v bezpečí, volejte svou asistenční službu pro zahraničí. Číslo najdete v dokladech od pojišťovny nebo na rubu vyplněné kartičky.</p>
 </section>
 <section class="tow" aria-labelledby="tow-heading">
@@ -330,6 +324,17 @@ a.trip-check:hover,.trip-check summary:hover{background:#313031;border-radius:10
 </div>
 <p class="copy-status" role="status" id="tow-copy-status"></p>
 </section>
+<details class="assist rescue-app" id="zachranka">
+<summary><svg class="expand-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 9 7 7 7-7"/></svg>Aplikace Záchranka</summary>
+<div class="rescue-app-body">
+<p>Při tísňovém volání může aplikace předat vaši polohu. Nainstalujte ji před cestou a <a href="https://www.zachrankaapp.cz/cs/jak-aplikaci-pouzivat">ověřte své číslo</a>.</p>
+<p><strong>V nouzi nečekejte na instalaci. Volejte <a href="tel:155">155</a> nebo <a href="tel:112">112</a>.</strong></p>
+<div class="rescue-app-links">
+<a href="https://play.google.com/store/apps/details?id=com.medicalit.zachranka" aria-label="Google Play pro Android">Google Play</a>
+<a href="https://apps.apple.com/cz/app/z%C3%A1chranka/id1071831457" aria-label="App Store pro iPhone">App Store</a>
+</div>
+</div>
+</details>
 <section class="trip-checks" id="pred-cestou" aria-labelledby="trip-checks-title">
 <h2 id="trip-checks-title">Ověřte si před cestou</h2>
 <div class="trip-checks-grid">
