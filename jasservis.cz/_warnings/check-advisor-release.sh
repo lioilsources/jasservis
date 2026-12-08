@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 case "${1:-}" in
   queries)
-    node --test check-vehicle-registry.mjs
+    node --test check-vehicle-registry.mjs check-published-ai.mjs
     python3 check-advisor.py
     python3 check-advisor-language.py ;;
   chromium|webkit)
