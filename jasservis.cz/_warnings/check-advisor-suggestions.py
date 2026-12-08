@@ -55,6 +55,26 @@ def run(origin, engine):
             expect(d.locator('li:first-child a .advice-price')).to_be_visible()
             f.fill('xxzzqqrr');expect(opts).to_have_count(0)
             f.fill(prefix);expect(opts.first).to_be_visible();f.fill('');expect(opts).to_have_count(0)
+            # The quoted denial must not trigger fire, but confirmed smoke from
+            # another part must still show immediate advice in a longer query.
+            absent, mixed, fire, clarify = {
+                'cs': ('Kouř z palubky nevidím', 'Pod kapotou nevidím kouř, ale od levého předního kola se valí hustý kouř', 'Požár auta: co udělat hned', 'Co se právě děje'),
+                'en': ('Smoke from behind the dashboard is not visible', 'No smoke from behind the dashboard, but thick smoke is coming from the left front wheel', 'Vehicle fire: what to do now', 'What is happening now'),
+                'de': ('Rauch aus dem Armaturenbrett sehe ich nicht', 'Ich sehe keinen Rauch aus dem Armaturenbrett, aber Rauch kommt vom linken Vorderrad', 'Fahrzeugbrand: sofortige Maßnahmen', 'Was passiert gerade'),
+            }[lang]
+            status = d.locator('[role=status]').first
+            f.fill(absent)
+            expect(opts.filter(has_text=fire)).to_have_count(0)
+            f.press('Enter')
+            expect(status).to_contain_text(clarify)
+            expect(status.locator('a[href="tel:150"],a[href="tel:112"]')).to_have_count(0)
+            d.locator('.advisor-new').tap()
+            f.fill(mixed)
+            expect(opts.first).to_contain_text(fire)
+            f.press('ArrowDown');f.press('Enter')
+            expect(status.locator('a[href="tel:150"]')).to_be_visible()
+            expect(status.locator('a[href="tel:112"]')).to_be_visible()
+            d.locator('.advisor-new').tap()
             # Three digits show choices without submitting; one tap chooses the exact year.
             year_label, old_vehicle, current_vehicle = {
                 'cs':('Rok výroby', 'před rokem 2010 standardně nepřijímáme', 'od roku výroby 2010 včetně'),
