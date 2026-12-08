@@ -1,5 +1,6 @@
 import {production,liveOrigins,loadCatalog} from './catalog.mjs?v=2';
-import {stateRoute,eventRoute,eligible,prepare,pilotPreviewOrigin} from './fallback-policy.mjs?v=1';
+import {stateRoute,eventRoute,eligible,protectedWords,pilotPreviewOrigin} from './fallback-policy.mjs?v=1';
+import {catalogueMode,publishedCatalogue,preparePublished} from './published-guides.mjs?v=1';
 const searchRoute='/api/asistent-tema-zaloha';
 const copies={
  cs:['Tenhle dotaz je trochu oříšek a v běžných radách jsem přesnou shodu nenašel. Chceš, abych zkusil zapojit našeho AI pomocníka a prohledal celou poradnu J&S podrobněji?','Ano, zkusit najít radu pomocí AI','Po kliknutí předáme Cloudflare jen tyto výrazy z poradny, ne celý dotaz','Hledám vhodnou radu…','Ani náš AI pomocník bohužel v poradně nenašel přesnou odpověď na tuhle situaci. Neradi bychom tě v tom ale nechali – ozvi se nám napřímo a společně to vyřešíme.','AI pomoc teď není dostupná. Ozvi se nám napřímo.','Doporučený článek z poradny J&S','Zavolat do servisu','Napsat zprávu'],
@@ -24,8 +25,15 @@ export async function offer({box,question,lang,hub,valid,result,ordinaryMiss}) {
  const origin=location.origin;
  if(!(pilotPreviewOrigin(origin)||liveOrigins.includes(origin)))return;
  const target=pilotPreviewOrigin(origin)?origin:production;
- if(!catalogues.has(hub))catalogues.set(hub,loadCatalog(f=>fetch(new URL(f,hub)),true).catch(e=>{catalogues.delete(hub);throw e;}));
- const c=await catalogues.get(hub),{ids,list}=prepare(question,c);
+ const now=Date.now();
+ if(!catalogues.has(hub)||catalogues.get(hub).until<now){
+  const promise=Promise.all([
+   loadCatalog(f=>fetch(new URL(f,hub)),true),
+   fetch(new URL('/sitemap.xml',hub),{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error();return r.text();})
+  ]).then(([base,xml])=>publishedCatalogue(base,xml,lang)).catch(e=>{catalogues.delete(hub);throw e;});
+  catalogues.set(hub,{promise,until:now+120000});
+ }
+ const c=await catalogues.get(hub).promise,{ids,list}=preparePublished(question,c,protectedWords);
  if(!list.length||!valid())return;
  // No production offer or events unless the operator has explicitly enabled
  // both the model and the aggregate counters for this environment.
@@ -49,13 +57,14 @@ export async function offer({box,question,lang,hub,valid,result,ordinaryMiss}) {
   if(!active()||b.disabled)return;
   b.disabled=true;out.textContent=working;void event(target,'start');
   try{
-   const r=await request(target,searchRoute,{method:'POST',headers:jsonHeaders,body:JSON.stringify({lang,ids,v:c.version}),signal:AbortSignal.timeout(9000)});
+   const r=await request(target,searchRoute,{method:'POST',headers:jsonHeaders,body:JSON.stringify({lang,ids,v:c.version,mode:catalogueMode}),signal:AbortSignal.timeout(9000)});
    if(!r.ok)throw Error();
    const v=await r.json();if(!active())return;
    if(v.source!=='workers-ai'||v.v!==c.version){contact(down);return;}
    if(v.id===null){contact(miss);return;}
    if(!Number.isInteger(v.id)||!list.includes(v.id)){contact(miss);return;}
-   const page=c.records[v.id],a=element('a',page.title);
+   if(typeof v.title!=='string'||!v.title.trim()||v.title.length>180){contact(miss);return;}
+   const page=c.records[v.id],a=element('a',v.title);
    a.href=new URL('../'+page.path,hub).href;
    a.addEventListener('click',()=>{void event(target,'article');},{once:true});
    out.replaceChildren(title+' · ',a);
