@@ -69,7 +69,9 @@ try:
     with sync_playwright() as pw:
         browser = getattr(pw, engine).launch(executable_path=os.getenv(engine.upper()))
         for path, width in ((hub,390),('',1200)):
-            page = browser.new_page(viewport={'width': width, 'height': 820}, has_touch=width<500)
+            # Route-based Assistant failure simulation needs the browser's
+            # own requests. The offline suite uses a real service worker.
+            page = browser.new_page(viewport={'width': width, 'height': 820}, has_touch=width<500, service_workers='block')
             page.route('**/*',lambda r:r.continue_() if r.request.method=='GET' and r.request.url.startswith(base) and r.request.resource_type not in ('image','media','font') else r.abort())
             page.goto(urljoin(base,path),wait_until='domcontentloaded')
             page.locator('.js-assistant,.js-assistant-launch').first.click()

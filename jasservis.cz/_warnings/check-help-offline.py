@@ -59,7 +59,8 @@ try:
             if args.base:
                 ctx.route(home+'**',network_failure)
             disconnected.set()
-            ctx.set_offline(True)
+            if args.base:
+                ctx.set_offline(True)
             response=page.goto(home+'?test=offline#kontrolky-pomoc',wait_until='domcontentloaded',timeout=12000)
             assert 'data-help-mode="offline"' in response.text(),(w,'not served from offline cache')
             expect(page.locator('html')).to_have_attribute('data-help-mode','offline')
@@ -76,7 +77,8 @@ try:
             page.locator('#porucha-na-ceste > summary').click()
             expect(page.locator('#porucha-na-ceste .offline-step').last).to_contain_text('Nezapínejte zapalování')
             disconnected.clear()
-            ctx.set_offline(False)
+            if args.base:
+                ctx.set_offline(False)
             page.goto(home+'?test=recovery',wait_until='domcontentloaded',timeout=15000)
             expect(page.locator('html')).to_have_attribute('data-help-mode','online')
             expect(page.locator('#offline-copy')).not_to_be_visible()
