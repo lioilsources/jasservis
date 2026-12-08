@@ -75,6 +75,23 @@ def run(origin, engine):
             expect(status.locator('a[href="tel:150"]')).to_be_visible()
             expect(status.locator('a[href="tel:112"]')).to_be_visible()
             d.locator('.advisor-new').tap()
+            if lang=='cs':
+                for typed,target,wording in [
+                    ('Prázdná přední pneumatika, můžu s ní jet?','defekt-pneumatiky','Na prázdné pneumatice dál nejeďte'),
+                    ('Guma není bouchlá, ale pomalu utíká','defekt-pneumatiky','tlak dál klesá'),
+                    ('Omylem jsem natankoval jiné palivo a ještě jsem nenastartoval','spatne-natankovane-palivo','Nezapínejte zapalování'),
+                    ('Přestalo fungovat přední stírání za deště','sterace-prestaly-stirat','bezpečně zastavte')
+                ]:
+                    f.fill(typed)
+                    expect(opts.first).to_contain_text('Co udělat hned')
+                    opts.first.tap()
+                    expect(status).to_contain_text(wording)
+                    expect(d.locator('li:first-child a')).to_have_attribute('href',re.compile(target))
+                    d.locator('.advisor-new').tap()
+                for typed in ('Pneu není prázdná a tlak neuniká','Nenatankoval jsem špatné palivo','Přední stěrače fungují, ale zadní nefunguje'):
+                    f.fill(typed)
+                    expect(opts.filter(has_text='Co udělat hned')).to_have_count(0)
+                f.fill('')
             # Three digits show choices without submitting; one tap chooses the exact year.
             year_label, old_vehicle, current_vehicle = {
                 'cs':('Rok výroby', 'před rokem 2010 standardně nepřijímáme', 'od roku výroby 2010 včetně'),
