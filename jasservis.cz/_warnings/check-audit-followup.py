@@ -224,6 +224,18 @@ try:
             page.goto(urljoin(base,'pomoc/'),wait_until='domcontentloaded')
             assert page.locator('.highway-help a[href="tel:112"]').is_visible()
             assert page.locator('#kde-stojim a[href="tel:112"]').count()==1
+            symbols=page.locator('#kontrolky-pomoc')
+            expect(symbols.locator('.warning-symbol > summary span')).to_have_text(
+                ['Olej','Brzdy','Chlazení','Řízení','Dobíjení','Pneumatiky'])
+            assert symbols.evaluate("e => !!(document.querySelector('.urgent-grid').compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING)")
+            oil=symbols.locator('.warning-symbol').first
+            oil.locator(':scope > summary').click()
+            oil.locator('.warning-choice summary').first.click()
+            expect(oil.locator('.warning-do-stop')).to_contain_text('Dál nejeďte')
+            expect(oil.locator('.warning-choice a:visible')).to_have_attribute('href',re.compile('/cervena-vystraha-tlaku-oleje/#article-now$'))
+            symbols.locator('.warning-symbol > summary').nth(1).click()
+            expect(oil).not_to_have_attribute('open','')
+            expect(symbols.locator('.warning-symbol[open]')).to_have_count(1)
             rescue=page.locator('details#zachranka')
             assert rescue.evaluate("e => !e.open && !!(document.getElementById('tow-heading').compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING)")
             rescue.locator('summary').click()

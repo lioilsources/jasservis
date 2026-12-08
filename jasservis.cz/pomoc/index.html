@@ -243,6 +243,30 @@ a.trip-check:hover,.trip-check summary:hover{background:#313031;border-radius:10
 .trip-check p a{text-underline-offset:3px}
 @media(min-width:620px){.trip-checks-grid{grid-template-columns:repeat(2,minmax(0,1fr))}a.trip-check,.trip-check summary{min-height:82px}}
 
+
+.help-warnings{margin:12px 0 14px;scroll-margin-top:12px}
+.help-warnings h2{margin:0 0 3px;font-size:1.04rem}
+.help-warnings .warning-instructions{margin:0 0 8px;font-size:.86rem;color:var(--muted)}
+.warning-symbol-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;align-items:start}
+@media(min-width:650px){.warning-symbol-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.help-warnings details{min-width:0;background:#242527;border:1px solid var(--tile-edge);color:var(--ink);border-radius:8px}
+.help-warnings summary{display:flex;align-items:center;min-height:44px;gap:7px;list-style:none;padding:6px 8px;cursor:pointer;font-size:.86rem;line-height:1.28}
+.help-warnings summary::-webkit-details-marker{display:none}
+.help-warnings summary:focus-visible,.help-warnings a:focus-visible{outline:2px solid #ffc598;outline-offset:-3px}
+.warning-symbol>summary{min-height:49px;font-weight:750}
+.warning-symbol>summary img{display:block;width:30px;height:26px;object-fit:contain;flex:0 0 30px}
+.help-warnings .expand-chevron{width:13px;height:13px;flex:0 0 13px}
+.warning-symbol>summary .expand-chevron{margin-inline-start:auto}
+.warning-symbol[open]{grid-column:1/-1;border-color:var(--brand-orange)}
+.warning-choices{display:grid;gap:5px;padding:0 6px 7px}
+.help-warnings .warning-choice{background:#1d1e20}
+.warning-choice summary{font-weight:680}
+.warning-choice p,.warning-unknown p{margin:0 8px 4px;font-size:.88rem;color:var(--ink)}
+.warning-choice .warning-do-stop{border-inline-start:3px solid #ff8b93;padding-inline-start:7px}
+.help-warnings a{color:var(--brand-orange);font-size:.85rem;text-underline-offset:3px}
+.warning-choice a,.warning-more{display:inline-flex;align-items:center;min-height:44px;padding:3px 8px}
+.warning-unknown{margin:7px 0 0}
+.warning-unknown summary{font-weight:700;text-decoration:underline;text-underline-offset:3px}
 </style>
 </head>
 <body class="help-page">
@@ -272,6 +296,122 @@ a.trip-check:hover,.trip-check summary:hover{background:#313031;border-radius:10
 </div>
 <details class="emergency-links"><summary><svg class="expand-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 9 7 7 7-7"/></svg>Další tísňové linky v ČR</summary>
 <nav aria-label="Další tísňové linky v ČR"><a href="tel:155">155 Záchranka</a><a href="tel:158">158 Policie</a><a href="tel:150">150 Hasiči</a></nav></details>
+<section id="kontrolky-pomoc" class="help-warnings" aria-labelledby="help-warnings-title">
+<h2 id="help-warnings-title">Svítí kontrolka?</h2>
+<p class="warning-instructions">Vyberte symbol a pak stav podle displeje. Samotná barva nestačí.</p>
+<div class="warning-symbol-grid">
+  <details class="warning-symbol" name="symbol-pomoc">
+    <summary><img src="../wp-content/uploads/kontrolky/oil-pressure-cervena.svg" alt="" width="33" height="28"><span>Olej</span><svg class="expand-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 9 7 7 7-7"/></svg></summary>
+    <div class="warning-choices">
+    <details class="warning-choice" name="stav-olej">
+      <summary><svg class="expand-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 9 7 7 7-7"/></svg><span>Červená olejnička nebo výstraha tlaku</span></summary>
+      <p class="warning-do-stop">Bezpečně zastavte a vypněte motor. Dál nejeďte. Volejte asistenci. Správná hladina oleje nevylučuje nízký tlak.</p>
+      <a href="../rady-pro-ridice/cervena-vystraha-tlaku-oleje/#article-now">Červená výstraha tlaku oleje</a>
+    </details>
+    <details class="warning-choice" name="stav-olej">
+      <summary><svg class="expand-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 9 7 7 7-7"/></svg><span>Žlutá a hlášení o hladině</span></summary>
+      <p class="warning-do-check">Bezpečně zastavte. Zkontrolujte hladinu podle návodu vozu a podle potřeby doplňte olej předepsané specifikace.</p>
+      <a href="../rady-pro-ridice/oleje/#zluta-olejnicka">Kontrola hladiny a dolití</a>
+    </details>
+    <details class="warning-choice" name="stav-olej">
+      <summary><svg class="expand-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 9 7 7 7-7"/></svg><span>Hlášení o závadě snímače oleje</span></summary>
+      <p class="warning-do-check">Na údaj z vadného snímače nespoléhejte. Hladinu ověřte podle návodu. Pokud ji nemůžete ověřit, volejte asistenci.</p>
+      <a href="../rady-pro-ridice/oleje/#zluta-olejnicka">Žlutá olejnička a snímač</a>
+    </details>
+    </div>
+  </details>
+  <details class="warning-symbol" name="symbol-pomoc">
+    <summary><img src="../wp-content/uploads/kontrolky/brake-cervena.svg" alt="" width="33" height="28"><span>Brzdy</span><svg class="expand-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 9 7 7 7-7"/></svg></summary>
+    <div class="warning-choices">
+    <details class="warning-choice" name="stav-brzdy">
+      <summary><svg class="expand-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 9 7 7 7-7"/></svg><span>Červená výstraha, červená + ABS nebo slabší brzdy</span></summary>
+      <p class="warning-do-stop">Bezpečně zastavte a dál nejeďte. Volejte asistenci, i když brzdy ještě částečně fungují.</p>
+      <a href="../rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action">Potíže s brzdovým pedálem</a>
+    </details>
+    <details class="warning-choice" name="stav-brzdy">
+      <summary><svg class="expand-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 9 7 7 7-7"/></svg><span>Displej hlásí jen zataženou parkovací brzdu</span></summary>
+      <p class="warning-do-check">Před rozjezdem ji uvolněte. Pokud výstraha nezhasne, nevyjíždějte.</p>
+      <a href="../rady-pro-ridice/parkovaci-brzda-nejde-uvolnit/">Parkovací brzda nejde uvolnit</a>
+    </details>
+    </div>
+  </details>
+  <details class="warning-symbol" name="symbol-pomoc">
+    <summary><img src="../wp-content/uploads/kontrolky/coolant-cervena.svg" alt="" width="33" height="28"><span>Chlazení</span><svg class="expand-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 9 7 7 7-7"/></svg></summary>
+    <div class="warning-choices">
+    <details class="warning-choice" name="stav-chlazeni">
+      <summary><svg class="expand-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 9 7 7 7-7"/></svg><span>Červený teploměr, přehřátí nebo STOP</span></summary>
+      <p class="warning-do-stop">Bezpečně zastavte, dál nejeďte a řiďte se přesným pokynem na displeji. Neotvírejte horkou nádržku. Pokud uniká pára, neotvírejte kapotu. Volejte asistenci.</p>
+      <a href="../rady-pro-ridice/motor-se-prehriva/#article-now">Přehřívání motoru</a>
+    </details>
+    <details class="warning-choice" name="stav-chlazeni">
+      <summary><svg class="expand-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 9 7 7 7-7"/></svg><span>Hlášení o nízké hladině chladicí kapaliny</span></summary>
+      <p class="warning-do-check">Bezpečně zastavte. Hladinu ověřujte až po vychladnutí a podle návodu vozu. Při úniku nebo nejasném hlášení dál nejeďte.</p>
+      <a href="../rady-pro-ridice/ubyva-chladici-kapalina/">Úbytek chladicí kapaliny</a>
+    </details>
+    </div>
+  </details>
+  <details class="warning-symbol" name="symbol-pomoc">
+    <summary><img src="../wp-content/uploads/kontrolky/steering-alert-cervena.svg" alt="" width="33" height="28"><span>Řízení</span><svg class="expand-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 9 7 7 7-7"/></svg></summary>
+    <div class="warning-choices">
+    <details class="warning-choice" name="stav-rizeni">
+      <summary><svg class="expand-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 9 7 7 7-7"/></svg><span>Červená výstraha řízení nebo volant náhle ztěžkl</span></summary>
+      <p class="warning-do-stop">Držte volant, bezpečně zastavte a dál nejeďte. Volejte asistenci.</p>
+      <a href="../rady-pro-ridice/volant-za-jizdy-ztezkne/#article-now">Volant náhle ztěžkl</a>
+    </details>
+    <details class="warning-choice" name="stav-rizeni">
+      <summary><svg class="expand-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 9 7 7 7-7"/></svg><span>Žlutá výstraha řízení</span></summary>
+      <p class="warning-do-check">Bezpečně zastavte a přečtěte přesný pokyn. Pokud se vůz hůř ovládá nebo displej zakazuje jízdu, dál nejeďte. Při nejasném hlášení volejte asistenci.</p>
+      <a href="../rady-pro-ridice/volant-za-jizdy-ztezkne/">Výstraha řízení</a>
+    </details>
+    <details class="warning-choice" name="stav-rizeni">
+      <summary><svg class="expand-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 9 7 7 7-7"/></svg><span>Hlášení o zámku volantu</span></summary>
+      <p class="warning-do-check">Pokud se volant neuvolní nebo displej zakazuje jízdu, nerozjíždějte se. Volant ani klíček nenuťte silou. Volejte asistenci.</p>
+      <a href="../rady-pro-ridice/volant-za-jizdy-ztezkne/#practice-steer-lock">Zámek řízení se neuvolní</a>
+    </details>
+    </div>
+  </details>
+  <details class="warning-symbol" name="symbol-pomoc">
+    <summary><img src="../wp-content/uploads/kontrolky/charging-cervena.svg" alt="" width="33" height="28"><span>Dobíjení</span><svg class="expand-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 9 7 7 7-7"/></svg></summary>
+    <div class="warning-choices">
+    <details class="warning-choice" name="stav-dobijeni">
+      <summary><svg class="expand-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 9 7 7 7-7"/></svg><span>Červená baterie za jízdy nebo závada dobíjení</span></summary>
+      <p class="warning-do-stop">Bezpečně zastavte. Další postup ověřte podle hlášení a návodu vozu. Pokud to nemůžete ověřit, volejte asistenci. Samotný symbol nepotvrzuje, že můžete dojet do servisu.</p>
+      <a href="../rady-pro-ridice/kontrolka-dobijeni-za-jizdy/#article-now">Porucha dobíjení za jízdy</a>
+    </details>
+    <details class="warning-choice" name="stav-dobijeni">
+      <summary><svg class="expand-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 9 7 7 7-7"/></svg><span>Hlášení o 12V baterii u hybridu nebo elektromobilu</span></summary>
+      <p class="warning-do-check">Bezpečně zastavte a řiďte se přesným hlášením. Výstraha 12V baterie není údaj o dojezdu. Pokud displej hlásí STOP, dál nejeďte a volejte asistenci.</p>
+      <a href="../rady-pro-ridice/slaba-12v-baterie/">12V baterie ve voze</a>
+    </details>
+    </div>
+  </details>
+  <details class="warning-symbol" name="symbol-pomoc">
+    <summary><img src="../wp-content/uploads/kontrolky/tyres-zluta.svg" alt="" width="33" height="28"><span>Pneumatiky</span><svg class="expand-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 9 7 7 7-7"/></svg></summary>
+    <div class="warning-choices">
+    <details class="warning-choice" name="stav-pneu">
+      <summary><svg class="expand-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 9 7 7 7-7"/></svg><span>Hlášení o poklesu tlaku</span></summary>
+      <p class="warning-do-check">Bezpečně zastavte. Zkontrolujte všechna kola a ověřte tlak podle štítku vozu. S prázdnou nebo poškozenou pneumatikou dál nejeďte.</p>
+      <a href="../rady-pro-ridice/tlak-pneumatik/#article-now">Výstraha tlaku v pneumatikách</a>
+    </details>
+    <details class="warning-choice" name="stav-pneu">
+      <summary><svg class="expand-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 9 7 7 7-7"/></svg><span>Závada hlídání tlaku nebo symbol bliká a pak svítí</span></summary>
+      <p class="warning-do-check">Bezpečně zastavte. Nespoléhejte na hlídání tlaku. Ověřte stav a tlak všech kol a postupujte podle návodu. Pokud to nelze bezpečně ověřit, volejte asistenci.</p>
+      <a href="../rady-pro-ridice/tlak-pneumatik/">Kontrola tlaku a systému</a>
+    </details>
+    <details class="warning-choice" name="stav-pneu">
+      <summary><svg class="expand-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 9 7 7 7-7"/></svg><span>Kolo je prázdné nebo viditelně poškozené</span></summary>
+      <p class="warning-do-stop">Bezpečně zastavte a dál nejeďte. Řiďte se návodem k výbavě vozu nebo volejte asistenci.</p>
+      <a href="../rady-pro-ridice/defekt-pneumatiky/#article-now">Defekt pneumatiky</a>
+    </details>
+    </div>
+  </details>
+</div>
+<details class="warning-unknown">
+<summary>Nevím nebo vidím jiné hlášení</summary>
+<p>Bezpečně zastavte a přečtěte přesný text na displeji. Řiďte se pokyny pro svůj vůz. Při pokynu STOP nebo pokud vůz špatně brzdí či se špatně ovládá, dál nejeďte a volejte asistenci.</p>
+</details>
+<a class="warning-more" href="../kontrolky-a-vystrazna-hlaseni/#najit-kontrolku">Další kontrolky podle značky</a>
+</section>
 <h2>Co se stalo?</h2>
 <nav class="grid" aria-label="Situace na cestě">
 <details name="situace"><summary class="tile"><svg class="expand-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 9 7 7 7-7"/></svg><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M8 5h8l5 8v6H3v-6l5-8Zm-5 8h18m-14 3h3m4 0h3m-6-9 2 3"/></svg><span>Nehoda<span class="pick">Česko nebo zahraničí</span></span></summary>
@@ -288,7 +428,7 @@ a.trip-check:hover,.trip-check summary:hover{background:#313031;border-radius:10
 <div class="breakdown-items">
 <a class="breakdown-link" href="../rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action">Auto špatně brzdí</a>
 <a class="breakdown-link" href="../rady-pro-ridice/auto-nestartuje/#article-now">Auto nestartuje</a>
-<details class="breakdown-warning"><summary><svg class="expand-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 9 7 7 7-7"/></svg><span>Svítí kontrolka <small>Vyberte značku</small></span></summary>
+<details class="breakdown-warning"><summary><svg class="expand-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 9 7 7 7-7"/></svg><span>Kontrolky podle značky <small>Vyberte značku</small></span></summary>
 <nav class="brands" aria-label="Značka vozu"><a href="../rady-pro-ridice/kontrolky-skoda/?znacka=skoda">Škoda</a><a href="../rady-pro-ridice/kontrolky-volkswagen/?znacka=volkswagen">Volkswagen</a><a href="../rady-pro-ridice/kontrolky-audi/?znacka=audi">Audi</a><a href="../rady-pro-ridice/kontrolky-seat/?znacka=seat">SEAT</a><a href="../rady-pro-ridice/kontrolky-cupra/?znacka=cupra">CUPRA</a><a href="../rady-pro-ridice/kontrolky-volkswagen-uzitkove-vozy/?znacka=volkswagen-uzitkove-vozy">Volkswagen Užitkové vozy</a></nav></details>
 <a class="breakdown-link" href="../rady-pro-ridice/odtah-nepojizdneho-vozu/#article-now">Nepojízdné auto a odtah</a>
 </div></details>
@@ -452,7 +592,7 @@ a.trip-check:hover,.trip-check summary:hover{background:#313031;border-radius:10
 (() => {
   const assistant = document.querySelector('body > .js-assistant');
   if (!assistant) return;
-  const calls = [...document.querySelectorAll('a[href="tel:112"], a[href="tel:1224"]')];
+  const calls = [...document.querySelectorAll('a[href="tel:112"], a[href="tel:1224"], #kontrolky-pomoc summary, #kontrolky-pomoc a')];
   let pending = false;
   function check() {
     pending = false;
@@ -472,6 +612,7 @@ a.trip-check:hover,.trip-check summary:hover{background:#313031;border-radius:10
   window.addEventListener('scroll', schedule, {passive:true});
   window.addEventListener('resize', schedule);
   window.addEventListener('pageshow', schedule);
+  document.getElementById('kontrolky-pomoc')?.addEventListener('toggle', schedule, true);
   if (typeof ResizeObserver !== 'undefined') {
     const observer = new ResizeObserver(schedule);
     observer.observe(assistant);
