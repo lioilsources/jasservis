@@ -5606,7 +5606,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     dialog.addEventListener('pointerdown',e=>{
       if (e.target!==field && !hintBox.contains(e.target)) closeHints();
     });
-    const aiAllowed = ['https://jasservis.cz','https://www.jasservis.cz','https://asistent-web.jasservis-vibe.pages.dev'].includes(location.origin);
+    const aiAllowed = ['https://jasservis.cz','https://www.jasservis.cz','https://asistent-web.jasservis-vibe.pages.dev'].includes(location.origin) || /^(?:[a-f0-9]{8}|codex-volitelna-ai-zaloha(?:-v110)?)\.jasservis-vibe\.pages\.dev$/.test(location.hostname);
     const aiBox = document.createElement('div');
     if (aiAllowed) {
       feedback.after(aiBox);

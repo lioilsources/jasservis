@@ -2,6 +2,9 @@ import {normalize,rank,termsFor} from './catalog.mjs?v=2';
 
 export const stateRoute='/api/asistent-tema-stav';
 export const eventRoute='/api/asistent-tema-udalost';
+// Cloudflare Access protects preview deployments. The primary Pages origin
+// is not a preview and is handled separately by the worker.
+export const pilotPreviewOrigin=o=>/^https:\/\/(?:[a-f0-9]{8}|codex-volitelna-ai-zaloha(?:-v110)?|asistent-web)\.jasservis-vibe\.pages\.dev$/.test(o);
 export const events=['offer','start','article'];
 
 // First live trial: only comfort/infotainment articles, never emergency,

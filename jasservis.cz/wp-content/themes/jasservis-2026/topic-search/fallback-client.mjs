@@ -1,5 +1,5 @@
-import {production,preview,liveOrigins,loadCatalog} from './catalog.mjs?v=2';
-import {stateRoute,eventRoute,eligible,prepare} from './fallback-policy.mjs?v=1';
+import {production,liveOrigins,loadCatalog} from './catalog.mjs?v=2';
+import {stateRoute,eventRoute,eligible,prepare,pilotPreviewOrigin} from './fallback-policy.mjs?v=1';
 const searchRoute='/api/asistent-tema-zaloha';
 const copies={
  cs:['Tenhle dotaz je trochu oříšek a v běžných radách jsem přesnou shodu nenašel. Chceš, abych zkusil zapojit našeho AI pomocníka a prohledal celou poradnu J&S podrobněji?','Ano, zkusit najít radu pomocí AI','Po kliknutí předáme Cloudflare jen tyto výrazy z poradny, ne celý dotaz','Hledám vhodnou radu…','Ani náš AI pomocník bohužel v poradně nenašel přesnou odpověď na tuhle situaci. Neradi bychom tě v tom ale nechali – ozvi se nám napřímo a společně to vyřešíme.','AI pomoc teď není dostupná. Ozvi se nám napřímo.','Doporučený článek z poradny J&S','Zavolat do servisu','Napsat zprávu'],
@@ -9,7 +9,7 @@ const copies={
 const catalogues=new Map();
 const jsonHeaders={'content-type':'application/json'};
 function request(origin,path,init) {
- return fetch(new URL(path,origin),{credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',...init});
+ return fetch(new URL(path,origin),{credentials:pilotPreviewOrigin(origin)?'same-origin':'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',...init});
 }
 function event(origin,name) {
  // This request contains only one of three fixed event names. No cookies,
@@ -22,8 +22,8 @@ function element(tag,value) {
 export async function offer({box,question,lang,hub,valid,result,ordinaryMiss}) {
  if(!valid()||!eligible({ordinaryMiss,result,query:question})||!Object.hasOwn(copies,lang))return;
  const origin=location.origin;
- if(!(origin===preview||liveOrigins.includes(origin)))return;
- const target=origin===preview?preview:production;
+ if(!(pilotPreviewOrigin(origin)||liveOrigins.includes(origin)))return;
+ const target=pilotPreviewOrigin(origin)?origin:production;
  if(!catalogues.has(hub))catalogues.set(hub,loadCatalog(f=>fetch(new URL(f,hub)),true).catch(e=>{catalogues.delete(hub);throw e;}));
  const c=await catalogues.get(hub),{ids,list}=prepare(question,c);
  if(!list.length||!valid())return;

@@ -1,6 +1,6 @@
 import {route as vinRoute, vehicle as registryVehicle} from './wp-content/themes/jasservis-2026/topic-search/vehicle-registry.mjs';
 import {production,preview,api,liveOrigins,loadCatalog,rank} from './wp-content/themes/jasservis-2026/topic-search/catalog.mjs';
-import {stateRoute,eventRoute,events,candidates} from './wp-content/themes/jasservis-2026/topic-search/fallback-policy.mjs';
+import {stateRoute,eventRoute,events,candidates,pilotPreviewOrigin} from './wp-content/themes/jasservis-2026/topic-search/fallback-policy.mjs';
 const fallbackRoute='/api/asistent-tema-zaloha';
 const additiveCounters=`INSERT INTO advisor_ai_daily (day,offers,starts,article_clicks)
  VALUES (?1,?2,?3,?4) ON CONFLICT(day) DO UPDATE SET
@@ -29,9 +29,9 @@ export default {async fetch(request,env){
  if (u.pathname===vinRoute) return registryVehicle(request,env,u.origin===production);
  const fallback=[stateRoute,eventRoute,fallbackRoute].includes(u.pathname);
  if(u.pathname!==api&&!fallback)return env.ASSETS.fetch(request);
- if(u.search||![production,preview].includes(u.origin))return response({},404);
+ if(u.search||![production,preview].includes(u.origin)&&!(fallback&&pilotPreviewOrigin(u.origin)))return response({},404);
  const origin=request.headers.get('origin');
- if(!(u.origin===production?liveOrigins.includes(origin):origin===preview))return response({},403);
+ if(!(u.origin===production?liveOrigins.includes(origin):origin===u.origin && (!fallback ? u.origin===preview : pilotPreviewOrigin(u.origin))))return response({},403);
  const send=(a,n=200)=>response(a,n,origin);
  if(request.method==='OPTIONS')return send(null,204);
  if(request.method!=='POST')return send({},405);
