@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="cs">
+<html lang="cs" data-help-mode="online">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -267,6 +267,11 @@ a.trip-check:hover,.trip-check summary:hover{background:#313031;border-radius:10
 .warning-choice a,.warning-more{display:inline-flex;align-items:center;min-height:44px;padding:3px 8px}
 .warning-unknown{margin:7px 0 0}
 .warning-unknown summary{font-weight:700;text-decoration:underline;text-underline-offset:3px}
+[data-help-mode="online"] .offline-only{display:none!important}
+[data-help-mode="offline"] .requires-online,[data-help-mode="offline"] body.help-page > .js-assistant{display:none!important}
+.offline-notice{margin:8px 0;padding:8px 10px;border:1px solid var(--tile-edge);border-radius:8px;background:#242527;color:var(--ink);font-size:.86rem}
+.offline-step{margin:6px 9px;padding:8px 9px;border-inline-start:3px solid var(--brand-orange);font-size:.88rem;color:var(--ink)}
+#offline-save-status{margin:5px 0;font-size:.86rem;color:var(--muted)}
 </style>
 </head>
 <body class="help-page">
@@ -296,6 +301,7 @@ a.trip-check:hover,.trip-check summary:hover{background:#313031;border-radius:10
 </div>
 <details class="emergency-links"><summary><svg class="expand-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 9 7 7 7-7"/></svg>Další tísňové linky v ČR</summary>
 <nav aria-label="Další tísňové linky v ČR"><a href="tel:155">155 Záchranka</a><a href="tel:158">158 Policie</a><a href="tel:150">150 Hasiči</a></nav></details>
+<p class="offline-notice offline-only" id="offline-copy"><strong>Uložené rady bez internetu.</strong> Základní postupy i šest kontrolek jsou níže. Podrobné články, mapy a Asistent vyžadují internet. Pro volání potřebujete dostupnou telefonní síť.</p>
 <section id="kontrolky-pomoc" class="help-warnings" aria-labelledby="help-warnings-title">
 <h2 id="help-warnings-title">Svítí kontrolka?</h2>
 <p class="warning-instructions">Vyberte symbol a pak stav podle displeje. Samotná barva nestačí.</p>
@@ -306,17 +312,17 @@ a.trip-check:hover,.trip-check summary:hover{background:#313031;border-radius:10
     <details class="warning-choice" name="stav-olej">
       <summary><svg class="expand-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 9 7 7 7-7"/></svg><span>Červená olejnička nebo výstraha tlaku</span></summary>
       <p class="warning-do-stop">Bezpečně zastavte a vypněte motor. Dál nejeďte. Volejte asistenci. Správná hladina oleje nevylučuje nízký tlak.</p>
-      <a href="../rady-pro-ridice/cervena-vystraha-tlaku-oleje/#article-now">Červená výstraha tlaku oleje</a>
+      <a class="requires-online" href="../rady-pro-ridice/cervena-vystraha-tlaku-oleje/#article-now">Červená výstraha tlaku oleje</a>
     </details>
     <details class="warning-choice" name="stav-olej">
       <summary><svg class="expand-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 9 7 7 7-7"/></svg><span>Žlutá a hlášení o hladině</span></summary>
       <p class="warning-do-check">Bezpečně zastavte. Zkontrolujte hladinu podle návodu vozu a podle potřeby doplňte olej předepsané specifikace.</p>
-      <a href="../rady-pro-ridice/oleje/#zluta-olejnicka">Kontrola hladiny a dolití</a>
+      <a class="requires-online" href="../rady-pro-ridice/oleje/#zluta-olejnicka">Kontrola hladiny a dolití</a>
     </details>
     <details class="warning-choice" name="stav-olej">
       <summary><svg class="expand-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 9 7 7 7-7"/></svg><span>Hlášení o závadě snímače oleje</span></summary>
       <p class="warning-do-check">Na údaj z vadného snímače nespoléhejte. Hladinu ověřte podle návodu. Pokud ji nemůžete ověřit, volejte asistenci.</p>
-      <a href="../rady-pro-ridice/oleje/#zluta-olejnicka">Žlutá olejnička a snímač</a>
+      <a class="requires-online" href="../rady-pro-ridice/oleje/#zluta-olejnicka">Žlutá olejnička a snímač</a>
     </details>
     </div>
   </details>
@@ -326,12 +332,12 @@ a.trip-check:hover,.trip-check summary:hover{background:#313031;border-radius:10
     <details class="warning-choice" name="stav-brzdy">
       <summary><svg class="expand-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 9 7 7 7-7"/></svg><span>Červená výstraha, červená + ABS nebo slabší brzdy</span></summary>
       <p class="warning-do-stop">Bezpečně zastavte a dál nejeďte. Volejte asistenci, i když brzdy ještě částečně fungují.</p>
-      <a href="../rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action">Potíže s brzdovým pedálem</a>
+      <a class="requires-online" href="../rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action">Potíže s brzdovým pedálem</a>
     </details>
     <details class="warning-choice" name="stav-brzdy">
       <summary><svg class="expand-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 9 7 7 7-7"/></svg><span>Displej hlásí jen zataženou parkovací brzdu</span></summary>
       <p class="warning-do-check">Před rozjezdem ji uvolněte. Pokud výstraha nezhasne, nevyjíždějte.</p>
-      <a href="../rady-pro-ridice/parkovaci-brzda-nejde-uvolnit/">Parkovací brzda nejde uvolnit</a>
+      <a class="requires-online" href="../rady-pro-ridice/parkovaci-brzda-nejde-uvolnit/">Parkovací brzda nejde uvolnit</a>
     </details>
     </div>
   </details>
@@ -341,12 +347,12 @@ a.trip-check:hover,.trip-check summary:hover{background:#313031;border-radius:10
     <details class="warning-choice" name="stav-chlazeni">
       <summary><svg class="expand-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 9 7 7 7-7"/></svg><span>Červený teploměr, přehřátí nebo STOP</span></summary>
       <p class="warning-do-stop">Bezpečně zastavte, dál nejeďte a řiďte se přesným pokynem na displeji. Neotvírejte horkou nádržku. Pokud uniká pára, neotvírejte kapotu. Volejte asistenci.</p>
-      <a href="../rady-pro-ridice/motor-se-prehriva/#article-now">Přehřívání motoru</a>
+      <a class="requires-online" href="../rady-pro-ridice/motor-se-prehriva/#article-now">Přehřívání motoru</a>
     </details>
     <details class="warning-choice" name="stav-chlazeni">
       <summary><svg class="expand-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 9 7 7 7-7"/></svg><span>Hlášení o nízké hladině chladicí kapaliny</span></summary>
       <p class="warning-do-check">Bezpečně zastavte. Hladinu ověřujte až po vychladnutí a podle návodu vozu. Při úniku nebo nejasném hlášení dál nejeďte.</p>
-      <a href="../rady-pro-ridice/ubyva-chladici-kapalina/">Úbytek chladicí kapaliny</a>
+      <a class="requires-online" href="../rady-pro-ridice/ubyva-chladici-kapalina/">Úbytek chladicí kapaliny</a>
     </details>
     </div>
   </details>
@@ -356,17 +362,17 @@ a.trip-check:hover,.trip-check summary:hover{background:#313031;border-radius:10
     <details class="warning-choice" name="stav-rizeni">
       <summary><svg class="expand-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 9 7 7 7-7"/></svg><span>Červená výstraha řízení nebo volant náhle ztěžkl</span></summary>
       <p class="warning-do-stop">Držte volant, bezpečně zastavte a dál nejeďte. Volejte asistenci.</p>
-      <a href="../rady-pro-ridice/volant-za-jizdy-ztezkne/#article-now">Volant náhle ztěžkl</a>
+      <a class="requires-online" href="../rady-pro-ridice/volant-za-jizdy-ztezkne/#article-now">Volant náhle ztěžkl</a>
     </details>
     <details class="warning-choice" name="stav-rizeni">
       <summary><svg class="expand-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 9 7 7 7-7"/></svg><span>Žlutá výstraha řízení</span></summary>
       <p class="warning-do-check">Bezpečně zastavte a přečtěte přesný pokyn. Pokud se vůz hůř ovládá nebo displej zakazuje jízdu, dál nejeďte. Při nejasném hlášení volejte asistenci.</p>
-      <a href="../rady-pro-ridice/volant-za-jizdy-ztezkne/">Výstraha řízení</a>
+      <a class="requires-online" href="../rady-pro-ridice/volant-za-jizdy-ztezkne/">Výstraha řízení</a>
     </details>
     <details class="warning-choice" name="stav-rizeni">
       <summary><svg class="expand-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 9 7 7 7-7"/></svg><span>Hlášení o zámku volantu</span></summary>
       <p class="warning-do-check">Pokud se volant neuvolní nebo displej zakazuje jízdu, nerozjíždějte se. Volant ani klíček nenuťte silou. Volejte asistenci.</p>
-      <a href="../rady-pro-ridice/volant-za-jizdy-ztezkne/#practice-steer-lock">Zámek řízení se neuvolní</a>
+      <a class="requires-online" href="../rady-pro-ridice/volant-za-jizdy-ztezkne/#practice-steer-lock">Zámek řízení se neuvolní</a>
     </details>
     </div>
   </details>
@@ -376,12 +382,12 @@ a.trip-check:hover,.trip-check summary:hover{background:#313031;border-radius:10
     <details class="warning-choice" name="stav-dobijeni">
       <summary><svg class="expand-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 9 7 7 7-7"/></svg><span>Červená baterie za jízdy nebo závada dobíjení</span></summary>
       <p class="warning-do-stop">Bezpečně zastavte. Další postup ověřte podle hlášení a návodu vozu. Pokud to nemůžete ověřit, volejte asistenci. Samotný symbol nepotvrzuje, že můžete dojet do servisu.</p>
-      <a href="../rady-pro-ridice/kontrolka-dobijeni-za-jizdy/#article-now">Porucha dobíjení za jízdy</a>
+      <a class="requires-online" href="../rady-pro-ridice/kontrolka-dobijeni-za-jizdy/#article-now">Porucha dobíjení za jízdy</a>
     </details>
     <details class="warning-choice" name="stav-dobijeni">
       <summary><svg class="expand-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 9 7 7 7-7"/></svg><span>Hlášení o 12V baterii u hybridu nebo elektromobilu</span></summary>
       <p class="warning-do-check">Bezpečně zastavte a řiďte se přesným hlášením. Výstraha 12V baterie není údaj o dojezdu. Pokud displej hlásí STOP, dál nejeďte a volejte asistenci.</p>
-      <a href="../rady-pro-ridice/slaba-12v-baterie/">12V baterie ve voze</a>
+      <a class="requires-online" href="../rady-pro-ridice/slaba-12v-baterie/">12V baterie ve voze</a>
     </details>
     </div>
   </details>
@@ -391,17 +397,17 @@ a.trip-check:hover,.trip-check summary:hover{background:#313031;border-radius:10
     <details class="warning-choice" name="stav-pneu">
       <summary><svg class="expand-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 9 7 7 7-7"/></svg><span>Hlášení o poklesu tlaku</span></summary>
       <p class="warning-do-check">Bezpečně zastavte. Zkontrolujte všechna kola a ověřte tlak podle štítku vozu. S prázdnou nebo poškozenou pneumatikou dál nejeďte.</p>
-      <a href="../rady-pro-ridice/tlak-pneumatik/#article-now">Výstraha tlaku v pneumatikách</a>
+      <a class="requires-online" href="../rady-pro-ridice/tlak-pneumatik/#article-now">Výstraha tlaku v pneumatikách</a>
     </details>
     <details class="warning-choice" name="stav-pneu">
       <summary><svg class="expand-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 9 7 7 7-7"/></svg><span>Závada hlídání tlaku nebo symbol bliká a pak svítí</span></summary>
       <p class="warning-do-check">Bezpečně zastavte. Nespoléhejte na hlídání tlaku. Ověřte stav a tlak všech kol a postupujte podle návodu. Pokud to nelze bezpečně ověřit, volejte asistenci.</p>
-      <a href="../rady-pro-ridice/tlak-pneumatik/">Kontrola tlaku a systému</a>
+      <a class="requires-online" href="../rady-pro-ridice/tlak-pneumatik/">Kontrola tlaku a systému</a>
     </details>
     <details class="warning-choice" name="stav-pneu">
       <summary><svg class="expand-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 9 7 7 7-7"/></svg><span>Kolo je prázdné nebo viditelně poškozené</span></summary>
       <p class="warning-do-stop">Bezpečně zastavte a dál nejeďte. Řiďte se návodem k výbavě vozu nebo volejte asistenci.</p>
-      <a href="../rady-pro-ridice/defekt-pneumatiky/#article-now">Defekt pneumatiky</a>
+      <a class="requires-online" href="../rady-pro-ridice/defekt-pneumatiky/#article-now">Defekt pneumatiky</a>
     </details>
     </div>
   </details>
@@ -410,12 +416,13 @@ a.trip-check:hover,.trip-check summary:hover{background:#313031;border-radius:10
 <summary>Nevím nebo vidím jiné hlášení</summary>
 <p>Bezpečně zastavte a přečtěte přesný text na displeji. Řiďte se pokyny pro svůj vůz. Při pokynu STOP nebo pokud vůz špatně brzdí či se špatně ovládá, dál nejeďte a volejte asistenci.</p>
 </details>
-<a class="warning-more" href="../kontrolky-a-vystrazna-hlaseni/#najit-kontrolku">Další kontrolky podle značky</a>
+<a class="warning-more requires-online" href="../kontrolky-a-vystrazna-hlaseni/#najit-kontrolku">Další kontrolky podle značky</a>
 </section>
 <h2>Co se stalo?</h2>
 <nav class="grid" aria-label="Situace na cestě">
 <details name="situace"><summary class="tile"><svg class="expand-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 9 7 7 7-7"/></svg><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M8 5h8l5 8v6H3v-6l5-8Zm-5 8h18m-14 3h3m4 0h3m-6-9 2 3"/></svg><span>Nehoda<span class="pick">Česko nebo zahraničí</span></span></summary>
-<div class="country"><a href="../rady-pro-ridice/dopravni-nehoda-v-cesku/#article-now">V Česku</a><a href="../rady-pro-ridice/dopravni-nehoda-v-zahranici/#article-now">V zahraničí</a></div>
+<p class="offline-step offline-only"><strong>Nehoda:</strong> Zapněte výstražná světla a dostaňte posádku z provozu, jakmile je to bezpečné. Při zranění, požáru nebo bezprostředním ohrožení volejte <a href="tel:112">112</a>.</p>
+<div class="country requires-online"><a href="../rady-pro-ridice/dopravni-nehoda-v-cesku/#article-now">V Česku</a><a href="../rady-pro-ridice/dopravni-nehoda-v-zahranici/#article-now">V zahraničí</a></div>
 <fieldset class="crash-photos" id="fotky-pri-nehode">
 <legend>Co vyfotit při nehodě</legend>
 <p><strong>Až bude bezpečno.</strong> Kvůli snímkům nevstupujte do provozu a neodkládejte volání o pomoc.</p>
@@ -426,11 +433,14 @@ a.trip-check:hover,.trip-check summary:hover{background:#313031;border-radius:10
 </fieldset></details>
 <details name="situace" id="porucha-na-ceste"><summary class="tile"><svg class="expand-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 9 7 7 7-7"/></svg><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="m4 10 2-5h12l2 5m-17 1h18v7H3z m2 7v2m14-2v2m-13-6h2m8 0h2"/></svg><span>Porucha na cestě<span class="pick">Brzdy, start nebo kontrolka</span></span></summary>
 <div class="breakdown-items">
-<a class="breakdown-link" href="../rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action">Auto špatně brzdí</a>
-<a class="breakdown-link" href="../rady-pro-ridice/auto-nestartuje/#article-now">Auto nestartuje</a>
-<details class="breakdown-warning"><summary><svg class="expand-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 9 7 7 7-7"/></svg><span>Kontrolky podle značky <small>Vyberte značku</small></span></summary>
+<p class="offline-step offline-only"><strong>Porucha:</strong> Bezpečně odstavte vůz a zapněte výstražná světla. V ČR volejte <a href="tel:1224">1224</a>, v zahraničí svou asistenci. Při zhoršeném brzdění dál nejeďte.</p>
+<p class="offline-step offline-only"><strong>Špatné palivo:</strong> Nezapínejte zapalování a nestartujte. Pokud už jedete, bezpečně zastavte, vypněte motor a zavolejte asistenci.</p>
+
+<a class="breakdown-link requires-online" href="../rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action">Auto špatně brzdí</a>
+<a class="breakdown-link requires-online" href="../rady-pro-ridice/auto-nestartuje/#article-now">Auto nestartuje</a>
+<details class="breakdown-warning requires-online"><summary><svg class="expand-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 9 7 7 7-7"/></svg><span>Kontrolky podle značky <small>Vyberte značku</small></span></summary>
 <nav class="brands" aria-label="Značka vozu"><a href="../rady-pro-ridice/kontrolky-skoda/?znacka=skoda">Škoda</a><a href="../rady-pro-ridice/kontrolky-volkswagen/?znacka=volkswagen">Volkswagen</a><a href="../rady-pro-ridice/kontrolky-audi/?znacka=audi">Audi</a><a href="../rady-pro-ridice/kontrolky-seat/?znacka=seat">SEAT</a><a href="../rady-pro-ridice/kontrolky-cupra/?znacka=cupra">CUPRA</a><a href="../rady-pro-ridice/kontrolky-volkswagen-uzitkove-vozy/?znacka=volkswagen-uzitkove-vozy">Volkswagen Užitkové vozy</a></nav></details>
-<a class="breakdown-link" href="../rady-pro-ridice/odtah-nepojizdneho-vozu/#article-now">Nepojízdné auto a odtah</a>
+<a class="breakdown-link requires-online" href="../rady-pro-ridice/odtah-nepojizdneho-vozu/#article-now">Nepojízdné auto a odtah</a>
 </div></details>
 </nav>
 <aside class="highway-help" aria-labelledby="highway-heading">
@@ -464,7 +474,7 @@ a.trip-check:hover,.trip-check summary:hover{background:#313031;border-radius:10
 <p>Mimo otevírací dobu domluvte odtah se svou asistenční službou. Vůz k nám nechte odvézt až po potvrzení převzetí.</p>
 <div class="tow-actions">
 <button id="copy-tow-address" type="button" hidden>Kopírovat adresu</button>
-<a href="https://www.google.com/maps/dir/?api=1&amp;destination=J%26S+servis%2C+Kralupsk%C3%A1+90%2C+252+62+Statenice">Otevřít navigaci</a>
+<a class="requires-online" href="https://www.google.com/maps/dir/?api=1&amp;destination=J%26S+servis%2C+Kralupsk%C3%A1+90%2C+252+62+Statenice">Otevřít navigaci</a>
 </div>
 <p class="copy-status" role="status" id="tow-copy-status"></p>
 </section>
@@ -504,6 +514,7 @@ a.trip-check:hover,.trip-check summary:hover{background:#313031;border-radius:10
 <div class="home-add" id="pridat-na-plochu">
 <button type="button" class="home-install" id="home-install" hidden>Přidat Rady do auta na plochu</button>
 <p id="home-install-status" role="status" hidden></p>
+<p id="offline-save-status" role="status"></p>
 <details class="home-shortcut" id="home-install-guide">
 <summary><svg class="expand-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 9 7 7 7-7"/></svg>Jak přidat Rady do auta na plochu</summary>
 <p><strong>Android (telefon a tablet):</strong> V Chromu otevřete nabídku ⋮, zvolte <strong>Přidat na plochu</strong> a postup potvrďte.</p>
@@ -511,7 +522,8 @@ a.trip-check:hover,.trip-check summary:hover{background:#313031;border-radius:10
 <p><strong>iPhone a iPad:</strong> V Safari otevřete nabídku <strong>Sdílet</strong>, zvolte <strong>Přidat na plochu</strong> a potvrďte <strong>Přidat</strong>.</p>
 <p><strong>Windows:</strong> V Chromu nebo Edgi použijte ikonu instalace v adresním řádku, pokud ji prohlížeč zobrazí. Pro obyčejnou zkratku klikněte pravým tlačítkem na plochu, zvolte <strong>Nový → Zástupce</strong> a zadejte <strong>https://jasservis.cz/pomoc/</strong>.</p>
 <p><strong>Mac:</strong> V Safari vyberte <strong>Soubor → Přidat do Docku</strong>.</p>
-<p>Ikona otevře stránku Rady do auta; k načtení počítejte s internetem. Čísla 112 a 1224 jsou i na rubu kartičky.</p>
+<p>Před cestou otevřete stránku s internetem a počkejte na potvrzení uložení pro offline použití. Pokud máte ikonu na ploše, otevřete ji online alespoň jednou také přímo z plochy.</p>
+<p>Offline jsou základní krizové rady a šest kontrolek. Podrobné články, mapy a Asistent potřebují internet. Čísla 112 a 1224 jsou i na kartičce; k volání je potřeba dostupná telefonní síť.</p>
 </details>
 </div>
 </main>
@@ -692,6 +704,43 @@ a.trip-check:hover,.trip-check summary:hover{background:#313031;border-radius:10
   }
   window.addEventListener('hashchange', revealLinkedSection);
   revealLinkedSection();
+})();
+</script>
+<script>
+(() => {
+  const status = document.getElementById('offline-save-status');
+  const root = document.documentElement;
+  const fromCopy = root.dataset.helpMode === 'offline';
+  if (!status || fromCopy || !('serviceWorker' in navigator) || !window.isSecureContext) return;
+
+  window.addEventListener('offline', () => {root.dataset.helpMode = 'offline';});
+  window.addEventListener('online', () => {root.dataset.helpMode = 'online';});
+
+  let timer;
+  function show(text) {
+    clearTimeout(timer);
+    status.textContent = text;
+  }
+  const unavailable = 'Offline uložení se zatím nepodařilo ověřit. Před cestou otevřete stránku znovu s internetem.';
+  const ready = 'Základní rady jsou v tomto prohlížeči uložené i bez internetu.';
+  function check(worker) {
+    if (!worker) return;
+    const channel = new MessageChannel();
+    const timeout = setTimeout(() => { channel.port1.close(); show(unavailable); }, 4000);
+    channel.port1.onmessage = event => {
+      clearTimeout(timeout);
+      channel.port1.close();
+      show(event.data === true ? ready : unavailable);
+    };
+    worker.postMessage('pomoc-offline-ready', [channel.port2]);
+  }
+
+  status.textContent = 'Ověřuji uložení základních rad pro použití bez internetu…';
+  timer = setTimeout(() => show(unavailable), 9000);
+  navigator.serviceWorker.register('./offline-worker.js', {scope:'./', updateViaCache:'none'})
+    .then(() => navigator.serviceWorker.ready)
+    .then(registration => check(registration.active))
+    .catch(() => show(unavailable));
 })();
 </script>
 </body></html>
