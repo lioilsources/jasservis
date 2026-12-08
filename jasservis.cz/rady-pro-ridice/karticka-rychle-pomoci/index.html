@@ -28,6 +28,10 @@
 .card-article .card-artwork__faces::after{content:"";position:absolute;inset:0 auto 0 50%;border-left:2px dashed #fff;filter:drop-shadow(1px 0 #161616);transform:translateX(-1px);pointer-events:none}
 .card-article .card-artwork__faces img{display:block;width:100%;height:auto;margin:0;border:0;border-radius:0}
 .card-article .card-artwork figcaption{margin-top:8px;font-size:.875rem}
+.card-article .card-feedback-actions{display:flex;flex-wrap:wrap;gap:8px 12px}
+.card-article #zpetna-vazba .card-feedback-actions a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 14px;border:1px solid #ff6b1a;border-radius:8px;font-weight:700;text-decoration:none}
+.card-article #zpetna-vazba .card-feedback-actions a:hover{text-decoration:underline}
+.card-article #zpetna-vazba .card-feedback-actions a:focus-visible{outline:2px solid currentColor;outline-offset:3px}
 .card-article .card-print-controls{text-align:center;margin:14px 0}
 .card-article #tisk-karticky a.card-print-action{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 18px;border-radius:8px;background:#ff6b1a;color:#161616!important;font-weight:750;text-decoration:none}
 .card-article #tisk-karticky a.card-print-action:hover{background:#ff8747;color:#161616!important;text-decoration:underline}
@@ -184,8 +188,12 @@ main#obsah>#main-content.source-content #guide-article-body a.card-go:hover{
 </section>
 <section class="article-section" id="zpetna-vazba" aria-labelledby="card-feedback-title">
  <h2 id="card-feedback-title">Pomohla vám rada?</h2>
- <p>Napište nám na <a href="mailto:admin@jasservis.cz?subject=Zp%C4%9Btn%C3%A1%20vazba%3A%20Rady%20do%20auta">admin@jasservis.cz</a>. Zajímá nás, co vám pomohlo, co nefungovalo nebo jakou radu jste nenašli.</p>
- <p>Stačí pár slov. Pokud píšete ke konkrétnímu článku, přidejte jeho název nebo odkaz.</p>
+ <p>Vyberte odpověď. Otevře se rozepsaný e-mail, do kterého můžete doplnit pár slov.</p>
+ <p class="card-feedback-actions">
+  <a href="mailto:admin@jasservis.cz?subject=Rady%20do%20auta%3A%20rada%20pomohla">Ano, pomohla</a>
+  <a href="mailto:admin@jasservis.cz?subject=Rady%20do%20auta%3A%20rada%20nepomohla">Ne, nepomohla</a>
+ </p>
+ <p>Chyběla vám nějaká rada nebo na stránce něco nefungovalo? Napište nám na <a href="mailto:admin@jasservis.cz?subject=Zp%C4%9Btn%C3%A1%20vazba%3A%20Rady%20do%20auta">admin@jasservis.cz</a>. Pokud píšete ke konkrétnímu článku, přidejte jeho název nebo odkaz.</p>
 </section>
 <p class="advice-byline"><small>Zpracoval tým J&amp;S SERVIS · <time datetime="2026-12-06">6. 12. 2026</time></small></p>
 </div></div></article></div><!--post-->					</div>
