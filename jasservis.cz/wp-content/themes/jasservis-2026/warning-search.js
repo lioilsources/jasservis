@@ -3383,6 +3383,38 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     ['Při zrychlování','Píská při zrychlování',/^(?:pri (?:zrychlovani|akceleraci|pridani plynu)|kdyz pridam plyn)$/],
     ['Z palubní desky (signál)','Píská palubní deska',/^(?:z palubni desky|palubka|signal)$/]
   ];
+  // A noise word alone should not be enough to pick a particular part.
+  const rattleWord = /\b(?:chras(?:t(?:i(?:lo)?|eni|it|ot|nuti)?)?|klap(?:e|alo|ani|at|ot|nuti)?)\b/;
+  const rattleChoices = [
+    ['Při startu nebo na volnoběh','Chrastí při startu',/^(?:jen(?:om)? )?(?:pri startu|po startu|pri nastartovani|po nastartovani|na volnobeh|za studena|od motoru|z motoru)$/],
+    ['Na nerovnostech','Chrastí na nerovnostech',/^(?:jen(?:om)? )?(?:na nerovnostech|pres diry|na kostkach|pri prejezdu (?:der|nerovnosti))$/],
+    ['Při brzdění','Chrastí při brzdění',/^(?:jen(?:om)? )?(?:pri brzdeni|kdyz brzdim|od brzd)$/],
+    ['Při zrychlování','Chrastí při zrychlování',/^(?:jen(?:om)? )?(?:pri zrychlovani|pri pridani plynu|kdyz pridam plyn)$/],
+    ['V kabině nebo z výdechů','Chrastí v kabině',/^(?:v kabine|z kabiny|z palubky|z palubni desky|z vydechu|ventilator|v palubce)$/]
+  ];
+  function rattleIntent(q, make) {
+    if (!rattleWord.test(q) || /\b(?:nechrast\w*|neklap\w*|bez chrasteni|bez klapani)\b/.test(q)) return;
+    if (/\b(?:dvouhmot\w*|setrvacnik\w*|rozvod\w*|retez\w*|zam\w* dver\w*|klapka)\b/.test(q)) return;
+    const guide = (slug,title) => ({title,href:guideHref('../rady-pro-ridice/'+slug,make),description:ui.guide});
+    const result = (label,message,link) => ({label,result:{...answer(message,link),noIntake:true,noTopicAI:true}});
+    if (/\b(?:pri brzdeni|kdyz brzdim|od brzd)\b/.test(q) && !/\b(?:ne pri brzdeni|bez brzdeni|mimo brzdeni|nebrzdim)\b/.test(q)) return result('Chrastění nebo klapání při brzdění',
+      'Ozve se zvuk jen po sešlápnutí brzdy, nebo i bez brzdění? Napište, odkud jde a jestli se změnil účinek brzd. Pokud vůz hůř brzdí, bezpečně zastavte a dál nejeďte.',
+      guide('brzdy-hluci-nebo-vibruji/','Brzdy hlučí nebo vibrují'));
+    if (/\b(?:na nerovnostech|pres diry|na kostkach|pri prejezdu (?:der|nerovnosti))\b/.test(q)) return result('Chrastění nebo klapání na nerovnostech',
+      'Jde zvuk zepředu, zezadu, nebo z kabiny? Ozve se při přejezdu nerovnosti i při pomalé jízdě? Ze samotného zvuku se vadný díl určit nedá.',
+      guide('klepani-napravy-na-nerovnostech/','Klepání na nerovnostech'));
+    if (/\b(?:pri zrychlovani|pri pridani plynu|kdyz pridam plyn)\b/.test(q)) return result('Chrastění nebo klapání při zrychlování',
+      'Mění se zvuk s otáčkami motoru, nebo spíš s rychlostí jízdy? Je slyšet i při ubrání plynu? Napište, odkud přibližně jde.');
+    if (/\b(?:v kabine|z kabiny|z palubky|z palubni desky|z vydechu|ventilator\w*|v palubce)\b/.test(q)) return result('Chrastění nebo klapání v kabině',
+      'Ozve se zvuk i na místě při změně rychlosti ventilátoru, nebo jen při jízdě přes nerovnosti? Napište, kde je nejlépe slyšet.');
+    if (/\b(?:pri startu|po startu|pri nastartovani|po nastartovani|na volnobeh|za studena|od motoru|z motoru|motor)\b/.test(q)) return result('Chrastění nebo klapání od motoru',
+      'Ozve se chrastění nebo klapání jen po studeném startu, nebo pokračuje i na volnoběh? Napište, jak dlouho trvá a jestli se mění s otáčkami. Samotný zvuk nestačí k určení příčiny.', diagnosticService);
+    return {label:'Upřesnit chrastění nebo klapání',query:/\bklap\w*\b/.test(q)?'Klapání':'Chrastění',result:{
+      ...answer('Odkud a kdy se zvuk ozývá? Vyberte situaci nebo ji popište vlastními slovy. Podle samotného zvuku nelze určit vadný díl.', diagnosticService),
+      noIntake:true,noTopicAI:true,clarification:{label:'Kdy se zvuk ozývá?',choices:rattleChoices}
+    }};
+  }
+
   function hornOrNoise(q, make) {
     if (!czech) return;
     const excludedHorn = /\b(?:alarm\w*|sirena|siren\w*|sanitk\w*|hasic\w*|reproduktor\w*)\b/;
@@ -3399,6 +3431,8 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       return {label:'Houkačka (klakson)',result:{...answer(message,
         {title:'Diagnostika nefunkční houkačky',href:'../kompletni-diagnostika-vaseho-vozu/',description:ui.guide}),noIntake:true,noTopicAI:true}};
     }
+    const rattle = rattleIntent(q, make);
+    if (rattle) return rattle;
     if (!squeakWord.test(q) || /\b(?:nepiska\w*|nepisti|bez piskani|zadn\w* piskot\w*)\b/.test(q)) return;
     if (/\b(?:alarm\w*|parkovaci senzor\w*)\b/.test(q)) return;
     const whistle = /\b(?:pisk\w*|pist(?:i|eni|et)?)\b/.test(q);
