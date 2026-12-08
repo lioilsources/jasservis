@@ -12,6 +12,7 @@ case "${1:-}" in
     python3 check-advisor-suggestions.py "$1"
     python3 check-stk.py "$1"
     python3 check-tyre-dialog.py --engine "$1"
-    python3 check-audit-followup.py "$1" ;;
+    python3 check-audit-followup.py "$1"
+    python3 check-help-offline.py "$1" ;;
   *) echo 'Usage: check-advisor-release.sh {queries|chromium|webkit}' >&2; exit 2 ;;
 esac
