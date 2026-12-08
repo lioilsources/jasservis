@@ -5608,7 +5608,11 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     });
     const aiAllowed = ['https://jasservis.cz','https://www.jasservis.cz','https://asistent-web.jasservis-vibe.pages.dev'].includes(location.origin);
     const aiBox = document.createElement('div');
-    if (aiAllowed) feedback.after(aiBox);
+    if (aiAllowed) {
+      feedback.after(aiBox);
+      field.addEventListener('input', () => aiBox.replaceChildren());
+      brand.addEventListener('change', () => aiBox.replaceChildren());
+    }
     const options = document.createElement('div');
     options.className = 'advisor-choices examples';
     options.setAttribute('role', 'group');
@@ -5792,6 +5796,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         }
         let {items,message} = result;
         if (current !== turn) return;
+        const ordinaryMiss = !items.length && message === ui.zero;
         if (!items.length && message === ui.zero && help.miss) {
           message = help.miss;
           items = [diagnosticService, booking].filter(Boolean);
@@ -5845,16 +5850,14 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
           field.value = '';
           field.placeholder = {cs:'Napište další dotaz',en:'Type another question',de:'Weitere Frage eingeben'}[language];
         }
-        // Explicit submission only. Never offer an AI link alongside urgent
-        // instructions, fault codes, quotations, or a request for customer details.
-        const protectedTopic = vinInput(submitted) || /\b(?=[A-Z0-9]{17}\b)(?=[A-Z0-9]*\d)[A-Z0-9]{17}\b/i.test(submitted) || result.noTopicAI || result.drivingAdvice || result.intake || result.scopeOnly || result.clarification ||
-          items.some(it=>it.href?.includes('#polozka-') || it.quote) ||
-          /\b(?:cena|cenu|ceny|cenik|kolik|stoji|cenov\w*|nacen\w*|price|costs?|how much|preis\w*|kostet|kosten|stop|brzd\w*|brak\w*|brems\w*|olejnicka|tlak oleje|oil pressure|oldruck|nehoda|pozar|fire|unfall|cerven\w*|red|rote?\w*|[pbcu]\s?\d[a-z0-9]{2,}|vin)\b/.test(query) ||
-          /bezpečně zastavte|dál nejeďte|nepokračujte|stop safely|do not drive|nicht weiterfahren|sicher anhalten/i.test(feedback.textContent);
-        if (aiAllowed && !next && !pickedAnswer && !protectedTopic && !topic?.choices?.length) {
+        // A genuine no-result only. Suggestions, clarifications and urgent
+        // answers are entirely owned by the existing assistant.
+        if (aiAllowed && ordinaryMiss && !next && !pickedAnswer && !topic?.choices?.length) {
           const base = new URL(panel.dataset.site,hub);
-          import(new URL('wp-content/themes/jasservis-2026/topic-search/client.mjs?v=2',base).href)
-            .then(({offer})=>offer({box:aiBox,question:submitted,lang:language,hub,valid:()=>current===turn&&dialog.open}))
+          const selected = brand.value;
+          const valid = () => current===turn && dialog.open && field.value===submitted && brand.value===selected;
+          import(new URL('wp-content/themes/jasservis-2026/topic-search/fallback-client.mjs?v=1',base).href)
+            .then(({offer})=>offer({box:aiBox,question:submitted,lang:language,hub,valid,result,ordinaryMiss}))
             .catch(()=>{});
         }
         if (fromButton) feedback.focus({preventScroll:true});
