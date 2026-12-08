@@ -1,5 +1,11 @@
 import {route as vinRoute, vehicle as registryVehicle} from './wp-content/themes/jasservis-2026/topic-search/vehicle-registry.mjs';
 import {production,preview,api,liveOrigins,loadCatalog,rank} from './wp-content/themes/jasservis-2026/topic-search/catalog.mjs';
+import {stateRoute,eventRoute,events,candidates,pilotPreviewOrigin} from './wp-content/themes/jasservis-2026/topic-search/fallback-policy.mjs';
+const fallbackRoute='/api/asistent-tema-zaloha';
+const additiveCounters=`INSERT INTO advisor_ai_daily (day,offers,starts,article_clicks)
+ VALUES (?1,?2,?3,?4) ON CONFLICT(day) DO UPDATE SET
+ offers=offers+excluded.offers,starts=starts+excluded.starts,article_clicks=article_clicks+excluded.article_clicks`;
+const hours=()=>new Date().toISOString().slice(0,10);
 const catalog=new Map(),recent=new Map(),limits=new Map();
 const model='@cf/meta/llama-3.3-70b-instruct-fp8-fast';
 const langs=['cs','en','de'];
@@ -21,29 +27,43 @@ async function small(request){const rd=request.body?.getReader();if(!rd)throw Er
 export default {async fetch(request,env){
  const u=new URL(request.url);
  if (u.pathname===vinRoute) return registryVehicle(request,env,u.origin===production);
- if(u.pathname!==api)return env.ASSETS.fetch(request);
- if(u.search||![production,preview].includes(u.origin))return response({},404);
+ const fallback=[stateRoute,eventRoute,fallbackRoute].includes(u.pathname);
+ if(u.pathname!==api&&!fallback)return env.ASSETS.fetch(request);
+ if(u.search||![production,preview].includes(u.origin)&&!(fallback&&pilotPreviewOrigin(u.origin)))return response({},404);
  const origin=request.headers.get('origin');
- if(!(u.origin===production?liveOrigins.includes(origin):origin===preview))return response({},403);
+ if(!(u.origin===production?liveOrigins.includes(origin):origin===u.origin && (!fallback ? u.origin===preview : pilotPreviewOrigin(u.origin))))return response({},403);
  const send=(a,n=200)=>response(a,n,origin);
  if(request.method==='OPTIONS')return send(null,204);
  if(request.method!=='POST')return send({},405);
  if(request.headers.get('content-type')!=='application/json')return send({},415);
  if(Number(request.headers.get('content-length'))>400)return send({},413);
  let b;try{b=await small(request);}catch{return send({},400);}
+ if(fallback){
+  const enabled=env.JS_ADVISOR_AI_ENABLED==='1'&&!!env.ADVISOR_AI_COUNTS?.prepare&&!!env.AI?.run;
+  if(u.pathname===stateRoute)return b&&Object.keys(b).length===0?send({enabled}):send({},422);
+  if(!enabled)return send({source:'local'},503);
+  if(u.pathname===eventRoute){
+   if(!b||Object.keys(b).join()!=='event'||!events.includes(b.event))return send({},422);
+   if(!rate('stats|'+(request.headers.get('CF-Connecting-IP')||'shared')+'|'+b.event))return send({},429);
+   try{
+    const j=events.indexOf(b.event),r=await env.ADVISOR_AI_COUNTS.prepare(additiveCounters).bind(hours(),+(j===0),+(j===1),+(j===2)).run();
+    return r.success?send(null,204):send({},503);
+   }catch{return send({},503);}
+  }
+ }
  if(!b||Object.keys(b).sort().join()!=='ids,lang,v'||!langs.includes(b.lang)||typeof b.v!=='string'||!Array.isArray(b.ids)||b.ids.length<1||b.ids.length>10||new Set(b.ids).size!==b.ids.length||b.ids.some(x=>!Number.isInteger(x)||x<0))return send({},422);
  try{
  const c=await catalogFor(env,u.origin,b.lang);if(c.version!==b.v)return send({},409);if(b.ids.some(i=>i>=c.words.length))return send({},422);
- const list=rank(c,b.ids);if(!list.length)return send({source:'local'});
+ const list=fallback?candidates(c,b.ids):rank(c,b.ids);if(!list.length)return send({source:'local'});
  const cacheKey=b.lang+'|'+c.version+'|'+b.ids.join(',');let cached=recent.get(cacheKey);
- if(cached&&Date.now()<cached.until)return send({...cached.result,cached:true});
+ if(!fallback&&cached&&Date.now()<cached.until)return send({...cached.result,cached:true});
  if(!env.AI?.run)return send({source:'local'},503);
- if(!rate(request.headers.get('CF-Connecting-IP')||'shared'))return send({source:'local'},429);
+ if(!rate((fallback?'fallback|':'')+(request.headers.get('CF-Connecting-IP')||'shared')))return send({source:'local'},429);
  const prompt=JSON.stringify({keywords:b.ids.map(i=>c.words[i]),pages:list.map((i,k)=>[String.fromCharCode(65+k),c.records[i].title])});
  const r=await env.AI.run(model,{messages:[{role:'system',content:system},{role:'user',content:prompt}],temperature:0,max_tokens:10});
  const code=typeof r?.response==='string'?r.response.trim().toUpperCase().match(/^["'*`]*(?:OPTION )?([A-HX])[."'*`]*$/)?.[1]:null;
  if(!code)return send({source:'local'},502);
  const id=code==='X'?null:list[code.charCodeAt(0)-65];if(id===undefined)return send({source:'local'},502);
- const result={source:'workers-ai',id,v:c.version};sweep(recent,512);recent.set(cacheKey,{result,until:Date.now()+3600000});return send(result);
+ const result={source:'workers-ai',id,v:c.version};if(!fallback){sweep(recent,512);recent.set(cacheKey,{result,until:Date.now()+3600000});}return send(result);
  }catch{return send({source:'local'},503);}
 }};
