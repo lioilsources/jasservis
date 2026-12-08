@@ -1180,6 +1180,26 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       return lostPedal || noSlowing || (lowBite && /\b(?:brzdi|brzdy|brzdov\w* pedal|brakes?|bremse|bremspedal)\b/.test(s) && !/\b(?:plynov\w* pedal|spojk\w*|clutch|kupplung\w*)\b/.test(s)) || brakeFailure.test(s) ||
         lostBrakes.some(re => re.test(s)) || brakeReport.some(re => re.test(s));
     }
+    // A report about poor service braking or a sinking brake pedal overrides
+    // lighting advice. A reported clutch/accelerator symptom does not.
+    const softServiceBrake = {
+      cs:/\b(?:(?:auto|vuz) (?:mi )?(?:spatne|slabe) brzdi|(?:auto|vuz) (?:mi )?brzdi (?:spatne|slabe)|brzdy (?:mi )?skoro nezabiraj\w*)\b/,
+      de:/\bbremspedal (?:mir )?(?:sinkt|fallt|faellt)(?: deutlich| immer weiter| ganz)? (?:durch|ab)\b/,
+      en:/\bbrake pedal (?:keeps sinking|slowly sinks|sinks under pressure)\b/
+    }[lang];
+    if (brakeClauses.some((s, i) => {
+      if (/\b(?:nicht durchsinkt|nicht abfaellt|nicht durchfallt|sinks? nicht|fallt nicht|faellt nicht|doesn t sink|does not sink|motorem|kupplungspedal|gaspedal|clutch pedal|accelerator pedal|spojkovy pedal|plynovy pedal)\b/.test(s)) return false;
+      const germanFoot = lang === 'de' && /\b(?:das |mein )?pedal (?:mir )?(?:fallt|faellt|sinkt)(?: ganz| immer weiter)? (?:durch|ab)\b/.test(s) &&
+        /\b(?:bremsen|bremswirkung|bremspedal|bremse)\b/.test(brakeClauses[i - 1] || '') &&
+        !/\b(?:motorbrems\w*|parkbrems\w*|handbrems\w*|kupplung\w*)\b/.test(brakeClauses[i - 1] || '');
+      return softServiceBrake?.test(s) || germanFoot;
+    })) {
+      const stop = urgent('brake');
+      stop.result.message = shopText('Bezpečně zastavte a dál nejeďte. Při zhoršeném brzdění nebo propadajícím se brzdovém pedálu volejte asistenci.',
+        'Stop safely and do not drive on. If braking is impaired or the brake pedal is sinking, call roadside assistance.',
+        'Sicher anhalten und nicht weiterfahren. Bei verminderter Bremswirkung oder durchsinkendem Bremspedal die Pannenhilfe rufen.');
+      return stop;
+    }
     const redBrake = /\b(?:cerven\w* (?:(?:kontrolk\w*|vystrah\w*|symbol) (?:poruch\w* )?)?brzd(?:y|ova|ove|ovou)?\b|red brake (?:system )?(?:light|warning|lamp|symbol)|rot\w* brems(?:warn\w*|leucht\w*|kontroll\w*)\b)/;
     const parkingReleased = /\b(?:(?:rucni|parkovaci) (?:brzda (?:je |uz je )?(?:uvolnena|povolena|odbrzdena|dole)|brzdu (?:mam )?(?:povolenou|uvolnenou|dole))|po (?:uvolneni|odbrzdeni) (?:parkovaci|rucni) brzdy|(?:parking brake|handbrake) (?:is |was |has been )?(?:released|off)|(?:parkbremse|handbremse) (?:ist )?geloest|(?:parkbremse|handbremse) (?:ist )?gelost|(?:bei |trotz )?(?:geloster|geloester) (?:parkbremse|handbremse))\b/;
     const sinkingPedal = /\b(?:pedal (?:brzdy )?(?:(?:se )?(?:mi )?)?(?:propad\w*|pada(?: (?:az |skoro )?(?:k podlaze|na podlahu|na zem))?|jde (?:az |skoro )?(?:k podlaze|na podlahu|na zem))|propadne (?:mi )?pedal)\b/;
@@ -1250,6 +1270,8 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       }[lang];
       return {query:q,result:{message,noIntake:true,items:stopHelp ? [fromAnchor(stopHelp,make)] : []}};
     }
+    if (removed && !q && lang === 'cs' && /\b(?:olej\w*|mazani)\b/.test(input))
+      return {query:q,result:{message:'Svítí jiná kontrolka? Napište její barvu a přesné znění hlášení. Pokud červená olejnička za jízdy svítila a pak zhasla, motor znovu nestartujte a ověřte příčinu s asistenční službou.',noIntake:true,items:[]}};
     if (removed && (!q || /^(?:the|an?|das|der|die|ein|eine|mi|mir)$/.test(q))) return {query:q,result:{message:texts.clarify,noIntake:true,items:stopHelp ? [fromAnchor(stopHelp,make)] : []}};
     return {query:removed ? q : input};
   }
@@ -2414,6 +2436,12 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     // Verified coolant warnings have already been handled with the exact instrument-message exception.
     if (brake && has(/\b(?:brakes? (?:have |has )?(?:failed|failing)|no brakes|brakes? (?:do not|don t|doesn t|won t) work|pedal (?:sinks|goes to the floor)|keine bremswirkung|bremst nicht|bremspedal (?:sinkt|fallt durch)|bremsversagen)\b/))
       return answer(msg('Stop safely, do not drive on and call roadside assistance.', 'Sicher anhalten, nicht weiterfahren und Pannenhilfe rufen.'),guide('brzdovy-pedal-ztvrdl-nebo-se-propada'));
+    const failedLamps = de ?
+      /\b(?:bremslicht\w*|bremsleucht\w*) (?:ist |sind )?(?:defekt|kaputt|aus(?:gefallen)?|leuchtet nicht|leuchten nicht|geht nicht|gehen nicht|funktioniert nicht|funktionieren nicht)\b/ :
+      /\b(?:brake lights?|stop (?:lamps?|lights?)) (?:isn t|aren t|is not|are not|do not|don t|doesn t|does not|won t) (?:work\w*|light(?: up)?|come on)\b|\b(?:brake lights?|stop (?:lamps?|lights?)) (?:is |are )?(?:out|not working|broken)\b/;
+    if (has(failedLamps)) return {...answer(msg('Do not set off with faulty brake lights. If you are already driving, pull over safely and arrange assistance.',
+      'Mit defekten Bremsleuchten nicht losfahren. Unterwegs das Fahrzeug sicher abstellen und Pannenhilfe organisieren.'),
+      {title:msg('Brake lights not working','Bremsleuchten funktionieren nicht'),href:guideHref('../rady-pro-ridice/nesviti-brzdova-svetla-auta/#article-now',make),description:ui.guide}),noIntake:true,drivingAdvice:true};
     const withoutStartStop = s.replace(/\b(?:start stop[p]?|stop[p]? start)\b/g, '');
     if (/\b(?:stop warning|stop message|stop engine|stop motor|stop meldung|motor stoppen|motor abstellen)\b/.test(withoutStartStop) && stopHelp)
       return answer(ui.stop_warning, fromAnchor(stopHelp, make));
@@ -3118,7 +3146,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     // describes an obstruction. Do not equate the shoulder with a live lane.
     const laneReport = q.replace({
       cs:/\b(?:nejsem|nejsme|nestojim|nestojime|nestoji|neni|nejsou) (?:uz |primo )?(?:v|ve|na) (?:aktivn\w* |lev\w* |prav\w* |prostred\w* |jizdn\w* ){0,2}pruh\w*\b/g,
-      en:/\b(?:not|no longer|off) (?:in |blocking )?(?:a |the )?(?:live |traffic |left |right |motorway |highway ){0,2}lane\b/g,
+      en:/\b(?:not|no longer|off|isn t|aren t|wasn t|weren t) (?:actually |really |currently )?(?:(?:stuck|stalled|broken down|stranded|stopped) )?(?:(?:in|blocking) )?(?:a |the |any )?(?:live |traffic |driving |left |right |middle |fast |slow |outside |inside |overtaking |motorway |highway ){0,2}lane\b/g,
       de:/\b(?:nicht|nicht mehr) (?:auf|in) (?:der |dem |den )?(?:link\w* |recht\w* |mittler\w* )?(?:fahrstreifen|spur)\b/g
     }[language],' ');
     const clicksOnly = czech && /\b(?:auto|vuz|starter) (?:mi |nam )?(?:(?:jen(?:om)?|pouze) (?:cvaka|cvakne)|(?:cvaka|cvakne) (?:jen(?:om)?|pouze))\b/.test(laneReport);
@@ -3852,6 +3880,20 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const priority = drivingPriority(customer, selectedBrand, safety);
     if (priority) return priority;
     const normalized = safety.query;
+    if (czech) {
+      // Only a named oil symbol/warning and a lighting report, not oil
+      // servicing or a different warning about the engine.
+      const oilLamp = /\b(?:kontrolk\w* (?:motorov\w* )?olej\w*|olejov\w* kontrolk\w*|kontrolk\w* mazani|olejnick\w*|konvick\w*)\b/;
+      const oilWord = /^(?:sviti|blika|rozsvitila|svitila|kontrolk\w*|olej\w*|mazani|motorov\w*|mi|na|palubce|displeji|se|konvick\w*|s|kapk\w*|je|zluta|oranzova|barvu|nevim|nepoznam|jakou)$/;
+      if (oilLamp.test(normalized) && normalized.split(' ').every(word => oilWord.test(word))) {
+        const colours = readColours(normalized.split(' '));
+        if (!colours.length) return lubricationResults(['mazani'], [], selectedBrand, true);
+        if (colours.every(c => c === 'amber')) {
+          const result = lubricationResults(['mazani'], ['amber'], selectedBrand);
+          if (result) return {...result, message:'Bezpečně zastavte a přečtěte přesné hlášení v návodu vozu. Žlutá olejnička může upozorňovat na hladinu oleje nebo závadu snímače. Při výstraze tlaku oleje nebo pokynu STOP vypněte motor a dál nejeďte.', oilLevel:true,noTopicAI:true};
+        }
+      }
+    }
     const decodedVin = vinResponse(vinInput(original),selectedBrand);
     if (decodedVin) return decodedVin;
     if (czech && /^(?:(?:dobry den|prosim) )?(?:(?:potrebuji|potrebuju|chci|chtel bych|chtela bych) )?(?:zakladni )?diagnostik[au] odis(?: prosim)?$/.test(normalized))
@@ -4200,16 +4242,20 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
   // question always goes through lookup on its own, including all warnings.
   const knockSide = /^(?:(?:spis |hlavne |asi |jen )?(?:(?:z|ze) ?lev[ae]|zleva|(?:z|ze) ?prav[ae]|zprava|vlevo|vpravo)(?: (?:vpredu|vzadu))?|(?:vpredu|vzadu)(?: (?:vlevo|vpravo|zleva|zprava))?|z obou stran)$/;
 
-  function nextTopic(q, {items, message = '', drivingAdvice, intake, scopeOnly, mixedScope, noIntake, oilQuestion, clarification}) {
+  function nextTopic(q, {items, message = '', drivingAdvice, intake, scopeOnly, mixedScope, noIntake, oilQuestion, oilLevel, clarification}) {
     if (clarification) return clarification;
+    if (drivingAdvice && items[0]?.href.includes('/cervena-vystraha-tlaku-oleje/')) return {label:'Červená olejnička',oilRed:true,quiet:true};
+    if (oilLevel) return {label:'Žlutá olejnička',oilLevel:true,quiet:true};
     if (czech && !scopeOnly && /\bklimatizac\w*\b/.test(q) && /\b(?:fouka tepl\w*|nechlad\w*)\b/.test(q) && !drivingAdvice)
       return {label:'Klimatizace',quiet:true,choices:[['Chladí jen na jedné straně','Klimatizace chladí jen na jedné straně',/^(?:na (?:strane (?:ridice|spolujezdce)|jedne strane)|u (?:ridice|spolujezdce))$/], ['Nechladí při stání','Klimatizace nechladí při stání',/^(?:jen(?:om)? |pouze )?(?:pri stani|na volnobeh|na miste)$/]]};
     if (scopeOnly) return {label:'Značka vozu', scopeOnly, mixedScope};
+    if (czech && items[0]?.href.includes('/auto-nestartuje/') &&
+        /\b(?:nestartuj\w*|cvak\w*|nenaskoc\w*|nechytn\w*)\b/.test(q)) return {label:'Auto nestartuje',noStart:true,startClick:/\bcvak\w*\b/.test(q),quiet:true};
     if (noIntake) return;
     const target = items[0]?.href || '';
     const matches = value => target.includes(value);
     if (oilQuestion) return {
-      label:'Kontrolka oleje', choices:[
+      label:'Kontrolka oleje', oilQuestion:true, choices:[
         ['Červená', 'Svítí červená olejnička', /^(?:(?:sviti|blika|je) )?cerven[aye](?: sviti| blika)?$/],
         ['Žlutá nebo oranžová', 'Svítí žlutá olejnička', /^(?:(?:sviti|blika|je) )?(?:zlut|oranzov)[aye](?: sviti| blika)?$/]
       ]
@@ -4345,8 +4391,20 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     }
   }
 
+  function oilContinuation(topic, query) {
+    if (!czech || !(topic?.oilQuestion || topic?.oilRed || topic?.oilLevel)) return;
+    const q = query.replace(/^(?:a |tak )/, '').replace(/ prosim$/, '');
+    if (/^(?:(?:sviti|blika|je|je to) )?cerven[aye](?: sviti| blika)?(?: za jizdy| pri bezicim motoru| za chodu motoru)?$/.test(q)) return 'Svítí červená olejnička';
+    if (/^(?:cervena (?:nesviti|neblika) )?(?:(?:sviti|blika|je|je to|jen) )?(?:zlut|oranzov)[aye](?: sviti| blika)?$/.test(q)) return 'Svítí žlutá olejnička';
+    if (/^(?:(?:muzu|mohu|da se|je bezpecne)(?: s tim| jeste)? (?:jet|dojet|jezdit|pokracovat|nastartovat)(?: dal| domu| do servisu| v jizde)?|co ted|co mam delat|mam vypnout motor)$/.test(q))
+      return topic.oilRed ? 'Svítí červená olejnička' : topic.oilLevel ? 'Svítí žlutá olejnička' : 'Svítí kontrolka oleje';
+  }
+
   function continuation(topic, query) {
     if (!topic) return;
+    const oil = oilContinuation(topic, query);
+    if (oil) return {query:oil};
+    if (topic.noStart && /^(?:(?:jen |pouze |hlavne )?(?:za studena|za tepla|rano)|po (?:noci|delsim stani))$/.test(query)) return {startTemperature:query};
     if (topic.diagnosticId === 'diagnostika-odis') {
       const phrase = query.replace(/^(?:a |and |und |tak |so )/,'').replace(/ (?:prosim|please|bitte)$/,'');
       const price = {cs:/^(?:kolik(?: to)? (?:stoji|vyjde)|cena|za kolik|kolik)$/,
@@ -4637,14 +4695,16 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       ].find(([pattern])=>pattern.test(typed));
       const customer = normalizeCustomerQuery(typed);
       const critical = criticalDrivingWarning(customer,brand.value);
-      const immediate = drivingPriority(customer,brand.value,critical);
+      const oilQuery = oilContinuation(topic,customer);
+      const immediate = drivingPriority(customer,brand.value,critical) ||
+        (oilQuery === 'Svítí červená olejnička' ? criticalDrivingWarning(fold(oilQuery),brand.value).result : undefined);
       if (immediate?.message && immediate.drivingAdvice) {
         urgentHint.hidden = false;
         showMessage(urgentHint,immediate.message,immediate.emergency);
         const fire = immediate.items[0]?.href?.includes('/kour-nebo-pozar-auta/');
         const label = fire ? shopText('Požár auta: co udělat hned','Vehicle fire: what to do now','Fahrzeugbrand: sofortige Maßnahmen')
           : shopText('Co udělat hned','What to do now','Sofortige Maßnahmen');
-        visibleHints = [{label,kind:copy[3],action:{query:value}}];
+        visibleHints = [{label,kind:copy[3],action:{query:oilQuery === 'Svítí červená olejnička' && !critical.result ? oilQuery : value}}];
       } else if (modelHint) {
         const name = modelHint[1];
         const make = /^(?:octavia|fabia|superb|kodiaq|enyaq)$/.test(name) ? 'Škoda' : name==='formentor' ? 'CUPRA' : 'Volkswagen';
@@ -4950,6 +5010,11 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         if (priority) {
           clearTopic();
           result = priority;
+        } else if (next?.startTemperature) {
+          result = {...answer('Rozumím, problém se startem se projevuje ' + (/(?:studena|rano|noci)/.test(next.startTemperature) ? 'za studena' : /tepla/.test(next.startTemperature) ? 'za tepla' : 'po delším stání') +
+            (topic.startClick ? '. Samotné cvaknutí nepotvrdí vadnou baterii ani startér. Pohasnou při cvaknutí kontrolky?' :
+              '. Co přesně se při pokusu o start děje: je ticho, vůz jen cvakne, nebo startér točí a motor nenaskočí?'),
+            {title:'Auto nestartuje',href:guideHref('../rady-pro-ridice/auto-nestartuje/',brand.value),description:ui.guide}),clarification:topic,noTopicAI:true};
         } else if (next?.repeatScope) {
           result = scopeAnswer(topic.mixedScope);
         } else if (next?.prepare) {

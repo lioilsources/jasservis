@@ -45,6 +45,9 @@ additional = [
 ]
 second_audit = [
     ('teď začal hořet motor', r'150 nebo 112', '/kour-nebo-pozar-auta/'),
+    ('brzdová světla nesvítí a auto špatně brzdí', r'zastavte.*dál nejeďte', '/brzdovy-pedal-ztvrdl-nebo-se-propada/'),
+    ('brzdy jsou v pořádku, zadní brzdové světlo nesvítí', r'nefunkčními brzdovými světly', '/nesviti-brzdova-svetla-auta/'),
+    ('sviti zluta konvicka', r'žlutá olejnička.*hladinu', '/oleje/#zluta-olejnicka'),
     ('brzdím a najednou vůbec nic, auto pořád jede', r'zastavte.*dál nejeďte', '/brzdovy-pedal-ztvrdl-nebo-se-propada/'),
     ('za jízdy ztuhnul volant a auto skoro nezatočí', r'zastavte.*dál nejeďte', '/volant-za-jizdy-ztezkne/'),
     ('teplota na max a od motoru se vali para', r'zastavte.*kapotu neotvírejte', '/motor-se-prehriva/'),
@@ -177,6 +180,18 @@ try:
             ask('Jak se dozvím datum STK?',r'platnost STK.*VIN','/#overit-stk')
             ask('Kde ho najdu?',r'kolonce E','/identifikace-vozu-vin/',reset=False)
             ask('Kam ho mám zadat?',r'platnost STK.*VIN','/#overit-stk',reset=False)
+            ask('Svítí kontrolka oleje',r'červená|žlutá',None)
+            field.fill('červená')
+            expect(dialog.locator('.advisor-hints p')).to_contain_text('Dál nejeďte')
+            field.press('Enter')
+            expect(status).to_contain_text('Dál nejeďte')
+            ask('Můžu dojet domů?',r'vypněte motor.*dál nejeďte','/cervena-vystraha-tlaku-oleje/',reset=False)
+            ask('Svítí kontrolka oleje',r'červená|žlutá',None)
+            ask('Červená nesvítí, je žlutá',r'žlutá olejnička.*hladinu','/oleje/#zluta-olejnicka',reset=False)
+            ask('Můžu pokračovat?',r'žlutá olejnička.*hladinu','/oleje/#zluta-olejnicka',reset=False)
+            ask('Auto nestartuje',r'cvaknutí','/auto-nestartuje/')
+            ask('Jen cvakne',r'cvaknutí','/auto-nestartuje/',reset=False)
+            ask('Za studena',r'za studena.*cvaknutí','/auto-nestartuje/',reset=False)
             field.fill('kontrkolka')
             expect(dialog.get_by_role('option').first).to_contain_text('Kontrolky a výstražná hlášení')
             field.fill('klepe')
@@ -219,6 +234,9 @@ try:
         foreign = {
             'en': [
                 ('Car is stuck in a live motorway lane',r'call 112','/odtah-nepojizdneho-vozu/'),
+                ("Car isn't stuck in a live motorway lane, it is on the shoulder",r'!call 112',None),
+                ("I'm not blocking a motorway lane, I stopped on the shoulder",r'!call 112',None),
+                ('Brake lights do not work but brakes work fine',r'faulty brake lights','/nesviti-brzdova-svetla-auta/'),
                 ('Windshield wipers not working in heavy rain',r'stop safely','/sterace-prestaly-stirat/'),
                 ('Exhaust smell inside the car and headache',r'fresh air.*155.*112','/spaliny-v-kabine/'),
                 ('Only my rear wiper is not working',r'!do not drive in rain',None),
@@ -237,6 +255,8 @@ try:
             'de': [
                 ('Ich kann nicht bremsen',r'sicher anhalten.*nicht weiterfahren','/brzdovy-pedal-ztvrdl-nebo-se-propada/'),
                 ('Ich kann nicht bremsen mit dem Motor',r'!sicher anhalten.*nicht weiterfahren',None),
+                ('Ich kann noch bremsen, aber das Pedal fällt durch',r'sicher anhalten.*nicht weiterfahren','/brzdovy-pedal-ztvrdl-nebo-se-propada/'),
+                ('Bremslicht defekt, Bremsen funktionieren',r'defekten Bremsleuchten','/nesviti-brzdova-svetla-auta/'),
                 ('Scheibenwischer gehen im starken Regen nicht',r'sicher an','/sterace-prestaly-stirat/'),
                 ('Bremsen versagen',r'sicher anhalten','/brzdovy-pedal-ztvrdl-nebo-se-propada/'),
                 ('Motor qualmt',r'150 oder 112','/kour-nebo-pozar-auta/'),
@@ -263,7 +283,9 @@ try:
                     if dialog.locator('.advisor-new').is_visible():
                         dialog.locator('.advisor-new').click()
                     field.fill(q)
-                    if q in ('brakes fail','engine fire','smoke from engine','cabin fumes','Bremsen versagen','Motor qualmt','Auto brennt','Ich kann nicht bremsen','Car is stuck in a live motorway lane','Windshield wipers not working in heavy rain','Exhaust smell inside the car and headache','Scheibenwischer gehen im starken Regen nicht'):
+                    if q in ("Car isn't stuck in a live motorway lane, it is on the shoulder", "I'm not blocking a motorway lane, I stopped on the shoulder"):
+                        expect(dialog.locator('.advisor-hints a[href="tel:112"]')).to_have_count(0)
+                    if q in ('Ich kann noch bremsen, aber das Pedal fällt durch','brakes fail','engine fire','smoke from engine','cabin fumes','Bremsen versagen','Motor qualmt','Auto brennt','Ich kann nicht bremsen','Car is stuck in a live motorway lane','Windshield wipers not working in heavy rain','Exhaust smell inside the car and headache','Scheibenwischer gehen im starken Regen nicht'):
                         expect(dialog.locator('.advisor-hints p')).to_have_text(re.compile(pattern,re.I))
                     field.press('Enter')
                     expect(status).not_to_have_text(re.compile(r'^\s*$|Searching|Looking up|werden gesucht|Suche nach'),timeout=8000)
