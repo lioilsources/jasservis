@@ -129,6 +129,19 @@ try:
             field.press('Escape')
             expect(dialog).not_to_be_visible()
             page.locator('.js-assistant,.js-assistant-launch').first.click()
+            ask('Potřebuju diagnostiku ODIS',r'ODIS',None)
+            ask('Kolik to stojí?',r'1.?350 Kč','/#polozka-diagnostika-odis',reset=False)
+            ask('Můžu na to počkat?',r'60 minut.*možnost počkat.*kancelář','/#kontakt-kancelar',reset=False)
+            ask('A kolik to stojí?',r'1.?350 Kč','/#polozka-diagnostika-odis',reset=False)
+            ask('Za jízdy brzdy nefungují',r'zastavte.*dál nejeďte','/brzdovy-pedal-ztvrdl-nebo-se-propada/',reset=False)
+            ask('Hodinová sazba práce na Crafteru',r'Crafter.*1.?500 Kč.*mechanické práce','/#polozka-t2-2')
+            ask('Hodinová sazba Kodiaq',r'Kodiaq.*1.?400 Kč.*mechanické práce','/#cenik-hodinove-sazby')
+            ask('Hodinová sazba mechanické práce na VW ID.4',r'ID.4.*1.?300 Kč.*mechanické práce','/#polozka-t4-2')
+            ask('Hodinová sazba pro e-Crafter',r'e-Crafter.*1.?500 Kč.*mechanické práce','/#polozka-t4-7')
+            ask('Cena servisu klimatizace R744 na ID.4 včetně chladiva',r'nezahrnuje doplněné chladivo','/#polozka-klima-r744')
+            expect(dialog.locator('a[href$="#polozka-klima-r744"] .advice-price')).to_have_text(re.compile(r'3.?600 Kč'))
+            expect(dialog.locator('a[href$="#polozka-chladivo-r744"] .advice-price')).to_have_text(re.compile(r'2 Kč.*1 g'))
+            ask('Cena servisu klimatizace R744 na VW ID.4 Crozz',r'trh mimo EU','/autoservis/')
             field.fill('klepe')
             hint=dialog.get_by_role('option').first
             expect(hint).to_contain_text('Upřesnit klepání')
@@ -213,6 +226,24 @@ try:
                     assert bool(re.search(pattern[1:] if forbidden else pattern,text,re.I|re.S)) != forbidden,(width,locale,q,text)
                     if href:
                         assert href in (dialog.locator('li a:visible').first.get_attribute('href') or ''),(width,locale,q,text)
+                language_service = {
+                    'en':('What is the price of basic ODIS diagnostics?', 'How long does it take?', 'Can I wait on site?', r'60 minutes.*office', 'Hourly rate for VW Crafter', 'R744 air conditioning service price'),
+                    'de':('Was kostet die ODIS-Basisdiagnose?', 'Wie lange dauert das?', 'Kann ich vor Ort warten?', r'60 Minuten.*Büro', 'Stundensatz für VW Crafter', 'Preis für R744 Klimaservice'),
+                }[locale]
+                def submit(query):
+                    field.fill(query)
+                    field.press('Enter')
+                start, duration, wait_on_site, wording, hourly, r744 = language_service
+                submit(start)
+                expect(dialog.locator('a[href$="#polozka-diagnostika-odis"] .advice-price')).to_contain_text(re.compile(r'1.?350 Kč'))
+                for follow in (duration, wait_on_site):
+                    submit(follow)
+                    expect(status).to_have_text(re.compile(wording,re.I|re.S))
+                submit(hourly)
+                expect(status).to_have_text(re.compile(r'Crafter.*1.?500 Kč',re.I|re.S))
+                submit(r744)
+                expect(dialog.locator('a[href$="#polozka-klima-r744"] .advice-price')).to_contain_text(re.compile(r'3.?600 Kč'))
+                expect(dialog.locator('a[href$="#polozka-chladivo-r744"] .advice-price')).to_contain_text('2 Kč')
                 page.close()
         for locale in ('','en/','de/'):
             for slug,numbers in [('kour-nebo-pozar-auta',('112','150')),('spaliny-v-kabine',('112','155')),('dopravni-nehoda-v-cesku',('112',)),('dopravni-nehoda-v-zahranici',('112',))]:
