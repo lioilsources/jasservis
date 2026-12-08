@@ -183,7 +183,7 @@ def run(origin, engine):
                     expect(opts.first).to_contain_text('Kontrolky a výstražná hlášení')
                 f.fill('Diagnostika');f.press('Enter');expect(opts.first).to_be_visible()
                 assert 'ojet' not in d.inner_text().lower()
-                f.fill('P0301, nemám brzdy');expect(opts).to_have_count(0);f.press('Enter')
+                f.fill('P0301, nemám brzdy');expect(opts).to_have_text(['Co udělat hnedRada']);f.press('Enter')
                 expect(d.locator('[role=status]')).to_contain_text('zastavte')
                 assert not d.locator('.advisor-request details').count()
                 f.fill('cena kal');expect(opts.first).to_contain_text('kalibrace')

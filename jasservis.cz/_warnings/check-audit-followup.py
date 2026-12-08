@@ -117,6 +117,18 @@ try:
             ask('Za lijáku stěrače stojí a nevidím na cestu',r'zastavte.*dál nejeďte','/sterace-prestaly-stirat/')
             ask('Do kdy mám technickou a mám platnou dálniční známku',r'STK.*SPZ','/#overit-stk')
             expect(dialog.locator('a[href^="https://edalnice.gov.cz"]')).to_be_visible()
+            for q,pattern in (('Pedál jde k podlaze',r'brzdový pedál.*bezpečně zastavte'),('Brzdy nefungují',r'bezpečně zastavte')):
+                field.fill(q)
+                expect(dialog.locator('.advisor-hints p')).to_have_text(re.compile(pattern,re.I))
+                ask(q,pattern,None)
+            for q,heading in (('cena','Ceník služeb'),('cena stk','Ceny STK'),('cena klimy','Ceny servisu klimatizace'),('Golf 7','Volkswagen Golf 7'),('Octavia','Škoda Octavia'),('Kodiaq','Škoda Kodiaq'),('Passat','Volkswagen Passat')):
+                field.fill(q)
+                expect(dialog.get_by_role('option').first).to_contain_text(heading)
+            field.press('Escape')
+            expect(dialog).to_be_visible()
+            field.press('Escape')
+            expect(dialog).not_to_be_visible()
+            page.locator('.js-assistant,.js-assistant-launch').first.click()
             field.fill('klepe')
             hint=dialog.get_by_role('option').first
             expect(hint).to_contain_text('Upřesnit klepání')
@@ -124,6 +136,7 @@ try:
             expect(status).to_contain_text('Kdy se zvuk ozývá')
             field.fill('auto hoří')
             expect(hint).to_contain_text('Požár auta')
+            expect(dialog.locator('.advisor-hints a[href="tel:112"]')).to_be_visible()
             hint.click()
             for number in ('150','112'):
                 expect(status.locator(f'a[href="tel:{number}"]')).to_be_visible()
@@ -133,6 +146,8 @@ try:
             page.wait_for_url('**/#overit-stk')
             expect(page.locator('#overit-stk h2')).to_be_visible()
             inline=page.locator('#warning-query')
+            inline.fill('STK')
+            expect(page.locator('#warning-search li a:visible').first).to_have_attribute('href',re.compile(r'/#overit-stk$'))
             inline.fill('auto hoří')
             for number in ('150','112'):
                 expect(page.locator(f'#warning-search [role=status] a[href="tel:{number}"]')).to_be_visible()
@@ -151,6 +166,10 @@ try:
             page.close()
         foreign = {
             'en': [
+                ('brakes fail',r'stop safely','/brzdovy-pedal-ztvrdl-nebo-se-propada/'),
+                ('engine fire',r'150 or 112','/kour-nebo-pozar-auta/'),
+                ('smoke from engine',r'150 or 112','/kour-nebo-pozar-auta/'),
+                ('cabin fumes',r'fresh air.*155.*112','/spaliny-v-kabine/'),
                 ('The engine is smoking from under the bonnet',r'150 or 112','/kour-nebo-pozar-auta/'),
                 ('Smoking from the right front wheel and it smells burnt',r'150 or 112','/kour-nebo-pozar-auta/'),
                 ('No smoke from the engine bay; the heater fan is dead',r'!150 or 112',None),
@@ -160,6 +179,10 @@ try:
                 ('I broke down on the railway crossing and the barriers are coming down',r'clear of the tracks.*112','/odtah-nepojizdneho-vozu/'),
             ],
             'de': [
+                ('Bremsen versagen',r'sicher anhalten','/brzdovy-pedal-ztvrdl-nebo-se-propada/'),
+                ('Motor qualmt',r'150 oder 112','/kour-nebo-pozar-auta/'),
+                ('Auto brennt',r'150 oder 112','/kour-nebo-pozar-auta/'),
+                ('Motor qualmt nicht, nur Heizung geht nicht',r'!150 oder 112',None),
                 ('Aus dem Motorraum kommt Rauch',r'150 oder 112','/kour-nebo-pozar-auta/'),
                 ('Vom rechten Vorderrad kommt Rauch und es riecht verbrannt',r'150 oder 112','/kour-nebo-pozar-auta/'),
                 ('Kein Rauch aus dem Motorraum, nur das Gebläse funktioniert nicht',r'!150 oder 112',None),
@@ -181,6 +204,8 @@ try:
                     if dialog.locator('.advisor-new').is_visible():
                         dialog.locator('.advisor-new').click()
                     field.fill(q)
+                    if q in ('brakes fail','engine fire','smoke from engine','cabin fumes','Bremsen versagen','Motor qualmt','Auto brennt'):
+                        expect(dialog.locator('.advisor-hints p')).to_have_text(re.compile(pattern,re.I))
                     field.press('Enter')
                     expect(status).not_to_have_text(re.compile(r'^\s*$|Searching|Looking up|werden gesucht|Suche nach'),timeout=8000)
                     text=status.inner_text().strip()
