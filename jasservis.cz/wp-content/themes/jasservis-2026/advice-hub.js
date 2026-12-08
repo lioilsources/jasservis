@@ -73,7 +73,7 @@
     if (stk) {
       stk.hidden = !stkMode;
       label.textContent = stkMode ? 'Zadejte VIN pro ověření STK' : labelDefault;
-      submit.textContent = stkMode ? 'Pokračovat' : submitDefault;
+      if (!submit.hasAttribute('data-vin-registry-submit')) submit.textContent = stkMode ? 'Pokračovat' : submitDefault;
       if (stkMode) {
         input.setAttribute('enterkeyhint','go');
         input.setAttribute('autocapitalize','characters');
