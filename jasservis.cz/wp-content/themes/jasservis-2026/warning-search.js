@@ -3336,6 +3336,51 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       return {...answer('Od kterého kola to jde? Ozývá se to při zatáčení, přejezdu nerovnosti, brzdění, nebo i při jízdě rovně?'),noIntake:true};
   }
 
+  const hornTerm = /\b(?:houkack\w*|kla(?:k[sz]|x)on\w*|zvukov\w* vystraz\w* zarizen\w*)\b/;
+  const hornPrefix = /^(?:houk(?:a(?:c(?:k[ayu]?)?)?)?|kla(?:k(?:[sz](?:o(?:n[uy]?)?)?)?|x(?:o(?:n[uy]?)?)?)|trou(?:b(?:i|eni)?)?|troubit|troubeni)$/;
+  const squeakPrefix = /^(?:(?:neco|auto|vuz|to|v aute) )?(?:(?:mi|nam|tam|ted|obcas) )*(?:skri[pb](?:e|a|u|ani|eni|ot|o)?|pisk(?:a|ani)?|kvili|kvileni)$/;
+  const squeakChoices = [
+    ['Při brzdění','Skřípe při brzdění',/^(?:jen )?(?:pri brzdeni|kdyz brzdim|od brzd)$/],
+    ['Při otáčení volantem','Skřípe při otáčení volantem',/^(?:pri (?:toceni|otaceni) volantem|kdyz tocim volantem|pri zataceni|volant)$/],
+    ['Na nerovnostech','Skřípe na nerovnostech',/^(?:jen )?(?:na nerovnostech|pres diry|na kostkach|pri prejezdu nerovnosti)$/],
+    ['Na místě nebo při startu','Skřípe na místě',/^(?:na miste|na volnobeh|pri startu|po startu)$/]
+  ];
+  function hornOrNoise(q, make) {
+    if (!czech) return;
+    const excludedHorn = /\b(?:alarm\w*|sirena|siren\w*|sanitk\w*|hasic\w*|reproduktor\w*)\b/;
+    const horn = !excludedHorn.test(q) && (hornPrefix.test(q) || hornTerm.test(q) || /\b(?:netroub\w*|nezatroub\w*|moje auto (?:mi )?(?:samo )?troubi|auto (?:mi )?samo troubi)\b/.test(q)) &&
+      !/\b(?:houkacka|kla(?:k[sz]|x)on) (?:normalne )?funguje,? ale\b/.test(q);
+    if (horn) {
+      const explicitFailure = /\b(?:netroub\w*|nezatroub\w*|nefunguj\w*|prestala? fungovat|neozve|nereaguj\w*|nejde|nefunguje|jen obcas)\b/.test(q);
+      const spontaneous = /\b(?:samo|sama|samovol\w*|porad|nepretrzit\w*)\b/.test(q);
+      let message = 'Myslíte klakson ovládaný z volantu? Nefunguje vůbec, funguje jen občas, nebo se spouští sám?';
+      if (spontaneous && !explicitFailure)
+        message = 'Pokud se houkačka spustí sama, bezpečně odstavte vůz a domluvte diagnostiku. Napište, zda to dělá i bez stisku volantu a zda se něco zobrazuje na displeji. Volant ani airbag nerozebírejte.';
+      else if (explicitFailure)
+        message = 'S nefunkční houkačkou nevyjíždějte a domluvte kontrolu. Napište, zda fungují ostatní tlačítka na volantu a zda svítí kontrolka airbagu. To pomůže najít příčinu, ale samo to neurčí vadný díl. Volant ani airbag nerozebírejte.';
+      return {label:'Houkačka (klakson)',result:{...answer(message,
+        {title:'Diagnostika nefunkční houkačky',href:'../kompletni-diagnostika-vaseho-vozu/',description:ui.guide}),noIntake:true,noTopicAI:true}};
+    }
+    const normalizedNoise = /\b(?:skrip\w*|skrib\w*|pisk\w*|kvil\w*)\b/.test(q);
+    if (!normalizedNoise || /\b(?:kontrolk\w*|palubc\w*|displej\w*|hlasen\w*|alarm\w*|parkovaci senzor\w*)\b/.test(q)) return;
+    const hit = squeakChoices.find(([, , pattern])=>pattern.test(q.replace(/^.*?\b(?:skrip\w*|skrib\w*|pisk\w*|kvil\w*)\b\s*/, '')));
+    if (hit && hit[0]==='Při brzdění') {
+      const brake = rubbingIntent(q.replace(/\b(?:skrib\w*|pisk\w*|kvil\w*)\b/,'skripe'),make);
+      if (brake) return {label:'Skřípání při brzdění',result:brake};
+    }
+    if (hit && hit[0]==='Při otáčení volantem') return {label:'Skřípání při otáčení volantem',result:{...answer(
+      'Ozývá se skřípání při otáčení volantem i na místě, nebo jen za jízdy? Pokud jde volant ztuha, zadrhává se nebo se vůz hůř ovládá, bezpečně zastavte a dál nejeďte. Ze zvuku samotného nelze určit příčinu.',
+      {title:'Potíže s řízením',href:guideHref('../rady-pro-ridice/volant-za-jizdy-ztezkne/#article-now',make),description:ui.guide}),noIntake:true,noTopicAI:true}};
+    if (hit && hit[0]==='Na nerovnostech') return {label:'Skřípání na nerovnostech',result:{...answer(
+      'Ozývá se zvuk na nerovnostech z jednoho kola, nebo z obou stran? Napište, zda ho slyšíte i při brzdění či zatáčení. Samotný zvuk nestačí k určení příčiny.',
+      {title:'Vrzání nápravy při zhoupnutí vozu',href:guideHref('../rady-pro-ridice/vrzani-napravy-pri-zhoupnuti/',make),description:ui.guide}),noIntake:true,noTopicAI:true}};
+    if (hit && hit[0]==='Na místě nebo při startu') return {label:'Skřípání na místě nebo při startu',result:{...answer(
+      'Ozve se zvuk jen při startování, nebo pokračuje, když motor běží na volnoběh? Napište, odkud zvuk přibližně jde a zda se mění s otáčkami. Na pohyblivé části nesahejte.'),noIntake:true,noTopicAI:true}};
+    if (squeakPrefix.test(q)) return {label:'Upřesnit skřípání nebo pískání',query:'Skřípot',result:{...answer(
+      'Kdy se skřípání ozývá: při brzdění, otáčení volantem, na nerovnostech, nebo i na místě? Samotný zvuk nestačí k určení příčiny.'),noIntake:true,noTopicAI:true,
+      clarification:{label:'Kdy se skřípání ozývá?',choices:squeakChoices}}};
+  }
+
   // Ask about the observation, not a component guessed from a single word.
   // Only short, explicitly supported follow-ups carry a category in this dialog.
   const lampPrefix = /^(?:zar(?:o(?:v(?:k[ayu]?)?)?)?|lam(?:p[ayu]?)?)$/;
@@ -3906,6 +3951,8 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       return {...answer('Hören Sie den Fensterheber, oder reagiert die Scheibe gar nicht? Wenn sie klemmt oder schief läuft, betätigen Sie den Schalter nicht weiter.',
         {title:'Elektrischer Fensterheber',href:guideHref('../rady-pro-ridice/elektricke-okno-se-vraci-nebo-nejde-zavrit/#article-now',selectedBrand),description:ui.guide}),noIntake:true,noTopicAI:true};
     const scope = outsideServiceScope(normalized);
+    const roadSound = !scope && hornOrNoise(normalized, selectedBrand);
+    if (roadSound) return roadSound.result;
     const trip = normalized.split(/\s+(?:a|a take|i)\s+/).map(part => tripVerification(part)).filter(Boolean);
     const tripItems = [...new Map(trip.flatMap(result => result.items).map(item=>[item.href,item])).values()];
     const verification = !scope && (tripItems.length > 1
@@ -4695,6 +4742,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       ].find(([pattern])=>pattern.test(typed));
       const customer = normalizeCustomerQuery(typed);
       const critical = criticalDrivingWarning(customer,brand.value);
+      const roadSound = hornOrNoise(typed,brand.value);
       const oilQuery = oilContinuation(topic,customer);
       const immediate = drivingPriority(customer,brand.value,critical) ||
         (oilQuery === 'Svítí červená olejnička' ? criticalDrivingWarning(fold(oilQuery),brand.value).result : undefined);
@@ -4705,6 +4753,8 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         const label = fire ? shopText('Požár auta: co udělat hned','Vehicle fire: what to do now','Fahrzeugbrand: sofortige Maßnahmen')
           : shopText('Co udělat hned','What to do now','Sofortige Maßnahmen');
         visibleHints = [{label,kind:copy[3],action:{query:oilQuery === 'Svítí červená olejnička' && !critical.result ? oilQuery : value}}];
+      } else if (roadSound) {
+        visibleHints = [{label:roadSound.label,kind:copy[3],action:{query:roadSound.query || value}}];
       } else if (modelHint) {
         const name = modelHint[1];
         const make = /^(?:octavia|fabia|superb|kodiaq|enyaq)$/.test(name) ? 'Škoda' : name==='formentor' ? 'CUPRA' : 'Volkswagen';

@@ -335,3 +335,10 @@ cs	text	1	Na pneumatice žádnou bouli na boku nevidím		""	dál nejeďte
 cs	urgent	1	Nemám bouli na boku levé pneumatiky, ale pravá pneu má bouli na boku	rady-pro-ridice/defekt-pneumatiky/#article-now	dál nejeďte	""
 cs	medical_dial	1	Spaliny v kabině a spolujezdec nedýchá		155	""
 cs	urgent	1	Pneumatika má bouli na boku a auto nebrzdí	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	Bezpečně zastavte	""
+cs	message	1	Houkačka	kompletni-diagnostika-vaseho-vozu/	Myslíte klakson	""
+cs	message	1	Klaxon nefunguje	kompletni-diagnostika-vaseho-vozu/	(?=.*nevyjíždějte)(?=.*Volant ani airbag nerozebírejte)	""
+cs	message	1	Auto netroubí	kompletni-diagnostika-vaseho-vozu/	S nefunkční houkačkou nevyjíždějte	""
+cs	message	1	Auto samo troubi	kompletni-diagnostika-vaseho-vozu/	houkačka spustí sama	""
+cs	text	1	skripot		Kdy se skřípání ozývá	""
+cs	message	1	Skřípe na nerovnostech	rady-pro-ridice/vrzani-napravy-pri-zhoupnuti/	na nerovnostech	""
+cs	urgent	1	klakson funguje, ale auto nebrzdí	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	dál nejeďte	Myslíte klakson
