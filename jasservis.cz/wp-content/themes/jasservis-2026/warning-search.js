@@ -1271,7 +1271,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       return {query:q,result:{message,noIntake:true,items:stopHelp ? [fromAnchor(stopHelp,make)] : []}};
     }
     if (removed && !q && lang === 'cs' && /\b(?:olej\w*|mazani)\b/.test(input))
-      return {query:q,result:{message:'Svítí jiná kontrolka? Napište její barvu a přesné znění hlášení. Pokud červená olejnička za jízdy svítila a pak zhasla, motor znovu nestartujte a ověřte příčinu s asistenční službou.',noIntake:true,items:[]}};
+      return {query:q,result:{message:'Svítí jiná kontrolka? Napište její barvu a přesné znění hlášení. Pokud červená olejnička za jízdy svítila a pak zhasla, motor znovu nestartujte a ověřte příčinu s asistenční službou.',noIntake:true,items:stopHelp ? [fromAnchor(stopHelp,make)] : []}};
     if (removed && (!q || /^(?:the|an?|das|der|die|ein|eine|mi|mir)$/.test(q))) return {query:q,result:{message:texts.clarify,noIntake:true,items:stopHelp ? [fromAnchor(stopHelp,make)] : []}};
     return {query:removed ? q : input};
   }
