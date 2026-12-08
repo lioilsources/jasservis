@@ -237,6 +237,18 @@ document.addEventListener('click',event=>{if(event.target.closest('[data-guide-b
   const fallback = dialog.querySelector('a');
   fallback.href = hub.href;
   fallback.textContent = advice;
+  // The QR roadside page must not hide emergency calling while its
+  // modal owns focus, including before the catalogue responds or on error.
+  const emergencyLink = document.body.classList.contains('help-page') ? document.createElement('a') : null;
+  if (emergencyLink) {
+    emergencyLink.className = 'advisor-emergency-call';
+    emergencyLink.href = 'tel:112';
+    emergencyLink.textContent = 'Bezprostřední ohrožení? Volejte 112';
+  }
+  function keepEmergencyCall() {
+    if (emergencyLink) dialog.querySelector('.advisor-title')?.after(emergencyLink);
+  }
+  keepEmergencyCall();
   document.body.append(dialog);
 
   // A template keeps the rest of the downloaded page inert. Only the dialog
@@ -268,6 +280,7 @@ document.addEventListener('click',event=>{if(event.target.closest('[data-guide-b
       link.href = new URL(link.getAttribute('href'), hub).href;
     }
     dialog.replaceChildren(...content.childNodes);
+    keepEmergencyCall();
     window.initJSAdvice(source, hub);
     if (dialog.open) dialog.querySelector('input').focus({preventScroll:true});
   }
@@ -279,6 +292,7 @@ document.addEventListener('click',event=>{if(event.target.closest('[data-guide-b
       pending = null;
       status.textContent = failure;
       dialog.replaceChildren(heading, status, fallback);
+      keepEmergencyCall();
     });
   };
 })();
