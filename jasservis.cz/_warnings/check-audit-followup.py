@@ -153,6 +153,32 @@ try:
             expect(dialog.locator('a[href$="#polozka-klima-r744"] .advice-price')).to_have_text(re.compile(r'3.?600 Kč'))
             expect(dialog.locator('a[href$="#polozka-chladivo-r744"] .advice-price')).to_have_text(re.compile(r'2 Kč.*1 g'))
             ask('Cena servisu klimatizace R744 na VW ID.4 Crozz',r'trh mimo EU','/autoservis/')
+            for q,pattern,href in [
+                ('Jsem na D5 v jízdním pruhu a auto jen cvaká',r'volejte hned 112','/pomoc/#highway-heading'),
+                ('Zpod kapoty jde jen bílá pára a ručička je na max',r'zastavte.*kapotu neotvírejte','/motor-se-prehriva/'),
+                ('Natankoval sem benál do nafty',r'nestartujte','/spatne-natankovane-palivo/'),
+            ]:
+                field.fill(q)
+                expect(dialog.locator('.advisor-hints p')).to_have_text(re.compile(pattern,re.I))
+                if '112' in pattern:
+                    expect(dialog.locator('.advisor-hints a[href="tel:112"]')).to_be_visible()
+                ask(q,pattern,href)
+            for q,pattern in [
+                ('Nejsem v jízdním pruhu, jsem na krajnici D5 a auto jen cvaká',r'!volejte hned 112'),
+                ('Jedeme po D5 v levém pruhu a rádio jen cvaká',r'!volejte hned 112'),
+                ('Žádná bílá pára zpod kapoty, jen nejde topení',r'!kapotu neotvírejte'),
+                ('Bílá pára z výfuku za studena',r'!kapotu neotvírejte'),
+            ]:
+                ask(q,pattern,None)
+            ask('Něco mi bouchá',r'kdy to bouchá','/klepani-napravy-na-nerovnostech/')
+            ask('Jen když přejedu díru',r'klepnutí od jednoho kola','/klepani-napravy-na-nerovnostech/',reset=False)
+            ask('Zleva',r'vpředu, nebo vzadu','/klepani-napravy-na-nerovnostech/',reset=False)
+            ask('Něco mi bouchá zleva přes díry',r'vpředu, nebo vzadu','/klepani-napravy-na-nerovnostech/')
+            ask('Jak se dozvím datum STK?',r'platnost STK.*VIN','/#overit-stk')
+            ask('Kde ho najdu?',r'kolonce E','/identifikace-vozu-vin/',reset=False)
+            ask('Kam ho mám zadat?',r'platnost STK.*VIN','/#overit-stk',reset=False)
+            field.fill('kontrkolka')
+            expect(dialog.get_by_role('option').first).to_contain_text('Kontrolky a výstražná hlášení')
             field.fill('klepe')
             hint=dialog.get_by_role('option').first
             expect(hint).to_contain_text('Upřesnit klepání')
@@ -192,6 +218,10 @@ try:
             page.close()
         foreign = {
             'en': [
+                ('Car is stuck in a live motorway lane',r'call 112','/odtah-nepojizdneho-vozu/'),
+                ('Windshield wipers not working in heavy rain',r'stop safely','/sterace-prestaly-stirat/'),
+                ('Exhaust smell inside the car and headache',r'fresh air.*155.*112','/spaliny-v-kabine/'),
+                ('Only my rear wiper is not working',r'!do not drive in rain',None),
                 ('brakes fail',r'stop safely','/brzdovy-pedal-ztvrdl-nebo-se-propada/'),
                 ('engine fire',r'150 or 112','/kour-nebo-pozar-auta/'),
                 ('smoke from engine',r'150 or 112','/kour-nebo-pozar-auta/'),
@@ -205,6 +235,9 @@ try:
                 ('I broke down on the railway crossing and the barriers are coming down',r'clear of the tracks.*112','/odtah-nepojizdneho-vozu/'),
             ],
             'de': [
+                ('Ich kann nicht bremsen',r'sicher anhalten.*nicht weiterfahren','/brzdovy-pedal-ztvrdl-nebo-se-propada/'),
+                ('Ich kann nicht bremsen mit dem Motor',r'!sicher anhalten.*nicht weiterfahren',None),
+                ('Scheibenwischer gehen im starken Regen nicht',r'sicher an','/sterace-prestaly-stirat/'),
                 ('Bremsen versagen',r'sicher anhalten','/brzdovy-pedal-ztvrdl-nebo-se-propada/'),
                 ('Motor qualmt',r'150 oder 112','/kour-nebo-pozar-auta/'),
                 ('Auto brennt',r'150 oder 112','/kour-nebo-pozar-auta/'),
@@ -230,7 +263,7 @@ try:
                     if dialog.locator('.advisor-new').is_visible():
                         dialog.locator('.advisor-new').click()
                     field.fill(q)
-                    if q in ('brakes fail','engine fire','smoke from engine','cabin fumes','Bremsen versagen','Motor qualmt','Auto brennt'):
+                    if q in ('brakes fail','engine fire','smoke from engine','cabin fumes','Bremsen versagen','Motor qualmt','Auto brennt','Ich kann nicht bremsen','Car is stuck in a live motorway lane','Windshield wipers not working in heavy rain','Exhaust smell inside the car and headache','Scheibenwischer gehen im starken Regen nicht'):
                         expect(dialog.locator('.advisor-hints p')).to_have_text(re.compile(pattern,re.I))
                     field.press('Enter')
                     expect(status).not_to_have_text(re.compile(r'^\s*$|Searching|Looking up|werden gesucht|Suche nach'),timeout=8000)
