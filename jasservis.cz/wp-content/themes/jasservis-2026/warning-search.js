@@ -4957,7 +4957,6 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         }
         if (!result.drivingAdvice && !result.scopeOnly && items[0]?.href.endsWith('#polozka-diagnostika-odis'))
           topic = {...topic,diagnosticId:'diagnostika-odis'};
-        if (!czech) fresh.hidden = !topic;
         const best = items[0];
         const slug = best?.href.match(/\/rady-pro-ridice\/([a-z0-9-]+)\//)?.[1];
         // Never present a generic oil-pressure summary for a level warning.
