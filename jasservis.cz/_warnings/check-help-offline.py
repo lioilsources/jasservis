@@ -46,6 +46,9 @@ try:
             page.goto(home,wait_until='domcontentloaded',timeout=25000)
             expect(page.locator('#offline-save-status')).to_have_text('Základní rady jsou v tomto prohlížeči uložené i bez internetu.',timeout=20000)
             checks=page.locator('#pred-cestou')
+            guide=page.locator('#home-install-guide')
+            assert 'Otevřít jako webovou aplikaci' in guide.text_content()
+            assert 'Pokud se zobrazí přepínač' in guide.text_content()
             tiles=checks.locator('.trip-checks-grid > .trip-check')
             expect(tiles.locator('strong')).to_have_text([
                 'Nepropadá mi STK?', 'Mám zaplacenou dálniční známku?', 'Mám aktivní povinné ručení?'

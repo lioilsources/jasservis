@@ -601,6 +601,26 @@ try:
             ask('Svítí tlak pneumatik',r'zkontrolujte tlak a stav pneumatik','/tlak-pneumatik/#article-now')
             ask('Necítím benzín',r'!vypněte motor',None)
             ask('Z pod kapoty se nekouří',r'!150 nebo 112',None)
+            for typed,target in (
+                ('autoservis Velké Přílepy VW Group','/autoservis/'),
+                ('autoservis Horomerice','/autoservis/'),
+                ('autoservis Praha 6 Suchdol','/autoservis/'),
+                ('autoservis Roztoky u Prahy','/autoservis/'),
+                ('autoservis Tuchoměřice','/autoservis/'),
+                ('autoservis Úholičky','/autoservis/'),
+                ('diagnostika ODIS Praha-západ','/kompletni-diagnostika-vaseho-vozu/'),
+                ('servis DSG Praha-západ','/prevodovky-dsg-s-tronic/'),
+                ('geometrie kol Praha-západ','/geometrie-vozidla/'),
+                ('kalibrace ADAS Praha-západ','/serizeni-kalibrace-jizdnich-asistentu/'),
+                ('pneuservis Statenice','/prezuti-a-prodej-pneumatik-pro-vas-vuz/'),
+                ('servis vozů v záruce GVO Praha 6','/servis-novych-vozu-v-zaruce-gvo/'),
+                ('geometrie Roztoky','/geometrie-vozidla/'),
+                ('servis DSG Tuchomerice','/prevodovky-dsg-s-tronic/'),
+            ):
+                ask(typed,r'Kralupská 90, 252 62 Statenice',target)
+            ask('stojím v jízdním pruhu na D7 u Tuchoměřic',r'volejte hned 112',None)
+            ask('nesvítí potkávací světla u Tuchoměřic',r'Bez potřebného osvětlení nejeďte','/nesviti-potkavaci-svetla/#article-now')
+            ask('jaké roztoky do ostřikovačů?',r'!Kralupská 90',None)
             field.fill('Kolem panoramy nezatéká')
             expect(dialog.get_by_role('option').filter(has_text='Odtoky panoramatické střechy')).to_have_count(0)
             ask('Teče mi kolem šíbru a v kabině cítím výfuk',r'čerstvý vzduch',None)

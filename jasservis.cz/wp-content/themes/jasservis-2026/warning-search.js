@@ -3575,6 +3575,27 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       !/\b(?:prevodov\w*|dsg|s tronic|haldex|diferencial\w*|olejnick\w*|kontrolk\w*|tlak\w*|mazani|cerven\w*)\b/.test(q);
     let name, message, href;
     const guide = (slug,anchor='') => guideHref('../rady-pro-ridice/'+slug+'/'+anchor,make);
+    const nearby = /\b(?:statenic\w*|cern\w* vul|velk\w* prilep\w*|horomeric\w*|praha 6|praha zapad|suchdol\w*|vokovic\w*|dejvic\w*|roztok\w*|unetic\w*|tuchomeric\w*|knezeves|knezevs\w*|uholick\w*|lichocev\w*|okor\w*)\b/;
+    const activeIssue = /\b(?:nesviti|nebrzdi|nejede|nestartuje|nehod\w*|poruch\w*|zavad\w*|porouch\w*|kontrolk\w*|kour\w*|hori|smrd\w*|zhasl\w*|stop|stojim|odtah\w*|tlak pneumatik|pojistk\w*|cenik|cena|kolik (?:stoji|za)|roztok\w* do)\b/;
+    if (nearby.test(q) && !activeIssue.test(q)) {
+      const services = [
+        [/\b(?:geometri\w*|sbihavost)\b/,'Geometrie vozidla','geometrie-vozidla'],
+        [/\b(?:adas|kalibrac\w* (?:kamer\w*|radar\w*|asistent\w*)|kalibrac\w*)\b/,'Kalibrace jízdních asistentů','serizeni-kalibrace-jizdnich-asistentu'],
+        [/\b(?:dsg|s tronic)\b/,'Servis DSG a S tronic','prevodovky-dsg-s-tronic'],
+        [/\b(?:pneuservis\w*|prezut\w*|vyvaz\w* kol)\b/,'Pneuservis','prezuti-a-prodej-pneumatik-pro-vas-vuz'],
+        [/\b(?:gvo|servis\w* (?:voz\w* |aut\w* )?v zaruce)\b/,'Servis vozů v záruce','servis-novych-vozu-v-zaruce-gvo'],
+        [/\b(?:odis|diagnostik\w*)\b/,'Diagnostika ODIS','kompletni-diagnostika-vaseho-vozu'],
+        [/\b(?:autoservis\w*|servis|opravn\w*)\b/,'Autoservis vozů Volkswagen Group','autoservis'],
+      ];
+      const chosen = services.find(([pattern])=>pattern.test(q));
+      if (chosen) {
+        const [,service,slug]=chosen;
+        name=service+' ve Statenicích';
+        return {label:name,result:{...answer('J&S SERVIS najdete na adrese Kralupská 90, 252 62 Statenice – Černý Vůl. Otevřete přímo hledanou službu nebo kontakt pro domluvu.',
+          {title:name,href:'../'+slug+'/',description:ui.guide},
+          {title:'Kontakt a příjezd do Statenic',href:'../kontakt/#adresa-provozovny',description:ui.guide}),noIntake:true,noTopicAI:true}};
+      }
+    }
     const roofBox = /\bstresn\w* box\w*\b/.test(q);
     const trailer = /\b(?:prives\w*|karavan\w*)\b/.test(q);
     const checkLoad = /\b(?:upevn\w*|zapoj\w*|pripevn\w*|naloz\w*|zkontrol\w*|pred cestou|pred jizdou)\b/.test(q);
