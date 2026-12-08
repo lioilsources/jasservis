@@ -1061,6 +1061,12 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     if (fireReports.some(s=>/\b(?:(?:zacal\w*|zacina) (?:mi )?horet (?:auto|motor|vuz)|(?:auto|motor|vuz) (?:mi )?(?:zacal\w*|zacina) horet|hori (?:mi )?(?:auto|motor|vuz)|(?:auto|motor) (?:mi )?hori|plameny (?:z|pod)|(?:car|engine|vehicle) (?:is )?on fire|flames (?:under|from)|(?:auto|motor|fahrzeug) brennt|flammen (?:unter|aus)|kour (?:zpod kapoty|z motoru|v kabine)|(?:od|z) motoru (?:se vali|vyvali se|stoupa|unika) (?:husty |cerny )?kour|(?:zpod kapoty|z motoru) (?:mi )?(?:jde|unika|stoupa|se vali) (?:husty |cerny )?kour|smoke (?:under the (?:hood|bonnet)|from the engine bay|in the cabin)|rauch (?:unter der motorhaube|aus dem motorraum|im innenraum))\b/.test(s))) return urgent('fire');
     if (lang==='cs' && fireReports.some(s => /\b(?:unika|tece|vyteka) z (?:vozu|auta|motoru|nadrze) (?:benzin|nafta|palivo) a (?:zacina|zacalo) horet\b/.test(s) ||
         /\b(?:od|z) kola (?:se kouri|jde (?:kour|dym))\b/.test(s))) return urgent('fire');
+    // Common short reports count too; keep negation and exhaust outlets distinct.
+    const shortFireReport = lang === 'en'
+      ? /^(?:(?:car|engine|vehicle) fire|smoke from (?:the |my )?engine)$|\bsmoke (?:is )?(?:coming )?from (?:the |my )?engine(?! (?:exhaust|tailpipe))\b/
+      : /\b(?:motor|motorraum) qualmt\b(?! (?:nicht|nur am auspuff))|\b(?:motor|motorraum) raucht\b(?! (?:nicht|nur am auspuff))/;
+    if (lang !== 'cs' && fireReports.some(s => shortFireReport.test(s) &&
+        !/\b(?:no smoke|not smoking|kein\w* rauch|kein\w* dampf|auspuff|tailpipe|exhaust pipe|steam|dampf)\b/.test(s))) return urgent('fire');
     const activeForeignSmoke = lang === 'en'
       ? /\b(?:engine (?:is )?smoking from under (?:the |my )?(?:bonnet|hood)|(?:smoke|smoking) (?:is )?(?:(?:coming|pouring) )?from (?:the |my )?(?:(?:left|right|front|rear) ){0,2}wheel)\b/
       : /\b(?:aus (?:dem|der) motorraum (?:kommt|steigt|quillt) rauch|(?:vom|aus dem) (?:(?:rechten|linken) )?(?:vorder|hinter)?rad (?:kommt|steigt|quillt) rauch)\b/;
@@ -1105,7 +1111,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const wheelRubbing = /\b(?:(?:drhn\w*|dre|skrip\w*) (?:mi )?(?:u |od )?(?:(?:jedno|leve|prave|predni|zadni) ){0,2}kol[ao]|\bkol[ao] (?:mi )?(?:drhn\w*|dre|skrip\w*))\b/;
     const burningNearWheel = /\b(?:smrdi|zapacha|citit|je citit|zapach) (?:to |tam )?(?:spalenin\w*|spalen\w* gum\w*)\b/;
     if (clauses.some(s=>hotWheel.test(s) || lang==='cs' && wheelRubbing.test(s) && burningNearWheel.test(s))) return urgent('wheel');
-    const brakeFailure = /\b(?:nebrzdi|selhal[ay]? (?:mi )?brzdy|brzdy (?:mi )?nefunguji|brzdov\w* pedal (?:se )?(?:propad\w*|pada (?:az |skoro )?(?:k podlaze|na podlahu|na zem)|jde (?:az |skoro )?(?:k podlaze|na zem)|zabira (?:az |skoro )?u (?:zeme|podlahy)|ztvrdl)|(?:car |vehicle )?(?:will not|won t|cannot|can t) brake|no brakes|brakes? (?:(?:are|have) )?(?:(?:just|suddenly|completely) )?(?:not working|failed|failing)|brake pedal (?:suddenly |just )?(?:sinks|goes) (?:all the way )?(?:to the floor|down)|bremst (?:gar |uberhaupt |ueberhaupt |plotzlich |ploetzlich )?nicht(?: mehr)?\b(?! (?:mehr )?(?:automatisch|selbststandig|selbststaendig|von allein|mit dem motor|beim loslassen|so (?:gut|stark)))|bremsen (?:funktionieren nicht|versagen|ausgefallen)|keine bremswirkung|ausfall der bremse|bremspedal (?:sinkt|fallt) (?:bis )?zum boden|(?:sinkt|fallt|faellt) (?:mir )?(?:mein|das) bremspedal (?:bis )?zum boden)\b/;
+    const brakeFailure = /\b(?:nebrzdi|selhal[ay]? (?:mi )?brzdy|brzdy (?:mi )?nefunguji|brzdov\w* pedal (?:se )?(?:propad\w*|pada (?:az |skoro )?(?:k podlaze|na podlahu|na zem)|jde (?:az |skoro )?(?:k podlaze|na zem)|zabira (?:az |skoro )?u (?:zeme|podlahy)|ztvrdl)|(?:car |vehicle )?(?:will not|won t|cannot|can t) brake|no brakes|brakes? (?:(?:are|have) )?(?:(?:just|suddenly|completely) )?(?:not working|fail|failed|failing)|brake pedal (?:suddenly |just )?(?:sinks|goes) (?:all the way )?(?:to the floor|down)|bremst (?:gar |uberhaupt |ueberhaupt |plotzlich |ploetzlich )?nicht(?: mehr)?\b(?! (?:mehr )?(?:automatisch|selbststandig|selbststaendig|von allein|mit dem motor|beim loslassen|so (?:gut|stark)))|bremsen (?:funktionieren nicht|versagen|ausgefallen)|keine bremswirkung|ausfall der bremse|bremspedal (?:sinkt|fallt) (?:bis )?zum boden|(?:sinkt|fallt|faellt) (?:mir )?(?:mein|das) bremspedal (?:bis )?zum boden)\b/;
     // Require a loss of braking itself. A blown brake-light bulb, an EPB
     // fault or the absence of engine braking does not establish that.
     const lostBrakes = [
@@ -3652,7 +3658,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const denied = language === 'en'
       ? /\b(?:no|without|not|don t|doesn t) (?:\w+ ){0,3}(?:exhaust|smell)\b/
       : /\b(?:kein\w*|ohne) (?:\w+ ){0,3}abgas\w*\b|\briech\w* (?:es )?nicht nach abgas\w*\b/;
-    if (czech ? !present : !q.split(/\b(?:but|aber|sondern)\b/).some(s=>nearby.test(s) && foreign.test(s) && !denied.test(s))) return;
+    if (czech ? !present : !(language==='en' && q==='cabin fumes') && !q.split(/\b(?:but|aber|sondern)\b/).some(s=>nearby.test(s) && foreign.test(s) && !denied.test(s))) return;
     const guide={title:shopText('Spaliny v kabině: co udělat hned','Exhaust fumes in the cabin: what to do now','Abgase im Innenraum: erste Schritte'),href:guideHref('../rady-pro-ridice/spaliny-v-kabine/#article-now',make),description:ui.guide};
     return {...answer(shopText(
       'Bezpečně zastavte, vypněte motor a po bezpečném vystoupení dostaňte posádku na čerstvý vzduch. Dál nejeďte. Při bolesti hlavy, závrati nebo podezření na otravu volejte v Česku hned 155 nebo 112. Jinde v EU volejte 112.',
@@ -3707,6 +3713,13 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         guide('sviti-nebo-blika-kontrolka-motoru/#article-action','Blikající kontrolka motoru'));
   }
 
+  function ambiguousPedal(q) {
+    if (!czech || !/^(?:pedal (?:se )?(?:mi )?(?:propada|pada|propadl|jde) (?:az )?(?:k podlaze|na podlahu|na zem))$/.test(q)) return;
+    return {...answer('Myslíte brzdový pedál? Pokud ano, bezpečně zastavte, dál nejeďte a zavolejte asistenci. Pokud jde o spojku, napište to prosím.',
+      {title:'Propadající se brzdový pedál',href:'../rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action',description:ui.guide}),
+      noIntake:true,drivingAdvice:true};
+  }
+
   function drivingPriority(customer, make, critical) {
     return roadsideEmergency(customer, make) || critical.result || cabinExhaust(customer, make) || additionalDrivingMessages(critical.query, make, customer) ||
       (czech && sidewallBulge(customer) ? {...answer('S boulí na pneumatice dál nejeďte. Bezpečně zastavte a domluvte si pomoc s výměnou kola nebo odtah.',
@@ -3715,14 +3728,16 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       (czech && sidewallCut(customer) ? {...answer('S rozříznutou bočnicí pneumatiky dál nejeďte. Bezpečně zastavte. Na poškozenou bočnici nepoužívejte těsnicí sadu; domluvte si pomoc s výměnou kola nebo odtah.',
         {title:'Poškozená pneumatika: co udělat hned',href:guideHref('../rady-pro-ridice/defekt-pneumatiky/#article-now',make),description:ui.guide}),
         noIntake:true,noTopicAI:true,drivingAdvice:true} : undefined) ||
-      misfuelQuestion(critical.query, make);
+      misfuelQuestion(critical.query, make) || ambiguousPedal(critical.query);
   }
+
+  const stkLookupWords = /^(?:stk|konec technicke(?: kontroly)?|(?:propadla|prosla) stk|stk (?:propadla|prosla))$/;
 
   function tripVerification(q) {
     if (!czech) return;
     const verify = /\b(?:kde|plat\w*|konc\w*|vyprs\w*|propad\w*|over\w*|prover\w*|zjist\w*|aktivn\w*|zaplac\w*|pripsan\w*|do kdy)\b/;
     const link = (message,title,href) => ({...answer(message,{title,href,description:ui.guide}),noIntake:true,noTopicAI:true});
-    if (verify.test(q) && /\b(?:stk|technick\w* (?:kontrol\w*|prohlid\w*)|technik\w*|technick(?:ou|a|o|u)|technicke(?! (?:udaj|stav|parametr|problem|prukaz|osvedcen)\w*))\b/.test(q) &&
+    if ((stkLookupWords.test(q) || verify.test(q)) && /\b(?:stk|technick\w* (?:kontrol\w*|prohlid\w*)|technik\w*|technick(?:ou|a|o|u)|technicke(?! (?:udaj|stav|parametr|problem|prukaz|osvedcen)\w*))\b/.test(q) &&
         !/\b(?:technick\w* prukaz\w*|cen\w*|kolik stoj\w*|objedn\w*|priprav\w*|pred stk)\b/.test(q))
       return {...link('Platnost STK ověříte v českém registru podle 17znakového VIN. VIN se odešle až po vašem potvrzení.', 'Ověřit platnost STK podle VIN', '/kontrolky-a-vystrazna-hlaseni/#overit-stk'),
         clarification:{label:'Ověření STK',quiet:true,choices:[['Kde najdu VIN?', 'Kde najdu VIN?', /^(?:kde (?:(?:ho |vin )?(?:najdu|najit)(?: vin)?|je vin)|kde ho mam hledat)$/]]}};
@@ -3760,9 +3775,6 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     if (language === 'de' && /^(?:(?:das|mein) )?(?:fenster|fenstr|seitenfenster) (?:geht|fahrt) nicht (?:mehr )?(?:runter|runtr|herunter)$/.test(normalized))
       return {...answer('Hören Sie den Fensterheber, oder reagiert die Scheibe gar nicht? Wenn sie klemmt oder schief läuft, betätigen Sie den Schalter nicht weiter.',
         {title:'Elektrischer Fensterheber',href:guideHref('../rady-pro-ridice/elektricke-okno-se-vraci-nebo-nejde-zavrit/#article-now',selectedBrand),description:ui.guide}),noIntake:true,noTopicAI:true};
-    if (czech && /^(?:pedal (?:se )?(?:mi )?(?:propada|pada|propadl) (?:az )?(?:k podlaze|na podlahu|na zem))$/.test(normalized))
-      return {...answer('Myslíte brzdový pedál? Pokud ano, bezpečně zastavte, dál nejeďte a zavolejte asistenci. Pokud jde o spojku, napište to prosím.'),
-        noIntake:true,drivingAdvice:true};
     const scope = outsideServiceScope(normalized);
     const trip = normalized.split(/\s+(?:a|a take|i)\s+/).map(part => tripVerification(part)).filter(Boolean);
     const tripItems = [...new Map(trip.flatMap(result => result.items).map(item=>[item.href,item])).values()];
@@ -3770,6 +3782,12 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       ? {...answer(trip.map(result=>result.message).join(' '),...tripItems),noIntake:true,noTopicAI:true}
       : tripVerification(normalized));
     if (verification) return verification;
+    if (czech && /^(?:cena|kolik (?:to )?stoji) (?:stk|technicka|technicke(?: kontroly)?)$/.test(normalized))
+      return {...answer('V ceníku jsou zvlášť kontrola před STK a zajištění STK včetně poplatků za samotnou prohlídku a emise.',
+        rate('stk-kontrola','Kontrola před STK'),rate('stk-vyrizeni','Zajištění STK')),noIntake:true,noTopicAI:true};
+    if (czech && /^(?:cena|kolik (?:to )?stoji)$/.test(normalized))
+      return {...answer('Jakou službu chcete nacenit? Otevřete celý ceník nebo napište název služby.',
+        serviceLink('cenik')),noIntake:true,noTopicAI:true};
     const idName = czech && !scope && volkswagenId.exec(normalized.replace(/^(?:(?:chci )?servis(?: pro)?|servisujete|opravujete|delate|mam) /,''));
     if (idName) {
       const service = volkswagenIdService(idName[1]);
@@ -4346,11 +4364,15 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     caption.className = 'advisor-hint-label';
     caption.textContent = copy[0];
     const yearCaption = shopText('Rok výroby: vyberte rok','Build year: choose a year','Baujahr: Jahr auswählen');
+    const urgentHint = document.createElement('p');
+    urgentHint.className = 'advisor-hint-label';
+    urgentHint.setAttribute('aria-live','polite');
+    urgentHint.hidden = true;
     const list = document.createElement('div');
     list.id = 'advisor-suggestions';
     list.setAttribute('role','listbox');
     list.setAttribute('aria-label',copy[0]);
-    hintBox.append(caption,list);
+    hintBox.append(urgentHint,caption,list);
     hintBox.hidden = true;
     ask.after(hintBox);
     field.setAttribute('role','combobox');
@@ -4398,7 +4420,12 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       ]) add(label,label.startsWith('Kontrolka')?copy[3]:copy[4],aliases,{query},18);
     }
     if (czech) {
-      add('Ověřit platnost STK podle VIN',copy[3],['STK','platnost STK','ověřit STK','kdy mi vyprší technická','kdy mi končí technická','do kdy mám technickou','nepropadá mi STK'],{href:'#overit-stk'},35);
+      add('Ověřit platnost STK podle VIN',copy[3],['STK','platnost STK','ověřit STK','konec technické','prošlá STK','propadlá STK','STK propadla','kdy mi vyprší technická','kdy mi končí technická','do kdy mám technickou','nepropadá mi STK'],{href:'#overit-stk'},35);
+      add('Ceník služeb',copy[4],['cena'],{href:'../cenik/'},50);
+      add('Ceny STK a kontroly před STK',copy[4],['cena stk','cena technické','cena technické kontroly'],{query:'Cena STK'},30);
+      add('Ceny servisu klimatizace',copy[4],['cena klimy','cena klimatizace','cena plnění klimatizace'],{href:'../cenik/#cenik-klimatizace'},30);
+      add('Identifikace mého vozu – VIN',copy[3],['kód VIN','identifikace vozu'],{query:'Kde najdu VIN?'},10);
+      add('Upřesnit klepání nebo bouchání',copy[3],['něco bouchá','něco klepe'],{query:'Něco bouchá'},24);
       add('Ověřit platnost dálniční známky',copy[3],['dálniční známka','platná dálniční známka','mám zaplacenou dálniční známku'],{query:'Jak ověřím dálniční známku?'},24);
       add('Jak ověřit povinné ručení',copy[3],['povinné ručení','mám aktivní povinné ručení'],{query:'Jak ověřím povinné ručení?'},24);
       add('Požár auta: co udělat hned',copy[3],['auto hoří','hořící auto','dým z motoru','kouř z motoru'],{query:'Auto hoří'},55);
@@ -4406,6 +4433,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       add('Červená olejnička: co udělat hned',copy[3],['červená olejnička','červená kontrolka mazání'],{query:'Svítí červená olejnička'},40);
       add('Aplikace Záchranka',copy[3],['záchranka','aplikace záchranka'],{href:'../pomoc/#zachranka'},24);
     }
+    if (language==='de') add('Identifikation meines Fahrzeugs – VIN',copy[3],['FIN'],{query:'FIN'},30);
     for (const service of catalogueServices) {
       const diagnostic = service === diagnosticService;
       const title = diagnostic ? {cs:'Jak probíhá diagnostika',en:'How vehicle diagnostics work',de:'Diagnose – Ablauf in der Werkstatt'}[language] : service.title;
@@ -4428,6 +4456,8 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       visibleHints = [];
       activeHint = -1;
       hintBox.hidden = true;
+      urgentHint.hidden = true;
+      urgentHint.replaceChildren();
       list.replaceChildren();
       list.classList.remove('advisor-year-options');
       caption.textContent = copy[0];
@@ -4438,7 +4468,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     // A short prefix must be visible in the suggestion. A full, known workshop
     // abbreviation can also select its service (e.g. ACC). Never match a short
     // prefix solely because an internal phrase starts with "přední" or "proč".
-    const technicalAbbreviation = /^(?:abs|acc|dpf|dsg|egr|epb|epc|esp|gpf|mib|obd|stk|tdi|tsi|vin)$/;
+    const technicalAbbreviation = /^(?:abs|acc|dpf|dsg|egr|epb|epc|esp|fin|gpf|mib|obd|stk|tdi|tsi|vin)$/;
     const connective = new Set(({
       cs:'a do i jak je k na nebo o po pri pro pred se u v ve z za ze proc probiha priklad predni zadni problem',
       en:'a an and at by for from how in of on or the to why with',
@@ -4488,6 +4518,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       const common = czech && commonWordHints.find(([prefix])=>prefix.test(typed));
       const audiModel = czech && /^(?:audi )?((?:a[1345678]|q[234578]))$/.exec(typed)?.[1]?.toUpperCase();
       const idHint = czech && volkswagenId.exec(typed);
+      const modelHint = czech && /^(?:(?:skoda|vw|volkswagen|cupra|seat) )?(octavia|fabia|superb|kodiaq|enyaq|golf|passat|tiguan|crafter|transporter|sharan|formentor)(?: (\d{1,2}|ii|iii|iv|v|vi|vii|viii))?$/.exec(typed);
       const brandHint = czech && [
         [/^(?:skoda|skodovka)$/, 'Škoda','servis-skoda','skoda'],
         [/^(?:vw|volkswagen)$/, 'Volkswagen','autoservis/servis-vw','volkswagen'],
@@ -4496,7 +4527,22 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         [/^seat$/, 'SEAT','servis-seat','seat'],
         [/^cupra$/, 'CUPRA','servis-cupra','cupra']
       ].find(([pattern])=>pattern.test(typed));
-      if (years.length) {
+      const customer = normalizeCustomerQuery(typed);
+      const critical = criticalDrivingWarning(customer,brand.value);
+      const immediate = drivingPriority(customer,brand.value,critical);
+      if (immediate?.message && immediate.drivingAdvice) {
+        urgentHint.hidden = false;
+        showMessage(urgentHint,immediate.message,immediate.emergency);
+        const fire = immediate.items[0]?.href?.includes('/kour-nebo-pozar-auta/');
+        const label = fire ? shopText('Požár auta: co udělat hned','Vehicle fire: what to do now','Fahrzeugbrand: sofortige Maßnahmen')
+          : shopText('Co udělat hned','What to do now','Sofortige Maßnahmen');
+        visibleHints = [{label,kind:copy[3],action:{query:value}}];
+      } else if (modelHint) {
+        const name = modelHint[1];
+        const make = /^(?:octavia|fabia|superb|kodiaq|enyaq)$/.test(name) ? 'Škoda' : name==='formentor' ? 'CUPRA' : 'Volkswagen';
+        const model = make+' '+name[0].toUpperCase()+name.slice(1)+(modelHint[2] ? ' '+modelHint[2].toUpperCase() : '');
+        visibleHints = [{label:model+': servis a podmínky',kind:'',action:{query:model}}];
+      } else if (years.length) {
         caption.textContent = yearCaption;
         list.setAttribute('aria-label',yearCaption);
         list.classList.add('advisor-year-options');
@@ -4624,7 +4670,14 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     fitKeyboard();
     viewport?.addEventListener('resize',fitKeyboard);
     field.addEventListener('keydown',e=>{
-      if (e.isComposing || e.keyCode === 229 || !visibleHints.length) return;
+      if (e.isComposing || e.keyCode === 229) return;
+      if (e.key === 'Escape') {
+        e.preventDefault(); e.stopPropagation();
+        if (visibleHints.length) closeHints();
+        else if (dialog.open) dialog.close();
+        return;
+      }
+      if (!visibleHints.length) return;
       if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
         e.preventDefault();
         const length=visibleHints.length;
@@ -4634,8 +4687,6 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         list.children[activeHint].scrollIntoView({block:'nearest'});
       } else if (e.key === 'Enter' && activeHint >= 0) {
         e.preventDefault(); pickHint(activeHint);
-      } else if (e.key === 'Escape') {
-        e.preventDefault(); e.stopPropagation(); closeHints();
       } else if (e.key === 'Tab') closeHints();
     });
     // Mouse and touch selections must survive the input losing focus.
