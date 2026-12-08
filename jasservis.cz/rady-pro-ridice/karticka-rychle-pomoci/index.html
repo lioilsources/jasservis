@@ -29,9 +29,11 @@
 .card-article .card-artwork__faces img{display:block;width:100%;height:auto;margin:0;border:0;border-radius:0}
 .card-article .card-artwork figcaption{margin-top:8px;font-size:.875rem}
 .card-article .card-feedback-actions{display:flex;flex-wrap:wrap;gap:8px 12px}
-.card-article #zpetna-vazba .card-feedback-actions a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 14px;border:1px solid #ff6b1a;border-radius:8px;font-weight:700;text-decoration:none}
-.card-article #zpetna-vazba .card-feedback-actions a:hover{text-decoration:underline}
-.card-article #zpetna-vazba .card-feedback-actions a:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.card-article .card-feedback-actions[hidden]{display:none}
+.card-article .card-feedback-status:empty{margin:0}
+.card-article #zpetna-vazba .card-feedback-actions button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 14px;border:1px solid #ff6b1a;border-radius:8px;background:#252525;color:#fff;font:inherit;font-weight:700;cursor:pointer;text-decoration:none}
+.card-article #zpetna-vazba .card-feedback-actions button:hover{text-decoration:underline}
+.card-article #zpetna-vazba .card-feedback-actions button:focus-visible{outline:2px solid currentColor;outline-offset:3px}
 .card-article .card-print-controls{text-align:center;margin:14px 0}
 .card-article #tisk-karticky a.card-print-action{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 18px;border-radius:8px;background:#ff6b1a;color:#161616!important;font-weight:750;text-decoration:none}
 .card-article #tisk-karticky a.card-print-action:hover{background:#ff8747;color:#161616!important;text-decoration:underline}
@@ -186,15 +188,45 @@ main#obsah>#main-content.source-content #guide-article-body a.card-go:hover{
  <p>Na rubu jsou vytištěná čísla <strong>112</strong> a <strong>1224</strong>. Do řádků „Asistenční linka mé pojišťovny“ a „Komu ještě zavolat“ si dopište vlastní kontakty. Před cestou do zahraničí si uložte také číslo asistenční služby pro zahraničí uvedené v pojistných dokladech.</p>
  <p><a class="btn btn-primary card-go" href="../../pomoc/">Otevřít Rady do auta</a></p>
 </section>
-<section class="article-section" id="zpetna-vazba" aria-labelledby="card-feedback-title">
+<section class="article-section" id="zpetna-vazba" aria-labelledby="card-feedback-title" data-feedback-endpoint="https://jasservis-rady-hlasy.j-mateju.workers.dev/hlas">
  <h2 id="card-feedback-title">Pomohla vám rada?</h2>
- <p>Vyberte odpověď. Otevře se rozepsaný e-mail, do kterého můžete doplnit pár slov.</p>
- <p class="card-feedback-actions">
-  <a href="mailto:admin@jasservis.cz?subject=Rady%20do%20auta%3A%20rada%20pomohla">Ano, pomohla</a>
-  <a href="mailto:admin@jasservis.cz?subject=Rady%20do%20auta%3A%20rada%20nepomohla">Ne, nepomohla</a>
- </p>
+ <div class="card-feedback-actions" hidden>
+  <button type="button" value="yes">Ano, pomohla</button>
+  <button type="button" value="no">Ne, nepomohla</button>
+ </div>
+ <p class="card-feedback-status" role="status"></p>
  <p>Chyběla vám nějaká rada nebo na stránce něco nefungovalo? Napište nám na <a href="mailto:admin@jasservis.cz?subject=Zp%C4%9Btn%C3%A1%20vazba%3A%20Rady%20do%20auta">admin@jasservis.cz</a>. Pokud píšete ke konkrétnímu článku, přidejte jeho název nebo odkaz.</p>
 </section>
+<script>
+(() => {
+  const box = document.getElementById('zpetna-vazba');
+  const endpoint = box?.dataset.feedbackEndpoint;
+  if (!endpoint || !['https://jasservis.cz', 'https://www.jasservis.cz'].includes(location.origin)) return;
+  const actions = box.querySelector('.card-feedback-actions');
+  const status = box.querySelector('[role=status]');
+  const choices = [...actions.querySelectorAll('button')];
+  let submitted = false;
+  const send = async (choice) => {
+    if (submitted) return;
+    submitted = true;
+    choices.forEach(button => button.disabled = true);
+    status.textContent = 'Ukládáme hlas…';
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 6000);
+    try {
+      const result = await fetch(endpoint, {method:'POST', credentials:'omit', referrerPolicy:'no-referrer',
+        headers:{'Content-Type':'application/json'}, signal:controller.signal,
+        body:JSON.stringify({article:'rady-do-auta',vote:choice})});
+      if (!result.ok || (await result.json()).saved !== true) throw Error();
+      status.textContent = 'Děkujeme za zpětnou vazbu.';
+    } catch {
+      status.textContent = 'Uložení hlasu se nepodařilo potvrdit. Zpětnou vazbu nám můžete poslat e-mailem.';
+    } finally { clearTimeout(timeout); }
+  };
+  choices.forEach(button => button.addEventListener('click', () => send(button.value)));
+  actions.hidden = false;
+})();
+</script>
 <p class="advice-byline"><small>Zpracoval tým J&amp;S SERVIS · <time datetime="2026-12-06">6. 12. 2026</time></small></p>
 </div></div></article></div><!--post-->					</div>
 
