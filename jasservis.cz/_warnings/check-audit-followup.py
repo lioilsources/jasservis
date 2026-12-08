@@ -229,6 +229,26 @@ try:
             rescue.locator('summary').click()
             assert rescue.locator('a[href^="https://play.google.com/"]').is_visible()
             assert rescue.locator('a[href^="https://apps.apple.com/"]').is_visible()
+            page.locator('.js-assistant').click()
+            expect(page.locator('#advisor #ask-text')).to_be_visible()
+            call=page.locator('#advisor a.advisor-emergency-call[href="tel:112"]')
+            expect(call).to_be_visible()
+            call.focus()
+            expect(call).to_be_focused()
+            page.locator('#advisor .close-advisor').click()
+            page.reload(wait_until='domcontentloaded')
+            held=[]
+            page.route(lambda url:url.rstrip('/').endswith(hub.rstrip('/')),lambda route:held.append(route))
+            page.locator('.js-assistant').click()
+            expect(call).to_be_visible()
+            for _ in range(50):
+                if held:
+                    break
+                page.wait_for_timeout(40)
+            assert held, 'The intentionally held advice-hub request was not made'
+            held[0].fulfill(status=503,body='Simulated advice-unavailable response')
+            expect(page.locator('#advisor [role=status]')).to_contain_text('nepodařilo')
+            expect(call).to_be_visible()
             print(f'{width}px: {len(cases)} auditních, {len(additional)+len(second_audit)} dalších, navazující dotazy a stránka Pomoc',flush=True)
             page.close()
         foreign = {
