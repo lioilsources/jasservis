@@ -989,9 +989,18 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     // A denied flame is distinct from confirmed smoke or visible flames.
     const deniedFlame = /\b(?:(?:nevidim|nejsou(?: videt)?|zadne) (?:zadne )?plameny|(?:no|without) (?:visible )?flames|(?:cannot|can t|don t|do not) see (?:any )?flames|(?:sehe|sehen) keine flammen|keine (?:sichtbaren )?flammen)\b/g;
     const deniedWheel = /\b(?:(?:no|without|not(?: even)?) (?:(?:a|one|a single|any) )?(?:(?:very|unusually|extremely) )?hot (?:(?:front|rear|left|right) ){0,2}wheel|(?:nemam|bez|zadne) (?:jedno )?hork\w* kolo|(?:kein|ohne) (?:ein )?hei(?:ss|ß)es rad)\b/g;
+    // Remove only the denied smoke observation. Do not remove a separate
+    // confirmed report (even from another part of the same vehicle).
+    const deniedSmoke = {
+      cs: /\b(?:(?:(?:nevidim|nevidime|nevidel\w*|neni(?: videt)?|zadn\w*|bez)(?: (?:tam|ted|nyni|zadn\w*|viditel\w*|hust\w*|cern\w*)){0,3} (?:kour\w*|dym\w*)(?: (?:zpod kapoty|pod kapotou|(?:z|ze|od) (?:motoru|palubky|palubni desky|pojistek|(?:leveho |praveho )?(?:predniho |zadniho )?kola)|v kabine))?)|(?:(?:zpod kapoty|pod kapotou|(?:z|ze|od) (?:motoru|palubky|palubni desky|pojistek|(?:leveho |praveho )?(?:predniho |zadniho )?kola)|v kabine) )?(?:kour\w*|dym\w*)(?: (?:zpod kapoty|pod kapotou|(?:z|ze|od) (?:motoru|palubky|palubni desky|pojistek|(?:leveho |praveho )?(?:predniho |zadniho )?kola)|v kabine))?(?: (?:tam|mi|ted|nyni)){0,2} (?:nevidim\w*|nevidime|nevidel\w*|neni(?: videt)?|nevidet|nejde|nestoupa|neunika|chybi))\b/g,
+      en: /\b(?:(?:(?:no|without)(?: (?:any|visible|thick|black)){0,3}|(?:i |we )?(?:do not|don t|cannot|can t|can not) see(?: any)?) smoke(?: (?:under (?:the |my )?(?:hood|bonnet)|(?:from|behind) (?:behind |under )?(?:the |my )?(?:dashboard|dash|fuse box|engine bay|engine|(?:(?:left|right|front|rear) ){0,2}wheel)|in (?:the |my )?cabin))?|smoke(?: (?:under (?:the |my )?(?:hood|bonnet)|(?:from|behind) (?:behind |under )?(?:the |my )?(?:dashboard|dash|fuse box|engine bay|engine|(?:(?:left|right|front|rear) ){0,2}wheel)|in (?:the |my )?cabin))? (?:(?:is|was) (?:not|no longer) visible|isn t visible|(?:is|was) not (?:coming|rising|pouring)|cannot be seen|can t be seen))\b/g,
+      de: /\b(?:(?:(?:ich sehe |wir sehen )?(?:kein\w*|ohne) (?:sichtbar\w* |dicht\w* |schwarz\w* )?rauch)(?: (?:aus|hinter|unter|von|vom) (?:dem |der |den )?(?:armaturenbrett|sicherungskasten|motorraum|motorhaube|(?:(?:linken|rechten) )?(?:vorder|hinter)?rad))?|rauch(?: (?:aus|hinter|unter|von|vom) (?:dem |der |den )?(?:armaturenbrett|sicherungskasten|motorraum|motorhaube|(?:(?:linken|rechten) )?(?:vorder|hinter)?rad))? (?:(?:sehe ich|sehen wir)(?: jetzt)? nicht|ist nicht (?:sichtbar|zu sehen)|kann ich nicht sehen))\b/g
+    }[lang];
+    let smokeWasDenied = false;
     let oilReportedNormal = false, oilWentOutAtStart = false;
     const removeDenied = () => {removed = true; return ' ';};
     const sections = fragments.map(part => part.replace(/\b(?:bez pokynu stop|zadn[ey] (?:hlaseni|pokyn) stop|no stop (?:message|warning|instruction)|kein(?:e|en)? stop (?:meldung|warnung|hinweis))\b/g, removeDenied).replace(/\b(?:cervena (?:uz )?(?:nesviti|neblika)|(?:the )?red (?:one|light) (?:is not on|isn t on|is off)|(?:die )?rote (?:leuchtet|blinkt) nicht)\b/g, removeDenied).replace(deniedAfter, removeDenied).replace(denied, removeDenied)
+      .replace(deniedSmoke, () => {smokeWasDenied = true; return removeDenied();})
       .replace(deniedHeat, removeDenied).replace(deniedFlame, removeDenied).replace(deniedWheel, removeDenied).replace(normalOil, () => {oilReportedNormal = true; return removeDenied();})
       // An earlier driving warning must not be dismissed because it went out on restart.
       .replace(startLamp, phrase => {
@@ -1048,7 +1057,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       .replace(/\boe?l druck\b/g,'oldruck').replace(/\bku(?:e)?hl mittel\b/g,'kuhlmittel').replace(/\bbrems warnung\b/g,'bremswarnung').replace(/\b(kuhlmittel|kuhlwasser|motortemperatur) (warnung|warnleuchte|warnlampe)\b/g,'$1$2'));
     // Bind smoke to its source, so a separate dashboard lamp and exhaust vapour do not imply a fire.
     const dashSmoke = /\b(?:(?:kouri se|kouri|dymi) (?:mi )?(?:z|ze|od) (?:palubni desky|palubky|pojistek)|(?:kour|dym) (?:mi )?(?:(?:jde|stoupa|unika) )?(?:z|ze|od) (?:palubni desky|palubky|pojistek)|(?:z|ze|od) (?:palubni desky|palubky|pojistek) (?:jde|stoupa|unika) (?:husty )?(?:kour|dym)|smoke (?:is )?(?:(?:coming|rising|pouring) )?(?:from|behind) (?:behind |under )?(?:my |the )?(?:dash(?:board)?|fuse box)|rauch (?:kommt |steigt )?(?:aus|hinter|unter) (?:der |dem |den )?(?:armaturenbrett|sicherungskasten))\b/;
-    const dashboardReports = clauses.map(s => s.replace(/\b(?:zadny|bez|no|without|kein(?:en)?|ohne)\s+(?:husty |any |thick |dichten )?(?:kour\w*|dym\w*|smoke|rauch)\b/g,' '));
+    const dashboardReports = clauses;
     if (dashboardReports.some(s => dashSmoke.test(s))) return urgent('fire');
     // A real vehicle fire takes priority over a coolant message to leave the engine idling.
     if (clauses.some(s => /\b(?:vidim plameny|jsou videt plameny|(?:i|we) (?:can )?see flames|(?:ich sehe|wir sehen) flammen)\b/.test(s)) &&
@@ -1061,6 +1070,14 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     if (fireReports.some(s=>/\b(?:(?:zacal\w*|zacina) (?:mi )?horet (?:auto|motor|vuz)|(?:auto|motor|vuz) (?:mi )?(?:zacal\w*|zacina) horet|hori (?:mi )?(?:auto|motor|vuz)|(?:auto|motor) (?:mi )?hori|plameny (?:z|pod)|(?:car|engine|vehicle) (?:is )?on fire|flames (?:under|from)|(?:auto|motor|fahrzeug) brennt|flammen (?:unter|aus)|kour (?:zpod kapoty|z motoru|v kabine)|(?:od|z) motoru (?:se vali|vyvali se|stoupa|unika) (?:husty |cerny )?kour|(?:zpod kapoty|z motoru) (?:mi )?(?:jde|unika|stoupa|se vali) (?:husty |cerny )?kour|smoke (?:under the (?:hood|bonnet)|from the engine bay|in the cabin)|rauch (?:unter der motorhaube|aus dem motorraum|im innenraum))\b/.test(s))) return urgent('fire');
     if (lang==='cs' && fireReports.some(s => /\b(?:unika|tece|vyteka) z (?:vozu|auta|motoru|nadrze) (?:benzin|nafta|palivo) a (?:zacina|zacalo) horet\b/.test(s) ||
         /\b(?:od|z) kola (?:se kouri|jde (?:kour|dym))\b/.test(s))) return urgent('fire');
+    // Confirmed wheel smoke is an active fire warning even without the word
+    // “fire”, and even if the driver denied smoke somewhere else.
+    const wheelSmoke = {
+      cs: /\b(?:(?:od|z|ze|u) (?:(?:leveho|praveho|predniho|zadniho) ){0,2}kola (?:(?:mi |se )?(?:vali|vyvali|jde|stoupa|unika)(?: se)? (?:hust\w* |cern\w* |bil\w* )?(?:kour|dym)|(?:mi |se )?(?:kouri|dymi)(?: se)?)|(?:kour|dym) (?:(?:mi )?(?:jde|stoupa|unika|se vali) )?(?:od|z|ze|u) (?:(?:leveho|praveho|predniho|zadniho) ){0,2}kola)\b/,
+      en: /\b(?:(?:smoke|smoking) (?:is )?(?:(?:coming|rising|pouring) )?(?:from|off) (?:the |my )?(?:(?:left|right|front|rear) ){0,3}wheel|(?:(?:left|right|front|rear) ){0,3}wheel (?:is |has started )?smoking(?! (?:stopped|has stopped)))\b/,
+      de: /\b(?:rauch (?:(?:kommt|steigt|quillt) )?(?:vom|aus dem|von dem) (?:(?:linken|rechten) )?(?:vorder|hinter)?rad|(?:vom|aus dem|von dem) (?:(?:linken|rechten) )?(?:vorder|hinter)?rad (?:kommt|steigt|quillt) (?:dicht\w* |schwarz\w* )?rauch)\b/
+    }[lang];
+    if (fireReports.some(s => wheelSmoke.test(s))) return urgent('fire');
     // Common short reports count too; keep negation and exhaust outlets distinct.
     const shortFireReport = lang === 'en'
       ? /^(?:(?:car|engine|vehicle) fire|smoke from (?:the |my )?engine)$|\bsmoke (?:is )?(?:coming )?from (?:the |my )?engine(?! (?:exhaust|tailpipe))\b/
@@ -1272,6 +1289,14 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     }
     if (removed && !q && lang === 'cs' && /\b(?:olej\w*|mazani)\b/.test(input))
       return {query:q,result:{message:'Jaký symbol případně svítí? Napište jeho barvu a přesné znění hlášení. Pokud červená olejnička za jízdy svítila a pak zhasla, motor znovu nestartujte a ověřte příčinu s asistenční službou.',noIntake:true,items:stopHelp ? [fromAnchor(stopHelp,make)] : []}};
+    if (smokeWasDenied && (!q || /^(?:(?:i|we|ich|wir|ted|nyni|aktualne|currently|jetzt|tam|dort)\s*)+$/.test(q))) {
+      const message = {
+        cs:'Co se právě děje? Napište, jestli cítíte spáleninu, vidíte páru nebo máte na displeji výstrahu. To, že teď nevidíte kouř, ještě neznamená, že je bezpečné jet dál.',
+        en:'What is happening now? Tell us if you smell burning, see steam, or have a warning on the display. Not seeing smoke does not by itself mean it is safe to drive on.',
+        de:'Was passiert gerade? Beschreiben Sie Brandgeruch, sichtbaren Dampf oder eine Warnung im Display. Wenn kein Rauch sichtbar ist, heißt das allein nicht, dass die Weiterfahrt sicher ist.'
+      }[lang];
+      return {query:q,result:{message,noIntake:true,noTopicAI:true,items:[]}};
+    }
     if (removed && (!q || /^(?:the|an?|das|der|die|ein|eine|mi|mir)$/.test(q))) return {query:q,result:{message:texts.clarify,noIntake:true,items:stopHelp ? [fromAnchor(stopHelp,make)] : []}};
     return {query:removed ? q : input};
   }
@@ -4751,7 +4776,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       const typed = words(value);
       if (czech && typed==='proc') return;
       const q = (czech ? typed.replace(/^proc /,'').replace(/^(?:kontorl|kontrkol|kontrl|kontol)(?=k)/,'kontrol') : typed).replace(pricePhrase,priceWord);
-      if (!q || q.length > 64) return;
+      if (!q) return;
       const rawPrefix = q===typed ? value.trim().toLowerCase().normalize('NFC') : '';
       const years = !topic?.awaitTyreSize ? vehicleYearCompletions(value) : [];
       const common = czech && commonWordHints.find(([prefix])=>prefix.test(typed));
@@ -4772,6 +4797,9 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       const oilQuery = oilContinuation(topic,customer);
       const immediate = drivingPriority(customer,brand.value,critical) ||
         (oilQuery === 'Svítí červená olejnička' ? criticalDrivingWarning(fold(oilQuery),brand.value).result : undefined);
+      // Only generic autocomplete is limited to short input. Safety must also
+      // cover complete phrases, including a denied symptom plus a real hazard.
+      if (q.length > 64 && !(immediate?.message && immediate.drivingAdvice)) return;
       if (immediate?.message && immediate.drivingAdvice) {
         urgentHint.hidden = false;
         showMessage(urgentHint,immediate.message,immediate.emergency);

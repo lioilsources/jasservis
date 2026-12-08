@@ -349,3 +349,11 @@ cs	message	1	Pískají mi brzdy	rady-pro-ridice/brzdy-hluci-nebo-vibruji/	Píska
 cs	text	1	Píská když přidám plyn		přidání plynu	""
 cs	text	1	Píská mi palubka		přesné znění	""
 cs	urgent	1	Pískají brzdy a auto skoro nebrzdí	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	dál nejeďte	""
+cs	text	1	Kouř z palubky nevidím		Co se právě děje	volejte 150
+cs	text	1	Kouř pod kapotou nevidím, jen hučí ventilátor		""	volejte 150
+cs	urgent	1	Od levého předního kola se valí hustý kouř	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	150 nebo 112	""
+cs	urgent	1	Pod kapotou nevidím kouř, ale od levého předního kola se valí hustý kouř	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	150 nebo 112	""
+en	text	1	Smoke from behind the dashboard is not visible		What is happening now	Czechia call 150
+en	urgent	1	No smoke from behind the dashboard, but thick smoke is coming from the left front wheel	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	150 or 112	""
+de	text	1	Rauch aus dem Armaturenbrett sehe ich nicht		Was passiert gerade	150 oder 112
+de	urgent	1	Ich sehe keinen Rauch aus dem Armaturenbrett, aber Rauch kommt vom linken Vorderrad	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	150 oder 112	""
