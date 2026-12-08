@@ -101,6 +101,15 @@ try:
             ask('jen na straně řidiče',r'Chladí|klimatizace chladí jen na jedné straně','/klimatizace-prestava-chladit/',reset=False)
             ask('Do kdy platí STK podle VIN?',r'Platnost STK','/#overit-stk')
             ask('Kde ho najdu?',r'kolonce E','/identifikace-vozu-vin/',reset=False)
+            ask('V autě smrdí vejfuk a bolí nás hlava',r'čerstvý vzduch.*155.*112','/spaliny-v-kabine/')
+            expect(status.locator('a[href="tel:155"]')).to_be_visible()
+            ask('V autě nesmrdí vejfuk, jen se mlží skla',r'!čerstvý vzduch',None)
+            ask('Teplota 120, začala se vařit voda pod kapotou',r'zastavte.*kapotu neotvírejte','/motor-se-prehriva/')
+            ask('Červená kontrolka dobíjení a ztěžkl volant',r'zastavte.*dál nejeďte','/volant-za-jizdy-ztezkne/')
+            ask('Mám na gumě šišku, na dálnici v pravém pruhu',r'dál nejeďte','/defekt-pneumatiky/')
+            ask('Na gumě nemám šišku, jen je sjetá',r'!s boulí',None)
+            ask('Do benziňáku sem natankoval dizl a už jedu',r'bezpečně zastavte','/spatne-natankovane-palivo/')
+            ask('Dým z motoru už nejde a auto je vypnuté, můžu pokračovat?',r'dál nejeďte.*nestartujte','/kour-nebo-pozar-auta/')
             ask('Po nárazu uniká z vozu benzín a začíná hořet',r'150 nebo 112','/kour-nebo-pozar-auta/')
             ask('Od kola se kouří a je cítit spálenina',r'150 nebo 112','/kour-nebo-pozar-auta/')
             ask('Pedál brzdy se po chvilce propadne k podlaze, přitom pořád brzdí',r'zastavte.*dál nejeďte','/brzdovy-pedal-ztvrdl-nebo-se-propada/')
@@ -140,5 +149,54 @@ try:
             assert rescue.locator('a[href^="https://apps.apple.com/"]').is_visible()
             print(f'{width}px: {len(cases)} auditních, {len(additional)+len(second_audit)} dalších, navazující dotazy a stránka Pomoc',flush=True)
             page.close()
+        foreign = {
+            'en': [
+                ('The engine is smoking from under the bonnet',r'150 or 112','/kour-nebo-pozar-auta/'),
+                ('Smoking from the right front wheel and it smells burnt',r'150 or 112','/kour-nebo-pozar-auta/'),
+                ('No smoke from the engine bay; the heater fan is dead',r'!150 or 112',None),
+                ('Exhaust fumes inside the cabin and I feel dizzy',r'fresh air.*155.*112','/spaliny-v-kabine/'),
+                ('No exhaust fumes inside the cabin, just foggy windows',r'!fresh air',None),
+                ('My front wipers stopped working in heavy rain',r'stop safely','/sterace-prestaly-stirat/'),
+                ('I broke down on the railway crossing and the barriers are coming down',r'clear of the tracks.*112','/odtah-nepojizdneho-vozu/'),
+            ],
+            'de': [
+                ('Aus dem Motorraum kommt Rauch',r'150 oder 112','/kour-nebo-pozar-auta/'),
+                ('Vom rechten Vorderrad kommt Rauch und es riecht verbrannt',r'150 oder 112','/kour-nebo-pozar-auta/'),
+                ('Kein Rauch aus dem Motorraum, nur das Gebläse funktioniert nicht',r'!150 oder 112',None),
+                ('Im Innenraum riecht es nach Abgasen, mir ist schwindlig',r'ins Freie.*155.*112','/spaliny-v-kabine/'),
+                ('Im Innenraum riecht es nicht nach Abgasen, nur die Scheiben beschlagen',r'!ins Freie',None),
+                ('Die Frontscheibenwischer sind im starken Regen ausgefallen',r'sicher an.*nicht weiter','/sterace-prestaly-stirat/'),
+            ],
+        }
+        for width in (390,1200):
+            for locale, scenarios in foreign.items():
+                page = browser.new_page(viewport={'width': width, 'height': 820}, has_touch=width<500)
+                page.route('**/*',lambda r:r.continue_() if r.request.method=='GET' and r.request.url.startswith(base) and r.request.resource_type not in ('image','media','font') else r.abort())
+                page.goto(urljoin(base,locale+'/'+hub),wait_until='domcontentloaded')
+                page.locator('.js-assistant,.js-assistant-launch').first.click()
+                dialog=page.locator('#advisor')
+                field=dialog.locator('#ask-text')
+                status=dialog.locator('[role=status]').first
+                for q,pattern,href in scenarios:
+                    if dialog.locator('.advisor-new').is_visible():
+                        dialog.locator('.advisor-new').click()
+                    field.fill(q)
+                    field.press('Enter')
+                    expect(status).not_to_have_text(re.compile(r'^\s*$|Searching|Looking up|werden gesucht|Suche nach'),timeout=8000)
+                    text=status.inner_text().strip()
+                    forbidden=pattern.startswith('!')
+                    assert bool(re.search(pattern[1:] if forbidden else pattern,text,re.I|re.S)) != forbidden,(width,locale,q,text)
+                    if href:
+                        assert href in (dialog.locator('li a:visible').first.get_attribute('href') or ''),(width,locale,q,text)
+                page.close()
+        for locale in ('','en/','de/'):
+            for slug,numbers in [('kour-nebo-pozar-auta',('112','150')),('spaliny-v-kabine',('112','155')),('dopravni-nehoda-v-cesku',('112',)),('dopravni-nehoda-v-zahranici',('112',))]:
+                page=browser.new_page()
+                page.route('**/*',lambda r:r.continue_() if r.request.method=='GET' and r.request.url.startswith(base) and r.request.resource_type not in ('image','media','font') else r.abort())
+                page.goto(urljoin(base,locale+'rady-pro-ridice/'+slug+'/'),wait_until='domcontentloaded')
+                for num in numbers:
+                    expect(page.locator(f'#article-now a[href="tel:{num}"]').first).to_be_visible()
+                page.close()
+        print('CS / EN / DE: ověřeny krizové formulace a klikací tísňové odkazy ve 12 článcích',flush=True)
 finally:
     server.shutdown()

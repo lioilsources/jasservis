@@ -1055,10 +1055,17 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         clauses.some(s => /\b(?:zpod kapoty|pod kapotou|z motoru|motorovem prostoru|v kabine|(?:engine bay|hood|bonnet|cabin)|motorhaube|motorraum|innenraum)\b/.test(s))) return urgent('fire');
     const engineSmoke = /\b(?:z motoru|zpod kapoty) (?:mi )?(?:jde|unika|stoupa|se vali) (?:husty |cerny )?dym\b/;
     if (lang === 'cs' && clauses.some(s => engineSmoke.test(s) && !/\b(?:neni pravda ze|neni to tak ze)\b/.test(s))) return urgent('fire');
-    const fireReports = clauses.map(s => s.replace(/\b(?:neni pravda ze|neni to tak ze)\b.*$/, '').replace(/\b(?:motor|auto|vuz) (?:mi )?(?:uz )?(?:nehori|nehorel\w*)\b/g, ' '));
+    const fireReports = clauses.map(s => s.replace(/\b(?:neni pravda ze|neni to tak ze)\b.*$/, '').replace(/\b(?:motor|auto|vuz) (?:mi )?(?:uz )?(?:nehori|nehorel\w*)\b/g, ' ')
+      .replace(/\b(?:no|without|not) (?:visible |any |thick )?smoke\b/g,' ')
+      .replace(/\b(?:kein\w*|ohne) (?:sichtbaren |dichten )?rauch\b/g,' '));
     if (fireReports.some(s=>/\b(?:(?:zacal\w*|zacina) (?:mi )?horet (?:auto|motor|vuz)|(?:auto|motor|vuz) (?:mi )?(?:zacal\w*|zacina) horet|hori (?:mi )?(?:auto|motor|vuz)|(?:auto|motor) (?:mi )?hori|plameny (?:z|pod)|(?:car|engine|vehicle) (?:is )?on fire|flames (?:under|from)|(?:auto|motor|fahrzeug) brennt|flammen (?:unter|aus)|kour (?:zpod kapoty|z motoru|v kabine)|(?:od|z) motoru (?:se vali|vyvali se|stoupa|unika) (?:husty |cerny )?kour|(?:zpod kapoty|z motoru) (?:mi )?(?:jde|unika|stoupa|se vali) (?:husty |cerny )?kour|smoke (?:under the (?:hood|bonnet)|from the engine bay|in the cabin)|rauch (?:unter der motorhaube|aus dem motorraum|im innenraum))\b/.test(s))) return urgent('fire');
     if (lang==='cs' && fireReports.some(s => /\b(?:unika|tece|vyteka) z (?:vozu|auta|motoru|nadrze) (?:benzin|nafta|palivo) a (?:zacina|zacalo) horet\b/.test(s) ||
         /\b(?:od|z) kola (?:se kouri|jde (?:kour|dym))\b/.test(s))) return urgent('fire');
+    const activeForeignSmoke = lang === 'en'
+      ? /\b(?:engine (?:is )?smoking from under (?:the |my )?(?:bonnet|hood)|(?:smoke|smoking) (?:is )?(?:(?:coming|pouring) )?from (?:the |my )?(?:(?:left|right|front|rear) ){0,2}wheel)\b/
+      : /\b(?:aus (?:dem|der) motorraum (?:kommt|steigt|quillt) rauch|(?:vom|aus dem) (?:(?:rechten|linken) )?(?:vorder|hinter)?rad (?:kommt|steigt|quillt) rauch)\b/;
+    if (lang !== 'cs' && fireReports.some(s => activeForeignSmoke.test(s) &&
+        !/\b(?:no smoke|not smoking|kein\w* rauch|kommt kein\w* rauch)\b/.test(s))) return urgent('fire');
     const namedSteam = /\b(?:zpod kapoty|z motoru) (?:mi )?(?:se kouri|kouri se|kouri) (?:jen |pouze )?par[ay]\b/;
     const separateSmoke = /\b(?:(?:zpod kapoty|z motoru) (?:jde|stoupa|unika|se vali) (?:take |i |navic |taky )?(?:husty |cerny )?kour|(?:husty |cerny )?kour (?:jde|stoupa|unika) (?:zpod kapoty|z motoru)|par[ay] a (?:take |i |navic )?(?:husty |cerny )?kour(?! z vyfuku))\b/;
     if (clauses.some(s => separateSmoke.test(s)) && clauses.some(s => /\b(?:zpod kapoty|z motoru)\b/.test(s))) return urgent('fire');
@@ -1075,6 +1082,9 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     if (clauses.some(s => (moving.test(s) || redSteering.test(s)) && lockedSteering.some(re => re.test(s)))) return urgent('steering');
     if (lang === 'cs' && clauses.some(s => moving.test(s) &&
         /\b(?:ztuhn\w*|zt[e]?zkn\w*|ztezkl\w*)\b/.test(s) && /\b(?:volant\w*|rizeni)\b/.test(s))) return urgent('steering');
+    if (lang==='cs' && clauses.some(s=>/\bcerven\w* (?:kontrolk\w* |vystrah\w* )?dobijen\w*\b/.test(s) &&
+        /\b(?:ztuhn\w*|ztezkl\w*) (?:mi )?volant\b|\bvolant (?:mi )?(?:ztuhn\w*|ztezkl\w*)\b/.test(s) &&
+        !/\b(?:nesviti|uz zhasl\w*|neztuhl\w*|neztezkl\w*)\b/.test(s))) return urgent('steering');
     const steeringOn = /\b(?:sviti|blika|rozsvit\w*|vystrah\w*|kontrolk\w*|warning|lamp|light|leuchtet|blinkt|warn\w*)\b/;
     const steeringOff = /\b(?:nesviti|neblika|zhasl\w*|leuchtet nicht|blinkt nicht|is off|is not on|isn t on|no red|kein\w* rot\w*)\b/;
     if (clauses.some(s => redSteering.test(s) && steeringOn.test(s) && !steeringOff.test(s))) return urgent('steering');
@@ -1180,7 +1190,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     // Coolant boiling or steam in the engine bay is distinct from water
     // vapour at the exhaust or from the climate control vents.
     const steamOrBoiling = [
-      /\b(?:voda (?:mi )?vari|vari se (?:mi )?chladici kapalina|chladici kapalina (?:se )?vari|motor se (?:hrozne|silne) prehriva|(?:zpod kapoty|z motoru) (?:mi )?(?:(?:jde|unika|stoupa|se vali) (?:jen |pouze )?|kouri (?:jen|pouze) )?par[ay]|(?:pod kapotou (?:je |se drzi )?par[ay]|par[auy] (?:zpod kapoty|z motoru))|teplota (?:motoru )?je v cervenem)\b/,
+      /\b(?:voda (?:mi )?vari|(?:zacala se varit|vari se) (?:mi )?voda pod kapotou|vari se (?:mi )?chladici kapalina|chladici kapalina (?:se )?vari|motor se (?:hrozne|silne) prehriva|(?:zpod kapoty|z motoru) (?:mi )?(?:(?:jde|unika|stoupa|se vali) (?:jen |pouze )?|kouri (?:jen|pouze) )?par[ay]|(?:pod kapotou (?:je |se drzi )?par[ay]|par[auy] (?:zpod kapoty|z motoru))|teplota (?:motoru )?je v cervenem)\b/,
       /\b(?:coolant (?:is )?boiling|(?:engine |coolant )?temperature gauge (?:is )?in the red|steam (?:is )?(?:(?:coming|rising|escaping) )?(?:from )?(?:under (?:the |my )?(?:bonnet|hood)|(?:the )?engine bay))\b/,
       /\b(?:(?:kuhl|kuehl)(?:mittel|wasser) kocht|dampf (?:(?:kommt|tritt|steigt) )?(?:aus dem motorraum|(?:von )?unter der (?:motor)?haube)|(?:unter der (?:motor)?haube|aus dem motorraum) (?:steigt|kommt|tritt) dampf|(?:motortemperatur|temperaturanzeige) (?:ist |steht )?im roten bereich)\b/
     ];
@@ -2483,6 +2493,8 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       .replace(/\bkaplina\b/g, 'kapalina')
       .replace(/\bchladci\b/g, 'chladici')
       .replace(/\besteka\b/g, 'stk')
+      .replace(/\b(?:dizl|dyzl)\b/g,'diesel')
+      .replace(/\bbenzinak[ua]?\b/g,'benzinove auto')
       .replace(/\bvybrace\b/g, 'vibrace')
       .replace(/\b(?:kalibrce|kalibrece|kalibace|kalibarce|kalibrase)\b/g, 'kalibrace')
       .replace(/\b(?:diagnostka|diagnostyka|diagnositka|djagnostika|diangostika)\b/g, 'diagnostika')
@@ -2644,7 +2656,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       de:/\b(?:(?:meinen|den|einen) )?(diesel(?:wagen|fahrzeug|auto)?|benziner) mit (benzin|diesel) (?:betankt|getankt)\b/
     };
     function swappedVehicleFuel(clause) {
-      const match = filledVehicle[lang].exec(clause);
+      const match = filledVehicle[lang].exec(lang==='cs' ? clause.replace(/\bsem\b/g,'jsem') : clause);
       const isDiesel = fuel => /^(?:diesel|naft|tdi)/.test(fuel);
       return match && isDiesel(match[1]) !== isDiesel(match[2]);
     }
@@ -3611,10 +3623,10 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
   // not hide a different, affirmative report in the same question.
   const symptomClauses = q => q.split(/\b(?:ale|avsak|zatimco|ovsem|nybrz)\b/);
   function sidewallBulge(q) {
-    const bulge = /\b(?:boul[ei]|vydu[tť]\w*|bubli[nň]\w*|hrbol\w*|vypouklin\w*|puchyr\w*|puchejr\w*|puchej[rz]\w*)\b/;
+    const bulge = /\b(?:boul[ei]|sisk[auy]|vydu[tť]\w*|bubli[nň]\w*|hrbol\w*|vypouklin\w*|puchyr\w*|puchejr\w*|puchej[rz]\w*)\b/;
     return symptomClauses(q).some(clause=>{
       const hit = bulge.exec(clause);
-      if (!hit || !/\b(?:pneu\w*|gum\w*)\b/.test(clause) || !/\b(?:na boku|bocnic\w*)\b/.test(clause)) return false;
+      if (!hit || !/\b(?:pneu\w*|gum\w*)\b/.test(clause) || !/\b(?:na boku|bocnic\w*|na gume|na pneumatik\w*)\b/.test(clause)) return false;
       const before=clause.slice(0,hit.index);
       const after=clause.slice(hit.index+hit[0].length);
       return !/\b(?:bez|zadn\w*|nema\w*|nevid\w*|neni|nepozor\w*) (?:\w+ ){0,5}$/.test(before) &&
@@ -3622,8 +3634,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     });
   }
   function cabinExhaust(q, make) {
-    if (!czech) return;
-    const exhaust=/\b(?:spalin\w*|(?:vyfukov\w*|vejfukov\w*) plyn\w*|(?:pach\w*|zapach\w*|smrad|puch) (?:z|po) (?:vyfuk\w*|vejfuk\w*)|(?:citim|citit|citime|citis|cucham|citela jsem|citil jsem|citila jsem) (?:jakoby |asi |trochu )?(?:vyfuk|vejfuk)(?! (?:drnci|bouch[a-z]*|klep[a-z]*|je deravy|rezne))|(?:vyfuk\w*|vejfuk\w*) (?:uvnitr|vevnitr|v aute|ve voze|v kabine))\b/;
+    const exhaust=/\b(?:spalin\w*|(?:vyfukov\w*|vejfukov\w*) plyn\w*|(?:pach\w*|zapach\w*|smrad|puch) (?:z|po) (?:vyfuk\w*|vejfuk\w*)|(?:citim|citit|citime|citis|cucham|citela jsem|citil jsem|citila jsem) (?:jakoby |asi |trochu )?(?:vyfuk|vejfuk)(?! (?:drnci|bouch[a-z]*|klep[a-z]*|je deravy|rezne))|(?:smrdi|zapacha) (?:to )?(?:po )?(?:vyfuk\w*|vejfuk\w*)|(?:vyfuk\w*|vejfuk\w*) (?:uvnitr|vevnitr|v aute|ve voze|v kabine))\b/;
     const present=symptomClauses(q).some(clause=>{
       const hit=exhaust.exec(clause);
       if (!hit || !/\b(?:kabin\w*|interier\w*|uvnitr|vevnitr|v aute|ve voze)\b/.test(clause)) return false;
@@ -3632,9 +3643,21 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       return !/\b(?:neciti\w*|necuch\w*|nesmrd\w*|nezapach\w*|zadn\w*|bez|nejsou|neni) (?:\w+ ){0,5}$/.test(before) &&
         !/^(?: (?!a |jen |pouze )\w+){0,4} (?:neciti\w*|nesmrd\w*|nezapach\w*|nejsou|neni)\b/.test(after);
     });
-    if (!present) return;
-    const guide={title:'Spaliny v kabině: co udělat hned',href:guideHref('../rady-pro-ridice/spaliny-v-kabine/#article-now',make),description:ui.guide};
-    return {...answer('Bezpečně zastavte, vypněte motor a po bezpečném vystoupení dostaňte posádku na čerstvý vzduch. Dál nejeďte. Při podezření na otravu volejte v Česku 155 nebo 112.',guide),
+    const nearby = language === 'en'
+      ? /\b(?:inside (?:the |my )?(?:cabin|car|vehicle)|in (?:the |my )?(?:cabin|car|vehicle))\b/
+      : /\b(?:im (?:innenraum|auto|wagen|fahrzeug)|in der kabine)\b/;
+    const foreign = language === 'en'
+      ? /\b(?:exhaust (?:gases|fumes)|(?:smell|smells) (?:of |like )?exhaust)\b/
+      : /\b(?:abgasgeruch|riech\w* (?:es )?nach abgas\w*|abgas\w* (?:im|in))\b/;
+    const denied = language === 'en'
+      ? /\b(?:no|without|not|don t|doesn t) (?:\w+ ){0,3}(?:exhaust|smell)\b/
+      : /\b(?:kein\w*|ohne) (?:\w+ ){0,3}abgas\w*\b|\briech\w* (?:es )?nicht nach abgas\w*\b/;
+    if (czech ? !present : !q.split(/\b(?:but|aber|sondern)\b/).some(s=>nearby.test(s) && foreign.test(s) && !denied.test(s))) return;
+    const guide={title:shopText('Spaliny v kabině: co udělat hned','Exhaust fumes in the cabin: what to do now','Abgase im Innenraum: erste Schritte'),href:guideHref('../rady-pro-ridice/spaliny-v-kabine/#article-now',make),description:ui.guide};
+    return {...answer(shopText(
+      'Bezpečně zastavte, vypněte motor a po bezpečném vystoupení dostaňte posádku na čerstvý vzduch. Dál nejeďte. Při bolesti hlavy, závrati nebo podezření na otravu volejte hned 155 v Česku nebo 112 v EU.',
+      'Stop safely, switch off the engine, and get everyone into fresh air as soon as it is safe to get out. Do not drive on. If anyone has a headache, feels dizzy, or may have been poisoned, call 155 in Czechia or 112 in the EU immediately.',
+      'Halten Sie sicher an, stellen Sie den Motor ab und bringen Sie alle ins Freie, sobald ein sicheres Aussteigen möglich ist. Fahren Sie nicht weiter. Bei Kopfschmerzen, Schwindel oder Verdacht auf eine Vergiftung sofort 155 in Tschechien oder 112 in der EU wählen.'),guide),
       noIntake:true,noTopicAI:true,drivingAdvice:true,emergency:true};
   }
 
@@ -3644,11 +3667,25 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       !/\b(?:neni|neni tam|bez|zadn\w*|nevidim)(?: \w+){0,3} (?:rozriznut\w*|prorezan\w*|proriznut\w*|roztrzen\w*)\b/.test(s));
   }
 
-  function czechDrivingMessages(q, make) {
-    if (!czech) return;
+  function additionalDrivingMessages(q, make, original) {
     const guide = (slug, title) => ({title,href:guideHref('../rady-pro-ridice/'+slug,make),description:ui.guide});
     const advice = (message,item) => ({...answer(message,item),noIntake:true,noTopicAI:true,drivingAdvice:true});
+    if (!czech) {
+      const fx = language==='en'
+        ? /\b(?:front |windscreen |windshield )?wipers? (?:have |has )?(?:stopped working|failed|won t move)\b/
+        : /\b(?:front)?scheibenwischer (?:sind |ist )?(?:im (?:starken )?regen )?(?:ausgefallen|stehen still|funktionier\w* nicht mehr)\b/;
+      const rear = language==='en' ? /\b(?:rear|back) wipers?\b/ : /\bheck\w*wischer\b/;
+      if (fx.test(q) && !rear.test(q))
+        return advice(shopText('', 'If you cannot see clearly through the windscreen, stop safely and do not drive on. Do not drive in rain with failed front wipers. Call roadside assistance if the fault persists.',
+          'Wenn Sie durch die Frontscheibe nicht mehr klar sehen, halten Sie sicher an und fahren Sie nicht weiter. Fahren Sie bei Regen nicht mit ausgefallenen Frontscheibenwischern. Rufen Sie bei anhaltender Störung die Pannenhilfe.'),
+          guide('sterace-prestaly-stirat/#article-now',shopText('','Front wipers: what to do now','Frontscheibenwischer: erste Schritte')));
+      return;
+    }
     const clauses = symptomClauses(q);
+    if (/\b(?:kour|dym) (?:z motoru|zpod kapoty) (?:uz nejde|uz ustal|ustal|prestal)\b/.test(original) &&
+        /\b(?:muzu|mohu|mam|lze) (?:dal jet|jet dal|pokracovat|znovu nastartovat)\b/.test(q))
+      return {...advice('Dál nejeďte a motor znovu nestartujte. To, že kouř ustal, neznamená, že je závada pryč. Z bezpečného místa zavolejte asistenci. Pokud se kouř nebo plameny vrátí, držte se dál od auta a v Česku volejte 150 nebo 112.',
+        guide('kour-nebo-pozar-auta/#article-now','Kouř z motoru: co udělat hned')),emergency:true};
     const stopDisplay = /\b(?:bezpecne (?:odstavte|zastavte)(?: vozidlo| vuz| auto)?|(?:vuz|vozidlo|auto) (?:ihned )?odstavte|nepokracujte v jizde)\b/;
     const deniedStop = /\b(?:nehlasi|nepise|neukazuje|neni tam|bez pokynu|bez hlaseni|zadn\w* (?:hlaseni|pokyn))\b/;
     const explicitStop = /\b(?:ihned|okamzite) zastavte\b|\b(?:pise|hlasi|ukazuje) (?:mi )?(?:abych|abychom) (?:ihned|okamzite|bezpecne) zastavil\w*\b/;
@@ -3671,8 +3708,8 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
   }
 
   function drivingPriority(customer, make, critical) {
-    return roadsideEmergency(customer, make) || critical.result || cabinExhaust(customer, make) || czechDrivingMessages(critical.query, make) ||
-      (czech && sidewallBulge(customer) ? {...answer('S boulí na bočnici pneumatiky dál nejeďte. Bezpečně zastavte a domluvte si pomoc s výměnou kola nebo odtah.',
+    return roadsideEmergency(customer, make) || critical.result || cabinExhaust(customer, make) || additionalDrivingMessages(critical.query, make, customer) ||
+      (czech && sidewallBulge(customer) ? {...answer('S boulí na pneumatice dál nejeďte. Bezpečně zastavte a domluvte si pomoc s výměnou kola nebo odtah.',
         {title:'Poškozená pneumatika: co udělat hned',href:guideHref('../rady-pro-ridice/defekt-pneumatiky/#article-now',make),description:ui.guide}),
         noIntake:true,noTopicAI:true,drivingAdvice:true} : undefined) ||
       (czech && sidewallCut(customer) ? {...answer('S rozříznutou bočnicí pneumatiky dál nejeďte. Bezpečně zastavte. Na poškozenou bočnici nepoužívejte těsnicí sadu; domluvte si pomoc s výměnou kola nebo odtah.',
