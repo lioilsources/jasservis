@@ -342,3 +342,10 @@ cs	message	1	Auto samo troubi	kompletni-diagnostika-vaseho-vozu/	houkačka spust
 cs	text	1	skripot		Kdy se skřípání ozývá	""
 cs	message	1	Skřípe na nerovnostech	rady-pro-ridice/vrzani-napravy-pri-zhoupnuti/	na nerovnostech	""
 cs	urgent	1	klakson funguje, ale auto nebrzdí	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	dál nejeďte	Myslíte klakson
+cs	text	1	pisti		Kdy se pískání ozývá	""
+cs	text	1	piškot		Kdy se pískání ozývá	""
+cs	text	1	píst motoru		""	Kdy se pískání ozývá
+cs	message	1	Pískají mi brzdy	rady-pro-ridice/brzdy-hluci-nebo-vibruji/	Pískají brzdy	""
+cs	text	1	Píská když přidám plyn		přidání plynu	""
+cs	text	1	Píská mi palubka		přesné znění	""
+cs	urgent	1	Pískají brzdy a auto skoro nebrzdí	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	dál nejeďte	""
