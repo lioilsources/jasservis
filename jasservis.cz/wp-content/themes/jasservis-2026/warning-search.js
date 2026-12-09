@@ -805,7 +805,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const unique = new Map();
     for (const code of codes) {
       if (code === '17748' && codes.includes('P1340')) continue;
-      const key = codeEntries.get(code) || (code==='P001600' ? 'P0016' : czech && code==='P201500' ? 'P2015' : code);
+      const key = codeEntries.get(code) || (code==='P001600' ? 'P0016' : czech && /^(?:P201500|P20EE00)$/.test(code) ? code.slice(0,5) : code);
       if (!unique.has(key) || code.length > unique.get(key).length) unique.set(key, code);
     }
     return [...unique.values()];
@@ -823,7 +823,8 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       const entry = codeEntries.get(code);
       const timing = lang==='cs' && (code==='P0016' || code==='P001600') ? 'nesoulad poloh klikového a vačkového hřídele' : '';
       const flaps = lang==='cs' && (code==='P2015' || code==='P201500') ? 'odchylka signálu polohy klapek sacího potrubí' : '';
-      const title = entry?.querySelector('summary').textContent.replace(/^\S+\s+/, '') || timing || flaps;
+      const scr = lang==='cs' && (code==='P20EE' || code==='P20EE00') ? 'účinnost systému SCR pod prahovou hodnotou' : '';
+      const title = entry?.querySelector('summary').textContent.replace(/^\S+\s+/, '') || timing || flaps || scr;
       return code + ' – ' + (title || missing) + '.';
     });
     if (codes.length > 4) names.push(more);
@@ -901,6 +902,12 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       const asksAboutCode = /^(?:co znamena|jaky je vyznam) (?:kod |chyba |zavada )?p2015\b/.test(query);
       return {items:asksAboutCode ? [guideInfo,flaps,service,next] : [flaps,guideInfo,service,next],noTopicAI:true,message:finish(code +
         ' – odchylka v rozsahu či funkci signálu polohy klapek sacího potrubí u příslušných motorů. Kód nepotvrzuje vadný díl ani vhodnost opravného dorazu. Připravte celý výpis, název řídicí jednotky a přesný text závady, kód motoru a okolnosti závady.')};
+    }
+    if (czech && (code==='P20EE' || code==='P20EE00')) {
+      const scr = {title:'P20EE: účinnost systému SCR pod prahovou hodnotou',href:guideHref('../rady-pro-ridice/adblue-a-odpocet-do-zakazu-startu/#article-p20ee-scr',selectedBrand),description:ui.guide};
+      const asksAboutCode = /^(?:co znamena|jaky je vyznam) (?:kod |chyba |zavada )?p20ee\b/.test(query);
+      return {items:asksAboutCode ? [guideInfo,scr,service,next] : [scr,guideInfo,service,next],noTopicAI:true,message:finish(code +
+        ' – vyhodnocená účinnost systému SCR je pod prahovou hodnotou. Kód sám nepotvrzuje vadný katalyzátor ani nízkou hladinu AdBlue. Řiďte se přesným hlášením o zbývající vzdálenosti do zákazu startu a domluvte kontrolu včas. Připravte název řídicí jednotky a přesný text závady.')};
     }
     const example = shortExamples.get(code);
     const entry = codeEntries.get(code) || example;
@@ -1742,6 +1749,9 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       'We do not repair traction batteries or work on high-voltage components. The price list sets out the other electric-vehicle services we offer.',
       'Wir reparieren keine Traktionsbatterien und führen keine Eingriffe an Hochvoltkomponenten durch. Den Umfang unserer übrigen Leistungen für Elektrofahrzeuge finden Sie in der Preisliste.'),
       section('elektromobily',shopText('Rozsah prací na elektromobilech a hybridech','Electric and hybrid vehicle services','Leistungen für Elektro- und Hybridfahrzeuge')), booking), noIntake:true};
+    if (czech && has(/\bsvm\b/) && has(/\b(?:aktualiz\w*|prehrani|firmware)\b/) && !has(/\b(?:kod\w*|cena|kolik|objedn\w*)\b/))
+      return {...answer('Aktualizace má smysl jen tehdy, když ji výrobce předepisuje pro danou jednotku a konkrétní projev. Z VIN samotného nelze určit SVM kód. Předem ověřujeme verzi softwaru a jiné možné příčiny.',
+        {title:'Aktualizace softwaru řídicí jednotky: TPI a SVM',href:'../rady-pro-ridice/co-znamena-chybovy-kod/#article-svm-update',description:ui.guide},diagnosticService),noIntake:true};
     if (has(/\bsvm\b/) && has(/\b(?:kod\w*|code\w*|aktion\w*|aktualiz\w*|steuergerat\w*|jednotk\w*|flash\w*)\b/)) return {...answer(shopText(
       'SVM kód nemohu určit z VIN ani potvrdit bez ověřeného postupu výrobce pro konkrétní jednotku. Servisu předejte VIN, identifikaci jednotky (HW/SW) a přesné znění hlášení z ODIS.',
       'I cannot establish an SVM code from a VIN or confirm one without the manufacturer’s procedure for the specific control unit. Provide the workshop with the VIN, the unit’s hardware and software IDs and the exact ODIS message.',
@@ -4653,6 +4663,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     });
     codes.push({title:'P0016: časování klikového a vačkového hřídele',href:'../rady-pro-ridice/kdy-menit-rozvody/#timing-correlation'});
     codes.push({title:'P2015: signál polohy klapek v sacím potrubí',href:'../rady-pro-ridice/auto-ztraci-vykon/#article-intake-controls'});
+    codes.push({title:'P20EE: účinnost systému SCR pod prahovou hodnotou',href:'../rady-pro-ridice/adblue-a-odpocet-do-zakazu-startu/#article-p20ee-scr'});
     return {
       items:[], noTopicAI:true, noIntake:true,
       message:complete
@@ -5626,6 +5637,8 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         visibleHints = [{label:'P0016 · Časování klikového a vačkového hřídele',kind:copy[10],action:{query:value}}];
       } else if (czech && /^(?:(?:chyba|kod) )?p2015(?: ?00)?$/.test(q)) {
         visibleHints = [{label:'P2015 · Signál polohy klapek v sání',kind:copy[10],action:{query:value}}];
+      } else if (czech && /^(?:(?:chyba|kod) )?p20ee(?: ?00)?$/.test(q)) {
+        visibleHints = [{label:'P20EE · Účinnost systému SCR',kind:copy[10],action:{query:value}}];
       } else if (specificService) {
         visibleHints = [{label:specificService.label,kind:copy[3],action:{query:value}}];
       } else if (roadSound) {
