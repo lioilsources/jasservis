@@ -1085,6 +1085,10 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       de: /\b(?:rauch (?:(?:kommt|steigt|quillt) )?(?:vom|aus dem|von dem) (?:(?:linken|rechten) )?(?:vorder|hinter)?rad|(?:vom|aus dem|von dem) (?:(?:linken|rechten) )?(?:vorder|hinter)?rad (?:kommt|steigt|quillt) (?:dicht\w* |schwarz\w* )?rauch)\b/
     }[lang];
     if (fireReports.some(s => wheelSmoke.test(s))) return urgent('fire');
+    // Separate actual smoke at a seat from a heating fault or an explicit denial.
+    const seatSmoke = /\b(?:(?:zpod|z|ze|pod) (?:sedack\w*|sedadl\w*|sedak\w*) (?:(?:mi |se )?(?:vali|vyvali|jde|stoupa|unika)(?: se)? (?:hust\w* |cern\w* |bil\w* )?(?:kour|dym)|(?:mi |se )?(?:kouri|dymi)(?: se)?)|(?:kour|dym) (?:(?:mi )?(?:jde|stoupa|unika|se vali) )?(?:zpod|z|ze|pod) (?:sedack\w*|sedadl\w*|sedak\w*))\b/;
+    if (lang === 'cs' && fireReports.some(s => seatSmoke.test(s) &&
+        !/\b(?:zadn\w* (?:kour|dym)|bez (?:koure|dymu)|(?:kour|dym) (?:tam )?(?:neni|nevidim|nejde|neunika)|nekouri|nedymi)\b/.test(s))) return urgent('fire');
     // Common short reports count too; keep negation and exhaust outlets distinct.
     const shortFireReport = lang === 'en'
       ? /^(?:(?:car|engine|vehicle) fire|smoke from (?:the |my )?engine)$|\bsmoke (?:is )?(?:coming )?from (?:the |my )?engine(?! (?:exhaust|tailpipe))\b/
@@ -1259,6 +1263,13 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     }
     if (lang === 'cs' && clauses.some(s => /\b(?:(?:teplota(?: motoru)?|rucicka teploty|teplomer) (?:je )?na max(?:imu)?|teplomer (?:je )?v cervenem|teplota motoru (?:je )?v cervenem)\b/.test(s) &&
         /\b(?:para|pary)\b/.test(s) && !/\b(?:bez pary|zadna para|para (?:nejde|neni))\b/.test(s))) return urgent('cool');
+    const electricCool = /\b(?:elektromobil\w*|plug in hybrid\w*|phev|enyaq\w*|elroq\w*|cupra born|vw id ?[3457]|(?:trakcni|vysokonapetov\w*) bater\w*)\b/;
+    if (lang === 'cs' && electricCool.test(q) && clauses.some(s =>
+      (redCool.test(s) || /\b(?:chladic\w*|chlazen\w*)\b/.test(s) && /\b(?:stop|zastavte)\b/.test(s.replace(/\bstart stop\b/g,' '))) &&
+      !/\b(?:prevodov\w*|bez pokynu|bez vystrah\w*)\b/.test(s))) {
+      return {query:q,result:{...answer('Bezpečně zastavte, ukončete jízdní pohotovost a dál nejeďte. Zavolejte asistenci. Neotevírejte horký chladicí okruh, nic nedolévejte naslepo a nemanipulujte s vysokonapěťovými díly.',
+        {title:'Závada chlazení elektromobilu nebo plug-in hybridu',href:guideHref('../rady-pro-ridice/elektromobil-omezil-vykon/#article-ev-hybrid-cooling',make),description:ui.guide}),noIntake:true,noTopicAI:true,drivingAdvice:true}};
+    }
     if (clauses.some(s=>steamOrBoiling.some(re => re.test(s.replace(/\b(?:kein(?:en)?|ohne) dampf\b/g,' '))) || overheats.test(s) || redCool.test(s) && !/\b(?:transmission|gearbox|prevodov\w*|getriebe\w*|battery|batterie|bater\w*|high voltage|hochvolt\w*|vysokonap\w*)\b/.test(s))) return urgent('cool');
     // A code accompanied only by an unidentified red dashboard warning cannot establish what is wrong.
     const unspecified = /\b(?:cerven\w* (?:kontrolk\w*|vystrah\w*)|red (?:dashboard )?warning(?: light)?|rot(?:e|en|er|es)? warn(?:leuchte|lampe|ung))\b/;
@@ -1903,6 +1914,9 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     }
     if (orderWords.test(q) || (costWords.test(q) && !quantityQuestion.test(q))) return;
     const has = r => r.test(q);
+    if (has(/\btdi\b/) && has(/\b(?:odlucovac\w*|separator\w*|pcv|klikov\w* skrin\w*)\b/) && has(/\b(?:olej\w*|tlak\w*|pcv|klikov\w*)\b/))
+      return answer('Odvětrání je jedna z možností. Samotný olej v sání ani pískání neurčí vadný díl. Při červené výstraze tlaku oleje bezpečně zastavte a vypněte motor.',
+        {title:'Motor TDI bere olej: odvětrání a odlučovač olejové mlhy',href:guideHref('../rady-pro-ridice/motor-spotrebovava-olej/#article-tdi-oil-separator',make),description:ui.guide});
     let slug;
     if (has(/\b(?:adblu[e]?|adbl[uj]u|adblucko|mocovin\w*)\b/) && has(/\b(?:odpoc\w*|nenastart\w*|zakaz start\w*|zb[ey]va\w*|po doliti)\b/)) {
       slug = 'adblue-a-odpocet-do-zakazu-startu';
@@ -2608,6 +2622,9 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     if ((braking && shake || has(/\bkotouc\w*\b/) && (shake || has(/\b(haz\w*|hazi|hodi)\b/))) &&
         !has(/\b(dsg|motor\w*|rozjezd\w*|abs|snih\w*|ledu)\b/)) {
       return guide('brzdy-hluci-nebo-vibruji','article-brake-vibration-after-replacement','Vibrace volantu nebo pedálu při brzdění','Cítíte vibrace jen při brzdění, nebo i při jízdě bez brzdy? V servisu lze změřit házivost kotouče i náboje a porovnat tloušťku kotouče po obvodu. Pokud brzdy zeslábly nebo vůz výrazně táhne, bezpečně zastavte a dál nejeďte.','oprava-brzdovych-kotoucu');
+    }
+    if (has(/\b(vul[ei]|opotrebovan\w*|vybit\w*)\b/) && has(/\b(?:rizeni|cep\w*|axialn\w* tahl\w*)\b/) && has(/\b(?:geometri\w*|cep\w*|axialn\w* tahl\w*)\b/)) {
+      return guide('auto-tahne-ke-strane','article-steering-joint-play','Vůle v řízení a kontrola čepů před geometrií','Před seřízením geometrie se kontrolují čepy, táhla a další části podvozku. Pokud volant nově nereaguje spolehlivě nebo má výraznou vůli, bezpečně zastavte a dál nejeďte.','diagnostika-podvozku');
     }
     const pull = has(/\b(tahne|tahnuti|staci|uhyb\w*|zanasi|utika)\b/) && has(/\b(doleva|doprava|vlevo|vpravo|stran\w*)\b/);
     const wheel = has(/\bvolant\w*\b/) && has(/\b(kriv\w*|nakrivo|sikm\w*|vyosen\w*|na stranu|neni rovne)\b/);
@@ -3808,7 +3825,8 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         !/\b(?:nesviti|neblika|bez poruch\w*|bez chyb\w*|nehlasi)\b/.test(q)) {
       name='Červené SOS nebo porucha eCall';
       message='Nespoléhejte na vestavěné nouzové volání a domluvte kontrolu. Pokud jste právě v nouzi, volejte 112 z telefonu. Tísňovou linku nepoužívejte k testování tlačítka. Samotná kontrolka neukazuje, která součást má závadu.';
-      href=guideHref('../rady-pro-ridice/cervena-kontrolka-ecall/#article-now',make);
+      const backupPower = /\b(?:zalozn\w* (?:bater\w*|akumulator\w*|zdroj\w*)|ocu|conbox)\b/.test(q);
+      href=guideHref('../rady-pro-ridice/cervena-kontrolka-ecall/'+(backupPower ? '#article-ecall-ocu-backup' : '#article-now'),make);
     } else if (/\bfront ?assist\b/.test(q) &&
         /\b(?:hlasi|hlasen\w*|chyb\w*|zavad\w*|vypad\w*|nefunguje|nedostupn\w*)\b/.test(q) &&
         !/\b(?:cena|kolik|kalibr\w*|objedn\w*|radeji vypnout|bez chyby|neni chyba|nehlasi)\b/.test(q)) {
@@ -4816,8 +4834,13 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
           choices:[['Zleva','Klepe na nerovnostech zleva'],['Zprava','Klepe na nerovnostech zprava']]}};
     if (czech && !scope && /\bmlhov\w*\b/.test(normalized) && /\b(?:nesviti|nejde|nefungu\w*|zarovk\w*)\b/.test(normalized))
       return {...answer('Jde o přední mlhovku, nebo zadní mlhové světlo? Ověřte v návodu, zda má v dané poloze spínače svítit právě tato strana. Nesvítící mlhovka není totéž jako závada potkávacího světla.'),noIntake:true,noTopicAI:true};
-    if (czech && !scope && /\bspojk\w*\b/.test(normalized) && /\b(?:prokluz\w*|klouze|klouzat)\b/.test(normalized))
-      return {...answer('Stoupají při zrychlení otáčky, ale vůz nezrychluje úměrně? To odpovídá prokluzu spojky. Napište, zda máte manuální převodovku nebo DSG. Pokud vůz nepřenáší výkon spolehlivě, bezpečně zastavte a nepokračujte.',diagnosticService),noIntake:true,noTopicAI:true,drivingAdvice:true};
+    if (czech && !scope && /\bspojk\w*\b/.test(normalized) && /\b(?:prokluz\w*|klouze|klouzat)\b/.test(normalized)) {
+      const manual = /\bmanual\w*\b/.test(normalized) && !/\b(?:dsg|s tronic)\b/.test(normalized);
+      return {...answer(manual
+        ? 'U manuálu může růst otáček bez odpovídajícího zrychlení znamenat prokluz spojky. Nezkoušejte to plným plynem. Pokud vůz nepřenáší výkon spolehlivě, bezpečně zastavte a nepokračujte.'
+        : 'Stoupají při zrychlení otáčky, ale vůz nezrychluje úměrně? To odpovídá prokluzu spojky. Napište, zda máte manuální převodovku nebo DSG. Pokud vůz nepřenáší výkon spolehlivě, bezpečně zastavte a nepokračujte.',
+        manual ? {title:'Prokluz spojky a hluk při sešlápnutí pedálu',href:guideHref('../rady-pro-ridice/spojkovy-pedal-se-nevraci/#article-clutch-slip-noise',selectedBrand),description:ui.guide} : diagnosticService),noIntake:true,noTopicAI:true,drivingAdvice:true};
+    }
     const audited = !scope && auditIntents(normalized, selectedBrand);
     if (audited) return audited;
     if (czech) {
