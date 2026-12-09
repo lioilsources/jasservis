@@ -64,7 +64,7 @@
 <h2 tabindex="-1">Zadejte VIN pro ověření STK</h2>
 <p>VIN má 17 znaků a najdete ho v dokladech k vozu.</p>
 </div>
-<div class="warning-search find" id="warning-search" hidden data-index="warning-search.json?v=45" data-site="../">
+<div class="warning-search find" id="warning-search" hidden data-index="warning-search.json?v=46" data-site="../">
   <form role="search" aria-labelledby="warning-search-label">
     <button type="button" class="ask-js" aria-haspopup="dialog" aria-controls="advisor" aria-label="Zeptat se asistenta" title="Zeptat se asistenta" hidden><svg class="friend" aria-hidden="true" viewBox="0 0 24 24"><path d="M6.5 18.5H5a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3h14a3 3 0 0 1 3 3v9.5a3 3 0 0 1-3 3h-7.5L6.5 22z"/><path d="M7.5 11h.01M12 11h.01M16.5 11h.01" stroke-width="2.7"/></svg><span>Asistent J&S</span></button>
     <div class="field warning-search__query">
@@ -251,6 +251,7 @@
   <a href="../rady-pro-ridice/ubyva-chladici-kapalina/#article-egr-cooler">Úbytek chladicí kapaliny u TDI: kdy prověřit chladič EGR</a>
   <a href="../rady-pro-ridice/ubyva-chladici-kapalina/#article-expansion-tank-cap">Netěsná expanzní nádobka nebo vadné víčko chlazení</a>
   <a href="../rady-pro-ridice/ubyva-chladici-kapalina/#article-ea888-coolant-leak">EA888 Gen3: únik chladicí kapaliny u pumpy nebo termostatu</a>
+  <a href="../rady-pro-ridice/ubyva-chladici-kapalina/#article-aux-coolant-pump">Závada přídavného elektrického čerpadla chlazení</a>
   <a href="../rady-pro-ridice/cisteni-vyfukovych-plynu/#article-dpf-service-regeneration">Kontrolka DPF a servisní regenerace</a>
   <a href="../rady-pro-ridice/karbonovani-motoru-tsi/#article-cold-start-deposits">Neklidný studený start TSI ještě neznamená karbon</a>
   <a href="../rady-pro-ridice/auto-ztraci-vykon/#article-fault-freeze-frame">Nouzový režim: před diagnostikou nechte záznam závady uložený</a>
@@ -365,6 +366,7 @@
   <a href="../rady-pro-ridice/sterace-prestaly-stirat/#article-rear-wiper-washer">Zadní stěrač se zadrhává nebo ostřikovač teče do kufru</a>
   <a href="../rady-pro-ridice/sterace-prestaly-stirat/#article-rain-light-sensor">Automatické stěrače a světla: dešťový a světelný snímač</a>
   <a href="../rady-pro-ridice/sterace-prestaly-stirat/#article-winter-washer-nozzles">Ostřikovač v mrazu: vyhřívané trysky a hadička kapoty</a>
+  <a href="../rady-pro-ridice/sterace-prestaly-stirat/#article-wet-arm-wipers">Ostřikovač stříká z ramínka nebo lišty stěrače</a>
   <a href="../rady-pro-ridice/sterace-prestaly-stirat/#article-headlamp-washer">Ostřikovač světlometu nestříká, netěsní nebo nezajede</a>
   <a href="../rady-pro-ridice/poskozene-celni-sklo/">Odštěpek nebo prasklina v čelním skle. Co dělat?</a>
   <a href="../rady-pro-ridice/vymena-celniho-skla-a-kalibrace-kamery/">Výměna čelního skla a kalibrace kamery</a>
@@ -441,12 +443,15 @@
 <div class="rows">
   <a href="../rady-pro-ridice/servisni-intervaly/">Servisní plán a termíny prohlídek (QI/QG)</a>
   <a href="../rady-pro-ridice/servisni-intervaly/#article-transporter-t5-t6">VW Transporter T5, T6 a T6.1: údržba při práci s nákladem</a>
+  <a href="../rady-pro-ridice/servisni-intervaly/#article-vw-touran-caddy">VW Touran II a Caddy: servis při jízdě s nákladem</a>
   <a href="../rady-pro-ridice/servisni-intervaly/#article-octavia-iii-iv">Škoda Octavia III a IV: co prověřit při údržbě</a>
   <a href="../rady-pro-ridice/servisni-intervaly/#article-passat-b8-superb-iii">VW Passat B8 a Škoda Superb III: kontrola a servis</a>
   <a href="../rady-pro-ridice/servisni-intervaly/#article-kodiaq-tiguan-ii">Škoda Kodiaq a VW Tiguan II: servis 4×4, DSG a podvozku</a>
   <a href="../rady-pro-ridice/servisni-intervaly/#article-audi-a4-a6-mlb">Audi A4 a A6: servis převodovky, quattro a podvozku</a>
+  <a href="../rady-pro-ridice/servisni-intervaly/#article-audi-q5-q7">Audi Q5 a Q7: servis převodovky, quattro a podvozku</a>
   <a href="../rady-pro-ridice/servisni-intervaly/#article-golf-vii-viii">VW Golf VII a Golf VIII: co prověřit při údržbě</a>
   <a href="../rady-pro-ridice/servisni-intervaly/#article-seat-cupra-leon-formentor">SEAT Leon a CUPRA Formentor nebo Leon: servis a údržba</a>
+  <a href="../rady-pro-ridice/servisni-intervaly/#article-scala-kamiq">Škoda Scala a Kamiq: servis motoru, DSG a elektroniky</a>
   <a href="../rady-pro-ridice/kdy-menit-motorovy-olej/">Motorový olej: krátké trasy a interval výměny</a>
   <a href="../rady-pro-ridice/motor-po-startu-vynechava/#practice-spark-service">Svíčky a cívky TSI a TFSI</a>
   <a href="../rady-pro-ridice/kdy-menit-rozvody/">Kdy měnit rozvody a jak ověřit správný interval?</a>
@@ -498,6 +503,7 @@
   <a href="../rady-pro-ridice/co-znamena-chybovy-kod/">Co znamená chybový kód z diagnostiky</a>
   <a href="../rady-pro-ridice/co-znamena-chybovy-kod/#article-svm-update">Aktualizace softwaru řídicí jednotky: TPI a SVM</a>
   <a href="../rady-pro-ridice/kontrola-ojetiny-pred-koupi/#article-dsg-service-record">Koupě ojetiny s DSG: kontrola servisních faktur</a>
+  <a href="../rady-pro-ridice/kontrola-ojetiny-pred-koupi/#article-prepurchase-odis">Předkupní prohlídka: co ukáže ODIS a co zvedák</a>
   <a href="../rady-pro-ridice/zaruka-mobilita-kulance/#article-regular-maintenance-warranty">Pravidelná údržba v nezávislém servisu a tovární záruka</a>
   <a href="../rady-pro-ridice/pred-stk-a-merenim-emisi/#article-observe">Jak se před STK díváme na readiness a uložené závady</a>
 </div>
@@ -557,6 +563,6 @@
 </div>
 </div></div>
 </main><footer class="wrap footer"><div class="business-details"><strong>J&amp;S SERVIS © 2026</strong><span>Jaroslav Matějů</span><span class="business-id">IČO 62555821</span><a class="business-contact" href="../kontakt/#adresa-provozovny">Identifikační údaje</a></div><nav class="customer-links" aria-label="Informace pro zákazníky"><a href="../ochrana-osobnich-udaju/">Zásady ochrany osobních údajů</a><a href="../reklamacni-podminky/">Reklamační podmínky</a><a href="../mimosoudni-reseni-sporu/">Mimosoudní řešení sporů</a></nav><a href="#nahoru" class="top-link">Zpět nahoru <svg viewbox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-5 5 5-5 5 5"></path></svg></a></footer>
-<script src="../wp-content/themes/jasservis-2026/site.js?v=25"></script><script defer src="../wp-content/themes/theme53985/js/advice-index.js?v=2" data-routes="advice-routes.json"></script><script defer src="../wp-content/themes/jasservis-2026/warning-search.js?v=124"></script>
+<script src="../wp-content/themes/jasservis-2026/site.js?v=25"></script><script defer src="../wp-content/themes/theme53985/js/advice-index.js?v=2" data-routes="advice-routes.json"></script><script defer src="../wp-content/themes/jasservis-2026/warning-search.js?v=125"></script>
 <script defer src="../wp-content/themes/jasservis-2026/advice-hub.js?v=12"></script>
 </body></html>
