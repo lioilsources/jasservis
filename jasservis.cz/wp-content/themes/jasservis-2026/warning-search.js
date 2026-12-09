@@ -1031,6 +1031,8 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const q = sections.join(' ').replace(/\s+/g,' ').trim();
     const texts = {
       cs:{
+        openedDoor:'Bezpečně zastavte. Nepokračujte v jízdě, dokud dveře spolehlivě nedrží v zámku. Pokud je bezpečně nezajistíte, zavolejte asistenci.',
+        poorView:'Bezpečně zpomalte a zastavte, jakmile to jde. Pokud přes čelní sklo dobře nevidíte, dál nejeďte. Stěrače a ostřikování kontrolujte až po zastavení.',
         steering:'Držte volant, plynule zpomalte a jakmile to jde, bezpečně zastavte. Za jízdy nevypínejte zapalování ani pohon. Po zastavení dál nejeďte a volejte asistenci.',
         fuel:'Bezpečně zastavte. Po zastavení vypněte motor a znovu ho nestartujte. Nejeďte dál a zavolejte asistenci. Pokud unikající palivo bezprostředně ohrožuje posádku nebo vůz, vzdalte se, pokud je to bezpečné, a v Česku volejte 112.',
         oil:'Při výstraze tlaku oleje bezpečně zastavte a vypněte motor. Dál nejeďte. I při správné hladině může být tlak oleje nízký.',
@@ -1062,7 +1064,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         fire:'Sicher anhalten. Alle Personen sollen aussteigen und sich vom Fahrzeug entfernen. In Tschechien 150 oder 112 anrufen. Die Motorhaube nicht öffnen.'
       }
     }[lang];
-    const slugs = {steering:'volant-za-jizdy-ztezkne/#article-now',fuel:'louze-pod-autem/#article-now',oil:'cervena-vystraha-tlaku-oleje/#article-now',cool:'motor-se-prehriva/#article-now',brake:'brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action',fire:'kour-nebo-pozar-auta/#article-now',chargingFire:'elektromobil-nenabiji/#article-locked-plug',wheel:'jedno-kolo-je-nezvykle-horke/#article-action'};
+    const slugs = {openedDoor:'dvere-nejdou-bezpecne-zavrit/#article-now',poorView:'sterace-prestaly-stirat/#article-now',steering:'volant-za-jizdy-ztezkne/#article-now',fuel:'louze-pod-autem/#article-now',oil:'cervena-vystraha-tlaku-oleje/#article-now',cool:'motor-se-prehriva/#article-now',brake:'brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action',fire:'kour-nebo-pozar-auta/#article-now',chargingFire:'elektromobil-nenabiji/#article-locked-plug',wheel:'jedno-kolo-je-nezvykle-horke/#article-action'};
     function urgent(kind) {
       const [slug, anchor] = slugs[kind].split('#');
       const path = '../rady-pro-ridice/' + slug;
@@ -1139,6 +1141,8 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         /\b(?:ztuhn\w*|ztezkl\w*) (?:mi )?volant\b|\bvolant (?:mi )?(?:ztuhn\w*|ztezkl\w*)\b/.test(s) &&
         !/\b(?:nesviti|uz zhasl\w*|neztuhl\w*|neztezkl\w*)\b/.test(s))) return urgent('steering');
     if (lang==='cs' && clauses.some(s=>/(?:^| a (?:pak |ted )?)(?:(?:mi )?volant (?:mi )?nahle (?:ztezkl|ztuhl)|nahle (?:mi )?(?:ztezkl|ztuhl) volant)(?:$| a | pri | za )/.test(s))) return urgent('steering');
+    if (lang==='cs' && clauses.some(s=>/\b(?:za jizdy|pri jizde)\b/.test(s) &&
+        /\b(?:(?:ztezkl|ztuhl) (?:mi )?volant|volant (?:mi )?(?:ztezkl|ztuhl))\b/.test(s))) return urgent('steering');
     const steeringOn = /\b(?:sviti|blika|rozsvit\w*|vystrah\w*|kontrolk\w*|warning|lamp|light|leuchtet|blinkt|warn\w*)\b/;
     const steeringOff = /\b(?:nesviti|neblika|zhasl\w*|leuchtet nicht|blinkt nicht|is off|is not on|isn t on|no red|kein\w* rot\w*)\b/;
     if (clauses.some(s => redSteering.test(s) && steeringOn.test(s) && !steeringOff.test(s))) return urgent('steering');
@@ -1340,6 +1344,10 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       return {query:q,result:{message,noIntake:true,noTopicAI:true,items:[]}};
     }
     if (removed && (!q || /^(?:the|an?|das|der|die|ein|eine|mi|mir)$/.test(q))) return {query:q,result:{message:texts.clarify,noIntake:true,items:stopHelp ? [fromAnchor(stopHelp,make)] : []}};
+    if (lang==='cs' && clauses.some(s=>/\b(?:za jizdy|pri jizde)\b/.test(s) &&
+        /\b(?:dvere (?:se )?(?:mi )?otevrely|otevrely (?:se )?(?:mi )?(?:posuvne )?dvere)\b/.test(s))) return urgent('openedDoor');
+    if (lang==='cs' && /\b(?:ostrikovac\w*|sterac\w*)\b/.test(q) && clauses.some(s=>
+        /\b(?:nevidim pres (?:celni )?sklo|pres (?:celni )?sklo (?:skoro )?nevidim)\b/.test(s))) return urgent('poorView');
     return {query:removed ? q : input};
   }
 
@@ -4816,6 +4824,13 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const normalized = safety.query;
     if (wantsAdviceDirectory(customer)) return adviceDirectory();
     if (czech) {
+      if (/\bpo vymen\w* palivov\w* filtr\w*\b/.test(normalized) &&
+          /\b(?:nenastart\w*|nestartuje|nenaskoc\w*|nechyta|nechyt\w*|nejde nastartovat)\b/.test(normalized)) {
+        return {...answer('Po výměně filtru motor dál opakovaně nestartujte. Servis ověří naplnění a těsnost palivového okruhu podle konkrétního motoru. Neotvírejte vysokotlaké vedení.',
+          {title:'Palivový filtr TDI Common Rail: naplnění před startem',
+            href:guideHref('../rady-pro-ridice/auto-ztraci-vykon/#article-tdi-fuel-filter',selectedBrand),description:ui.guide}),
+          noTopicAI:true,noIntake:true};
+      }
       // "Do motoru" can be a typo for "z motoru" or a report of mixing.
       // Route the short ambiguous statement only, after urgent warnings.
       const ambiguousOilLeak = /^(?:(?:unika|tece|vyteka|utika) (?:mi )?(?:motorovy )?olej|unik (?:motoroveho )?oleje|(?:motorovy )?olej (?:mi )?(?:unika|tece|vyteka|utika)) do motoru$/;
