@@ -4599,18 +4599,29 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     if (cng.test(q) && clauses.some(x=>(gasReport.test(x) || gasSmellWordOrder.test(x)) && !deniedGas.test(x)))
       return {...advice('Bezpečně zastavte, vypněte motor a znovu nestartujte. Všichni vystupte a vzdalte se od vozu. Nekuřte, nepoužívejte oheň a s plynovým rozvodem nemanipulujte. Z bezpečného místa volejte 112 a řekněte, že jde o podezření na únik z vozu na CNG.',
         guide('cng-spatne-startuje-nebo-cuka/#article-now','Podezření na únik CNG: co udělat hned')),emergency:true};
+    // Bind active smoke to the 12 V cable/terminal or battery, not to an unrelated mention.
+    const batterySmokeSource = '(?:(?:(?:svork\\w*|kabel\\w*) (?:od |u |z )?)?(?:12v )?(?:bateri\\w*|akumulator\\w*))';
+    const batterySmoke = new RegExp(
+      '\\b(?:' + batterySmokeSource + ' (?:mi )?(?:kouri|dymi)(?! (?:z vyfuku|z topeni))|' +
+      '(?:z|ze|od) ' + batterySmokeSource + ' (?:mi )?(?:se (?:kouri|dymi)|(?:jde|stoupa|unika) (?:husty )?(?:kour|dym))|' +
+      '(?:kour|dym) (?:jde |stoupa |unika )?(?:z|ze|od) ' + batterySmokeSource + '(?! (?:uz |mi )?(?:nejde|neunika|nestoupa|neni|ustal|prestal|nevidim)))\\b');
+    if (clauses.some(x => batterySmoke.test(x) &&
+        !/\b(?:(?:nevidim|zadny|bez) (?:husty )?(?:kour|dym)|(?:kouri|dymi) se uz ne)\b/.test(x)))
+      return {...advice('Bezpečně zastavte. Všichni opusťte vůz a vzdalte se od něj. V Česku volejte 150 nebo 112. Kapotu nezvedejte a baterie ani kabelů se nedotýkejte.',
+        guide('kour-nebo-pozar-auta/#article-now','Kouř u baterie: co udělat hned')),emergency:true};
+
     if (/\b(?:kour|dym) (?:z motoru|zpod kapoty) (?:uz nejde|uz ustal|ustal|prestal)\b/.test(original) &&
         /\b(?:muzu|mohu|mam|lze) (?:dal jet|jet dal|pokracovat|znovu nastartovat)\b/.test(q))
       return {...advice('Bezpečně zastavte, pokud ještě jedete. Dál nejeďte a motor znovu nestartujte. To, že kouř ustal, neznamená, že je závada pryč. Z bezpečného místa zavolejte asistenci. Pokud se kouř nebo plameny vrátí, držte se dál od auta a v Česku volejte 150 nebo 112.',
         guide('kour-nebo-pozar-auta/#article-now','Kouř z motoru: co udělat hned')),emergency:true};
 
-    const runningEngineStall = /\b(?:zhasl|zhasnul|chcipl|chcipnul|zdechl|zdechnul|zhasina|chcipa|zdecha)\b/;
+    const runningEngineStall = /\b(?:zhasl|zhasnul|zhasne|chcipl|chcipnul|chcipne|zdechl|zdechnul|zdechne|zhasina|chcipa|zdecha)\b/;
     const engineOrCar = /\b(?:motor\w*|auto|vuz|vozidlo|tdi|tsi|tfsi|dodavk\w*)\b/;
     if (clauses.some(x => /\b(?:za jizdy|pri jizde|behem jizdy)\b/.test(x) &&
         runningEngineStall.test(x) && engineOrCar.test(x) &&
         !/\b(?:nezhas\w*|nechcip\w*|nezdech\w*|jen kontrolk\w*|start stop)\b/.test(x) &&
         (!/\b(?:kontrolk\w*|displej\w*|svetl\w*|blinkr\w*)\b/.test(x) ||
-          /\b(?:motor|auto|vuz|tdi|tsi|tfsi) (?:mi |nahle |uplne ){0,2}(?:zhasl|zhasnul|chcipl|chcipnul|zdechl|zdechnul|zhasina|chcipa)\b/.test(x))))
+          /\b(?:motor|auto|vuz|tdi|tsi|tfsi) (?:mi |nahle |uplne ){0,2}(?:zhasl|zhasnul|zhasne|chcipl|chcipnul|chcipne|zdechl|zdechnul|zdechne|zhasina|chcipa)\b/.test(x))))
       return advice('Udržte kontrolu nad vozem a bezpečně zastavte. Pokud to lze bezpečně, zapněte výstražná světla. Dál nejeďte jen proto, že motor znovu nastartoval. Zajistěte odbornou pomoc.',
         guide('motor-za-jizdy-zhasl/#article-now','Motor za jízdy zhasl: co udělat hned'));
     const batteryCable = /\b(?:svork\w*|kabel\w*|vodic\w*|pask\w*)\b/;

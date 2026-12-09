@@ -415,3 +415,9 @@ cs	urgent	1	TDI za jízdy zhasnul a nastartuje až za studena	rady-pro-ridice/mo
 cs	urgent	1	kabel od baterie je po startu horký	rady-pro-ridice/auto-nestartuje/#article-power-grounds	dál nestartujte	
 cs	urgent	1	taví se svorka baterie	rady-pro-ridice/auto-nestartuje/#article-power-grounds	dál nestartujte	
 cs	text	1	kabel od baterie není horký, jen pomalu točí			dál nestartujte a kabelu
+cs	urgent	1	chcípne mi motor při jízdě	rady-pro-ridice/motor-za-jizdy-zhasl/#article-now	bezpečně zastavte	vadný snímač
+cs	urgent	1	motor za jízdy náhle zhasne	rady-pro-ridice/motor-za-jizdy-zhasl/#article-now	bezpečně zastavte	
+cs	urgent	1	svorka baterie kouří	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	150 nebo 112	
+cs	urgent	1	od baterie jde kouř	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	150 nebo 112	
+cs	text	1	kouř od baterie nevidím, startér pomalu točí			150 nebo 112
+cs	text	1	motor nezhasl za jízdy, jen pomalu startuje			bezpečně zastavte
