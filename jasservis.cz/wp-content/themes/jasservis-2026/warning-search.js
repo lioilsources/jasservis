@@ -5651,6 +5651,11 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         visibleHints = [{label:'P2015 · Signál polohy klapek v sání',kind:copy[10],action:{query:value}}];
       } else if (czech && /^(?:(?:chyba|kod) )?p20ee(?: ?00)?$/.test(q)) {
         visibleHints = [{label:'P20EE · Účinnost systému SCR',kind:copy[10],action:{query:value}}];
+      } else if (czech && /^(?:viriv\w* klap\w*|klapk\w* sani 3[ .]?0|klapk\w* sani v6)(?: |$)/.test(q)) {
+        const label = /\b(?:3[ .]?0|v6)\b/.test(q) ? 'Vířivé klapky sání 3.0 TDI V6' : 'Vířivé klapky sání';
+        visibleHints = [{label,kind:copy[3],action:{query:label}}];
+      } else if (czech && /^(?:trizonov\w* climat\w*|zadni vypar\w*|zadni zona klimat\w*)(?: |$)/.test(q)) {
+        visibleHints = [{label:'Climatronic vzadu nechladí nebo netopí',kind:copy[3],action:{query:'Třízónový Climatronic vzadu nechladí'}}];
       } else if (specificService) {
         visibleHints = [{label:specificService.label,kind:copy[3],action:{query:value}}];
       } else if (roadSound) {
