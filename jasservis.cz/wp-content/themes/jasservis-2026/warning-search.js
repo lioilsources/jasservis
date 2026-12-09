@@ -905,7 +905,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     }
     if (czech && (code==='P20EE' || code==='P20EE00')) {
       const scr = {title:'P20EE: účinnost systému SCR pod prahovou hodnotou',href:guideHref('../rady-pro-ridice/adblue-a-odpocet-do-zakazu-startu/#article-p20ee-scr',selectedBrand),description:ui.guide};
-      const asksAboutCode = /^(?:co znamena|jaky je vyznam) (?:kod |chyba |zavada )?p20ee\b/.test(query);
+      const asksAboutCode = /^(?:co znamena|jaky je vyznam|hlasi (?:mi )?to) (?:kod |chyba |zavada )?p20ee(?: ?00)?\b/.test(query);
       return {items:asksAboutCode ? [guideInfo,scr,service,next] : [scr,guideInfo,service,next],noTopicAI:true,message:finish(code +
         ' – vyhodnocená účinnost systému SCR je pod prahovou hodnotou. Kód sám nepotvrzuje vadný katalyzátor ani nízkou hladinu AdBlue. Řiďte se přesným hlášením o zbývající vzdálenosti do zákazu startu a domluvte kontrolu včas. Připravte název řídicí jednotky a přesný text závady.')};
     }
