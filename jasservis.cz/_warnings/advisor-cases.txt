@@ -57,7 +57,7 @@
 /motor-za-jizdy-zhasl/|auto mi za jizdy zdechlo|zhaslo mi auto|zdechl mi motor za jizdy
 /auto-nestartuje/|skodovka mi nechce chytnout|starter toci ale motor nechytne|točí a nechytá|auto nechce chytit
 /prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/|pise to chybu prevodovky muzu jet|hlasí to závadu převodovky můžu jet|dsg neradi zpatecku|muzu jet kdyz mi pise prevodovka v nouzovem rezimu|chyba prevodovky|DSG hlasi poruchu|nejde zaradit zpatecka DSG
-/co-znamena-chybovy-kod/~název řídicí jednotky a přesný text závady|B116229
+/shift-by-wire-volic-dsg-mikrospinac-p/#article-detail-2~název řídicí jednotky a přesný text závady|B116229
 /vymena-celniho-skla-a-kalibrace-kamery/|po vymene skla nefunguje lane assist|vymenili mi celni sklo a nefunguje kamera
 /nezavisle-topeni-nefunguje/|nezavisle topeni pres aplikaci funguje ale pres ovladac ne
 /spatne-natankovane-palivo/|co mam delat kdyz jsem dal benzin do dieselu|natankoval jsem benzin misto nafty|dal jsem naftu do benzinu
@@ -90,7 +90,7 @@
 /co-znamena-chybovy-kod/~název řídicí jednotky a přesný text závady|VW Golf P008700|P0088 00
 /co-znamena-chybovy-kod/~název řídicí jednotky a přesný text závady|DSG hlasi chybu P173500|P1735 00
 /co-znamena-chybovy-kod/~název řídicí jednotky a přesný text závady|Audi S tronic P173600
-/co-znamena-chybovy-kod/~název řídicí jednotky a přesný text závady|Audi Q3 B1162 29
+/shift-by-wire-volic-dsg-mikrospinac-p/#article-detail-2~název řídicí jednotky a přesný text závady|Audi Q3 B1162 29
 /co-znamena-chybovy-kod/~název řídicí jednotky a přesný text závady|ACC nefunguje C110B F0|C110BF0
 /co-znamena-chybovy-kod/~název řídicí jednotky a přesný text závady|audi q8 c110300
 /co-znamena-chybovy-kod/~název řídicí jednotky a přesný text závady|po vymene skla nefunguje kamera C1106F0

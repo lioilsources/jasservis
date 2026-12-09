@@ -895,7 +895,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     if (czech && code==='B116229') {
       const selector = {title:'B116229: signál parkovací polohy P',href:guideHref('../rady-pro-ridice/shift-by-wire-volic-dsg-mikrospinac-p/#article-detail-2',selectedBrand),description:ui.guide};
       return {items:[selector,service,next],noTopicAI:true,message:finish(code +
-        ' – nesouhlasný signál spínače parkovací polohy voliče u příslušných vozů. Kód sám neurčuje vadný díl ani správnou opravnou sadu. Pokud vůz nepotvrzuje P, použijte parkovací brzdu a nevystupujte z nezajištěného vozu. Pokud vůz nelze zajistit, zavolejte asistenci.')};
+        ' – nesouhlasný signál spínače parkovací polohy voliče u příslušných vozů. Kód sám neurčuje vadný díl ani správnou opravnou sadu. Uveďte název řídicí jednotky a přesný text závady. Pokud vůz nepotvrzuje P, použijte parkovací brzdu a nevystupujte z nezajištěného vozu. Pokud vůz nelze zajistit, zavolejte asistenci.')};
     }
     if (czech && (code==='P0571' || code==='P057100')) {
       const brakeSignal = {title:'P0571: signál spínače brzdového pedálu',href:guideHref('../rady-pro-ridice/nesviti-brzdova-svetla-auta/#article-brake-pedal-signal',selectedBrand),description:ui.guide};
@@ -3393,8 +3393,12 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const problem = /\b(?:nejde|nelze|nemuzu|nemohu|zustal\w*|zablokov\w*|zasek\w*|uviz\w*|drzi)\b/.test(q);
     const warning = /\b(?:opust\w*|nevystup\w*|mikrospinac\w*)\b/.test(q) && (parked || selectorWord) ||
       parked && /\b(?:hlasi|pise|hlasen\w*|chyb\w*|zavad\w*|dejte|prehodte)\b/.test(q) && selectorWord;
-    if (warning)
-      return guide(selector,'practice-park-warning','Hlášení o poloze P','Polohu P zvolte až po úplném zastavení. Držte nožní brzdu a použijte parkovací brzdu. Pokud vůz nepotvrdí P nebo nejde spolehlivě zajistit, nepokračujte v jízdě a volejte asistenci. Samotné hlášení nedokazuje vadný mikrospínač.');
+    if (warning) {
+      const message = 'Polohu P zvolte až po úplném zastavení. Držte nožní brzdu a použijte parkovací brzdu. Pokud vůz nepotvrdí P nebo nejde spolehlivě zajistit, nepokračujte v jízdě a volejte asistenci. Samotné hlášení nedokazuje vadný mikrospínač.';
+      if (/\bvozidlo opustte jen v poloze p\b/.test(q))
+        return guide('shift-by-wire-volic-dsg-mikrospinac-p','article-detail-2','Výstraha polohy P a mikrospínač',message);
+      return guide(selector,'practice-park-warning','Hlášení o poloze P',message);
+    }
     if (problem && (parked && (selectorWord || /\b(?:prerad\w*|vyrad\w*|vyndat|zarad\w*)\b/.test(q)) || selectorWord && /\b(?:na neutral|do neutralu|do n)\b/.test(q)))
       return guide(selector,'article-selector-stuck-in-park','Volič zůstal v P a nejde zařadit','Zajistěte vůz proti pohybu, volič nepřemáhejte a zavolejte asistenci. Sdělte, zda drží i parkovací brzda. Způsob uvolnění a naložení se liší podle vozu.');
     if (/\b(?:dolit|dolejt|doplnit|dolej\w*)\b/.test(q) && /\bolej\w*\b/.test(q) &&
@@ -4856,7 +4860,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     return {
       items:[], noTopicAI:true, noIntake:true,
       message:complete
-        ? 'Vyberte si v přehledu, nebo napište, co se s autem děje.'
+        ? 'Rozbalte vybranou část přehledu.'
         : 'Kompletní seznam se teď nepodařilo načíst. Tady jsou dostupné odkazy a přehled na webu.',
       directory:{articles,detailTopics,warnings,codes},
     };
@@ -4872,11 +4876,27 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
 
   function directoryRow({articles,detailTopics = [],warnings,codes}) {
     const row = document.createElement('li');
+    row.classList.add('advisor-directory');
     const section = (title, items) => {
       const details = document.createElement('details');
       const heading = document.createElement('summary');
-      heading.textContent = title;
-      Object.assign(heading.style,{cursor:'pointer',padding:'12px 0',fontWeight:'700'});
+      const label = document.createElement('span');
+      label.textContent = title;
+      const marker = document.createElement('span');
+      marker.setAttribute('aria-hidden','true');
+      marker.classList.add('advisor-directory-chevron');
+      Object.assign(marker.style,{display:'block',flex:'0 0 8px',width:'8px',height:'8px',
+        borderRight:'2px solid currentColor',borderBottom:'2px solid currentColor',
+        transform:'rotate(45deg)',color:'#ff914d',marginInline:'7px 4px'});
+      Object.assign(heading.style,{display:'flex',alignItems:'center',justifyContent:'space-between',
+        gap:'8px',minHeight:'44px',boxSizing:'border-box',padding:'10px 11px',fontWeight:'700',
+        cursor:'pointer',border:'1px solid rgba(145,145,153,.52)',borderRadius:'8px',lineHeight:'1.28'});
+      Object.assign(details.style,{marginBlock:'7px',minWidth:'0'});
+      Object.assign(label.style,{minWidth:'0',overflowWrap:'anywhere'});
+      heading.append(label,marker);
+      details.addEventListener('toggle',() => {
+        marker.style.transform = details.open ? 'rotate(225deg)' : 'rotate(45deg)';
+      });
       details.append(heading);
       const list = document.createElement('ul');
       list.style.paddingInlineStart = '12px';
@@ -4971,8 +4991,8 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
           !has(/\b(?:brzd\w* spatne|cerven\w*|rozpal\w*|kour\w*)\b/))
         return specific('Hučení a chyba rychlosti kola mohou mít společnou, ale i různé příčiny. Kontrolujeme pneumatiku, ložisko, snímací kroužek i signál čidla. Pokud se zhoršilo brzdění nebo ovladatelnost, bezpečně zastavte a dál nejeďte.',
           'huceni-od-kola-za-jizdy','article-abs-bearing-encoder','Hučení kola a ABS: ložisko a snímací kroužek');
-      if (!/^piska pcv(?: u .{0,24})?$/.test(normalized) && (has(/\b(?:pcv|odlucov\w* olej\w*|odvetrav\w* klikov\w* skrin\w*)\b/) ||
-          has(/\b(?:tsi|tfsi|ea888)\b/) && has(/\bpisk\w*\b/) && has(/\b(?:olej\w*|volnobeh\w*)\b/)))
+      if (has(/\b(?:odlucov\w* olej\w*|odvetrav\w* klikov\w* skrin\w*)\b/) && !has(/\b(?:podtlak|vick\w*)\b/) ||
+          has(/\b(?:tsi|tfsi|ea888)\b/) && !has(/\bpcv\b/) && has(/\bpisk\w*\b/) && has(/\b(?:olej\w*|volnobeh\w*)\b/))
         return specific('Pískání na volnoběh nebo vyšší spotřeba oleje může souviset s odvětráním klikové skříně, ale samo to vadný odlučovač neprokazuje. Podtlak a místo případného úniku ověří servis.',
           'odvetrani-klikove-skrine-pcv-tsi-tfsi','article-detail-2','Odlučovač oleje a odvětrání klikové skříně');
       if (has(/\b(?:senzor\w*|snimac\w*|cidl\w*|egt)\b/) && has(/\b(?:teplot\w* (?:spalin\w*|vyfuk\w*)|egt)\b/) &&
