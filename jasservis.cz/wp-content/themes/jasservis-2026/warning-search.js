@@ -1931,6 +1931,8 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     if (rest.trim() && !/^(?:[1-8]|ii|iii|iv|v|vi|vii|viii)$/.test(rest.trim())) return;
     if (pages[0][1] === 'Volkswagen Užitkové vozy' && pages[1]?.[1] === 'Volkswagen') pages.splice(1, 1);
     const links = pages.map(([,label,path]) => ({title:'Servis ' + label, href:'../' + path + '/', description:serviceConfig.label}));
+    if (czech && /\bcrafter[au]?\b/.test(name))
+      links.push({title:'VW Crafter: co prověřit při údržbě',href:'../rady-pro-ridice/servisni-intervaly/#article-crafter-tge',description:ui.guide});
     const model = /\boctavi[aei]\b/.test(name) ? 'Škoda Octavia' : /\bsuperb[au]?\b/.test(name) ? 'Škoda Superb' :
       /\bpassat[au]?\b/.test(name) ? 'Volkswagen Passat' : '';
     return answer(pages.length > 1 ? 'O kterou značku jde a co potřebujete s vozem vyřešit?' :
@@ -4601,6 +4603,23 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         /\b(?:muzu|mohu|mam|lze) (?:dal jet|jet dal|pokracovat|znovu nastartovat)\b/.test(q))
       return {...advice('Bezpečně zastavte, pokud ještě jedete. Dál nejeďte a motor znovu nestartujte. To, že kouř ustal, neznamená, že je závada pryč. Z bezpečného místa zavolejte asistenci. Pokud se kouř nebo plameny vrátí, držte se dál od auta a v Česku volejte 150 nebo 112.',
         guide('kour-nebo-pozar-auta/#article-now','Kouř z motoru: co udělat hned')),emergency:true};
+
+    const runningEngineStall = /\b(?:zhasl|zhasnul|chcipl|chcipnul|zdechl|zdechnul|zhasina|chcipa|zdecha)\b/;
+    const engineOrCar = /\b(?:motor\w*|auto|vuz|vozidlo|tdi|tsi|tfsi|dodavk\w*)\b/;
+    if (clauses.some(x => /\b(?:za jizdy|pri jizde|behem jizdy)\b/.test(x) &&
+        runningEngineStall.test(x) && engineOrCar.test(x) &&
+        !/\b(?:nezhas\w*|nechcip\w*|nezdech\w*|jen kontrolk\w*|start stop)\b/.test(x) &&
+        (!/\b(?:kontrolk\w*|displej\w*|svetl\w*|blinkr\w*)\b/.test(x) ||
+          /\b(?:motor|auto|vuz|tdi|tsi|tfsi) (?:mi |nahle |uplne ){0,2}(?:zhasl|zhasnul|chcipl|chcipnul|zdechl|zdechnul|zhasina|chcipa)\b/.test(x))))
+      return advice('Udržte kontrolu nad vozem a bezpečně zastavte. Pokud to lze bezpečně, zapněte výstražná světla. Dál nejeďte jen proto, že motor znovu nastartoval. Zajistěte odbornou pomoc.',
+        guide('motor-za-jizdy-zhasl/#article-now','Motor za jízdy zhasl: co udělat hned'));
+    const batteryCable = /\b(?:svork\w*|kabel\w*|vodic\w*|pask\w*)\b/;
+    const starterPower = /\b(?:bateri\w*|akumulator\w*|kostric\w*|starter\w*|alternator\w*|silov\w*|plusov\w*)\b/;
+    const overheatedCable = /\b(?:hork[eyao]|rozpalen\w*|zhav\w*|nataven\w*|roztaven\w*|tavi|tavej\w*|jiskri|vyhrel\w*|spalen\w*)\b/;
+    const deniedOverheat = /\b(?:(?:neni|nebyl\w*) (?:uz |vubec )?(?:hork\w*|rozpalen\w*|nataven\w*|spalen\w*)|(?:hork\w*|rozpalen\w*|nataven\w*) (?:neni|nebyl\w*))\b/;
+    if (clauses.some(x => batteryCable.test(x) && starterPower.test(x) && overheatedCable.test(x) && !deniedOverheat.test(x)))
+      return advice('Bezpečně zastavte, pokud ještě jedete. Vypněte motor, dál nestartujte a kabelu ani svorky se nedotýkejte. Zavolejte asistenci. Pokud vidíte kouř nebo plameny, vystupte, vzdalte se od vozu a v Česku volejte 150 nebo 112.',
+        guide('auto-nestartuje/#article-power-grounds','Přehřátý kabel baterie: co udělat hned'));
 
     const carrierLights = /\b(?:svetl\w*|blinkr\w*|smerov\w*)\b/;
     const carrier = /\b(?:nosic\w* kol|prives\w*|karavan\w*)\b/;

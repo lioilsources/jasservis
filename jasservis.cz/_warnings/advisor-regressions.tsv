@@ -406,3 +406,12 @@ cs	text	1	CNG: necítím v kabině plyn, potřebuji servis			volejte 112
 cs	text	1	CNG: v kabině plyn cítit není			volejte 112
 cs	urgent	1	Světla nosiče kol zhasla za jízdy, ale kouř z motoru už nejde, můžu dál jet?	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	znovu nestartujte	Zástrčku kontrolujte
 cs	urgent	1	Světla nosiče kol zhasla za jízdy, ale kouř z motoru nevidím	rady-pro-ridice/nesviti-svetla-privesu-nebo-nosice-kol/#article-now	dál nejeďte	znovu nestartujte
+cs	link	2	servis VW Crafter II	rady-pro-ridice/servisni-intervaly/#article-crafter-tge		
+cs	link	1	servis MAN TGE	rady-pro-ridice/servisni-intervaly/#article-crafter-tge		
+cs	link	1	servis 2.0 BiTDI 176 kW	rady-pro-ridice/servisni-intervaly/#article-bitdi-176		
+cs	link	1	snímač otáček klikového hřídele G28	rady-pro-ridice/motor-za-jizdy-zhasl/#article-crank-cam-sensors		
+cs	link	1	startér pomalu točí i s novou baterií	rady-pro-ridice/auto-nestartuje/#article-power-grounds		
+cs	urgent	1	TDI za jízdy zhasnul a nastartuje až za studena	rady-pro-ridice/motor-za-jizdy-zhasl/#article-now	bezpečně zastavte	vadný snímač
+cs	urgent	1	kabel od baterie je po startu horký	rady-pro-ridice/auto-nestartuje/#article-power-grounds	dál nestartujte	
+cs	urgent	1	taví se svorka baterie	rady-pro-ridice/auto-nestartuje/#article-power-grounds	dál nestartujte	
+cs	text	1	kabel od baterie není horký, jen pomalu točí			dál nestartujte a kabelu
