@@ -386,3 +386,16 @@ cs	urgent	1	pneu je bez boule, ale zadní guma má bouli	rady-pro-ridice/defekt-
 cs	text	1	guma nemá bouli		""	S boulí na pneumatice dál nejeďte
 cs	link	1	přezout pneumatiky	prezuti-a-prodej-pneumatik-pro-vas-vuz/		""
 cs	link	1	staré gumy	prezuti-a-prodej-pneumatik-pro-vas-vuz/		""
+cs	link	1	světla nosiče kol nefungují	rady-pro-ridice/nesviti-svetla-privesu-nebo-nosice-kol/#article-bike-carrier-electrics		
+cs	link	1	servis CNG G-TEC a TGI	rady-pro-ridice/cng-spatne-startuje-nebo-cuka/#article-cng-service-plan		
+cs	link	1	start stop nevypíná motor	rady-pro-ridice/start-stop-vyssi-volnobeh-a-hruby-restart/#article-start-stop-inhibited		
+cs	link	1	závada řízení zadních kol	rady-pro-ridice/volant-za-jizdy-ztezkne/#article-rear-wheel-steering		
+cs	link	1	závada vysokotlakého vstřikování TSI	rady-pro-ridice/auto-ztraci-vykon/#article-tsi-high-pressure-fuel		
+cs	link	1	ostřikovač couvací kamery nefunguje	rady-pro-ridice/infotainment-nefunguje-spravne/#article-camera-washer		
+cs	link	1	phone box nenabíjí	rady-pro-ridice/infotainment-nefunguje-spravne/#article-phone-box-usb		
+cs	link	1	opotřebené tlumiče pérování	rady-pro-ridice/auto-se-houpe-nebo-je-nestabilni/#article-worn-dampers		
+cs	link	1	prasklá pružina na stojícím autě	rady-pro-ridice/auto-se-houpe-nebo-je-nestabilni/#practice-spring		
+cs	link	1	motor TSI vynechává pod plynem	rady-pro-ridice/motor-po-startu-vynechava/#article-misfire-catalyst		
+cs	urgent	1	mám vůz CNG a cítím plyn v kabině	rady-pro-ridice/cng-spatne-startuje-nebo-cuka/#article-now	(?=.*znovu nestartujte)(?=.*112)	
+cs	text	1	CNG necítím plyn, potřebuji servis			volejte 112
+cs	urgent	1	světla nosiče kol zhasla za jízdy	rady-pro-ridice/nesviti-svetla-privesu-nebo-nosice-kol/#article-now	dál nejeďte	

@@ -4583,6 +4583,22 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       return;
     }
     const clauses = symptomClauses(q);
+    // A real gas smell in a CNG vehicle outranks the maintenance guide.
+    // Evaluate each contrast separately so a denied smell cannot hide a real leak.
+    const cng = /\b(?:cng|g tec|tgi|zemni\w* plyn\w*)\b/;
+    const gasReport = /\b(?:(?:citim\w*|citit|citime) (?:mi |silne |slabe |zemni )?plyn(?:u|em)?|(?:zapach|puch|smrad) (?:zemniho )?plynu|(?:smrdi|zapacha) (?:to )?plynem|(?:unika|unik) (?:mi )?(?:zemniho? )?plyn(?:u)?|plyn (?:mi )?unika)\b/;
+    const deniedGas = /\b(?:neciti\w*|necitit|neunika|neunikal\w*|bez|zadny|zadne|zadnou|neni) (?:\w+ ){0,3}(?:plyn\w*|zapach\w*|unik\w*)\b|\bplyn (?:citit )?(?:neni|neunika|necitim\w*)\b/;
+    if (cng.test(q) && clauses.some(x=>gasReport.test(x) && !deniedGas.test(x)))
+      return {...advice('Bezpečně zastavte, vypněte motor a znovu nestartujte. Všichni vystupte a vzdalte se od vozu. Nekuřte, nepoužívejte oheň a s plynovým rozvodem nemanipulujte. Z bezpečného místa volejte 112 a řekněte, že jde o podezření na únik z vozu na CNG.',
+        guide('cng-spatne-startuje-nebo-cuka/#article-now','Podezření na únik CNG: co udělat hned')),emergency:true};
+    const carrierLights = /\b(?:svetl\w*|blinkr\w*|smerov\w*)\b/;
+    const carrier = /\b(?:nosic\w* kol|prives\w*|karavan\w*)\b/;
+    if (clauses.some(x=>carrier.test(x) && carrierLights.test(x) &&
+        /\b(?:za jizdy|pri jizde|behem jizdy|na dalnici)\b/.test(x) &&
+        /\b(?:zhasl\w*|nesvit\w*|nefungu\w*|vypadl\w*|prestal\w* svitit)\b/.test(x)))
+      return advice('Bezpečně zastavte. S nefunkčními předepsanými světly přívěsu nebo nosiče dál nejeďte. Zástrčku kontrolujte až po odstavení mimo provoz. Pokud výpadek bezpečně nevyřešíte, zavolejte asistenci.',
+        guide('nesviti-svetla-privesu-nebo-nosice-kol/#article-now','Výpadek světel nosiče nebo přívěsu za jízdy'));
+
     if (/\b(?:kour|dym) (?:z motoru|zpod kapoty) (?:uz nejde|uz ustal|ustal|prestal)\b/.test(original) &&
         /\b(?:muzu|mohu|mam|lze) (?:dal jet|jet dal|pokracovat|znovu nastartovat)\b/.test(q))
       return {...advice('Dál nejeďte a motor znovu nestartujte. To, že kouř ustal, neznamená, že je závada pryč. Z bezpečného místa zavolejte asistenci. Pokud se kouř nebo plameny vrátí, držte se dál od auta a v Česku volejte 150 nebo 112.',
@@ -4834,6 +4850,11 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const normalized = safety.query;
     if (wantsAdviceDirectory(customer)) return adviceDirectory();
     if (czech) {
+      if (/^(?:(?:system )?start stop (?:mi )?(?:nevypina|nevypne|nezhasina) motor|motor pri start stopu nezhasina)$/.test(normalized))
+        return {...answer('Start-Stop někdy motor záměrně nevypne, například kvůli nabití baterie, odmlžování nebo probíhající regeneraci DPF. Samo o sobě to neprokazuje závadu. Pokud se zobrazuje hlášení o poruše, opište jeho přesné znění.',
+          {title:'Start-Stop nevypíná motor: kdy jde o běžný stav',href:guideHref('../rady-pro-ridice/start-stop-vyssi-volnobeh-a-hruby-restart/#article-start-stop-inhibited',selectedBrand),description:ui.guide}),
+          noTopicAI:true,noIntake:true};
+
       if (/\bpo vymen\w* palivov\w* filtr\w*\b/.test(normalized) &&
           /\b(?:nenastart\w*|nestartuje|nenaskoc\w*|nechyta|nechyt\w*|nejde nastartovat)\b/.test(normalized)) {
         return {...answer('Po výměně filtru motor dál opakovaně nestartujte. Servis ověří naplnění a těsnost palivového okruhu podle konkrétního motoru. Neotvírejte vysokotlaké vedení.',
