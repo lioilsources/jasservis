@@ -2414,8 +2414,9 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const link = (path, title) => ({href:guideHref('../rady-pro-ridice/' + path, make), title, description:ui.guide});
     const schedule = link('servisni-intervaly/#longlife', interval);
     const spec = link('oleje/#longlife', oil);
-    const when = link(czech ? 'kdy-menit-motorovy-olej/#article-oil-fixed-flexible' : 'kdy-menit-motorovy-olej/#article-chapter-3', change);
-    const timing = /\b(kdy|jak casto|kolik km|po kolika|when|wann|wechseln)\b/.test(q) || (czech && /\b(?:15 ?000|30 ?000|15 tisic|30 tisic)\b/.test(q));
+    const mileageComparison = czech && /\b(?:15 ?000|30 ?000|15 tisic|30 tisic)\b/.test(q);
+    const when = link(mileageComparison ? 'kdy-menit-motorovy-olej/#article-oil-fixed-flexible' : 'kdy-menit-motorovy-olej/#article-chapter-3', change);
+    const timing = /\b(kdy|jak casto|kolik km|po kolika|when|wann|wechseln)\b/.test(q) || mileageComparison;
     const product = /\b(olej\w*|long ?life (?:iii|iv|3|4)|norm\w*|viskozit\w*|[05]w|oil|ol|motorol|specification)\b/.test(q);
     if (czech && costWords.test(q) && !quantityQuestion.test(q) && !timing) {
       return {...quote('Pro cenu oleje nebo celé výměny ověříme předepsanou normu, množství a filtr podle vozu.', spec),
