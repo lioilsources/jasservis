@@ -1698,7 +1698,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       const prompt = !mode ? 'Máte druhou sadu kompletních kol, nebo potřebujete přezout pneumatiky na stejných ráfcích?' :
         suv ? 'U velkých SUV (Audi Q7, Q8, Q9 a VW Touareg) platí samostatná sazba. Vyberte kategorii vozu.' :
         'Jaký je průměr ráfku? Vyberte rozměr nebo napište jen číslo, třeba 17. Můžete zadat i celý rozměr, např. 225/45 R17.';
-      return {...answer(prompt, page, link, booking), intake:{...intake, clarify:prompt}};
+      return {...answer(prompt, link, page, booking), intake:{...intake, clarify:prompt}};
     }
     const band = large || size >= 21 ? 23 : [16,18,20].find(max => size <= max);
     const item = rate((wheels ? 'kola-vymena-' : 'pneu-') + band,

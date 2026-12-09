@@ -380,3 +380,9 @@ cs	text	1	brzdový pedál se nepropadá, jen brzdy pískají		""	Při zhoršené
 cs	text	1	propadá se spojkový pedál		""	Při zhoršeném brzdění nebo propadajícím se brzdovém pedálu
 cs	text	1	parkovací brzda špatně brzdí		""	Při zhoršeném brzdění nebo propadajícím se brzdovém pedálu
 cs	text	1	brzdová světla nesvítí		""	Při zhoršeném brzdění nebo propadajícím se brzdovém pedálu
+cs	urgent	1	guma má bouli	rady-pro-ridice/defekt-pneumatiky/#article-now	dál nejeďte	""
+cs	urgent	1	mám bouli na pneumatice	rady-pro-ridice/defekt-pneumatiky/#article-now	dál nejeďte	""
+cs	urgent	1	pneu je bez boule, ale zadní guma má bouli	rady-pro-ridice/defekt-pneumatiky/#article-now	dál nejeďte	""
+cs	text	1	guma nemá bouli		""	S boulí na pneumatice dál nejeďte
+cs	link	1	přezout pneumatiky	prezuti-a-prodej-pneumatik-pro-vas-vuz/		""
+cs	link	1	staré gumy	prezuti-a-prodej-pneumatik-pro-vas-vuz/		""
