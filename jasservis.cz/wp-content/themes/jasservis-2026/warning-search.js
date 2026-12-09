@@ -1038,6 +1038,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         brake:'Bezpečně zastavte. Pokud brzdy ztrácejí účinek nebo červená výstraha brzd zůstává svítit po uvolnění parkovací brzdy, dál nejeďte a volejte asistenci.',
         clarify:'Jaký symbol právě svítí a co přesně píše displej? Uveďte jeho barvu a zda brzdy fungují jako obvykle.',
         wheel:'Bezpečně zastavte a dál nejeďte. Horkého kola ani brzdy se nedotýkejte. Zavolejte asistenci. Pokud uvidíte kouř nebo plameny, vystupte, vzdalte se od vozu a v Česku volejte 150 nebo 112.',
+        chargingFire:'Nedotýkejte se kabelu, konektoru ani nabíjecí stanice. Kabel neodpojujte. Vzdalte se a z bezpečí volejte 150 nebo 112.',
         fire:'Bezpečně zastavte, opusťte vůz se všemi cestujícími a vzdalte se od něj. V Česku volejte 150 nebo 112. Kapotu nezvedejte.'
       },
       en:{
@@ -1061,13 +1062,13 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         fire:'Sicher anhalten. Alle Personen sollen aussteigen und sich vom Fahrzeug entfernen. In Tschechien 150 oder 112 anrufen. Die Motorhaube nicht öffnen.'
       }
     }[lang];
-    const slugs = {steering:'volant-za-jizdy-ztezkne/#article-now',fuel:'louze-pod-autem/#article-now',oil:'cervena-vystraha-tlaku-oleje/#article-now',cool:'motor-se-prehriva/#article-now',brake:'brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action',fire:'kour-nebo-pozar-auta/#article-now',wheel:'jedno-kolo-je-nezvykle-horke/#article-action'};
+    const slugs = {steering:'volant-za-jizdy-ztezkne/#article-now',fuel:'louze-pod-autem/#article-now',oil:'cervena-vystraha-tlaku-oleje/#article-now',cool:'motor-se-prehriva/#article-now',brake:'brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action',fire:'kour-nebo-pozar-auta/#article-now',chargingFire:'elektromobil-nenabiji/#article-locked-plug',wheel:'jedno-kolo-je-nezvykle-horke/#article-action'};
     function urgent(kind) {
       const [slug, anchor] = slugs[kind].split('#');
       const path = '../rady-pro-ridice/' + slug;
       const link = source.querySelector('a[href^="'+path+'"][href$="#'+anchor+'"]:not([aria-label])') ||
         source.querySelector('a[href^="'+path+'"]:not([aria-label])') || stopHelp;
-      return {query:q,result:{message:texts[kind], noIntake:true, drivingAdvice:true, emergency:kind==='fire' || kind==='fuel' || kind==='wheel', items:link ? [{...fromAnchor(link,make), href:guideHref(path+'#'+anchor,make)}] : []}};
+      return {query:q,result:{message:texts[kind], noIntake:true, drivingAdvice:true, emergency:kind==='fire' || kind==='chargingFire' || kind==='fuel' || kind==='wheel', items:link ? [{...fromAnchor(link,make), href:guideHref(path+'#'+anchor,make)}] : []}};
     }
     const clauses = sections.map(part => part.replace(/ß/g,'ss')
       .replace(/\bcer ven(\w*)\b/g,'cerven$1').replace(/\b(?:olej nick\w*|olejnik[auy]|olejnika)\b/g,'olejnicka')
@@ -1092,6 +1093,9 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     if (lang==='cs' && fireReports.some(s => /\b(?:unika|tece|vyteka) z (?:vozu|auta|motoru|nadrze) (?:benzin|nafta|palivo) a (?:zacina|zacalo) horet\b/.test(s) ||
         /\b(?:od|z) kola (?:se kouri|jde (?:kour|dym))\b/.test(s))) return urgent('fire');
     if (lang==='cs' && fireReports.some(s => /\b(?:od|z) (?:auta|vozu) (?:se )?(?:vali|vyvali|stoupa|unika)(?: se)? hust\w* (?:kour|dym)\b/.test(s))) return urgent('fire');
+    const chargeSource = /\b(?:nabijec\w* (?:kabel|konektor|zasuvk|port|stojan)\w*|kabel (?:od nabijeni|od nabijecky))\b/;
+    const chargeSmoke = /\b(?:z|ze|od|u) (?:(?:nabijec\w* )?(?:konektor|kabel|zasuvk|port|stojan)\w*) (?:mi )?(?:(?:jde|unika|stoupa|se vali|vyvali se) (?:hust\w* |cern\w* |bil\w* )?(?:kour|dym)|(?:se )?(?:kouri|dymi)(?: se)?)\b/;
+    if (lang === 'cs' && chargeSource.test(q) && fireReports.some(s => chargeSmoke.test(s))) return urgent('chargingFire');
     // Confirmed wheel smoke is an active fire warning even without the word
     // “fire”, and even if the driver denied smoke somewhere else.
     const wheelSmoke = {
