@@ -437,3 +437,29 @@ cs	link	1	snímač neutrálu G701	rady-pro-ridice/start-stop-vyssi-volnobeh-a-hr
 cs	link	1	výměna oleje v úhlové převodovce a zadním diferenciálu	rady-pro-ridice/udrzba-pohonu-4x4/#article-section-2		
 cs	urgent	1	brzdová světla svítí trvale a propadá se brzdový pedál	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	propadajícím se brzdovém pedálu	
 cs	message	1	ostřikovač nestříká a přes čelní sklo nevidím	rady-pro-ridice/sterace-prestaly-stirat/#article-now	dál nejeďte	
+cs	urgent	1	motor TDI mi při předjíždění zhasl a rozblikalo se žhavení	rady-pro-ridice/motor-za-jizdy-zhasl/#article-now	bezpečně zastavte	vadný snímač
+cs	urgent	1	červená kontrolka volantu a řízení úplně ztuhlo	rady-pro-ridice/volant-za-jizdy-ztezkne/#article-now	dál nejeďte	
+cs	urgent	1	nafta stojí kolem vstřikovačů	rady-pro-ridice/louze-pod-autem/#article-tdi-injector-return	znovu ho nestartujte	
+cs	urgent	1	praskla brzdová hadice teče kapalina	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	dál nejeďte	
+cs	message	1	zamlžilo se čelní sklo a nic nevidím	rady-pro-ridice/opakovane-zamlzena-skla/#article-action	dál nejeďte	
+cs	message	1	B116229	rady-pro-ridice/shift-by-wire-volic-dsg-mikrospinac-p/#article-detail-2	Kód sám neurčuje vadný díl	
+cs	message	1	klapka recirkulace se zasekla a mlží se okna	rady-pro-ridice/opakovane-zamlzena-skla/#article-climatronic-air-sensors	nemusí být stejný díl	
+cs	link	1	regulátor tlaku N276 N290 TDI	rady-pro-ridice/auto-ztraci-vykon/#article-tdi-fuel-pressure		
+cs	link	1	regulační ventil kompresoru klimatizace N280	rady-pro-ridice/klimatizace-prestava-chladit/#article-ac-compressor		
+cs	link	1	řídicí jednotka palivového čerpadla J538	rady-pro-ridice/auto-nestartuje/#article-fuel-delivery-pressure		
+cs	link	1	přepadové hadičky nafty na vstřikovačích	rady-pro-ridice/louze-pod-autem/#article-tdi-injector-return		
+cs	link	1	opotřebený silentblok motoru	rady-pro-ridice/klepani-na-volnobeh-a-pri-vypnuti-motoru/#article-engine-mounts		
+cs	link	1	závada elektrického posilovače řízení J500	rady-pro-ridice/volant-za-jizdy-ztezkne/#article-electric-steering		
+cs	link	1	ventilátor topení píská	rady-pro-ridice/ventilator-kabiny-nefunguje/#article-blower-speed		
+cs	link	1	snímač teploty výfukových plynů EGT	rady-pro-ridice/cisteni-vyfukovych-plynu/#article-exhaust-temperature-sensors		
+cs	link	1	mikrospínač madla pátých dveří	rady-pro-ridice/elektricke-viko-kufru-zlobi/#article-tailgate-handle-number-plate		
+cs	link	1	vadný odlučovač oleje PCV	rady-pro-ridice/odvetrani-klikove-skrine-pcv-tsi-tfsi/#article-detail-2		
+cs	link	1	chyba snímače kvality vzduchu G238	rady-pro-ridice/opakovane-zamlzena-skla/#article-climatronic-air-sensors		
+cs	link	1	ložisko kola s magnetickým kroužkem ABS	rady-pro-ridice/huceni-od-kola-za-jizdy/#article-abs-bearing-encoder		
+cs	link	1	ztuhlá řadicí páka manuál nevrací se do středu	rady-pro-ridice/spojkovy-pedal-se-nevraci/#article-manual-selector-cables		
+cs	link	1	popraskané brzdové hadičky před STK	rady-pro-ridice/brzdova-kapalina/#article-brake-hoses-and-pipes		
+cs	link	1	řídicí jednotka palubní sítě BCM J519	rady-pro-ridice/nesviti-potkavaci-svetla/#article-body-control-module		
+cs	link	1	vybitá baterie v klíči KESSY nouzové odemčení	rady-pro-ridice/keyless-nereaguje-na-kliku/#article-emergency-key		
+cs	link	1	digitální servisní kniha DSP zápis	rady-pro-ridice/zaruka-mobilita-kulance/#article-regular-maintenance-warranty		
+cs	link	1	snímač diferenčního tlaku DPF G450	rady-pro-ridice/cisteni-vyfukovych-plynu/#article-dpf-differential-pressure		
+cs	link	1	prasklý vlnovec výfuku	rady-pro-ridice/spaliny-v-kabine/#article-exhaust-flex-pipe		
