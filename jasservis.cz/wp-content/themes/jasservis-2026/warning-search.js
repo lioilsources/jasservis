@@ -3951,6 +3951,18 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       name='Kolísání volnoběhu po výměně škrticí klapky';
       message='Ověřte v servisu, zda postup výrobce pro konkrétní motor vyžaduje základní nastavení a zda bylo provedeno. Kolísání samo nepotvrzuje chybnou adaptaci ani vadný díl. Připravte označení měněného dílu a přesné znění hlášení.';
       href=guideHref('../rady-pro-ridice/zakladni-nastaveni-po-vymene-dilu/#practice-basic',make);
+    } else if (/\b(?:tf?si)\b/.test(q) && /\bskrtic\w* klapk\w*\b/.test(q) &&
+        /\b(?:volnobeh\w*|otack\w*|cist\w*|adapt\w*|zakladni nastav\w*)\b/.test(q) &&
+        !/\b(?:cena|kolik|objedn\w*|p[0-9][0-9a-f]{3})\b/.test(q)) {
+      name='Kolísání volnoběhu u TSI: škrticí klapka a těsnost sání';
+      message='Kolísání otáček samo nepotvrzuje zanesenou klapku. Servisu uveďte, kdy se projev objevuje. Podle provedení se ověří těsnost sání, reakce klapky a uložené závady.';
+      href=guide('auto-ztraci-vykon','#article-tsi-throttle-idle');
+    } else if (/\bauto ?hold\w*\b/.test(q) &&
+        /\b(?:nejde (?:mi )?(?:odbrzdit|odbrzdet)|neodbrzd\w*|nepovol\w*|zustal\w* zabrzd\w*)\b/.test(q) &&
+        !/\b(?:cena|cenik|kolik|objedn\w*)\b/.test(q)) {
+      name='Elektronická parkovací brzda nepovolí';
+      message='Zajistěte vůz proti pohybu, nepokoušejte se rozjet silou a dál nejeďte. Pokud se brzda neuvolní postupem podle návodu, zavolejte asistenci.';
+      href=guide('parkovaci-brzda-nejde-uvolnit','#article-now');
     } else return;
     return {label:name,result:{...answer(message,{title:name,href,description:ui.guide}),noIntake:true,noTopicAI:true}};
   }
