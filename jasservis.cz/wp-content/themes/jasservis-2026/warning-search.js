@@ -1091,6 +1091,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     if (fireReports.some(s=>/\b(?:(?:zacal\w*|zacina) (?:mi )?horet (?:auto|motor|vuz)|(?:auto|motor|vuz) (?:mi )?(?:zacal\w*|zacina) horet|hori (?:mi )?(?:auto|motor|vuz)|(?:auto|motor) (?:mi )?hori|plameny (?:z|pod)|(?:car|engine|vehicle) (?:is )?on fire|flames (?:under|from)|(?:auto|motor|fahrzeug) brennt|flammen (?:unter|aus)|kour (?:zpod kapoty|z motoru|v kabine)|(?:od|z) motoru (?:se vali|vyvali se|stoupa|unika) (?:husty |cerny )?kour|(?:zpod kapoty|z motoru) (?:mi )?(?:jde|unika|stoupa|se vali) (?:husty |cerny )?kour|smoke (?:under the (?:hood|bonnet)|from the engine bay|in the cabin)|rauch (?:unter der motorhaube|aus dem motorraum|im innenraum))\b/.test(s))) return urgent('fire');
     if (lang==='cs' && fireReports.some(s => /\b(?:unika|tece|vyteka) z (?:vozu|auta|motoru|nadrze) (?:benzin|nafta|palivo) a (?:zacina|zacalo) horet\b/.test(s) ||
         /\b(?:od|z) kola (?:se kouri|jde (?:kour|dym))\b/.test(s))) return urgent('fire');
+    if (lang==='cs' && fireReports.some(s => /\b(?:od|z) (?:auta|vozu) (?:se )?(?:vali|vyvali|stoupa|unika)(?: se)? hust\w* (?:kour|dym)\b/.test(s))) return urgent('fire');
     // Confirmed wheel smoke is an active fire warning even without the word
     // “fire”, and even if the driver denied smoke somewhere else.
     const wheelSmoke = {
@@ -3311,6 +3312,17 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
   function roadsideTopics(q, make) {
     if (!czech) return;
     const guide = (slug, anchor, title, message) => ({...answer(message,{title,href:guideHref('../rady-pro-ridice/'+slug+'/#'+anchor,make),description:ui.guide}),noIntake:true});
+    if (!costWords.test(q) && !/\b(?:objedn\w*|p[0-9][0-9a-f]{3})\b/.test(q) &&
+        /\b(?:3[ .]?0 tdi|v6 tdi|tdi v6)\b/.test(q) &&
+        /\b(?:viriv\w* klapk\w*|klapk\w* (?:v )?sani|klapk\w* saciho potrubi)\b/.test(q))
+      return guide('auto-ztraci-vykon','article-v6-intake-flaps','Vířivé klapky sání 3.0 TDI V6','Opište celý kód závady a údaj o řadě válců. Příčina může být v ovládání, uložení klapek, kabeláži nebo zanesení. Samotný kód neurčuje díl k výměně.');
+    if (!costWords.test(q) && /\b(?:easy open|virtualn\w* pedal\w*|(?:kopnut\w*|pohyb\w* noh\w*) pod naraznik\w*|oteviran\w* kufru pohybem nohy)\b/.test(q) &&
+        !/\b(?:nejde zavrit|nedovira|nedrzi zavren\w*|nezajist\w*)\b/.test(q))
+      return guide('elektricke-viko-kufru-zlobi','article-easy-open','Kufr nereaguje na pohyb nohou: Easy Open','Ověřte v návodu, že má váš vůz funkci povolenou, a zda víko funguje tlačítkem. Při zkoušce stůjte mimo dráhu víka.');
+    if (!costWords.test(q) && /\b(?:climatronic|klimatizac\w*|klima|vyparnik\w*)\b/.test(q) &&
+        /\b(?:vzadu|zadn\w* zon\w*|zadn\w* vyparnik\w*|zadn\w* klimatizac\w*)\b/.test(q) &&
+        !/\b(?:kompresor\w*|kontrolk\w*|kour\w*|dymi\w*|spalin\w*|prehriv\w*)\b/.test(q))
+      return guide('klimatizace-prestava-chladit','article-rear-climatronic','Climatronic vzadu nechladí nebo netopí','Rozlište, zda vzadu vzduch vůbec neproudí, nebo má špatnou teplotu. Třetí zóna sama o sobě neznamená samostatný výparník.');
     // A bare “can't release the brake” can mean either the parking brake
     // or a selector stuck in Park. A precise description keeps its direct guide.
     if (/^(?:(?:auto|vuz) )?(?:(?:mi |ted )?(?:nejde|nelze|nemuzu|nemohu) (?:mi )?(?:odbrzdit|odbrzdet))(?: (?:auto|vuz))?(?: co (?:delat|ted))?$/.test(q)) {
@@ -5639,6 +5651,11 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         visibleHints = [{label:'P2015 · Signál polohy klapek v sání',kind:copy[10],action:{query:value}}];
       } else if (czech && /^(?:(?:chyba|kod) )?p20ee(?: ?00)?$/.test(q)) {
         visibleHints = [{label:'P20EE · Účinnost systému SCR',kind:copy[10],action:{query:value}}];
+      } else if (czech && /^(?:viriv\w* klap\w*|klapk\w* sani 3[ .]?0|klapk\w* sani v6)(?: |$)/.test(q)) {
+        const label = /\b(?:3[ .]?0|v6)\b/.test(q) ? 'Vířivé klapky sání 3.0 TDI V6' : 'Vířivé klapky sání';
+        visibleHints = [{label,kind:copy[3],action:{query:label}}];
+      } else if (czech && /^(?:trizonov\w* climat\w*|zadni vypar\w*|zadni zona klimat\w*)(?: |$)/.test(q)) {
+        visibleHints = [{label:'Climatronic vzadu nechladí nebo netopí',kind:copy[3],action:{query:'Třízónový Climatronic vzadu nechladí'}}];
       } else if (specificService) {
         visibleHints = [{label:specificService.label,kind:copy[3],action:{query:value}}];
       } else if (roadSound) {
