@@ -805,7 +805,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const unique = new Map();
     for (const code of codes) {
       if (code === '17748' && codes.includes('P1340')) continue;
-      const key = codeEntries.get(code) || (code==='P001600' ? 'P0016' : code);
+      const key = codeEntries.get(code) || (code==='P001600' ? 'P0016' : czech && code==='P201500' ? 'P2015' : code);
       if (!unique.has(key) || code.length > unique.get(key).length) unique.set(key, code);
     }
     return [...unique.values()];
@@ -822,7 +822,8 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const names = codes.slice(0, 4).map(code => {
       const entry = codeEntries.get(code);
       const timing = lang==='cs' && (code==='P0016' || code==='P001600') ? 'nesoulad poloh klikového a vačkového hřídele' : '';
-      const title = entry?.querySelector('summary').textContent.replace(/^\S+\s+/, '') || timing;
+      const flaps = lang==='cs' && (code==='P2015' || code==='P201500') ? 'odchylka signálu polohy klapek sacího potrubí' : '';
+      const title = entry?.querySelector('summary').textContent.replace(/^\S+\s+/, '') || timing || flaps;
       return code + ' – ' + (title || missing) + '.';
     });
     if (codes.length > 4) names.push(more);
@@ -894,6 +895,11 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       const timing = {title:'P0016: časování klikového a vačkového hřídele',href:guideHref('../rady-pro-ridice/kdy-menit-rozvody/#timing-correlation',selectedBrand),description:ui.guide};
       return {items:[timing,service,next],noTopicAI:true,message:finish(code +
         ' – řídicí jednotka zaznamenala nesoulad poloh klikového a vačkového hřídele. Kód sám nepotvrzuje vadný snímač ani přeskočené rozvody. Servis potřebuje celý výpis, motor a okolnosti závady. Pokud motor náhle zhasl a máte podezření na poruchu rozvodů, znovu nestartujte a zajistěte odbornou pomoc.')};
+    }
+    if (czech && (code==='P2015' || code==='P201500')) {
+      const flaps = {title:'P2015: signál polohy klapek v sacím potrubí',href:guideHref('../rady-pro-ridice/auto-ztraci-vykon/#article-intake-controls',selectedBrand),description:ui.guide};
+      return {items:[flaps,service,next],noTopicAI:true,message:finish(code +
+        ' – odchylka v rozsahu či funkci signálu polohy klapek sacího potrubí u příslušných motorů. Kód nepotvrzuje vadný díl ani vhodnost opravného dorazu. Připravte celý výpis, kód motoru a okolnosti závady.')};
     }
     const example = shortExamples.get(code);
     const entry = codeEntries.get(code) || example;
@@ -3077,6 +3083,11 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     }
     add((/\belv\b|zamek rizeni|zablokovany volant|steering lock|lenks[aä]ulenverriegelung/.test(q) || stuckKey && lockedWheel) &&
       !/za jizdy|while driving|wahrend der fahrt/.test(q),'volant-za-jizdy-ztezkne','steer-lock');
+    if (czech && /\b(?:kardan\w*|hardy spojk\w*|spojovac\w* hridel\w*)\b/.test(q) &&
+        /\b(?:vibr\w*|chve\w*|dun\w*|klep\w*|ulozen\w*|lozisk\w*|kloub\w*|spojk\w*|akceler\w*)\b/.test(q)) {
+      return answer('Vibrace pod podlahou mohou souviset s kardanem, kloubem, pružnou spojkou nebo uložením. Samotný projev neurčuje vadný díl. Při silných vibracích nebo kovových úderech bezpečně zastavte.',
+        {title:'Vibrace kardanu, pružná spojka a středové uložení',href:guideHref('../rady-pro-ridice/udrzba-pohonu-4x4/#article-prop-shaft-vibration',make),description:ui.guide});
+    }
     add(/vibr|chve|trese|shudder|schuttel/.test(q) && /pod plynem|zrychl|akceler|accelerat|beschleunig/.test(q),'auto-pri-rozjezdu-cuka','driveshaft');
     add(/tazn|koule|towball|towbar|anhangerkupplung|kugelstange/.test(q) && /nezajist|nevyklop|will not lock|won t lock|not locked|verriegelt nicht/.test(q),'jizda-s-privesem-nebo-karavanem','tow-lock');
     add(/diferencial|differential|differenzial|rozvodovk|uhlovy prevod|winkeltrieb/.test(q) && /olej|unik|oil|\bol\b|verlust|heul|huc/.test(q),'udrzba-pohonu-4x4','axle-oil');
@@ -4640,6 +4651,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       return link && title ? [{title,href:link.getAttribute('href')}] : [];
     });
     codes.push({title:'P0016: časování klikového a vačkového hřídele',href:'../rady-pro-ridice/kdy-menit-rozvody/#timing-correlation'});
+    codes.push({title:'P2015: signál polohy klapek v sacím potrubí',href:'../rady-pro-ridice/auto-ztraci-vykon/#article-intake-controls'});
     return {
       items:[], noTopicAI:true, noIntake:true,
       message:complete
@@ -5611,6 +5623,8 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         visibleHints = [{label,kind:copy[3],action:{query:brakeQuery || (oilQuery === 'Svítí červená olejnička' && !critical.result ? oilQuery : value)}}];
       } else if (czech && /^(?:(?:chyba|kod) )?p0016(?: ?00)?$/.test(q)) {
         visibleHints = [{label:'P0016 · Časování klikového a vačkového hřídele',kind:copy[10],action:{query:value}}];
+      } else if (czech && /^(?:(?:chyba|kod) )?p2015(?: ?00)?$/.test(q)) {
+        visibleHints = [{label:'P2015 · Signál polohy klapek v sání',kind:copy[10],action:{query:value}}];
       } else if (specificService) {
         visibleHints = [{label:specificService.label,kind:copy[3],action:{query:value}}];
       } else if (roadSound) {
