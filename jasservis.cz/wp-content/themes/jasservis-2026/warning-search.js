@@ -4728,7 +4728,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     return {
       items:[], noTopicAI:true, noIntake:true,
       message:complete
-        ? 'První skupina počítá samostatné stránky. Konkrétní části uvnitř článků najdete zvlášť pod nimi.'
+        ? 'Vyberte si v přehledu, nebo napište, co se s autem děje.'
         : 'Kompletní seznam se teď nepodařilo načíst. Tady jsou dostupné odkazy a přehled na webu.',
       directory:{articles,detailTopics,warnings,codes},
     };
@@ -4767,10 +4767,20 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       details.append(list);
       return details;
     };
+    const reading = section('Články a rady',[]);
+    const readingList = reading.querySelector('ul');
+    for (const [label, entries] of [
+      ['Celé články',articles],
+      ['Konkrétní rady v článcích',detailTopics],
+    ]) {
+      if (!entries.length) continue;
+      const item = document.createElement('li');
+      item.append(section(label,entries));
+      readingList.append(item);
+    }
     row.append(
-      section('Články a rady (' + articles.length + ')',articles),
-      ...(detailTopics.length ? [section('Témata uvnitř článků (' + detailTopics.length + ')',detailTopics)] : []),
-      section('Kontrolky a výstražná hlášení (' + warnings.reduce((n,brand)=>n+brand.entries.length,0) + ')',warnings),
+      reading,
+      section('Kontrolky a výstražná hlášení',warnings),
       section('Chybové kódy',[
         {title:'Přehled a příklady chybových kódů',href:'#chybove-kody'},...codes,
       ]),
