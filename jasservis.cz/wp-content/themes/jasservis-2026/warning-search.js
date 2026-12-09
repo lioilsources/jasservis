@@ -898,7 +898,8 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     }
     if (czech && (code==='P2015' || code==='P201500')) {
       const flaps = {title:'P2015: signál polohy klapek v sacím potrubí',href:guideHref('../rady-pro-ridice/auto-ztraci-vykon/#article-intake-controls',selectedBrand),description:ui.guide};
-      return {items:[flaps,guideInfo,service,next],noTopicAI:true,message:finish(code +
+      const asksAboutCode = /^(?:co znamena|jaky je vyznam) (?:kod |chyba |zavada )?p2015\b/.test(query);
+      return {items:asksAboutCode ? [guideInfo,flaps,service,next] : [flaps,guideInfo,service,next],noTopicAI:true,message:finish(code +
         ' – odchylka v rozsahu či funkci signálu polohy klapek sacího potrubí u příslušných motorů. Kód nepotvrzuje vadný díl ani vhodnost opravného dorazu. Připravte celý výpis, název řídicí jednotky a přesný text závady, kód motoru a okolnosti závady.')};
     }
     const example = shortExamples.get(code);
