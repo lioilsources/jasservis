@@ -892,6 +892,11 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     if (!/^\d{5}$/.test(code) && !/^[PBCU][0-3][0-9A-F]{3}(?:[0-9A-F]{2})?$/.test(code)) {
       return {items, message:finish(help.check || local.unknownCode)};
     }
+    if (czech && code==='B116229') {
+      const selector = {title:'B116229: signál parkovací polohy P',href:guideHref('../rady-pro-ridice/shift-by-wire-volic-dsg-mikrospinac-p/#article-detail-2',selectedBrand),description:ui.guide};
+      return {items:[selector,service,next],noTopicAI:true,message:finish(code +
+        ' – nesouhlasný signál spínače parkovací polohy voliče u příslušných vozů. Kód sám neurčuje vadný díl ani správnou opravnou sadu. Uveďte název řídicí jednotky a přesný text závady. Pokud vůz nepotvrzuje P, použijte parkovací brzdu a nevystupujte z nezajištěného vozu. Pokud vůz nelze zajistit, zavolejte asistenci.')};
+    }
     if (czech && (code==='P0571' || code==='P057100')) {
       const brakeSignal = {title:'P0571: signál spínače brzdového pedálu',href:guideHref('../rady-pro-ridice/nesviti-brzdova-svetla-auta/#article-brake-pedal-signal',selectedBrand),description:ui.guide};
       return {items:[brakeSignal,service,next],noTopicAI:true,message:finish(code +
@@ -1216,6 +1221,14 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       return text;
     }
     const brakeClauses = clauses.map(currentBrakeReport);
+    if (lang === 'cs' && brakeClauses.some(x =>
+        (/\b(?:praskl\w*|prasknut\w*) (?:mi )?brzdov\w* (?:hadic\w*|potrub\w*|trubk\w*)\b/.test(x) ||
+         /\b(?:unika|tece|vyteka|vytekla) (?:mi )?brzdov\w* kapalin\w*|\bbrzdov\w* kapalin\w* (?:mi )?(?:unika|tece|vyteka|vytekla)\b/.test(x)) &&
+        !/\b(?:loni|pred lety|uz oprav\w*|po oprave|neunika|netece)\b/.test(x))) {
+      const stop = urgent('brake');
+      stop.result.message = 'Bezpečně zastavte a dál nejeďte. Pokud vozidlo stojí, nerozjíždějte se. Při prasklé brzdové hadici nebo úniku brzdové kapaliny zavolejte asistenci a zajistěte odtah.';
+      return stop;
+    }
     // Carry explicit brake context across “ale”, without borrowing it from a clutch report.
     const brakePedalAtFloor = /\bpedal (?:brzdy )?(?:se )?(?:mi )?(?:po chvilce |po chvili |po nekolika sekundach )?(?:propad\w*|pada|spadl|zajel|jde) (?:az |skoro )?(?:k podlaze|na podlahu|do podlahy|na zem)\b/;
     if (lang === 'cs' && brakeClauses.some((s, i) => brakePedalAtFloor.test(s) &&
@@ -1743,7 +1756,10 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         'Pravidelná údržba v nezávislém servisu sama o sobě neruší záruku výrobce. Údržba musí odpovídat předpisům pro konkrétní vůz a být zdokumentovaná. U doplňkové záruky, leasingu či předplaceného servisu ověřte podmínky smlouvy.',
         'Regular maintenance at an independent workshop does not by itself void the manufacturer’s warranty. The work must follow the vehicle’s service requirements and be documented. Check the contract for an extended warranty, lease or prepaid servicing.',
         'Wartung in einer freien Werkstatt führt für sich genommen nicht zum Verlust der Herstellergarantie. Die Vorgaben für Ihr Fahrzeug müssen eingehalten und die Arbeiten dokumentiert werden. Bei Zusatzgarantie, Leasing oder Wartungsvertrag prüfen Sie die Vertragsbedingungen.');
-      return {...answer((eligibility ? eligibility.message + ' ' : '') + explanation, gvo, eligibility ? serviceLink('autoservis') : booking), noIntake:true};
+      const related = czech && maintenance && !pays && !campaign && !eligibility
+        ? [{title:'Pravidelná údržba a záruka',href:'../rady-pro-ridice/zaruka-mobilita-kulance/#article-regular-maintenance-warranty',description:ui.guide}]
+        : [];
+      return {...answer((eligibility ? eligibility.message + ' ' : '') + explanation, gvo, eligibility ? serviceLink('autoservis') : booking, ...related), noIntake:true};
     }
     if (scope) return scope;
     const r744 = /\b(?:r ?744|co ?2)\b/.test(s);
@@ -3366,6 +3382,9 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const turnKey = /\b(?:nejde|nelze|nemuzu|nemohu) (?:otocit|pootocit)\b/.test(q);
     const doorOnly = /\b(?:dver\w*|klik\w*|kufr\w*)\b/.test(q) && !/\b(?:start\w*|nastart\w*|volant|zapalov\w*|spinac\w*)\b/.test(q);
     const wheelLocked = /\bvolant\b/.test(q) && /\b(?:zamcen\w*|uzamcen\w*|zablokov\w*|zajisten\w*)\b/.test(q);
+    if (mentionsKey && /\b(?:kessy|keyless|nouzov\w*)\b/.test(q) && /\b(?:vybit\w*|nouzov\w*)\b/.test(q)) {
+      return guide('keyless-nereaguje-na-kliku','article-emergency-key','Vybitá baterie v klíči: postup podle vozu','Použijte mechanický klíč a místo nouzového rozpoznání podle návodu pro váš model. Krytku nepáčte silou. Jestli je vybitá 12V baterie vozu, nouzové rozpoznání klíče ji nenahradí.');
+    }
     if (mentionsKey && !doorOnly && (noKey || turnKey && !wheelLocked))
       return guide('auto-nestartuje','article-key-not-detected','Klíč nenalezen nebo nejde otočit klíčkem','Zkuste náhradní klíč. Pokud ho nemáte, v návodu hledejte nouzové rozpoznání klíče pro svůj model. U mechanického klíčku nepoužívejte sílu.');
     const selector = 'prevodovka-dsg-nebo-s-tronic-hlasi-zavadu';
@@ -3374,8 +3393,12 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const problem = /\b(?:nejde|nelze|nemuzu|nemohu|zustal\w*|zablokov\w*|zasek\w*|uviz\w*|drzi)\b/.test(q);
     const warning = /\b(?:opust\w*|nevystup\w*|mikrospinac\w*)\b/.test(q) && (parked || selectorWord) ||
       parked && /\b(?:hlasi|pise|hlasen\w*|chyb\w*|zavad\w*|dejte|prehodte)\b/.test(q) && selectorWord;
-    if (warning)
-      return guide(selector,'practice-park-warning','Hlášení o poloze P','Polohu P zvolte až po úplném zastavení. Držte nožní brzdu a použijte parkovací brzdu. Pokud vůz nepotvrdí P nebo nejde spolehlivě zajistit, nepokračujte v jízdě a volejte asistenci. Samotné hlášení nedokazuje vadný mikrospínač.');
+    if (warning) {
+      const message = 'Polohu P zvolte až po úplném zastavení. Držte nožní brzdu a použijte parkovací brzdu. Pokud vůz nepotvrdí P nebo nejde spolehlivě zajistit, nepokračujte v jízdě a volejte asistenci. Samotné hlášení nedokazuje vadný mikrospínač.';
+      if (/\bzavada dilna (?:vozidlo )?opustte jen v poloze p\b/.test(q))
+        return guide('shift-by-wire-volic-dsg-mikrospinac-p','article-detail-2','Výstraha polohy P a mikrospínač',message);
+      return guide(selector,'practice-park-warning','Hlášení o poloze P',message);
+    }
     if (problem && (parked && (selectorWord || /\b(?:prerad\w*|vyrad\w*|vyndat|zarad\w*)\b/.test(q)) || selectorWord && /\b(?:na neutral|do neutralu|do n)\b/.test(q)))
       return guide(selector,'article-selector-stuck-in-park','Volič zůstal v P a nejde zařadit','Zajistěte vůz proti pohybu, volič nepřemáhejte a zavolejte asistenci. Sdělte, zda drží i parkovací brzda. Způsob uvolnění a naložení se liší podle vozu.');
     if (/\b(?:dolit|dolejt|doplnit|dolej\w*)\b/.test(q) && /\bolej\w*\b/.test(q) &&
@@ -4620,9 +4643,22 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       return {...advice('Bezpečně zastavte, pokud ještě jedete. Dál nejeďte a motor znovu nestartujte. To, že kouř ustal, neznamená, že je závada pryč. Z bezpečného místa zavolejte asistenci. Pokud se kouř nebo plameny vrátí, držte se dál od auta a v Česku volejte 150 nebo 112.',
         guide('kour-nebo-pozar-auta/#article-now','Kouř z motoru: co udělat hned')),emergency:true};
 
+    const steeringRed = /\b(?:cerven\w* (?:kontrolk\w* |vystrah\w* )?(?:volant\w*|posilovac\w*|rizen\w*)|(?:volant\w*|kontrolk\w* rizeni) (?:sviti |blika )?cervene)\b/;
+    const noSteeringRed = /\b(?:nesviti|neblika|bez cerven\w*|uz nesviti|cerven\w* (?:kontrolk\w* )?volant\w* neni)\b/;
+    if (clauses.some(x => steeringRed.test(x) && !noSteeringRed.test(x) && !/\b(?:zamek|elv|zamcen\w*)\b/.test(x)))
+      return advice('Bezpečně zastavte a dál nejeďte. Při červené výstraze řízení nebo ztuhlém volantu zavolejte asistenci. Příčinu neurčujte podle kontrolky.',
+        guide('volant-za-jizdy-ztezkne/#article-now','Výstraha posilovače řízení: co udělat hned'));
+    if (clauses.some(x => /\b(?:zamlz\w*|zapar\w*|orosen\w*)\b/.test(x) &&
+        /\b(?:nic nevidim|nevidim (?:ven|pres|vubec|na cestu|na silnici)|nevidim na cestu|nevidim dobre|neni videt na cestu|ztratil\w* vyhled)\b/.test(x)))
+      return advice('Bezpečně zpomalte a zastavte, jakmile to jde. Pokud nevidíte dobře přes čelní sklo, dál nejeďte. Odmlžení a přívod čerstvého vzduchu nastavte podle návodu.',
+        guide('opakovane-zamlzena-skla/#article-action','Zamlžené čelní sklo: obnovte výhled'));
+    if (clauses.some(x => /\b(?:nafta|palivo) (?:mi )?(?:stoji|je|se hromadi) (?:mi )?(?:kolem|u|pod) (?:vstrikovac\w*|prepadov\w* hadic\w*)\b/.test(x) &&
+        !/\b(?:uz neni|neni|jen stopa|stopa po servisu)\b/.test(x)))
+      return {...advice('Bezpečně zastavte, vypněte motor a znovu ho nestartujte. Unikajícího paliva se nedotýkejte. Vzdalte se od vozu a zajistěte asistenci. Při kouři nebo plamenech volejte 150 nebo 112.',
+        guide('louze-pod-autem/#article-tdi-injector-return','Nafta kolem vstřikovačů: co udělat hned')),emergency:true};
     const runningEngineStall = /\b(?:zhasl|zhasnul|zhasne|chcipl|chcipnul|chcipne|zdechl|zdechnul|zdechne|zhasina|chcipa|zdecha)\b/;
     const engineOrCar = /\b(?:motor\w*|auto|vuz|vozidlo|tdi|tsi|tfsi|dodavk\w*)\b/;
-    if (clauses.some(x => /\b(?:za jizdy|pri jizde|behem jizdy)\b/.test(x) &&
+    if (clauses.some(x => /\b(?:za jizdy|pri jizde|behem jizdy|pri predjizdeni|pri predjeti)\b/.test(x) &&
         runningEngineStall.test(x) && engineOrCar.test(x) &&
         !/\b(?:nezhas\w*|nechcip\w*|nezdech\w*|jen kontrolk\w*|start stop)\b/.test(x) &&
         (!/\b(?:kontrolk\w*|displej\w*|svetl\w*|blinkr\w*)\b/.test(x) ||
@@ -4808,6 +4844,18 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       const href = '../rady-pro-ridice/' + slug + '/' + url.hash;
       if (!topicsByHref.has(href)) topicsByHref.set(href,{title,href});
     }
+    // Include named sections used by search, not just ones manually linked in the hub.
+    // Keep curated labels for existing URLs and don't list the top of articles twice.
+    for (const article of advice) {
+      if (!slugs.has(article.slug)) continue;
+      for (const {id,label} of article.sections) {
+        const title = typeof label === 'string' ? label.trim() : '';
+        if (!title || !/^(?:article-|practice-|timing-)[a-z0-9-]+$/.test(id) ||
+            /^(?:article-now|article-action)$/.test(id)) continue;
+        const href = '../rady-pro-ridice/' + article.slug + '/#' + id;
+        if (!topicsByHref.has(href)) topicsByHref.set(href,{title,href});
+      }
+    }
     const detailTopics = [...topicsByHref.values()].sort(byTitle);
     const warnings = [...brandLinks].map(([id,brand]) => ({
       title:brand.name, href:brand.href, entries:warningCards.filter(card => card.brand === id)
@@ -4824,7 +4872,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     return {
       items:[], noTopicAI:true, noIntake:true,
       message:complete
-        ? 'Vyberte si v přehledu, nebo napište, co se s autem děje.'
+        ? 'Rozbalte vybranou část přehledu.'
         : 'Kompletní seznam se teď nepodařilo načíst. Tady jsou dostupné odkazy a přehled na webu.',
       directory:{articles,detailTopics,warnings,codes},
     };
@@ -4840,11 +4888,27 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
 
   function directoryRow({articles,detailTopics = [],warnings,codes}) {
     const row = document.createElement('li');
+    row.classList.add('advisor-directory');
     const section = (title, items) => {
       const details = document.createElement('details');
       const heading = document.createElement('summary');
-      heading.textContent = title;
-      Object.assign(heading.style,{cursor:'pointer',padding:'12px 0',fontWeight:'700'});
+      const label = document.createElement('span');
+      label.textContent = title;
+      const marker = document.createElement('span');
+      marker.setAttribute('aria-hidden','true');
+      marker.classList.add('advisor-directory-chevron');
+      Object.assign(marker.style,{display:'block',flex:'0 0 8px',width:'8px',height:'8px',
+        borderRight:'2px solid currentColor',borderBottom:'2px solid currentColor',
+        transform:'rotate(45deg)',color:'#ff914d',marginInline:'7px 4px'});
+      Object.assign(heading.style,{display:'flex',alignItems:'center',justifyContent:'space-between',
+        gap:'8px',minHeight:'44px',boxSizing:'border-box',padding:'10px 11px',fontWeight:'700',
+        cursor:'pointer',border:'1px solid rgba(145,145,153,.52)',borderRadius:'8px',lineHeight:'1.28'});
+      Object.assign(details.style,{marginBlock:'7px',minWidth:'0'});
+      Object.assign(label.style,{minWidth:'0',overflowWrap:'anywhere'});
+      heading.append(label,marker);
+      details.addEventListener('toggle',() => {
+        marker.style.transform = details.open ? 'rotate(225deg)' : 'rotate(45deg)';
+      });
       details.append(heading);
       const list = document.createElement('ul');
       list.style.paddingInlineStart = '12px';
@@ -4923,6 +4987,30 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
           !/\b(?:unik\w*|vytek\w*|vyteka|tece|huc\w*|divn\w* zvuk|kolik|cen\w*|objedn\w*|dsg)\b/.test(normalized))
         return {...answer('Výměna oleje ve spojce Haldex nemusí zahrnovat úhlovou převodovku ani zadní diferenciál. Podle provedení se ověřuje každá náplň zvlášť, včetně normy, množství a případného intervalu.',
           {title:'Úhlová převodovka a zadní diferenciál: co zahrnuje servis 4×4',href:guideHref('../rady-pro-ridice/udrzba-pohonu-4x4/#article-section-2',selectedBrand),description:ui.guide}),noIntake:true,noTopicAI:true};
+      const has = re => re.test(normalized);
+      const specific = (message,slug,anchor,title) => ({...answer(message,
+        {title,href:guideHref('../rady-pro-ridice/'+slug+'/#'+anchor,selectedBrand),description:ui.guide}),noIntake:true,noTopicAI:true});
+      if (has(/\b(?:zlut\w*|oranzov\w*) (?:kontrolk\w* )?(?:volant\w*|posilovac\w*|rizen\w*)\b/) &&
+          has(/\b(?:esp|po vymene bateri\w*|posilovac\w*)\b/) &&
+          !has(/\b(?:zamek|zamcen\w*|nesviti|neblika|cerven\w*)\b/))
+        return specific('U žluté výstrahy řízení je důležitý úplný text a chování volantu. Stav po výměně baterie může souviset s napájením nebo přizpůsobením, ale bez ověření nelze určit příčinu. Pokud jde volant výrazně ztuha nebo se vůz hůře ovládá, bezpečně zastavte a dál nejeďte.',
+          'volant-za-jizdy-ztezkne','article-electric-steering','Žlutá výstraha posilovače řízení');
+      if (has(/\b(?:g238|klapk\w* recirkulac\w*|snimac\w* kvalit\w* vzduch\w*)\b/) &&
+          !has(/\b(?:citim\w* spaliny|z auta se kouri|blik\w* cerven\w*)\b/))
+        return specific('Snímač kvality vzduchu a snímač vlhkosti nemusí být stejný díl. U zamlžování ověřujeme i klapku recirkulace a proudění vzduchu. Pokud nevidíte bezpečně, zastavte a dál nejeďte.',
+          'opakovane-zamlzena-skla','article-climatronic-air-sensors','Climatronic: snímače a recirkulace');
+      if (has(/\b(?:abs|esp)\b/) && has(/\b(?:huci (?:mi )?kolo|hucen\w* (?:od )?kol\w*|snimac\w* otacek kol\w*|magnetick\w* krouzk\w*)\b/) &&
+          !has(/\b(?:brzd\w* spatne|cerven\w*|rozpal\w*|kour\w*)\b/))
+        return specific('Hučení a chyba rychlosti kola mohou mít společnou, ale i různé příčiny. Kontrolujeme pneumatiku, ložisko, snímací kroužek i signál čidla. Pokud se zhoršilo brzdění nebo ovladatelnost, bezpečně zastavte a dál nejeďte.',
+          'huceni-od-kola-za-jizdy','article-abs-bearing-encoder','Hučení kola a ABS: ložisko a snímací kroužek');
+      if (has(/\b(?:odlucov\w* olej\w*|odvetrav\w* klikov\w* skrin\w*)\b/) && !has(/\b(?:podtlak|vick\w*)\b/) ||
+          has(/\b(?:tsi|tfsi|ea888)\b/) && !has(/\bpcv\b/) && has(/\bpisk\w*\b/) && has(/\b(?:olej\w*|volnobeh\w*)\b/))
+        return specific('Pískání na volnoběh nebo vyšší spotřeba oleje může souviset s odvětráním klikové skříně, ale samo to vadný odlučovač neprokazuje. Podtlak a místo případného úniku ověří servis.',
+          'odvetrani-klikove-skrine-pcv-tsi-tfsi','article-detail-2','Odlučovač oleje a odvětrání klikové skříně');
+      if (has(/\b(?:senzor\w*|snimac\w*|cidl\w*|egt)\b/) && has(/\b(?:teplot\w* (?:spalin\w*|vyfuk\w*)|egt)\b/) &&
+          !has(/\b(?:nudzo\w*|nouz\w*|ztrac\w* vykon|zhasl\w*)\b/))
+        return specific('Čidla teploty spalin mohou ovlivňovat regeneraci. Přesná poloha i reakce systému se liší podle motoru. Ověřte kód a měřené hodnoty; při závadě regeneraci nevynucujte.',
+          'cisteni-vyfukovych-plynu','article-exhaust-temperature-sensors','Teplota spalin a regenerace DPF');
       // "Do motoru" can be a typo for "z motoru" or a report of mixing.
       // Route the short ambiguous statement only, after urgent warnings.
       const ambiguousOilLeak = /^(?:(?:unika|tece|vyteka|utika) (?:mi )?(?:motorovy )?olej|unik (?:motoroveho )?oleje|(?:motorovy )?olej (?:mi )?(?:unika|tece|vyteka|utika)) do motoru$/;
