@@ -399,3 +399,10 @@ cs	link	1	motor TSI vynechává pod plynem	rady-pro-ridice/motor-po-startu-vynec
 cs	urgent	1	mám vůz CNG a cítím plyn v kabině	rady-pro-ridice/cng-spatne-startuje-nebo-cuka/#article-now	(?=.*znovu nestartujte)(?=.*112)	
 cs	text	1	CNG necítím plyn, potřebuji servis			volejte 112
 cs	urgent	1	světla nosiče kol zhasla za jízdy	rady-pro-ridice/nesviti-svetla-privesu-nebo-nosice-kol/#article-now	dál nejeďte	
+cs	urgent	1	CNG, cítím v kabině plyn	rady-pro-ridice/cng-spatne-startuje-nebo-cuka/#article-now	(?=.*znovu nestartujte)(?=.*112)	
+cs	urgent	1	V mém CNG autě je v kabině plyn cítit	rady-pro-ridice/cng-spatne-startuje-nebo-cuka/#article-now	(?=.*znovu nestartujte)(?=.*112)	
+cs	urgent	1	CNG necítím plyn v kabině, ale u auta je plyn cítit	rady-pro-ridice/cng-spatne-startuje-nebo-cuka/#article-now	(?=.*znovu nestartujte)(?=.*112)	
+cs	text	1	CNG: necítím v kabině plyn, potřebuji servis			volejte 112
+cs	text	1	CNG: v kabině plyn cítit není			volejte 112
+cs	urgent	1	Světla nosiče kol zhasla za jízdy, ale kouř z motoru už nejde, můžu dál jet?	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	znovu nestartujte	Zástrčku kontrolujte
+cs	urgent	1	Světla nosiče kol zhasla za jízdy, ale kouř z motoru nevidím	rady-pro-ridice/nesviti-svetla-privesu-nebo-nosice-kol/#article-now	dál nejeďte	znovu nestartujte

@@ -4586,11 +4586,22 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     // A real gas smell in a CNG vehicle outranks the maintenance guide.
     // Evaluate each contrast separately so a denied smell cannot hide a real leak.
     const cng = /\b(?:cng|g tec|tgi|zemni\w* plyn\w*)\b/;
+    // Czech lets a location precede the object and lets “plyn” precede “cítit”.
+    const gasLocation = '(?:(?:v|ve|u|od|pod|za) (?:kabin\\w*|aut\\w*|voz\\w*|garaz\\w*|nadrz\\w*|kapot\\w*|motor\\w*))';
+    const gasNoun = '(?:zemni(?:ho)? )?plyn(?:u|em)?';
+    const gasSmellWordOrder = new RegExp(
+      '\\b(?:(?:citim|citime|citit) (?:mi )?' + gasLocation + ' ' + gasNoun +
+      '|' + gasNoun + ' (?:je )?(?:' + gasLocation + ' )?(?:citit|citim|citime))\\b');
     const gasReport = /\b(?:(?:citim\w*|citit|citime) (?:mi |silne |slabe |zemni )?plyn(?:u|em)?|(?:zapach|puch|smrad) (?:zemniho )?plynu|(?:smrdi|zapacha) (?:to )?plynem|(?:unika|unik) (?:mi )?(?:zemniho? )?plyn(?:u)?|plyn (?:mi )?unika)\b/;
     const deniedGas = /\b(?:neciti\w*|necitit|neunika|neunikal\w*|bez|zadny|zadne|zadnou|neni) (?:\w+ ){0,3}(?:plyn\w*|zapach\w*|unik\w*)\b|\bplyn (?:citit )?(?:neni|neunika|necitim\w*)\b/;
-    if (cng.test(q) && clauses.some(x=>gasReport.test(x) && !deniedGas.test(x)))
+    if (cng.test(q) && clauses.some(x=>(gasReport.test(x) || gasSmellWordOrder.test(x)) && !deniedGas.test(x)))
       return {...advice('Bezpečně zastavte, vypněte motor a znovu nestartujte. Všichni vystupte a vzdalte se od vozu. Nekuřte, nepoužívejte oheň a s plynovým rozvodem nemanipulujte. Z bezpečného místa volejte 112 a řekněte, že jde o podezření na únik z vozu na CNG.',
         guide('cng-spatne-startuje-nebo-cuka/#article-now','Podezření na únik CNG: co udělat hned')),emergency:true};
+    if (/\b(?:kour|dym) (?:z motoru|zpod kapoty) (?:uz nejde|uz ustal|ustal|prestal)\b/.test(original) &&
+        /\b(?:muzu|mohu|mam|lze) (?:dal jet|jet dal|pokracovat|znovu nastartovat)\b/.test(q))
+      return {...advice('Dál nejeďte a motor znovu nestartujte. To, že kouř ustal, neznamená, že je závada pryč. Z bezpečného místa zavolejte asistenci. Pokud se kouř nebo plameny vrátí, držte se dál od auta a v Česku volejte 150 nebo 112.',
+        guide('kour-nebo-pozar-auta/#article-now','Kouř z motoru: co udělat hned')),emergency:true};
+
     const carrierLights = /\b(?:svetl\w*|blinkr\w*|smerov\w*)\b/;
     const carrier = /\b(?:nosic\w* kol|prives\w*|karavan\w*)\b/;
     if (clauses.some(x=>carrier.test(x) && carrierLights.test(x) &&
@@ -4599,10 +4610,6 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       return advice('Bezpečně zastavte. S nefunkčními předepsanými světly přívěsu nebo nosiče dál nejeďte. Zástrčku kontrolujte až po odstavení mimo provoz. Pokud výpadek bezpečně nevyřešíte, zavolejte asistenci.',
         guide('nesviti-svetla-privesu-nebo-nosice-kol/#article-now','Výpadek světel nosiče nebo přívěsu za jízdy'));
 
-    if (/\b(?:kour|dym) (?:z motoru|zpod kapoty) (?:uz nejde|uz ustal|ustal|prestal)\b/.test(original) &&
-        /\b(?:muzu|mohu|mam|lze) (?:dal jet|jet dal|pokracovat|znovu nastartovat)\b/.test(q))
-      return {...advice('Dál nejeďte a motor znovu nestartujte. To, že kouř ustal, neznamená, že je závada pryč. Z bezpečného místa zavolejte asistenci. Pokud se kouř nebo plameny vrátí, držte se dál od auta a v Česku volejte 150 nebo 112.',
-        guide('kour-nebo-pozar-auta/#article-now','Kouř z motoru: co udělat hned')),emergency:true};
     const stopDisplay = /\b(?:bezpecne (?:odstavte|zastavte)(?: vozidlo| vuz| auto)?|(?:vuz|vozidlo|auto) (?:ihned )?odstavte|nepokracujte v jizde)\b/;
     const deniedStop = /\b(?:nehlasi|nepise|neukazuje|neni tam|bez pokynu|bez hlaseni|zadn\w* (?:hlaseni|pokyn))\b/;
     const explicitStop = /\b(?:ihned|okamzite) zastavte\b|\b(?:pise|hlasi|ukazuje) (?:mi )?(?:abych|abychom) (?:ihned|okamzite|bezpecne) zastavil\w*\b/;
