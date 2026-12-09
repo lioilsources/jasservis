@@ -4624,10 +4624,18 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     return {
       items:[], noTopicAI:true, noIntake:true,
       message:complete
-        ? 'Tady je kompletní přehled poradny J&S. Rozbalte skupinu a klikněte na název textu.'
+        ? 'Rozbalte skupinu a klikněte na název textu.'
         : 'Kompletní seznam se teď nepodařilo načíst. Tady jsou dostupné odkazy a přehled na webu.',
       directory:{articles,warnings,codes},
     };
+  }
+
+  function showDirectoryMessage(node, message) {
+    showMessage(node,message);
+    const heading = document.createElement('strong');
+    heading.textContent = 'Poradna pro vozy Volkswagen Group';
+    Object.assign(heading.style,{display:'block',marginBottom:'4px'});
+    node.prepend(heading, ' ');
   }
 
   function directoryRow({articles,warnings,codes}) {
@@ -5065,7 +5073,8 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       if (directory) {
         results.replaceChildren(directoryRow(directory));
         results.hidden = false;
-        setStatus(message);
+        setStatus('');
+        showDirectoryMessage(status,message);
         return;
       }
       const shown = items.slice(0,10).map(item => {
@@ -5929,7 +5938,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         let {items,message} = result;
         if (current !== turn) return;
         if (result.directory) {
-          showMessage(feedback,message);
+          showDirectoryMessage(feedback,message);
           links.append(directoryRow(result.directory));
           if (fromButton) feedback.focus({preventScroll:true});
           dialog.scrollTop = 0;
