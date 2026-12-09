@@ -4569,6 +4569,106 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       return link('Platnost smlouvy i připsání platby ověřte v klientské zóně nebo na lince své pojišťovny. Pokud nevíte, kde je vůz pojištěný, hledejte v pojistné smlouvě, zelené kartě nebo potvrzení o platbě. Podle VIN to Asistent neověřuje.', 'Jak ověřit povinné ručení', '/pomoc/#pred-cestou');
   }
 
+  // Recognise requests for the directory, not open-ended workshop questions
+  // such as "informace o kontrolce oleje" or "seznam článků o DSG".
+  function wantsAdviceDirectory(query) {
+    if (!czech) return false;
+    const words = query.split(' ').filter(Boolean);
+    return words.some(word => /^(?:clank(?:y|u|um|ich)|informac(?:e|i|im|ich)|temat(?:a)?|poradnu|poradny|text(?:y|u)|rady)$/.test(word)) &&
+      words.every(word => /^(?:clank(?:y|u|um|ich)|informac(?:e|i|im|ich)|temat(?:a)?|poradnu|poradny|text(?:y|u)|rady|seznam|prehled|vypis|katalog|obsah|kompletni|komplet|uplny|plny|vsechn[yao]|vesker[ey]|vsech|vse|cele|cely|zobraz(?:it|te)?|ukaz(?:at|te)?|vypis(?:te)?|najdu|kde|jake|mate|muzu|mohu|chtel|chtela|bych|chci|si|mi|prosim|dobry|den|webu|strankach|web|ridice|vasi|nasem|vasem|webove|a|o|i|vcetne|kontrolek|kontrolky|vystrah|vystrahy|hlaseni|chybovych|kodu|na|ve|v|pro|z|do|jasservis|j|s|atd)$/.test(word));
+  }
+
+  async function adviceDirectory() {
+    const [indexed, sitemap] = await Promise.allSettled([
+      loadCatalogue(),
+      fetch(new URL(panel.dataset.site + 'sitemap.xml', hub), {cache:'no-cache',signal:globalThis.AbortSignal?.timeout?.(5000)})
+        .then(async response => {
+          if (!response.ok) throw new Error('Article directory unavailable');
+          const xml = new DOMParser().parseFromString(await response.text(),'application/xml');
+          if (xml.documentElement.localName !== 'urlset') throw new Error('Invalid article directory');
+          return Array.from(xml.getElementsByTagNameNS('*','loc'),el => el.textContent.trim());
+        }),
+    ]);
+    const {advice = [],warningCards = []} = indexed.value || {};
+    const brandDirectories = new Set([...brandLinks.keys()].map(brand => 'kontrolky-' + brand));
+    const articlePath = /^\/rady-pro-ridice\/([a-z0-9-]+)\/$/;
+    const titles = new Map(advice.map(({slug,title}) => [slug,title]));
+    for (const link of source.querySelectorAll('#warning-lights a[href]')) {
+      const url = new URL(link.getAttribute('href'),hub);
+      const slug = articlePath.exec(url.pathname)?.[1];
+      if (url.origin !== new URL(hub).origin || !slug || url.hash || url.searchParams.has('znacka') || titles.has(slug) || !link.textContent.trim()) continue;
+      titles.set(slug,link.textContent.trim());
+    }
+    const published = new Set();
+    for (const loc of sitemap.value || []) {
+      const slug = /^https:\/\/jasservis\.cz\/rady-pro-ridice\/([a-z0-9-]+)\/$/.exec(loc)?.[1];
+      if (slug && !brandDirectories.has(slug)) published.add(slug);
+    }
+    const complete = published.size > 0 && indexed.status === 'fulfilled';
+    const slugs = published.size ? published : new Set([...titles.keys()].filter(slug=>!brandDirectories.has(slug)));
+    const byTitle = (a,b) => a.title.localeCompare(b.title,'cs');
+    const articles = [...slugs].map(slug => ({
+      title:titles.get(slug) || slug.charAt(0).toUpperCase()+slug.slice(1).replace(/-/g,' '),
+      href:'../rady-pro-ridice/' + slug + '/',
+    })).sort(byTitle);
+    const warnings = [...brandLinks].map(([id,brand]) => ({
+      title:brand.name, href:brand.href, entries:warningCards.filter(card => card.brand === id)
+        .map(card => ({title:card.title,href:brand.href + '#' + encodeURIComponent(card.id)})).sort(byTitle),
+    }));
+    const codes = [...new Set(codeEntries.values())].flatMap(entry => {
+      const title = entry.querySelector('summary')?.textContent.trim();
+      const link = entry.querySelector('a[href]');
+      return link && title ? [{title,href:link.getAttribute('href')}] : [];
+    });
+    codes.push({title:'P0016: časování klikového a vačkového hřídele',href:'../rady-pro-ridice/kdy-menit-rozvody/#timing-correlation'});
+    return {
+      items:[], noTopicAI:true, noIntake:true,
+      message:complete
+        ? 'Tady je kompletní přehled poradny J&S. Rozbalte skupinu a klikněte na název textu.'
+        : 'Kompletní seznam se teď nepodařilo načíst. Tady jsou dostupné odkazy a přehled na webu.',
+      directory:{articles,warnings,codes},
+    };
+  }
+
+  function directoryRow({articles,warnings,codes}) {
+    const row = document.createElement('li');
+    const section = (title, items) => {
+      const details = document.createElement('details');
+      const heading = document.createElement('summary');
+      heading.textContent = title;
+      Object.assign(heading.style,{cursor:'pointer',padding:'12px 0',fontWeight:'700'});
+      details.append(heading);
+      const list = document.createElement('ul');
+      list.style.paddingInlineStart = '12px';
+      for (const entry of items) {
+        if (entry.entries) {
+          const group = document.createElement('li');
+          group.append(section(entry.title + ' (' + entry.entries.length + ')',
+            [{title:'Přehled kontrolek značky',href:entry.href},...entry.entries]));
+          list.append(group);
+        } else {
+          const item = resultLink(entry.href,entry.title,'');
+          item.querySelector('small').remove();
+          list.append(item);
+        }
+      }
+      details.append(list);
+      return details;
+    };
+    row.append(
+      section('Články a rady (' + articles.length + ')',articles),
+      section('Kontrolky a výstražná hlášení (' + warnings.reduce((n,brand)=>n+brand.entries.length,0) + ')',warnings),
+      section('Chybové kódy',[
+        {title:'Přehled a příklady chybových kódů',href:'#chybove-kody'},...codes,
+      ]),
+      section('Pomoc na cestě a další přehledy',[
+        {title:'Pomoc na cestě: nehoda, porucha a důležité kontakty',href:'../pomoc/'},
+        {title:'Všechna témata na webu',href:'#temata'},
+      ]),
+    );
+    return row;
+  }
+
   async function lookup(raw, selectedBrand, original = raw) {
     const base = raw.replace(/\bad blue\b/g, 'adblue');
     const customer = normalizeCustomerQuery(raw);
@@ -4585,6 +4685,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const priority = drivingPriority(customer, selectedBrand, safety);
     if (priority) return priority;
     const normalized = safety.query;
+    if (wantsAdviceDirectory(customer)) return adviceDirectory();
     if (czech) {
       // "Do motoru" can be a typo for "z motoru" or a report of mixing.
       // Route the short ambiguous statement only, after urgent warnings.
@@ -4959,8 +5060,14 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
   async function search(query, selectedBrand, requestedRevision, submittedVin = '') {
     setStatus(ui.loading);
     try {
-      const {items,message,registryVin,emergency} = await lookup(query, selectedBrand, input.value);
+      const {items,message,registryVin,emergency,directory} = await lookup(query, selectedBrand, input.value);
       if (revision !== requestedRevision) return;
+      if (directory) {
+        results.replaceChildren(directoryRow(directory));
+        results.hidden = false;
+        setStatus(message);
+        return;
+      }
       const shown = items.slice(0,10).map(item => {
         const secondaryVinLink = !!registryVin && (item.href === 'https://dataovozidlech.cz/vyhledavani' || item.href.includes('/identifikace-vozu-vin/'));
         const title = secondaryVinLink && item.href.startsWith('https://dataovozidlech.cz/') ? 'Otevřít registr vozidel ČR' : item.title;
@@ -5330,6 +5437,9 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     });
     add(warningOverview.title,copy[3],{cs:['kontrolka','kontrolky','přehled kontrolek'],en:['warning light','dashboard light'],de:['Kontrollleuchte','Warnleuchte']}[language],{href:'#najit-kontrolku'},22);
     if (czech) {
+      add('Kompletní seznam článků a kontrolek',copy[2],
+        ['články','seznam článků','kompletní seznam článků','informace','seznam informací','všechna témata'],
+        {query:'Kompletní seznam článků a kontrolek'},35);
       for (const [label,query,aliases] of [
         ['Přezutí pneumatik','Cena přezutí pneumatik',['cena přezutí pneumatik','přezout','pneuservis','pneumatiky','gumy','cena pneu']],
         ['Výměna kompletních kol','Cena výměny kompletních kol',['přezutí kol','přehodit kola','kola za kola']],
@@ -5763,7 +5873,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       const priority = topic || pickedAnswer ?
         drivingPriority(customer, brand.value, criticalDrivingWarning(customer, brand.value)) ||
           (brakeQuery ? criticalDrivingWarning(fold(brakeQuery),brand.value).result : undefined) : undefined;
-      const next = priority || (czech && vinInput(field.value)) ? undefined : continuation(topic, query) || (czech && topic && continuation(topic, customer));
+      const next = priority || wantsAdviceDirectory(customer) || (czech && vinInput(field.value)) ? undefined : continuation(topic, query) || (czech && topic && continuation(topic, customer));
       if (!next && czech && /^(?:chci |prosim o |potrebuji )?(?:nabidku|nabidka|poptavka|poptavku|cenovou nabidku|objednat se)$/.test(query)) {
         query = 'chci se objednat';
       }
@@ -5818,6 +5928,13 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         }
         let {items,message} = result;
         if (current !== turn) return;
+        if (result.directory) {
+          showMessage(feedback,message);
+          links.append(directoryRow(result.directory));
+          if (fromButton) feedback.focus({preventScroll:true});
+          dialog.scrollTop = 0;
+          return;
+        }
         const ordinaryMiss = !items.length && message === ui.zero;
         if (!items.length && message === ui.zero && help.miss) {
           message = help.miss;
