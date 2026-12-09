@@ -4586,6 +4586,28 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     if (priority) return priority;
     const normalized = safety.query;
     if (czech) {
+      // "Do motoru" can be a typo for "z motoru" or a report of mixing.
+      // Route the short ambiguous statement only, after urgent warnings.
+      const ambiguousOilLeak = /^(?:(?:unika|tece|vyteka|utika) (?:mi )?(?:motorovy )?olej|unik (?:motoroveho )?oleje|(?:motorovy )?olej (?:mi )?(?:unika|tece|vyteka|utika)) do motoru$/;
+      if (ambiguousOilLeak.test(normalized)) {
+        const option = (title, path, description) => ({title,href:guideHref(`../rady-pro-ridice/${path}`,selectedBrand),description});
+        return {...answer('Co přesně pozorujete? Vyberte, co nejlépe odpovídá tomu, co se s olejem děje.',
+          option('Hladina oleje stoupá', 'oleje/#article-rising-oil', 'Hladina na měrce nebo displeji roste, i když olej nedoléváte.'),
+          option('Olej pod autem nebo na motoru zvenku', 'louze-pod-autem/', 'Vidíte kapky, louži nebo mastnou stopu.'),
+          option('Hladina oleje klesá, ale pod autem není louže', 'motor-spotrebovava-olej/', 'Olej ubývá nebo ho musíte opakovaně dolévat.')
+        ),noIntake:true,noTopicAI:true};
+      }
+      // Keep ambiguous coolant loss distinct from explicit overheating,
+      // which already returned a safety response above.
+      const ambiguousCoolantLeak = /^(?:(?:unika|tece|vyteka|utika|mizi|ubyva|ztraci se|se ztraci) (?:mi )?(?:chladici kapalina|chladici voda|voda)|unik (?:chladici kapaliny|chladici vody|vody)|(?:chladici kapalina|chladici voda|voda) (?:mi )?(?:unika|tece|vyteka|utika|mizi|ubyva|ztraci se|se ztraci)) do motoru$/;
+      if (ambiguousCoolantLeak.test(normalized)) {
+        const option = (title, path, description) => ({title,href:guideHref(`../rady-pro-ridice/${path}`,selectedBrand),description});
+        return {...answer('Co přesně pozorujete? Vyberte, co nejlépe odpovídá tomu, co se s chladicí kapalinou děje.',
+          option('Kapalina ubývá, ale pod autem není louže', 'ubyva-chladici-kapalina/#article-coolant-without-puddle', 'Hladina v nádržce opakovaně klesá.'),
+          option('Vidím louži nebo stopy úniku', 'louze-pod-autem/', 'Pod autem jsou kapky nebo louže.'),
+          option('V nádržce je vidět mastný povlak', 'ubyva-chladici-kapalina/#article-oil-film-in-coolant', 'V chladicí kapalině pozorujete mastný film.')
+        ),noIntake:true,noTopicAI:true};
+      }
       // Only a named oil symbol/warning and a lighting report, not oil
       // servicing or a different warning about the engine.
       const oilLamp = /\b(?:kontrolk\w* (?:motorov\w* )?olej\w*|olejov\w* kontrolk\w*|kontrolk\w* mazani|olejnick\w*|konvick\w*)\b/;
