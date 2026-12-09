@@ -1677,7 +1677,8 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const suffix = (size ? ' R' + size : '') + (large ? ' velké SUV' : suv ? ' SUV' : '');
     const request = (wheels ? 'výměnu kompletních kol' : tyres ? 'přezutí pneumatik na ráfcích' : 'přezutí') + suffix;
     const intake = {label:'Pneuservis', request, tyres:{mode,size,large,suv}, fields:['Rozměr pneumatik na obou nápravách', 'Jsou pneumatiky již na druhé sadě ráfků?'], choices:[]};
-    const link = section('pneuservis','Pneuservis');
+    const link = section('pneuservis','Ceník pneuservisu');
+    const page = serviceLink('prezuti-a-prodej-pneumatik-pro-vas-vuz');
     if (sizes.size > 1 || (size && (size < 10 || size > 35)) || nonStandardTyreCount(q) || /\b(uskladn\w*|tpms|myti|vyvaz\w*|geometri\w*|diagnostik\w*)\b/.test(q)) {
       delete intake.tyres;
       if (/\buskladn\w*/.test(q)) intake.request += ' a uskladnění';
@@ -1697,14 +1698,14 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       const prompt = !mode ? 'Máte druhou sadu kompletních kol, nebo potřebujete přezout pneumatiky na stejných ráfcích?' :
         suv ? 'U velkých SUV (Audi Q7, Q8, Q9 a VW Touareg) platí samostatná sazba. Vyberte kategorii vozu.' :
         'Jaký je průměr ráfku? Vyberte rozměr nebo napište jen číslo, třeba 17. Můžete zadat i celý rozměr, např. 225/45 R17.';
-      return {...answer(prompt, link, booking), intake:{...intake, clarify:prompt}};
+      return {...answer(prompt, link, page, booking), intake:{...intake, clarify:prompt}};
     }
     const band = large || size >= 21 ? 23 : [16,18,20].find(max => size <= max);
     const item = rate((wheels ? 'kola-vymena-' : 'pneu-') + band,
       (wheels ? 'Výměna kompletních kol' : 'Přezutí pneumatik') + suffix);
     const scope = wheels ? 'Pneumatiky zůstávají na ráfcích. Případné vyvážení a mytí se domlouvá zvlášť.' :
       'Cena zahrnuje přezutí na ráfcích, standardní vyvážení včetně závaží a strojní mytí kol.';
-    return {...answer(scope + (large || size >= 21 ? '' : ' Pro velká SUV platí jiná sazba.'), item, link, booking), intake};
+    return {...answer(scope + (large || size >= 21 ? '' : ' Pro velká SUV platí jiná sazba.'), item, link, page, booking), intake};
   }
 
   const officePhone = '+420 605 399 448';
@@ -3638,6 +3639,15 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
 
   function curatedServiceQuestion(q, make) {
     if (!czech) return;
+    // A planned tyre change is not a steering symptom after a tyre change.
+    const tyreTask = /^(?:(?:dobry den|prosim|potrebuji|potrebuju|chci|chtel bych|chtela bych|kde|muzu|mohu|mate|prodavate|delate|nabizite|u vas|si|nechat) )*(?:(?:prezuti|prezouvani)(?: (?:na )?(?:(?:letni|zimni|celorocni|nove) )?(?:pneu(?:matiky)?|gumy|kol|kola))?|(?:(?:koupit|vymenit|vymena|prodej) )?(?:(?:nove|letni|zimni|celorocni|stare) )?(?:pneu(?:matiky)?|gumy)|pneuservis)(?: (?:u vas|prosim))?$/;
+    if (tyreTask.test(q) && !tyrePrefix.test(q) && !costWords.test(q)) {
+      const old = /\bstare\b/.test(q);
+      return {label:'Pneuservis',result:{...answer(old ?
+        'Stáří pneumatik zjistíte z označení DOT. O výměně rozhoduje i stav bočnic a běhounu. Pokud si nejste jistí, stav pneumatik vám zkontrolujeme v pneuservisu.' :
+        'Potřebujete přezout nebo vybrat nové pneumatiky? Na stránce pneuservisu najdete přezutí, nabídku pneumatik i kontakt.',
+        serviceLink('prezuti-a-prodej-pneumatik-pro-vas-vuz'), section('pneuservis','Ceník pneuservisu')),noIntake:true,noTopicAI:true}};
+    }
     const matchesOil = /\b(?:olej|oleje|olejovou normu|olejova norma|norma oleje)\b/.test(q) &&
       /\b(?:podle|dle|z|pomoci) vin(?:u|ka)?\b/.test(q) &&
       !/\b(?:prevodov\w*|dsg|s tronic|haldex|diferencial\w*|olejnick\w*|kontrolk\w*|tlak\w*|mazani|cerven\w*)\b/.test(q);
@@ -4474,13 +4484,13 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
   // not hide a different, affirmative report in the same question.
   const symptomClauses = q => q.split(/\b(?:ale|avsak|zatimco|ovsem|nybrz)\b/);
   function sidewallBulge(q) {
-    const bulge = /\b(?:boul[ei]|sisk[auy]|vydu[tť]\w*|bubli[nň]\w*|hrbol\w*|vypouklin\w*|puchyr\w*|puchejr\w*|puchej[rz]\w*)\b/;
+    const bulge = /\b(?:boul(?:e|i|i?ck[auy]|emi)|sisk[auy]|vydu[tť]\w*|bubli[nň]\w*|hrbol\w*|vypouklin\w*|puchyr\w*|puchejr\w*|puchej[rz]\w*)\b/;
     return symptomClauses(q).some(clause=>{
       const hit = bulge.exec(clause);
-      if (!hit || !/\b(?:pneu\w*|gum\w*)\b/.test(clause) || !/\b(?:na boku|bocnic\w*|na gume|na pneumatik\w*)\b/.test(clause)) return false;
+      if (!hit || !/\b(?:pneu(?:mati[ck]\w*)?|gum(?:a|y|u|e|ou|ach)|bocnic\w*)\b/.test(clause)) return false;
       const before=clause.slice(0,hit.index);
       const after=clause.slice(hit.index+hit[0].length);
-      return !/\b(?:bez|zadn\w*|nema\w*|nevid\w*|neni|nepozor\w*) (?:\w+ ){0,5}$/.test(before) &&
+      return !/\b(?:bez|zadn(?:a|e|ou|y|eho|emu|em|ym|ych|ymi|ou)|nema\w*|nevid\w*|neni|nepozor\w*) (?:\w+ ){0,5}$/.test(before) &&
         !/^(?: (?!a |jen |pouze )\w+){0,4} (?:neni|nevid\w*|nepozor\w*)\b/.test(after);
     });
   }
