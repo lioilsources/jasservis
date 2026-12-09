@@ -5687,6 +5687,14 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         visibleHints = [{label:'Soft Close nedotahuje dveře',kind:copy[3],action:{query:'Soft Close nedotahuje dveře'}}];
       } else if (czech && /^(?:zhavici svick\w* se snimac\w* tlaku|psg tdi)(?: |$)/.test(q)) {
         visibleHints = [{label:'Žhavicí svíčka se snímačem tlaku PSG',kind:copy[3],action:{query:'Žhavicí svíčka se snímačem tlaku PSG'}}];
+      } else if (czech && /^(?:auto ?hol|auto ?hold)(?: (?:c|cu|cuk\w*|sk\w*))?$/.test(q)) {
+        visibleHints = [{label:'Auto Hold: cuknutí při rozjezdu',kind:copy[3],action:{query:'Auto Hold cuká při rozjezdu'}}];
+      } else if (czech && /^(?:rolet[ak]\w* zavazad\w*|elektrick\w* roletk\w* kufru)(?: |$)/.test(q)) {
+        visibleHints = [{label:'Roletka zavazadlového prostoru se zasekává',kind:copy[3],action:{query:'Roletka zavazadlového prostoru se nesvine'}}];
+      } else if (czech && /^(?:hlucn\w* kompresor klimat\w*|kompresor klimat\w* huc\w*)(?: |$)/.test(q)) {
+        visibleHints = [{label:'Klimatizace po zapnutí hučí nebo vibruje',kind:copy[3],action:{query:'Hlučný kompresor klimatizace po zapnutí'}}];
+      } else if (czech && /^(?:dsg )?dq ?200 (?:dve|olej\w*|mechatron\w*)(?: |$)/.test(q)) {
+        visibleHints = [{label:'DQ200: oddělený olej převodovky a mechatroniky',kind:copy[3],action:{query:'Výměna oleje DSG DQ200 mechatronika a převodovka'}}];
       } else if (specificService) {
         visibleHints = [{label:specificService.label,kind:copy[3],action:{query:value}}];
       } else if (roadSound) {
