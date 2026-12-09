@@ -3861,6 +3861,19 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       message='Nespoléhejte na vestavěné nouzové volání a domluvte kontrolu. Pokud jste právě v nouzi, volejte 112 z telefonu. Tísňovou linku nepoužívejte k testování tlačítka. Samotná kontrolka neukazuje, která součást má závadu.';
       const backupPower = /\b(?:zalozn\w* (?:bater\w*|akumulator\w*|zdroj\w*)|ocu|conbox)\b/.test(q);
       href=guideHref('../rady-pro-ridice/cervena-kontrolka-ecall/'+(backupPower ? '#article-ecall-ocu-backup' : '#article-now'),make);
+    } else if (/\b(?:acc|front ?assist)\b/.test(q) &&
+        /\b(?:v zime|snih|snehu|snezen\w*|namraz\w*|ledov\w*|vyhriv\w* krytu)\b/.test(q) &&
+        !/\b(?:cena|kolik|objedn\w*|zabrzd\w*|brzdi samo|ghost braking)\b/.test(q)) {
+      name='ACC a Front Assist v zimě: omezený výhled radaru';
+      message='Nespoléhejte na automatické brzdění ani tempomat. Po bezpečném zastavení očistěte oblast snímače podle návodu. Pokud se hlášení vrací na čistém voze nebo za sucha, nechte jej prověřit; výhřev není u každého provedení.';
+      href=guide('acc-front-assist-nedostupny','#article-winter-radar');
+    } else if (/\b(?:audi|quattro)\b/.test(q) &&
+        /\b(?:torsen|diferencial\w*|rozvodovk\w*|pln\w* rejd\w*)\b/.test(q) &&
+        /\b(?:unik\w*|olej\w*|drhn\w*|vibr\w*|torsen)\b/.test(q) &&
+        !/\b(?:cena|kolik|objedn\w*|tlak oleje|mazani motoru|siln\w* vibrac\w*|nejede|ztrat\w* pohon)\b/.test(q)) {
+      name='Audi quattro: únik oleje a vibrace při zatáčení';
+      message='Označení quattro samo neurčuje konstrukci ani předpis oleje. Servis podle VIN a označení agregátu určí provedení, ověří místo úniku a při drhnutí zkontroluje i pneumatiky.';
+      href=guide('udrzba-pohonu-4x4','#article-audi-quattro-differentials');
     } else if (/\bfront ?assist\b/.test(q) &&
         /\b(?:hlasi|hlasen\w*|chyb\w*|zavad\w*|vypad\w*|nefunguje|nedostupn\w*)\b/.test(q) &&
         !/\b(?:cena|kolik|kalibr\w*|objedn\w*|radeji vypnout|bez chyby|neni chyba|nehlasi)\b/.test(q)) {
@@ -5656,6 +5669,12 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         visibleHints = [{label,kind:copy[3],action:{query:label}}];
       } else if (czech && /^(?:trizonov\w* climat\w*|zadni vypar\w*|zadni zona klimat\w*)(?: |$)/.test(q)) {
         visibleHints = [{label:'Climatronic vzadu nechladí nebo netopí',kind:copy[3],action:{query:'Třízónový Climatronic vzadu nechladí'}}];
+      } else if (czech && /^(?:side ass\w*|asistent vypark\w*|hlidani mrtveho uhl\w*)(?: |$)/.test(q)) {
+        visibleHints = [{label:'Side Assist a asistent vyparkování',kind:copy[3],action:{query:'Side Assist momentálně není k dispozici'}}];
+      } else if (czech && /^(?:soft clo\w*|elektricke dovir\w* dver\w*)(?: |$)/.test(q)) {
+        visibleHints = [{label:'Soft Close nedotahuje dveře',kind:copy[3],action:{query:'Soft Close nedotahuje dveře'}}];
+      } else if (czech && /^(?:zhavici svick\w* se snimac\w* tlaku|psg tdi)(?: |$)/.test(q)) {
+        visibleHints = [{label:'Žhavicí svíčka se snímačem tlaku PSG',kind:copy[3],action:{query:'Žhavicí svíčka se snímačem tlaku PSG'}}];
       } else if (specificService) {
         visibleHints = [{label:specificService.label,kind:copy[3],action:{query:value}}];
       } else if (roadSound) {
