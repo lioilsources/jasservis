@@ -421,3 +421,19 @@ cs	urgent	1	svorka baterie kouří	rady-pro-ridice/kour-nebo-pozar-auta/#article
 cs	urgent	1	od baterie jde kouř	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	150 nebo 112	
 cs	text	1	kouř od baterie nevidím, startér pomalu točí			150 nebo 112
 cs	text	1	motor nezhasl za jízdy, jen pomalu startuje			bezpečně zastavte
+cs	link	1	spínač kapoty F266	rady-pro-ridice/sterace-prestaly-stirat/#article-hood-contact		
+cs	urgent	1	auto hlásí otevřenou kapotu	rady-pro-ridice/sterace-prestaly-stirat/#article-hood-contact	bezpečně zastavte	
+cs	urgent	1	za jízdy se otevřela kapota	rady-pro-ridice/sterace-prestaly-stirat/#article-hood-contact	dál nejeďte	
+cs	text	1	auto nehlásí otevřenou kapotu			výstraha trvá
+cs	link	1	ventil N80 odvětrávání palivové nádrže	rady-pro-ridice/auto-nestartuje/#article-after-refuelling		
+cs	link	1	zadní silentbloky předních ramen MQB	rady-pro-ridice/vrzani-napravy-pri-zhoupnuti/#article-mqb-control-arm-bushings		
+cs	link	1	vyhřívané hadičky ostřikovačů Touareg	rady-pro-ridice/sterace-prestaly-stirat/#article-winter-washer-nozzles		
+cs	link	1	snímač polohy brzdového pedálu	rady-pro-ridice/nesviti-brzdova-svetla-auta/#article-brake-pedal-signal		
+cs	urgent	1	brzdová světla svítí trvale	rady-pro-ridice/nesviti-brzdova-svetla-auta/#article-brake-pedal-signal	dál nejeďte	ztrácejí účinek
+cs	message	1	P0571 snímač brzdového pedálu	rady-pro-ridice/nesviti-brzdova-svetla-auta/#article-brake-pedal-signal	nepotvrzuje vadný spínač	nemáme ověřené
+cs	link	1	zadřená volnoběžka alternátoru	rady-pro-ridice/kontrolka-dobijeni-za-jizdy/#article-alternator-overrunning-pulley		
+cs	urgent	1	přetrhl se řemen alternátoru	rady-pro-ridice/kontrolka-dobijeni-za-jizdy/#article-alternator-overrunning-pulley	znovu nestartujte	
+cs	link	1	snímač neutrálu G701	rady-pro-ridice/start-stop-vyssi-volnobeh-a-hruby-restart/#article-manual-neutral-reverse		
+cs	link	1	výměna oleje v úhlové převodovce a zadním diferenciálu	rady-pro-ridice/udrzba-pohonu-4x4/#article-section-2		
+cs	urgent	1	brzdová světla svítí trvale a propadá se brzdový pedál	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	propadajícím se brzdovém pedálu	
+cs	message	1	ostřikovač nestříká a přes čelní sklo nevidím	rady-pro-ridice/sterace-prestaly-stirat/#article-now	dál nejeďte	
