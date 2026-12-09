@@ -3311,6 +3311,17 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
   function roadsideTopics(q, make) {
     if (!czech) return;
     const guide = (slug, anchor, title, message) => ({...answer(message,{title,href:guideHref('../rady-pro-ridice/'+slug+'/#'+anchor,make),description:ui.guide}),noIntake:true});
+    if (!costWords.test(q) && !/\b(?:objedn\w*|p[0-9][0-9a-f]{3})\b/.test(q) &&
+        /\b(?:3[ .]?0 tdi|v6 tdi|tdi v6)\b/.test(q) &&
+        /\b(?:viriv\w* klapk\w*|klapk\w* (?:v )?sani|klapk\w* saciho potrubi)\b/.test(q))
+      return guide('auto-ztraci-vykon','article-v6-intake-flaps','Vířivé klapky sání 3.0 TDI V6','Opište celý kód závady a údaj o řadě válců. Příčina může být v ovládání, uložení klapek, kabeláži nebo zanesení. Samotný kód neurčuje díl k výměně.');
+    if (!costWords.test(q) && /\b(?:easy open|virtualn\w* pedal\w*|(?:kopnut\w*|pohyb\w* noh\w*) pod naraznik\w*|oteviran\w* kufru pohybem nohy)\b/.test(q) &&
+        !/\b(?:nejde zavrit|nedovira|nedrzi zavren\w*|nezajist\w*)\b/.test(q))
+      return guide('elektricke-viko-kufru-zlobi','article-easy-open','Kufr nereaguje na pohyb nohou: Easy Open','Ověřte v návodu, že má váš vůz funkci povolenou, a zda víko funguje tlačítkem. Při zkoušce stůjte mimo dráhu víka.');
+    if (!costWords.test(q) && /\b(?:climatronic|klimatizac\w*|klima|vyparnik\w*)\b/.test(q) &&
+        /\b(?:vzadu|zadn\w* zon\w*|zadn\w* vyparnik\w*|zadn\w* klimatizac\w*)\b/.test(q) &&
+        !/\b(?:kompresor\w*|kontrolk\w*|kour\w*|dymi\w*|spalin\w*|prehriv\w*)\b/.test(q))
+      return guide('klimatizace-prestava-chladit','article-rear-climatronic','Climatronic vzadu nechladí nebo netopí','Rozlište, zda vzadu vzduch vůbec neproudí, nebo má špatnou teplotu. Třetí zóna sama o sobě neznamená samostatný výparník.');
     // A bare “can't release the brake” can mean either the parking brake
     // or a selector stuck in Park. A precise description keeps its direct guide.
     if (/^(?:(?:auto|vuz) )?(?:(?:mi |ted )?(?:nejde|nelze|nemuzu|nemohu) (?:mi )?(?:odbrzdit|odbrzdet))(?: (?:auto|vuz))?(?: co (?:delat|ted))?$/.test(q)) {
