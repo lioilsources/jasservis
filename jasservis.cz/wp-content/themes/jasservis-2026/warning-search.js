@@ -3780,9 +3780,15 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     } else if (/\b(?:prohlidk\w*|kontrol\w*|checklist)\b/.test(q) &&
         /\b(?:pred koup[iy]|predkupn\w*)\b/.test(q) &&
         !/\b(?:cena|cenik|kolik (?:stoji|za)|objedn\w*|term[iy]n\w*)\b/.test(q)) {
-      name='Checklist pro prohlídku ojetiny před koupí';
-      message='Otevřete kontrolní seznam pro prohlídku ojetiny. Co na místě nelze ověřit, označte zvlášť. Checklist nenahrazuje nezávislou prohlídku a neříká, zda je vůz bezpečný.';
-      href=guideHref('../rady-pro-ridice/kontrola-ojetiny-pred-koupi/#kontrola-ojetiny-checklist',make);
+      if (/\b(?:odis|diagnostik\w*|najezd\w*|kilometr\w*)\b/.test(q) && !/\bchecklist\b/.test(q)) {
+        name='Předkupní prohlídka: co ukáže ODIS a co zvedák';
+        message='Diagnostika sama nepotvrdí skutečný nájezd ani dobrý mechanický stav. Dostupné údaje porovnejte s datovanými fakturami, protokoly z kontrol a fyzickou prohlídkou.';
+        href=guideHref('../rady-pro-ridice/kontrola-ojetiny-pred-koupi/#article-prepurchase-odis',make);
+      } else {
+        name='Checklist pro prohlídku ojetiny před koupí';
+        message='Otevřete kontrolní seznam pro prohlídku ojetiny. Co na místě nelze ověřit, označte zvlášť. Checklist nenahrazuje nezávislou prohlídku a neříká, zda je vůz bezpečný.';
+        href=guideHref('../rady-pro-ridice/kontrola-ojetiny-pred-koupi/#kontrola-ojetiny-checklist',make);
+      }
     } else if (/\b(?:ea888|2 0 (?:tsi|tfsi))\b/.test(q) &&
         /\b(?:chladic\w* kapalin\w*|antifreez\w*|chladiv\w*|pump\w*|termostat\w*)\b/.test(q) &&
         /\b(?:ubyv\w*|unik\w*|tece|netesn\w*|mizi|ztrac\w*|mokro)\b/.test(q) &&
