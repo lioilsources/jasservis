@@ -892,6 +892,11 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     if (!/^\d{5}$/.test(code) && !/^[PBCU][0-3][0-9A-F]{3}(?:[0-9A-F]{2})?$/.test(code)) {
       return {items, message:finish(help.check || local.unknownCode)};
     }
+    if (czech && (code==='P0571' || code==='P057100')) {
+      const brakeSignal = {title:'P0571: signál spínače brzdového pedálu',href:guideHref('../rady-pro-ridice/nesviti-brzdova-svetla-auta/#article-brake-pedal-signal',selectedBrand),description:ui.guide};
+      return {items:[brakeSignal,service,next],noTopicAI:true,message:finish(code +
+        ' – závada v obvodu signálu spínače brzdy. Samotný kód nepotvrzuje vadný spínač. Připravte název řídicí jednotky a přesné znění závady. Pokud brzdová světla nesvítí nebo svítí bez brzdění, dál nejeďte a domluvte pomoc.')};
+    }
     if (czech && (code==='P0016' || code==='P001600')) {
       const timing = {title:'P0016: časování klikového a vačkového hřídele',href:guideHref('../rady-pro-ridice/kdy-menit-rozvody/#timing-correlation',selectedBrand),description:ui.guide};
       return {items:[timing,service,next],noTopicAI:true,message:finish(code +
@@ -4632,6 +4637,20 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       return advice('Bezpečně zastavte, pokud ještě jedete. Vypněte motor, dál nestartujte a kabelu ani svorky se nedotýkejte. Zavolejte asistenci. Pokud vidíte kouř nebo plameny, vystupte, vzdalte se od vozu a v Česku volejte 150 nebo 112.',
         guide('auto-nestartuje/#article-power-grounds','Přehřátý kabel baterie: co udělat hned'));
 
+    const bonnetOpen = /\b(?:(?:hlasi|ukazuje|pise|sviti) (?:mi |porad |stale |varovani ){0,3}(?:otevren\w*|nedovren\w*|spatne zavren\w*) kapot\w*|kapot\w* (?:se )?(?:mi )?(?:otevrel\w*|odjistil\w*|vyskocil\w*) (?:za jizdy|pri jizde)|(?:za jizdy|pri jizde) (?:se )?(?:mi )?(?:otevrel\w*|odjistil\w*|vyskocil\w*) kapot\w*)\b/;
+    if (clauses.some(x => bonnetOpen.test(x) && !/\b(?:nehlasi|nesviti|uz zhasl\w*)\b/.test(x)))
+      return advice('Bezpečně zastavte. Po odstavení ověřte, že je kapota skutečně zajištěná podle návodu. Pokud nejde správně zavřít nebo výstraha trvá, dál nejeďte a zavolejte asistenci. Nepředpokládejte, že jde jen o spínač.',
+        guide('sterace-prestaly-stirat/#article-hood-contact','Výstraha otevřené kapoty: co udělat hned'));
+    const brakeLamps = /\b(?:brzdovk\w*|brzdov\w* svetl\w*)\b/;
+    const lampsStuckOn = /\b(?:sviti (?:porad|stale|trvale|i bez brzdeni)|(?:porad|stale|trvale) sviti|nezhasin\w*|nezhasn\w*)\b/;
+    if (clauses.some(x => brakeLamps.test(x) && lampsStuckOn.test(x) && !/\b(?:nesviti|nebyl\w*)\b/.test(x)))
+      return advice('Pokud brzdová světla svítí i bez sešlápnuté brzdy, bezpečně zastavte a dál nejeďte. Řidiči za vámi nemohou poznat, kdy brzdíte. Zavolejte asistenci. Z projevu samotného nelze určit vadný díl.',
+        guide('nesviti-brzdova-svetla-auta/#article-brake-pedal-signal','Trvale svítící brzdová světla: co udělat hned'));
+    if (clauses.some(x => /\b(?:drazkov\w* remen\w*|remen\w* (?:alternator\w*|prislusenstv\w*))\b/.test(x) &&
+        /\b(?:praskl\w*|spadl\w*|pretrh\w*|utrhl\w*|roztrep\w*)\b/.test(x) &&
+        !/\b(?:nepraskl\w*|nepretrh\w*|nespadl\w*)\b/.test(x)))
+      return advice('Bezpečně zastavte, vypněte motor a znovu nestartujte. S poškozeným nebo spadlým řemenem dál nejeďte, zavolejte asistenci.',
+        guide('kontrolka-dobijeni-za-jizdy/#article-alternator-overrunning-pulley','Poškozený drážkový řemen: co udělat hned'));
     const carrierLights = /\b(?:svetl\w*|blinkr\w*|smerov\w*)\b/;
     const carrier = /\b(?:nosic\w* kol|prives\w*|karavan\w*)\b/;
     if (clauses.some(x=>carrier.test(x) && carrierLights.test(x) &&
@@ -4899,6 +4918,11 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
             href:guideHref('../rady-pro-ridice/auto-ztraci-vykon/#article-tdi-fuel-filter',selectedBrand),description:ui.guide}),
           noTopicAI:true,noIntake:true};
       }
+      if (/\bolej\w*\b/.test(normalized) && /\b(?:vymen\w*|menit|meni|interval\w*|udrzb\w*)\b/.test(normalized) &&
+          /\b(?:diferencial\w*|rozvodovk\w*|uhlov\w* prevod\w*)\b/.test(normalized) &&
+          !/\b(?:unik\w*|vytek\w*|vyteka|tece|huc\w*|divn\w* zvuk|kolik|cen\w*|objedn\w*|dsg)\b/.test(normalized))
+        return {...answer('Výměna oleje ve spojce Haldex nemusí zahrnovat úhlovou převodovku ani zadní diferenciál. Podle provedení se ověřuje každá náplň zvlášť, včetně normy, množství a případného intervalu.',
+          {title:'Úhlová převodovka a zadní diferenciál: co zahrnuje servis 4×4',href:guideHref('../rady-pro-ridice/udrzba-pohonu-4x4/#article-section-2',selectedBrand),description:ui.guide}),noIntake:true,noTopicAI:true};
       // "Do motoru" can be a typo for "z motoru" or a report of mixing.
       // Route the short ambiguous statement only, after urgent warnings.
       const ambiguousOilLeak = /^(?:(?:unika|tece|vyteka|utika) (?:mi )?(?:motorovy )?olej|unik (?:motoroveho )?oleje|(?:motorovy )?olej (?:mi )?(?:unika|tece|vyteka|utika)) do motoru$/;
