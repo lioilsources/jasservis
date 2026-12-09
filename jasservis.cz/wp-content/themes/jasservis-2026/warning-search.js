@@ -4844,6 +4844,18 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       const href = '../rady-pro-ridice/' + slug + '/' + url.hash;
       if (!topicsByHref.has(href)) topicsByHref.set(href,{title,href});
     }
+    // Include named sections used by search, not just ones manually linked in the hub.
+    // Keep curated labels for existing URLs and don't list the top of articles twice.
+    for (const article of advice) {
+      if (!slugs.has(article.slug)) continue;
+      for (const {id,label} of article.sections) {
+        const title = typeof label === 'string' ? label.trim() : '';
+        if (!title || !/^(?:article-|practice-|timing-)[a-z0-9-]+$/.test(id) ||
+            /^(?:article-now|article-action)$/.test(id)) continue;
+        const href = '../rady-pro-ridice/' + article.slug + '/#' + id;
+        if (!topicsByHref.has(href)) topicsByHref.set(href,{title,href});
+      }
+    }
     const detailTopics = [...topicsByHref.values()].sort(byTitle);
     const warnings = [...brandLinks].map(([id,brand]) => ({
       title:brand.name, href:brand.href, entries:warningCards.filter(card => card.brand === id)
