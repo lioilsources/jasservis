@@ -1134,7 +1134,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     if (lang==='cs' && clauses.some(s=>/\bcerven\w* (?:kontrolk\w* |vystrah\w* )?dobijen\w*\b/.test(s) &&
         /\b(?:ztuhn\w*|ztezkl\w*) (?:mi )?volant\b|\bvolant (?:mi )?(?:ztuhn\w*|ztezkl\w*)\b/.test(s) &&
         !/\b(?:nesviti|uz zhasl\w*|neztuhl\w*|neztezkl\w*)\b/.test(s))) return urgent('steering');
-    if (lang==='cs' && clauses.some(s=>/^(?:(?:mi )?volant (?:mi )?nahle (?:ztezkl|ztuhl)|nahle (?:mi )?(?:ztezkl|ztuhl) volant)$/.test(s))) return urgent('steering');
+    if (lang==='cs' && clauses.some(s=>/(?:^| a (?:pak |ted )?)(?:(?:mi )?volant (?:mi )?nahle (?:ztezkl|ztuhl)|nahle (?:mi )?(?:ztezkl|ztuhl) volant)(?:$| a | pri | za )/.test(s))) return urgent('steering');
     const steeringOn = /\b(?:sviti|blika|rozsvit\w*|vystrah\w*|kontrolk\w*|warning|lamp|light|leuchtet|blinkt|warn\w*)\b/;
     const steeringOff = /\b(?:nesviti|neblika|zhasl\w*|leuchtet nicht|blinkt nicht|is off|is not on|isn t on|no red|kein\w* rot\w*)\b/;
     if (clauses.some(s => redSteering.test(s) && steeringOn.test(s) && !steeringOff.test(s))) return urgent('steering');
@@ -1401,7 +1401,11 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     if (gearboxWords.test(q) && (!explicitCode || /\b(neradi|nejde zaradit|vypadl pohon|zpatecka neni|nouzov\w*|jet|dojet|pokracovat)\b/.test(q)) && /\b(chyb[auy]|zavad[auy]|poruch[auy]|nouzov\w*|neradi|nejde zaradit|vypadl pohon|zpatecka neni)\b/.test(q) &&
         (!costWords.test(q) || /\b(jet|jizd\w*|pokracovat|neradi|vypadl pohon)\b/.test(q))) {
       return answer('Co přesně píše displej? Při pokynu k zastavení nebo výpadku pohonu bezpečně zastavte, dál nejeďte a volejte asistenci. V ostatních případech se řiďte celým hlášením a návodem vozu.',
-        guide('prevodovka-dsg-nebo-s-tronic-hlasi-zavadu'), diagnosticService);
+        guide('prevodovka-dsg-nebo-s-tronic-hlasi-zavadu'),
+        ...(/\b(?:dq ?381|0gc)\b/.test(q) && /\b(?:nekter\w* stupn\w*|lich\w*|sud\w*|snimac\w*|mechatron\w*)\b/.test(q)
+          ? [{title:'DSG DQ381: některé stupně chybí a převodovka hlásí závadu',
+              href:guideHref('../rady-pro-ridice/prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/#article-dq381-position-sensors',make),description:ui.guide}] : []),
+        diagnosticService);
     }
   }
 
@@ -3841,7 +3845,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         !/\b(?:cena|kolik|objedn\w*|zavolat)\b/.test(q)) {
       name='Karbon na sacích ventilech TSI a TFSI';
       message='Nepravidelný chod ani pokles výkonu sám o sobě neprokáže karbon v sání. Než doporučíme čištění, ověříme provedení motoru a zda jsou úsady skutečně přítomné. Napište, kdy se projev ozývá nebo objevuje, a co hlásí displej.';
-      href=guideHref('../rady-pro-ridice/karbonovani-motoru-tsi/',make);
+      href=guideHref('../rady-pro-ridice/karbonovani-motoru-tsi/'+(/\b(?:orech\w*|walnut|trysk\w*)\b/.test(q) ? '#article-cold-start-deposits' : ''),make);
     } else if (/\btdi\b/.test(q) && /\bvstrik(?:ovac)?\w*\b/.test(q) &&
         /\b(?:vynechav\w*|nejedn\w* chod|nepravideln\w* chod|kuck\w*|jede na tri)\b/.test(q) && !faultCodes(q).length &&
         !/\b(?:cena|kolik|dekarboniz\w*|cist\w*|nevynechav\w*)\b/.test(q)) {
@@ -4689,6 +4693,22 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       title:titles.get(slug) || slug.charAt(0).toUpperCase()+slug.slice(1).replace(/-/g,' '),
       href:'../rady-pro-ridice/' + slug + '/',
     })).sort(byTitle);
+    const topicsByHref = new Map();
+    const directoryOrigin = new URL(hub).origin;
+    for (const link of source.querySelectorAll('#warning-lights a[href]')) {
+      const url = new URL(link.getAttribute('href'),hub);
+      const slug = articlePath.exec(url.pathname)?.[1];
+      const title = link.textContent.trim();
+      // Count distinct named subsections, not safety shortcuts to the start
+      // of the same article, warning cards, or filters in the directory.
+      if (url.origin !== directoryOrigin || !slugs.has(slug) || [...url.searchParams.keys()].some(key => key !== 'tema') || !title ||
+          link.hasAttribute('data-warning-first-step') ||
+          !/^#(?:article-|practice-|timing-)[a-z0-9-]+$/.test(url.hash) ||
+          /^#article-(?:now|action)$/.test(url.hash)) continue;
+      const href = '../rady-pro-ridice/' + slug + '/' + url.hash;
+      if (!topicsByHref.has(href)) topicsByHref.set(href,{title,href});
+    }
+    const detailTopics = [...topicsByHref.values()].sort(byTitle);
     const warnings = [...brandLinks].map(([id,brand]) => ({
       title:brand.name, href:brand.href, entries:warningCards.filter(card => card.brand === id)
         .map(card => ({title:card.title,href:brand.href + '#' + encodeURIComponent(card.id)})).sort(byTitle),
@@ -4704,9 +4724,9 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     return {
       items:[], noTopicAI:true, noIntake:true,
       message:complete
-        ? 'Rozbalte skupinu a klikněte na název textu.'
+        ? 'První skupina počítá samostatné stránky. Konkrétní části uvnitř článků najdete zvlášť pod nimi.'
         : 'Kompletní seznam se teď nepodařilo načíst. Tady jsou dostupné odkazy a přehled na webu.',
-      directory:{articles,warnings,codes},
+      directory:{articles,detailTopics,warnings,codes},
     };
   }
 
@@ -4718,7 +4738,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     node.prepend(heading, ' ');
   }
 
-  function directoryRow({articles,warnings,codes}) {
+  function directoryRow({articles,detailTopics = [],warnings,codes}) {
     const row = document.createElement('li');
     const section = (title, items) => {
       const details = document.createElement('details');
@@ -4745,6 +4765,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     };
     row.append(
       section('Články a rady (' + articles.length + ')',articles),
+      ...(detailTopics.length ? [section('Témata uvnitř článků (' + detailTopics.length + ')',detailTopics)] : []),
       section('Kontrolky a výstražná hlášení (' + warnings.reduce((n,brand)=>n+brand.entries.length,0) + ')',warnings),
       section('Chybové kódy',[
         {title:'Přehled a příklady chybových kódů',href:'#chybove-kody'},...codes,
@@ -5695,6 +5716,12 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         visibleHints = [{label:'Klimatizace po zapnutí hučí nebo vibruje',kind:copy[3],action:{query:'Hlučný kompresor klimatizace po zapnutí'}}];
       } else if (czech && /^(?:dsg )?dq ?200 (?:dve|olej\w*|mechatron\w*)(?: |$)/.test(q)) {
         visibleHints = [{label:'DQ200: oddělený olej převodovky a mechatroniky',kind:copy[3],action:{query:'Výměna oleje DSG DQ200 mechatronika a převodovka'}}];
+      } else if (czech && /^(?:elektrick\w* sedadl\w*|pamet poloh\w* sedadl\w*|bederni oper\w*)(?: |$)/.test(q)) {
+        visibleHints = [{label:'Elektrické sedadlo: nastavení, paměť a bederní opěrka',kind:copy[3],action:{query:'Elektrické sedadlo s pamětí nereaguje'}}];
+      } else if (czech && /^(?:(?:servis |udrzba )?ets[i]? rem\w*|remen starter gen\w*)(?: |$)/.test(q)) {
+        visibleHints = [{label:'Mild hybrid eTSI a e-TEC: řemen startér-generátoru',kind:copy[3],action:{query:'Servis eTSI řemen startér generátoru 48v'}}];
+      } else if (czech && /^(?:vyhrivan\w* celni skl\w* bez drat\w*|klimatick\w* celni skl\w*)(?: |$)/.test(q)) {
+        visibleHints = [{label:'Vyhřívané čelní sklo bez drátků',kind:copy[3],action:{query:'Vyhřívané čelní sklo bez drátků nehřeje'}}];
       } else if (specificService) {
         visibleHints = [{label:specificService.label,kind:copy[3],action:{query:value}}];
       } else if (roadSound) {
