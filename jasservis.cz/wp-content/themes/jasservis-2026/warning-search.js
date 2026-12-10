@@ -5225,6 +5225,21 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       if (fanSubject === 'cooling' && !has(/\b(?:cena|cenik|kolik (?:to )?stoji)\b/))
         return {...specific('Kdy ventilátor chladiče běží: jen krátce po vypnutí, nepřestává vůbec, nebo se rozběhne naplno už u studeného motoru?',
           'motor-se-prehriva','article-cooling-fan-after-run','Ventilátor chladiče (sahara)'),clarification:{label:'Kdy ventilátor běží?',choices:coolingFanChoices}};
+      if (!has(/\b(?:cenik|kolik (?:to )?stoji|objedn\w*)\b/)) {
+        if (has(/\b(?:pcv|odlucovac\w* oleje|odvetran\w* klikov\w*)\b/) && has(/\b(?:pisk\w*|kvili|gufer\w*|podtlak\w*)\b/))
+          return specific('Pískání a netěsnost mohou souviset s odvětráním klikové skříně, ale zvuk sám neprokazuje závadu PCV. Víčko ani měrku neotvírejte za chodu jako zkoušku.',
+            'odvetrani-klikove-skrine-pcv-tsi-tfsi','article-pcv-measurement','Odvětrání klikové skříně a měření tlaku');
+        if (has(/\bnapravnic\w*\b/) && has(/\b(?:koroz\w*|rezav\w*|zrezl\w*|prorez\w*|praskl\w*)\b/))
+          return specific('Povrchová rez a zeslabená nosná část nejsou totéž. Stav ověří servis na zvedáku; z popisu nelze předpovědět výsledek STK. Při prasklině nebo silném prorezavění v uchycení nejezděte.',
+            'koroze-napravnice-a-ramen','article-povrch-a-pevnost','Koroze zadní nápravnice');
+        if (has(/\b(?:klimatizac\w*|klima)\b/) && has(/\b(?:chladi (?:jen|pouze) (?:za jizdy|pri jizde)|v kolone (?:nechladi|fouka tepl\w*)|na semaforu fouka tepl\w*)\b/))
+          return specific('Pokud klimatizace chladí za jízdy, ale ne při stání, nejdřív se ověřuje proudění přes kondenzátor, ventilátor a hodnoty chladicího okruhu. Projev sám nedokazuje závadu kompresoru ani regulačního ventilu.',
+            'klimatizace-prestava-chladit','article-ac-only-cools-moving','Klimatizace v koloně nechladí');
+        if (has(/\b(?:zhasl\w*|zcernal\w*|zhasnul|cern\w*)\b/) && has(/\b(?:pristrojov\w* stit\w*|virtual cockpit|digital cockpit)\b/) &&
+            !has(/\b(?:nezhasl\w*|nezcernal\w*|jen hud|jen head up)\b/))
+          return specific('Pokud nevidíte rychlost ani výstrahy, bezpečně zastavte a dál nejeďte. Na odstaveném voze odlište výpadek hlavních přístrojů od výpadku samotné projekce HUD.',
+            'infotainment-nefunguje-spravne','article-hud-vs-instrument-cluster','Zhasl přístrojový štít: co udělat');
+      }
       const requestedPrice = /\b(?:cen\w*|stoji|vyjde|objedn\w*|sazb\w*)\b/.test(normalized);
       if (!requestedPrice) {
         if (has(/\badblue\b/) && has(/\b(?:kolik (?:\w+ ){0,2}litr\w*|jake mnozstvi)\b/))
