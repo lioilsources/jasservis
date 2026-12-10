@@ -5066,7 +5066,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
           return specific('Neotvírejte horkou nádobku. Za studena porovnejte hladinu podle návodu. Pokud kapalina rychle ubývá, nádobka je prázdná, objeví se pára nebo červená výstraha, dál nejeďte a volejte asistenci. Doplňování samo příčinu neřeší.',
             'ubyva-chladici-kapalina','article-coolant-without-puddle','Hladina chladicí kapaliny pod MIN');
         if (has(/\b(?:chladic\w* (?:system\w*|okruh\w*|soustav\w*|kapalin\w*)|vas 531 009)\b/) &&
-            has(/\b(?:vakuov\w*|tlakov\w* zkousk\w*|531 009)\b/))
+            has(/\b(?:vakuov\w*|tlakov\w* zkousk\w*)\b/))
           return specific('Tlaková zkouška hledá netěsnost. VAS 531 009 měří CO₂ v expanzní nádobce a sleduje tlak. Vakuové plnění je jiný úkon a používá se podle předpisu pro daný okruh; horkou nádobku neotvírejte.',
             'ubyva-chladici-kapalina','article-coolant-pressure-and-filling','Tlaková zkouška chlazení, měření CO₂ a vakuové plnění');
         if (has(/\b(?:jak se zjist\w*|jak odhal\w*)\b/) && has(/\bunik\w* (?:vod\w*|kapalin\w*)\b/) && has(/\begr\b/))
