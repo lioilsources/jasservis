@@ -5228,7 +5228,9 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       if (!has(/\b(?:cenik|kolik (?:to )?stoji|objedn\w*)\b/)) {
         if (has(/\b(?:pcv|odlucovac\w* oleje|odvetran\w* klikov\w*)\b/) && has(/\b(?:pisk\w*|kvili|gufer\w*)\b/))
           return specific('Pískání ani netěsnost samy nepotvrzují vadné PCV. Servis ověří tlak v klikové skříni a místo netěsnosti podle provedení motoru. Víčko ani měrku neotvírejte za chodu jako zkoušku.',
-            'motor-spotrebovava-olej','practice-pcv','Odvětrání klikové skříně a měření tlaku');
+            has(/\b(?:spotreb\w* oleje|bere olej|zere olej|odlucovac\w* oleje)\b/) ? 'odvetrani-klikove-skrine-pcv-tsi-tfsi' : 'motor-spotrebovava-olej',
+            has(/\b(?:spotreb\w* oleje|bere olej|zere olej|odlucovac\w* oleje)\b/) ? 'article-pcv-measurement' : 'practice-pcv',
+            'Odvětrání klikové skříně a měření tlaku');
         if (has(/\bnapravnic\w*\b/) && has(/\b(?:koroz\w*|rezav\w*|zrezl\w*|prorez\w*|praskl\w*)\b/))
           return specific('Povrchová rez a zeslabená nosná část nejsou totéž. Stav ověří servis na zvedáku; z popisu nelze předpovědět výsledek STK. Při prasklině nebo silném prorezavění v uchycení nejezděte.',
             'koroze-napravnice-a-ramen','article-povrch-a-pevnost','Koroze zadní nápravnice');
