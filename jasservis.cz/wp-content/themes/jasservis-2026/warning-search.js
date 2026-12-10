@@ -5040,6 +5040,10 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       return ['klepani-na-volnobeh-a-pri-vypnuti-motoru','462','DSG: vibrace i v P nebo N','Vibrace už v P nebo N nejsou důkazem vadné spojky. Sdělte, zda se projev mění v D/R nebo až při rozjezdu; podle toho servis rozliší chod motoru, uložení a pohon.'];
     if (/\b(?:dsg|s tronic|dq200|dq250|dq381|dq500|dl382)\b/.test(q) && /\b(?:adaptac\w*|zakladni nastaveni)\b/.test(q) && /\b(?:po vymen\w* olej\w*|vymen\w* olej\w*)\b/.test(q))
       return ['udrzba-dsg-s-tronic','502','Adaptace po výměně oleje DSG','Samotná běžná výměna oleje neznamená povinnou adaptaci. Pokud převodovka po servisu cuká, nejdřív se ověří předepsaný postup, náplň a skutečný stav převodovky.'];
+    if (/\bdobij\w*\b/.test(q) && /\b(?:konektor\w*|kontakt\w*)\b/.test(q) && /\b(?:chvili|prerusov\w*|kolis\w*|na stridacku)\b/.test(q) && !/\b(?:cerven\w*|sviti kontrolka)\b/.test(q))
+      return ['kontrolka-dobijeni-za-jizdy','441','Dobíjení vypadává při pohybu konektorem','Výpadek po pohybu konektorem je důležitý pro kontrolu spojů a řízení dobíjení. Konektorem za chodu nehýbejte. Při červené výstraze bezpečně zastavte a řiďte se přesným hlášením.'];
+    if (/\b(?:kufr\w*|vik\w*|pat\w* dver\w*)\b/.test(q) && /\b(?:pohyb\w*|otevren\w*|zavir\w*)\b/.test(q) && /\bkamer\w*\b/.test(q) && /\b(?:zlob\w*|vypad\w*|cern\w*|nefung\w*)\b/.test(q))
+      return ['elektricke-viko-kufru-zlobi','509','Kamera vypadává při pohybu víka','Souvislost s pohybem víka pomůže nasměrovat kontrolu vedení a konektorů. Není to důkaz přerušeného kabelu. Při manévrování sledujte okolí přímo.'];
     if (/\b(?:acc|front assist)\b/.test(q) && /\b(?:po oprav\w* predk\w*|po vymen\w* naraznik\w*|po oprav\w* naraznik\w*)\b/.test(q) && /\b(?:vypad\w*|nedostup\w*|nefung\w*|hlasi)\b/.test(q))
       return ['acc-front-assist-nedostupny','505','ACC nebo Front Assist po opravě předku','Na nedostupný asistent nespoléhejte. Po opravě předku se ověří kryt a uchycení snímačů i to, zda výrobce pro konkrétní zásah předepisuje kalibraci.'];
   }
