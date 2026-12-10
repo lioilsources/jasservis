@@ -5231,7 +5231,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
             'odvetrani-klikove-skrine-pcv-tsi-tfsi','article-pcv-measurement','Odvětrání klikové skříně a měření tlaku');
         if (has(/\bnapravnic\w*\b/) && has(/\b(?:koroz\w*|rezav\w*|zrezl\w*|prorez\w*|praskl\w*)\b/))
           return specific('Povrchová rez a zeslabená nosná část nejsou totéž. Stav ověří servis na zvedáku; z popisu nelze předpovědět výsledek STK. Při prasklině nebo silném prorezavění v uchycení nejezděte.',
-            'koroze-napravnice-a-ramen','article-rear-subframe-corrosion','Koroze zadní nápravnice');
+            'koroze-napravnice-a-ramen','article-povrch-a-pevnost','Koroze zadní nápravnice');
         if (has(/\b(?:klimatizac\w*|klima)\b/) && has(/\b(?:chladi (?:jen|pouze) (?:za jizdy|pri jizde)|v kolone (?:nechladi|fouka tepl\w*)|na semaforu fouka tepl\w*)\b/))
           return specific('Pokud klimatizace chladí za jízdy, ale ne při stání, nejdřív se ověřuje proudění přes kondenzátor, ventilátor a hodnoty chladicího okruhu. Projev sám nedokazuje závadu kompresoru ani regulačního ventilu.',
             'klimatizace-prestava-chladit','article-ac-only-cools-moving','Klimatizace v koloně nechladí');
