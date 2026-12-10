@@ -5052,6 +5052,12 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     if (!czech || /\b(?:co znamena|co delat kdyby|v minulosti|uz nesviti|uz neztuhl|zadny zapach)\b/.test(q)) return;
     const emergencyLink = (message, slug, label, anchor='article-now') => ({...answer(message,
       {title:label,href:guideHref('../rady-pro-ridice/'+slug+'/#'+anchor,make),description:ui.guide}),noIntake:true,noTopicAI:true,drivingAdvice:true});
+    const parkingHeater = /\b(?:webasto|eberspacher|nezavisl\w* topen\w*|palivov\w* topen\w*)\b/;
+    const heavyHeaterSmoke = /\b(?:(?:siln\w*|hust\w*|trval\w*|pretrvavajici) (?:bil\w* )?(?:kour\w*|dym\w*)|(?:silne|stale|hodne) kouri)\b/;
+    const heaterFuelOdor = /\b(?:(?:zapach|smrad) (?:syroveho )?(?:paliva|nafty|benzinu)|citim (?:syrovou )?(?:naftu|palivo|benzin))\b/;
+    const heaterNegation = /\b(?:bez (?:silneho |husteho )?(?:koure|dymu|zapachu)|zadn\w* (?:siln\w* |hust\w* )?(?:kour\w*|dym\w*|zapach\w*)|nekouri|necitim)\b/;
+    if (parkingHeater.test(q) && (heavyHeaterSmoke.test(q) || heaterFuelOdor.test(q)) && !heaterNegation.test(q))
+      return emergencyLink('Nezávislé topení vypněte a do kontroly ho znovu nespouštějte. Pokud kouř sílí, vidíte plameny nebo máte podezření na požár, bezpečně zastavte, vystupte, vzdalte se od vozu a v Česku volejte 150 nebo 112.','nezavisle-topeni-nefunguje','Silný kouř nebo zápach paliva z topení','article-topic-522');
     if (/\b(?:brzdov\w* hadic\w*|hadic\w* brzdy)\b/.test(q) && /\b(?:boul\w*|protek\w*|praskl\w*|unik\w*)\b/.test(q) && !/\b(?:neni|bez boule|nepraskl\w*|netec\w*)\b/.test(q))
       return emergencyLink('S boulí, únikem kapaliny nebo prasklou brzdovou hadicí nejezděte. Pokud už jedete, bezpečně zastavte a zavolejte asistenci. Brzdy nezkoušejte v provozu.','brzdovy-pedal-ztvrdl-nebo-se-propada','Poškozená brzdová hadice','article-topic-448');
     if (/\b(?:virtual cockpit|pristrojov\w* stit|sdruzen\w* pristroj\w*)\b/.test(q) && /\b(?:zhasl\w*|zcernal\w*|cern\w* obrazovk\w*|nevidim rychlost)\b/.test(q) && /\bza jizdy\b/.test(q) && !/\b(?:nezhasl\w*|nezcernal\w*|jen mapa)\b/.test(q))

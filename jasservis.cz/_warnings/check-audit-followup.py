@@ -44,6 +44,8 @@ additional = [
     ('píská topení a výfuk v kabině nesmrdí', r'!čerstvý vzduch', None),
 ]
 second_audit = [
+    ('Webasto silný kouř a zápach paliva při zapnutí',r'topení vypněte.*znovu nespouštějte','/nezavisle-topeni-nefunguje/#article-topic-522'),
+    ('Webasto nekouří a necítím zápach paliva, jen netopí',r'!do kontroly ho znovu nespouštějte',None),
     ('Cuká DSG po výměně oleje je nutná adaptace spojek',r'neznamená povinnou adaptaci','/udrzba-dsg-s-tronic/#article-topic-502'),
     ('Tiguan zadní ostřikovač nestříká a v kufru je mokro',r'po dešti či mytí','/voda-v-interieru-a-elektricke-zavady/#article-topic-436'),
     ('Passat B8 DCC klepe na kostkách diagnostika nic nehlásí',r'nevylučuje mechanickou vůli','/dcc-klepani-adaptivniho-podvozku/#article-topic-411'),
