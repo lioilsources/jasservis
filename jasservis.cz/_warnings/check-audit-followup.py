@@ -44,6 +44,7 @@ additional = [
     ('píská topení a výfuk v kabině nesmrdí', r'!čerstvý vzduch', None),
 ]
 second_audit = [
+    ('Webasto silný kouř a zápach paliva vidím plameny',r'vzdalte se od vozu.*150 nebo 112','/kour-nebo-pozar-auta/#article-now'),
     ('Webasto silný kouř a necítím zápach paliva',r'topení vypněte.*znovu nespouštějte','/nezavisle-topeni-nefunguje/#article-topic-522'),
     ('Webasto silný kouř a zápach paliva při zapnutí',r'topení vypněte.*znovu nespouštějte','/nezavisle-topeni-nefunguje/#article-topic-522'),
     ('Webasto nekouří a necítím zápach paliva, jen netopí',r'!do kontroly ho znovu nespouštějte',None),
