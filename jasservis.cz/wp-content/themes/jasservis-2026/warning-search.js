@@ -3970,7 +3970,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       name='Olej v pohonu Audi quattro';
       message='Označení quattro samo neurčuje konstrukci ani olej. Je potřeba zjistit konkrétní provedení a kterou část pohonu řešíte. Převodovka, rozvodovka a diferenciál mohou mít samostatné náplně. Před výměnou ověřte typ kapaliny i servisní plán pro konkrétní vůz.';
       href=guideHref('../rady-pro-ridice/udrzba-pohonu-4x4/',make);
-    } else if (/\b(?:nabijec\w* (?:kabel|konektor)\w*|kabel (?:od nabijeni|od nabijecky))\b/.test(q) &&
+    } else if (/\b(?:nabijec\w* (?:kabel|konektor)\w*|kabel (?:od nabijeni|od nabijecky)|type ?2 (?:kabel|konektor))\b/.test(q) &&
         /\b(?:(?:nejde|nelze|nemuzu|nemohu) (?:mi )?(?:vytahnout|odpojit|odemknout|uvolnit)|zasekl\w*|zustal\w* zamceny)\b/.test(q)) {
       name='Nabíjecí kabel nejde odpojit';
       message='Ověřte na voze i stanici, zda nabíjení skutečně skončilo a zda kabel drží u auta, nebo u stojanu. Konektor nepáčte a řiďte se návodem vozu a obsluhou stanice. Při poškození, kouři, zápachu spáleniny nebo nezvyklém zahřívání se ho nedotýkejte a vzdalte se.';
@@ -5064,7 +5064,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       return emergencyLink('Nezávislé topení vypněte a do kontroly ho znovu nespouštějte. Pokud kouř sílí, vidíte plameny nebo máte podezření na požár, bezpečně zastavte, vystupte, vzdalte se od vozu a v Česku volejte 150 nebo 112.','nezavisle-topeni-nefunguje','Silný kouř nebo zápach paliva z topení','article-topic-522');
     if (/\b(?:brzdov\w* hadic\w*|hadic\w* brzdy)\b/.test(q) && /\b(?:boul\w*|protek\w*|praskl\w*|unik\w*)\b/.test(q) && !/\b(?:neni|bez boule|nepraskl\w*|netec\w*)\b/.test(q))
       return emergencyLink('S boulí, únikem kapaliny nebo prasklou brzdovou hadicí nejezděte. Pokud už jedete, bezpečně zastavte a zavolejte asistenci. Brzdy nezkoušejte v provozu.','brzdovy-pedal-ztvrdl-nebo-se-propada','Poškozená brzdová hadice','article-topic-448');
-    if (/\b(?:virtual cockpit|pristrojov\w* stit|sdruzen\w* pristroj\w*)\b/.test(q) && /\b(?:zhasl\w*|zcernal\w*|cern\w* obrazovk\w*|nevidim rychlost)\b/.test(q) && /\bza jizdy\b/.test(q) && !/\b(?:nezhasl\w*|nezcernal\w*|jen mapa)\b/.test(q))
+    if (/\b(?:virtual cockpit|digital cockpit|digitaln\w* kokpit\w*|pristrojov\w* stit\w*|sdruzen\w* pristroj\w*|tachometr\w*)\b/.test(q) && /\b(?:zhasl\w*|zcernal\w*|zamrzl\w*|cern\w* obrazovk\w*|nevidim rychlost|neukazuje rychlost)\b/.test(q) && /\b(?:za jizdy|pri jizde|nevidim rychlost|neukazuje rychlost)\b/.test(q) && !/\b(?:nezhasl\w*|nezcernal\w*|nezamrzl\w*|jen mapa|jen hud|jen navigac\w*)\b/.test(q))
       return emergencyLink('Bezpečně zastavte. Pokud nevidíte rychlost a výstrahy, dál nejeďte a domluvte pomoc. Za jízdy nic neresetujte.','infotainment-nefunguje-spravne','Zhaslý přístrojový štít','article-topic-496');
     if (/\b(?:cit\w*|zapach\w*|smrd\w*)\b/.test(q) && /\b(?:syrov\w* benzin\w*|syrov\w* paliv\w*)\b/.test(q) && !/\b(?:necitim|neni citit|bez zapachu|bez pachu)\b/.test(q))
       return emergencyLink('Bezpečně zastavte, vypněte motor a znovu nestartujte. Při bezprostředním nebezpečí nebo požáru se vzdalte a volejte 112. Další přepravu domluvte s asistencí.','louze-pod-autem','Zápach paliva: co udělat hned');
