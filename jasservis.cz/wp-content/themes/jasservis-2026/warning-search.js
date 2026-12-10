@@ -2945,6 +2945,12 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       const link = fromAnchor(oilPressure,make);
       return {...answer(message,{...link,href:czech ? guideHref('../rady-pro-ridice/oleje/#zluta-olejnicka', make) : link.href.split('#')[0]+'#article-oil-differences',title:lubrication.amber}),noIntake:true};
     }
+    if (czech && /\b(?:tpms|tlak\w* v pneu\w*|snimac\w* tlaku)\b/.test(q) &&
+        /\b(?:po prezut\w*|zimn\w* sad\w*|reset\w*|snimac\w* tlaku tpms v kolech)\b/.test(q) &&
+        !/\b(?:cen\w*|stoji|objedn\w*)\b/.test(q)) {
+      return {...answer('Nejdřív změřte tlak ve všech pneumatikách a vylučte únik nebo poškození. Teprve potom uložte správné hodnoty nebo načtěte senzory podle návodu. Nepřímý systém nemá snímače tlaku v kolech; u přímého ověřte typ a kompatibilitu snímačů podle výbavy.',
+        {title:'TPMS po přezutí: kontrola a nastavení',href:guideHref('../rady-pro-ridice/tlak-pneumatik/#article-tpms-after-wheel-change',make),description:ui.guide}),noIntake:true,noTopicAI:true};
+    }
     if (czech && /\b(?:sviti|blika|rozsvit\w*|kontrolk\w*|kontolk\w*|tpms|vystraha)\b/.test(q) &&
         /\b(?:kontrolk\w*|kontolk\w*|vystrah\w*) (?:tlaku (?:v )?)?(?:v )?(?:pneu\w*|kol)\b|\b(?:tlak\w* v pneu\w*|tpms|vykricnik v podkove)\b/.test(q) &&
         !/\b(?:nesviti|neblika)\b/.test(q)) {
@@ -4628,6 +4634,21 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         !/\b(?:nemam p0016|bez p0016|nechrasti|neklepe|zadn\w* (?:kovov\w* )?chrast\w*)\b/.test(x)))
       return advice('Bezpečně zastavte, vypněte motor a znovu ho nestartujte. Silné kovové chrastění spolu s P0016 vyžaduje kontrolu časování; samotný kód neurčuje vadný díl. Zavolejte asistenci.',
         guide('kdy-menit-rozvody/#timing-correlation','Kovové chrastění a kód P0016'));
+    if (reports.some(x => /\b(?:kolo\w*|brzd\w*|kotouc\w*)\b/.test(x) &&
+        /\b(?:hork\w*|rozpal\w*|prehrat\w*|pali\w*)\b/.test(x) &&
+        /\b(?:spalenin\w*|smrdi|zapach\w*)\b/.test(x) &&
+        !/\b(?:neni (?:nezvykle )?hork\w*|nehreje|necitim\w*|zadn\w* zapach\w*)\b/.test(x)))
+      return advice('Bezpečně zastavte a dál nejeďte. Na horké kolo ani brzdy nesahejte a nechlaďte je vodou. Zavolejte asistenci; při kouři nebo plamenech se vzdalte a volejte 150 nebo 112.',
+        guide('jedno-kolo-je-nezvykle-horke/#article-action','Horké kolo a zápach spáleniny'));
+    if (reports.some(x => /\bcerven\w* (?:kontrolk\w*|vystrah\w*|hlasen\w*) (?:prehrat\w*|prehriv\w*)\b/.test(x) &&
+        !/\b(?:nesviti|neblika|bez cerven\w*|zadn\w* cerven\w*)\b/.test(x)))
+      return advice('Bezpečně zastavte, vypněte motor a dál nejeďte. Horkou expanzní nádobku neotvírejte. Řiďte se přesným hlášením vozu a zajistěte odbornou pomoc.',
+        guide('motor-se-prehriva/#article-now','Červená výstraha přehřátí'));
+    if (reports.some(x => /\bprask(?:l\w*|ne) (?:mi )?(?:hlinikov\w* )?ventil(?:ek|k\w*)\b/.test(x) &&
+        /\b(?:hlinikov\w* ventil\w*|tpms|senzor\w* tlaku|pneu\w*|kolo)\b/.test(x) &&
+        !/\b(?:nepraskl\w*|neunika|opravili|netesni uz ne)\b/.test(x)))
+      return advice('Pokud ventilek skutečně praskl nebo pneumatika ztrácí tlak, bezpečně zastavte a dál nejeďte. Neřešte to resetem TPMS. Zajistěte pomoc s výměnou kola nebo odtah.',
+        guide('defekt-pneumatiky/#article-now','Prasklý ventilek a únik tlaku'));
     // A real gas smell in a CNG vehicle outranks the maintenance guide.
     // Evaluate each contrast separately so a denied smell cannot hide a real leak.
     const cng = /\b(?:cng|g tec|tgi|zemni\w* plyn\w*)\b/;
@@ -5005,6 +5026,99 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       const has = re => re.test(normalized);
       const specific = (message,slug,anchor,title) => ({...answer(message,
         {title,href:guideHref('../rady-pro-ridice/'+slug+'/#'+anchor,selectedBrand),description:ui.guide}),noIntake:true,noTopicAI:true});
+      if (!has(/\b(?:cena|cenik|kolik (?:to )?stoji|objedn\w*)\b/)) {
+        if (has(/\bstk\b/) && has(/\blekarnick\w*\b/) && has(/\b(?:prosl\w*|expirac\w*|platnost\w*)\b/))
+          return specific('V Česku se autolékárnička nemění jen kvůli datu expirace. Zkontrolujte předepsaný obsah a nahraďte použité, chybějící nebo poškozené součásti.',
+            'pred-stk-a-merenim-emisi','article-parking-brake-at-inspection','Povinná výbava a autolékárnička před STK');
+        if (has(/\b(?:emis\w*|stk)\b/) && (has(/\breadiness\b/) ||
+            has(/\b(?:smaz\w*|vymaz\w*)\b/) && has(/\b(?:chyb\w*|zavad\w*|diagnostik\w*)\b/)))
+          return specific('Readiness ukazuje, které podporované emisní testy palubní diagnostika dokončila. Smazání závad může jejich stav vynulovat, ale neopraví příčinu. Výsledek emisí není možné předpovědět jen z readiness; záleží na stavu auta a použité metodice.',
+            'pred-stk-a-merenim-emisi','article-observe','Readiness a měření emisí');
+        if (has(/\bstk\b/) && has(/\b(?:parkovac\w* brz\w*|rucn\w* brz\w*|epb)\b/))
+          return specific('Ano. Při STK se kontroluje funkce a účinek parkovací brzdy, také u elektrického ovládání. Pokud se brzda neuvolňuje nebo hlásí závadu, nechte příčinu prověřit před technickou kontrolou.',
+            'pred-stk-a-merenim-emisi','article-parking-brake-at-inspection','Parkovací brzda před STK');
+        if (has(/\bsilentblok\w*\b/) && has(/\b(?:ramen\w*|naprav\w*|utrhn\w*)\b/) && has(/\b(?:jak|proc|meni|musi|rozdil|geometri\w*)\b/) && !has(/\bmqb\b/)) {
+          if (has(/\bgeometri\w*\b/))
+            return specific('Po výměně silentbloků nebo demontáži ramene se potřeba měření určuje podle provedené práce a postupu výrobce. Před seřizováním se kontroluje, zda podvozek nemá vůle.',
+              'auto-tahne-ke-strane','article-alignment-after-repair','Geometrie po opravě uložení nápravy');
+          return specific('Vrzání, rázy a nejisté vedení stopy mohou souviset s uložením ramene, ale samy závadu neprokazují. Podle stavu a postupu výrobce se rozhoduje, zda stačí samostatné lůžko, nebo se mění celé rameno.',
+            'vrzani-napravy-pri-zhoupnuti','article-bushing-or-arm','Silentblok, nebo celé rameno?');
+        }
+        if (has(/\b(?:po (?:(?:mens\w*|lehk\w*|drobn\w*) )?(?:nehod\w*|naraz\w*|stret\w*)|tukan\w*)\b/) &&
+            has(/\b(?:front assist|radar\w*|naraznik\w*)\b/) &&
+            !has(/\b(?:zran\w*|bezvedom\w*|unik\w*|spalin\w*|nehoda prave|cekam na policii)\b/))
+          return specific('Po střetu nemusí být poškození vidět zvenku. Než se řeší kalibrace, zkontrolujeme držák radaru, poškození pod nárazníkem a uložené závady. Na nedostupný asistent nespoléhejte; jeho zásah nezkoušejte v provozu.',
+            'dopravni-nehoda-v-cesku','article-minor-impact-inspection','Co zkontrolovat po drobném nárazu');
+        if (has(/\b(?:elektromobil\w*|hybrid\w*|enyaq\w*|id [3457])\b/) && has(/\bnaraz\w*\b/) &&
+            has(/\b(?:podvozk\w*|spod\w*|spodek)\b/) && has(/\b(?:co se kontroluje|co zkontrolovat|jak se kontroluje)\b/))
+          return specific('Po silném nárazu do spodku bezpečně zastavte. Při podezření na poškození nepokračujte ani nenabíjejte a zavolejte asistenci. Vysokonapěťové části nechte posoudit pracovištěm s potřebnou kvalifikací.',
+            'naraz-do-vymolu-nebo-obrubniku','article-ev-underbody','Náraz do podvozku elektromobilu');
+        if (has(/\bbrzdov\w* kotouc\w*\b/) && has(/\b(?:kdy (?:se )?(?:musi|menit|vymen\w*)|zrezl\w*|koroze|minimaln\w* tloust\w*)\b/) ||
+            has(/\b(?:elektrick\w* rucn\w* brz\w*|elektrick\w* parkovac\w* brz\w*|epb)\b/) && has(/\b(?:pri vymen\w*|po vymen\w*)\b/) && has(/\b(?:zadn\w* brzd\w*|kotouc\w*|destic\w*)\b/))
+          return specific('O výměně rozhoduje tloušťka, stav třecí plochy a funkce brzdy. U zadních brzd s elektrickou parkovací brzdou se podle postupu pro konkrétní vůz ověřuje předepsaný servisní režim diagnostiky.',
+            'brzdy-hluci-nebo-vibruji','article-disc-limit-and-epb','Brzdové kotouče: výměna a servisní režim EPB');
+      }
+      if (!has(/\b(?:cena|cenik|kolik (?:to )?stoji)\b/)) {
+        if (has(/\b(?:co (?:vsechno )?umi (?:originaln\w* )?(?:diagnostik\w* )?odis|chyba po vymen\w* (?:cidla|snimac\w*) znovu vrat\w*)\b/))
+          return specific('ODIS pomáhá číst závady, podmínky jejich vzniku a měřené hodnoty. Kód není důkaz vadného dílu. Když se závada vrátí po výměně čidla, ověřujeme také napájení, kabeláž, signál a související mechanické příčiny.',
+            'co-znamena-chybovy-kod','article-diagnosis','Co ukáže ODIS a co ověří až měření');
+        if (has(/\bchladic\w* kapalin\w*\b/) && has(/\bpod (?:rysk\w* )?min\b/))
+          return specific('Neotvírejte horkou nádobku. Za studena porovnejte hladinu podle návodu. Pokud kapalina rychle ubývá, nádobka je prázdná, objeví se pára nebo červená výstraha, dál nejeďte a volejte asistenci. Doplňování samo příčinu neřeší.',
+            'ubyva-chladici-kapalina','article-coolant-without-puddle','Hladina chladicí kapaliny pod MIN');
+        if (has(/\b(?:chladic\w* (?:system\w*|okruh\w*|soustav\w*|kapalin\w*)|vas 531 009)\b/) &&
+            has(/\b(?:vakuov\w*|tlakov\w* zkousk\w*)\b/))
+          return specific('Tlaková zkouška hledá netěsnost. VAS 531 009 měří CO₂ v expanzní nádobce a sleduje tlak. Vakuové plnění je jiný úkon a používá se podle předpisu pro daný okruh; horkou nádobku neotvírejte.',
+            'ubyva-chladici-kapalina','article-coolant-pressure-and-filling','Tlaková zkouška chlazení, měření CO₂ a vakuové plnění');
+        if (has(/\b(?:jak se zjist\w*|jak odhal\w*)\b/) && has(/\bunik\w* (?:vod\w*|kapalin\w*)\b/) && has(/\begr\b/))
+          return specific('Ztráta kapaliny může souviset s chladičem EGR, ale sama tuto příčinu neprokazuje. Podle konstrukce se ověřuje okruh, stopy po vnějším úniku i případný vnitřní průsak. Horkou nádobku neotvírejte.',
+            'ubyva-chladici-kapalina','article-egr-cooler','Úbytek chladicí kapaliny a chladič EGR');
+        if (has(/\b(?:bubnov\w* brzd\w*|zadn\w* bubn\w*)\b/) && has(/\b(?:jak casto|servis\w*|diagnostik\w*)\b/) &&
+            has(/\b(?:elektromobil\w*|enyaq\w*|born\w*|id [3457])\b/))
+          return specific('Četnost kontrol určuje servisní plán a stav brzd. Pokud se zasahuje do elektronicky ovládané parkovací brzdy, ověřuje se u konkrétního vozu předepsaný postup a případný servisní režim.',
+            'zadni-bubnove-brzdy-elektromobily-meb','article-drum-service-plan','Údržba zadních bubnů elektromobilu');
+        if (has(/\bpribrzd\w* zadn\w* kol\w*\b/) && has(/\b(?:elektromobil\w*|enyaq\w*|born\w*|id [3457])\b/))
+          return specific('Pokud kolo přibrzďuje trvale, nezvykle se zahřívá nebo se změnil brzdný účinek, bezpečně zastavte a dál nejeďte. Nezkoušejte zatuhlou brzdu uvolnit silou. Příčinu ověří kontrola kola a parkovací brzdy.',
+            'zadni-bubnove-brzdy-elektromobily-meb','article-now','Zadní kolo elektromobilu přibrzďuje');
+        if (has(/\bpo prezut\w*\b/) && has(/\bvolant\b/) && has(/\b(?:trepe|chveje|vibruje|vibrac\w*)\b/))
+          return specific('Po přezutí prověřte upevnění, dosednutí a vyvážení kol i stav pneumatik. Silné nové vibrace, hluk nebo podezření na uvolněné kolo jsou důvod bezpečně zastavit a dál nejet.',
+            'auto-tahne-ke-strane','article-vibrations-title','Vibrace volantu po přezutí');
+        if (has(/\b(?:moment\w*|utahuj\w*)\b/) && has(/\b(?:sroub\w* kol|kolov\w* sroub\w*)\b/))
+          return specific('Utahovací moment neberte jen podle značky. Ověřte předpis výrobce pro konkrétní vůz a upevnění použitého kola. Finální dotažení se provádí momentovým klíčem.',
+            'tlak-pneumatik','article-tpms-after-wheel-change','Kontrola kol po přezutí');
+      }
+      if (!has(/\b(?:cen\w*|stoji|objedn\w*)\b/)) {
+        if (has(/\bhaldex\w*\b/) && has(/\b(?:sitk\w*|quattro ultra)\b/))
+          return has(/\bquattro ultra\b/)
+            ? specific('Quattro ultra a spojka připojující zadní nápravu u řady vozů s příčně uloženým motorem nejsou stejná konstrukce. Oleje ani servisní intervaly se mezi nimi nepřebírají. Pro rozsah údržby je potřeba ověřit konkrétní pohon podle VIN.',
+                'udrzba-pohonu-4x4','article-section-1','Ne každý pohon 4×4 je Haldex')
+            : specific('Podle generace se liší filtr i provedení sítka čerpadla. Čištění a případné základní nastavení nejsou univerzálním předpisem pro každou výměnu oleje. Rozsah určíme podle konkrétní spojky.',
+                'udrzba-pohonu-4x4','haldex-pump','Sítko čerpadla spojky 4×4');
+        if (has(/\b(?:tsi|tfsi|benzin\w*)\b/) && has(/\b(?:gpf|opf)\b/) && has(/\b(?:maji|ma|exist\w*)\b/) &&
+            !has(/\b(?:sviti|blika|zavad\w*|nouz\w*)\b/))
+          return specific('Některé benzinové motory mají filtr GPF, označovaný také jako OPF. Samotné označení TSI nebo TFSI nestačí; záleží na konkrétním motoru a provedení vozu.',
+            'cisteni-vyfukovych-plynu','brand-advice-title','DPF u dieselu a GPF či OPF u benzinu');
+        if (has(/\b(?:dpf|filtr\w* pevnych castic)\b/) &&
+            has(/\b(?:popilk\w*|popel\w*|regener\w* (?:prilis )?casto)\b/) &&
+            !has(/\b(?:blik\w*|nouz\w*|ztrat\w* vykon|cerven\w*)\b/))
+          return specific('Regenerace spaluje saze, nikoli popílek. Při častých regeneracích porovnáváme historii, provozní podmínky, teploty, tlaky a vypočtené hodnoty. Samotný údaj o popílku není přímé měření ani důkaz, že je filtr na výměnu.',
+            'cisteni-vyfukovych-plynu','article-dpf-service-regeneration','Regenerace DPF: saze a popílek');
+        if (has(/\b(?:uzitkov\w*|dodavk\w*|transporter\w*|multivan\w*|crafter\w*)\b/) && has(/\bgeometri\w*\b/) && has(/\brozvor\w*\b/))
+          return specific('Možnost provedení geometrie delšího užitkového vozu ověříme předem podle rozvoru, provedení a možností pracoviště. Pošlete VIN a uveďte, zda jde o dodávku nebo přestavbu.',
+            'crafter-transporter-caddy-kontrola-pred-cestou','article-detail-2','Kontrola užitkového vozu: co připravit');
+        if (has(/\b(?:dodavk\w*|multivan\w*|transporter\w*|crafter\w*|uzitkov\w*)\b/) &&
+            has(/\bpneu\w*\b/) && has(/\btlak\w*\b/))
+          return specific('Rozměr a nosnost pneumatik ověřte v údajích schválených pro konkrétní vůz. Předepsaný tlak za studena hledejte na štítku nebo v návodu a zvolte hodnotu odpovídající zatížení náprav.',
+            'crafter-transporter-caddy-kontrola-pred-cestou','article-detail-1','Pneumatiky a tlaky u užitkových vozů');
+        if (/\bebf\b/.test(customer) && /\bagm\b/.test(customer) && /\b(?:rozdil|zamen\w*)\b/.test(customer))
+          return specific('EFB je zdokonalený zaplavený olověný akumulátor, AGM má elektrolyt vázaný ve skelném rounu. Technologie a kapacita musí odpovídat předpisu pro vůz. AGM nenahrazujte EFB bez výslovného schválení výrobce.',
+            'slaba-12v-baterie','article-battery-technology','EFB a AGM: rozdíl a výběr náhrady');
+        if (has(/\b(?:musi|je nutn\w*|je potreba)\b/) && has(/\b(?:autobateri\w*|bateri\w*)\b/) && has(/\b(?:nakodov\w*|registrov\w*|prizpusob\w*)\b/))
+          return specific('Ne u každého vozu. Potřeba registrace nové 12V baterie a zadávané údaje se ověřují podle výbavy a postupu výrobce. Registrace nenahrazuje výběr správné technologie a kapacity.',
+            'zakladni-nastaveni-po-vymene-dilu','practice-battery','Kdy se nová 12V baterie registruje');
+        if (has(/\bstart stop\b/) && has(/\bv zime\b/) && has(/\b(?:nefung\w*|prestal\w*)\b/))
+          return specific('V zimě může Start-Stop motor záměrně ponechat běžet kvůli nabití 12V baterie, odmlžování nebo potřebě topení. Samo o sobě to neprokazuje závadu. Pokud se zobrazuje hlášení o poruše, opište jeho přesné znění.',
+            'start-stop-vyssi-volnobeh-a-hruby-restart','article-start-stop-inhibited','Proč Start-Stop v zimě nevypíná motor');
+      }
       const requestedPrice = /\b(?:cen\w*|stoji|vyjde|objedn\w*|sazb\w*)\b/.test(normalized);
       if (!requestedPrice) {
         if (has(/\badblue\b/) && has(/\b(?:kolik (?:\w+ ){0,2}litr\w*|jake mnozstvi)\b/))
