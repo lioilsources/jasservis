@@ -502,3 +502,6 @@ cs	message	1	Ventilátor chladiče běží pořád i po vypnutí motoru a vybij�
 cs	message	1	Jak dlouho má běžet sahara po vypnutí auta u TDI nebo TSI?	rady-pro-ridice/motor-se-prehriva/#article-cooling-fan-after-run	nedokazuje regeneraci DPF	
 cs	message	1	Vyndal jsem pojistku sahary, můžu dojet do servisu?	rady-pro-ridice/motor-se-prehriva/#article-cooling-fan-after-run	nejezděte ani do servisu	
 cs	urgent	1	Ventilátor chladiče běží a svítí červená kontrolka přehřátí	rady-pro-ridice/motor-se-prehriva/#article-now	neotvírejte	
+cs	message	1	Běží vrtule naplno	rady-pro-ridice/motor-se-prehriva/#article-cooling-fan-after-run	Kdy ventilátor chladiče běží	
+cs	message	1	bezi vrtule na plno	rady-pro-ridice/motor-se-prehriva/#article-cooling-fan-after-run	Kdy ventilátor chladiče běží	
+cs	message	1	Sahara běží i po zamčení	rady-pro-ridice/motor-se-prehriva/#article-cooling-fan-after-run	Krátký doběh	

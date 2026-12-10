@@ -4132,6 +4132,26 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     ['Silentblok motoru','Silentblok motoru',/^(?:motor|ulozeni motoru|silentblok motoru)$/],
     ['Klepání od nápravy','Klepání od nápravy při přejezdu nerovností',/^(?:klepani|na nerovnostech)$/]
   ];
+  const fanLocationChoices = [
+    ['Pod kapotou · ventilátor chladiče','Ventilátor chladiče po vypnutí motoru',/^(?:pod kapotou|chladi[cč]|venku|ventilator chladice)$/],
+    ['Uvnitř auta · topení a klimatizace','Nefunguje ventilátor topení v kabině',/^(?:uvnitr(?: auta)?|v kabine|kabinovy|topeni)$/]
+  ];
+  const coolingFanChoices = [
+    ['Krátce po vypnutí','Ventilátor chladiče po vypnutí motoru',/^(?:kratce|po vypnuti|kratce po vypnuti)$/],
+    ['Nevypíná se nebo vybíjí baterii','Ventilátor chladiče běží pořád a vybíjí baterii',/^(?:porad|nevypina se|vybiji baterii)$/],
+    ['Běží naplno i u studeného motoru','Ventilátor chladiče běží naplno u studeného motoru',/^(?:za studena|u studeneho motoru|naplno za studena)$/]
+  ];
+  function fanWords(q) {
+    if (/\b(?:ventilator|vetrak|vrtul\w*)(?:\w*) (?:kabin\w*|topen\w*|v kabin\w*)\b|\b(?:kabinov\w* ventilator|uvnitr auta|z pruduch\w*|v kabine fouka)\b/.test(q)) return '';
+    if (/\b(?:sahar\w*|(?:ventilator\w*|vetrak\w*|vrtul\w*) (?:chladic\w*|motoru))\b/.test(q) ||
+        /\b(?:ventilator\w*|vetrak\w*|vrtul\w*)\b/.test(q) && /\b(?:pod kapotou|zpod kapoty|po zamcen\w*)\b/.test(q) ||
+        /\bvrtul\w*\b/.test(q) && /\b(?:naplno|na plno|po vypn\w*|vybij\w*)\b/.test(q))
+      return 'cooling';
+    if (/^(?:vetrak\w*|vrtul\w*|ventilator\w*)$/.test(q) ||
+        /\b(?:vetrak\w*|vrtul\w*|ventilator\w*)\b/.test(q) &&
+        /\b(?:bezi|jede|huci|toc\w*|naplno|na plno|nevypina|vybij\w*)\b/.test(q)) return 'ambiguous';
+    return '';
+  }
   const commonWordHints = [
     [/^(?:klep(?:e|ani)?|bouch(?:a|ani)?)$/, [['Upřesnit klepání nebo bouchání','Klepe']]],
     [/^gvo?$/, [['GVO: servis vozu v záruce','Servis vozu v záruce GVO'],['GVO: co znamená bloková výjimka','Co je GVO']]],
@@ -5163,10 +5183,13 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
           return specific('Neplatí jeden interval ani povinná výměna spojky s každým setrvačníkem. U manuálu i DSG se rozsah určuje podle provedení, výsledku kontroly a stavu dalších dílů s ohledem na překryv práce.',
             'dvouhmotovy-setrvacnik-priznaky','article-decision','Kdy se spolu s dvouhmotou mění spojka');
       }
-      const coolingFan = /\b(?:(?:ventilator\w*|vetrak\w*) (?:chladic\w*|motoru)|sahar\w*)\b/;
+      const fanSubject = fanWords(normalized);
+      if (fanSubject === 'ambiguous' && !has(/\b(?:cenik|kolik (?:to )?stoji)\b/))
+        return {...answer('Hučení slyšíte pod kapotou, nebo jde o větrák topení a klimatizace, který fouká uvnitř auta?'),noIntake:true,noTopicAI:true,
+          clarification:{label:'Kde se větrák ozývá?',choices:fanLocationChoices}};
       const fanAfterRun = /\b(?:po (?:vypn\w*|zamcen\w*|zhasnut\w*|jizde)|dobeh\w*|u (?:zcela )?studen\w* motoru|na studen\w* motoru)\b/;
       const unplugFan = /\b(?:odpoj\w*|vynd\w*|vytahn\w*|vyjm\w*|bez pojistk\w*)\b/;
-      if (coolingFan.test(normalized) && (fanAfterRun.test(normalized) || unplugFan.test(normalized) || has(/\b(?:bezi porad|bezi naplno|vybij\w* bateri\w*|nevypina|neprestava)\b/)) &&
+      if (fanSubject === 'cooling' && (fanAfterRun.test(normalized) || unplugFan.test(normalized) || has(/\b(?:bezi porad|vybij\w* bateri\w*|nevypina|neprestava)\b/)) &&
           !has(/\b(?:ventilator kabin\w*|ventilator topen\w*|cenik|kolik (?:to )?stoji)\b/)) {
         const persistent = has(/\b(?:bezi porad|porad bezi|bez prestan\w*|nevypina|neprestava|studen\w* motoru|vybij\w*|vybil\w*|az do vybit\w*|celou noc)\b/);
         return specific(unplugFan.test(normalized)
@@ -5176,6 +5199,9 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
             : 'Krátký doběh po vypnutí může být normální dochlazování. Samotný chod ventilátoru nedokazuje regeneraci DPF a neexistuje jeden časový limit pro všechny vozy. Pokud ventilátor nepřestává běžet nebo vybíjí baterii, nechte příčinu prověřit.',
           'motor-se-prehriva','article-cooling-fan-after-run','Ventilátor chladiče po vypnutí motoru');
       }
+      if (fanSubject === 'cooling' && !has(/\b(?:cena|cenik|kolik (?:to )?stoji)\b/))
+        return {...specific('Kdy ventilátor chladiče běží: jen krátce po vypnutí, nepřestává vůbec, nebo se rozběhne naplno už u studeného motoru?',
+          'motor-se-prehriva','article-cooling-fan-after-run','Ventilátor chladiče (sahara)'),clarification:{label:'Kdy ventilátor běží?',choices:coolingFanChoices}};
       const requestedPrice = /\b(?:cen\w*|stoji|vyjde|objedn\w*|sazb\w*)\b/.test(normalized);
       if (!requestedPrice) {
         if (has(/\badblue\b/) && has(/\b(?:kolik (?:\w+ ){0,2}litr\w*|jake mnozstvi)\b/))
@@ -6125,6 +6151,11 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         const label = fire ? shopText('Požár auta: co udělat hned','Vehicle fire: what to do now','Fahrzeugbrand: sofortige Maßnahmen')
           : shopText('Co udělat hned','What to do now','Sofortige Maßnahmen');
         visibleHints = [{label,kind:copy[3],action:{query:brakeQuery || (oilQuery === 'Svítí červená olejnička' && !critical.result ? oilQuery : value)}}];
+      } else if (czech && fanWords(customer)) {
+        const fan = fanWords(customer);
+        visibleHints = fan === 'ambiguous'
+          ? fanLocationChoices.map(([label,query])=>({label,kind:copy[3],action:{query}}))
+          : [{label:'Ventilátor chladiče (sahara)',kind:copy[3],action:{query:value}}];
       } else if (czech && /^(?:(?:chyba|kod) )?p0016(?: ?00)?$/.test(q)) {
         visibleHints = [{label:'P0016 · Časování klikového a vačkového hřídele',kind:copy[10],action:{query:value}}];
       } else if (czech && /^(?:(?:chyba|kod) )?p2015(?: ?00)?$/.test(q)) {
