@@ -4132,6 +4132,12 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     ['Silentblok motoru','Silentblok motoru',/^(?:motor|ulozeni motoru|silentblok motoru)$/],
     ['Klepání od nápravy','Klepání od nápravy při přejezdu nerovností',/^(?:klepani|na nerovnostech)$/]
   ];
+  const exhaustSlang = /\b(?:prd(?:i|i[bv]a|elo|el|eni|et)|prda|poprdav\w*|prsk\w* z (?:vyfuk\w*|vejfuk\w*)|(?:stril\w*|prask\w*|puf\w*) (?:z|do) (?:vyfuk\w*|vejfuk\w*))\b/;
+  const exhaustChoices = [
+    ['Rány nebo prskání z výfuku','Rány nebo prskání z výfuku',/^(?:vyfuk|vejfuk|z vyfuku|rany|z vejfuku|prskani)$/],
+    ['Syčení nebo foukání pod kapotou','Syčení pod kapotou',/^(?:syci|syceni|fouka|pod kapotou|zpod kapoty)$/],
+    ['Zápach uvnitř auta','Zápach v kabině',/^(?:zapach|smrad|smrdi|v kabine|uvnitr auta)$/]
+  ];
   const fanLocationChoices = [
     ['Pod kapotou · ventilátor chladiče','Ventilátor chladiče po vypnutí motoru',/^(?:pod kapotou|chladi[cč]|venku|ventilator chladice)$/],
     ['Uvnitř auta · topení a klimatizace','Nefunguje ventilátor topení v kabině',/^(?:uvnitr(?: auta)?|v kabine|kabinovy|topeni)$/]
@@ -5183,6 +5189,22 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
           return specific('Neplatí jeden interval ani povinná výměna spojky s každým setrvačníkem. U manuálu i DSG se rozsah určuje podle provedení, výsledku kontroly a stavu dalších dílů s ohledem na překryv práce.',
             'dvouhmotovy-setrvacnik-priznaky','article-decision','Kdy se spolu s dvouhmotou mění spojka');
       }
+      const exhaustContext = /\b(?:auto|vuz|vozidlo|motor\w*|vyfuk\w*|vejfuk\w*|kapot\w*)\b/.test(normalized) ||
+        /^(?:prdi|prda|poprdav\w*)$/.test(normalized);
+      if (exhaustContext && (exhaustSlang.test(normalized) || /\b(?:rany|prskani) (?:nebo prskani )?z (?:vyfuk\w*|vejfuk\w*)\b/.test(normalized)) &&
+          !has(/\b(?:neprdi|neprdelo|neprska|nestrili)\b/)) {
+        if (has(/\bz (?:vyfuk\w*|vejfuk\w*)\b|\bdo (?:vyfuk\w*|vejfuk\w*)\b/))
+          return specific('Rány nebo prskání z výfuku mohou souviset s nepravidelným spalováním, ale zvuk sám neprokazuje závadu zapalování. Dělá to po startu, při přidání, nebo při ubrání plynu? Pokud motor silně cuká a bliká kontrolka motoru, bezpečně zastavte a dál nejeďte.',
+            'motor-po-startu-vynechava','article-misfire-catalyst','Prskání z výfuku a nepravidelný chod');
+        if (has(/\b(?:pod kapotou|zpod kapoty)\b/))
+          return specific('Syčení od motoru může souviset s netěsností. Napište, jestli je slyšet při přidání plynu a zda vůz ztrácí tah; zvuk sám neurčuje vadný díl.',
+            'auto-ztraci-vykon','article-smoke-leak-test','Syčení od motoru a netěsnost sání');
+        return {...answer('Co přesně dělá: prská z výfuku, syčí pod kapotou, nebo je uvnitř auta cítit zápach?'),noIntake:true,noTopicAI:true,
+          clarification:{label:'Co se přesně děje?',choices:exhaustChoices}};
+      }
+      if (/^(?:syceni|syci|foukani) pod kapotou$/.test(normalized))
+        return specific('Syčení od motoru může souviset s netěsností. Napište, jestli je slyšet při přidání plynu a zda vůz ztrácí tah; zvuk sám neurčuje vadný díl.',
+          'auto-ztraci-vykon','article-smoke-leak-test','Syčení od motoru a netěsnost sání');
       const fanHasIndependentProblem = /\b(?:vybij\w*|vybil\w*|celou noc|studen\w* motoru|nevypina|neprestava|pojistk\w*|odpoj\w*|vynd\w*)\b/.test(normalized);
       const fanSubject = /\b(?:dpf|gpf|opf)\b/.test(normalized) && !fanHasIndependentProblem ? '' : fanWords(normalized);
       if (fanSubject === 'ambiguous' && !has(/\b(?:cenik|kolik (?:to )?stoji)\b/))
@@ -6152,6 +6174,8 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         const label = fire ? shopText('Požár auta: co udělat hned','Vehicle fire: what to do now','Fahrzeugbrand: sofortige Maßnahmen')
           : shopText('Co udělat hned','What to do now','Sofortige Maßnahmen');
         visibleHints = [{label,kind:copy[3],action:{query:brakeQuery || (oilQuery === 'Svítí červená olejnička' && !critical.result ? oilQuery : value)}}];
+      } else if (czech && /^(?:(?:auto|motor|vuz) )?(?:prd(?:i|a)?|poprdav\w*)$/.test(customer)) {
+        visibleHints = [{label:'Auto prdí: upřesnit zvuk nebo zápach',kind:copy[3],action:{query:'Auto prdí'}}];
       } else if (czech && fanWords(customer)) {
         const fan = fanWords(customer);
         visibleHints = fan === 'ambiguous'

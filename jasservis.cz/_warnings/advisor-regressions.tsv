@@ -505,3 +505,6 @@ cs	urgent	1	Ventilátor chladiče běží a svítí červená kontrolka přehř�
 cs	message	1	Běží vrtule naplno	rady-pro-ridice/motor-se-prehriva/#article-cooling-fan-after-run	Kdy ventilátor chladiče běží	
 cs	message	1	bezi vrtule na plno	rady-pro-ridice/motor-se-prehriva/#article-cooling-fan-after-run	Kdy ventilátor chladiče běží	
 cs	message	1	Sahara běží i po zamčení	rady-pro-ridice/motor-se-prehriva/#article-cooling-fan-after-run	Krátký doběh	
+cs	message	1	Auto prdí z výfuku při ubrání plynu	rady-pro-ridice/motor-po-startu-vynechava/#article-misfire-catalyst	zvuk sám neprokazuje	
+cs	urgent	1	Auto prdí a v kabině cítím spaliny	rady-pro-ridice/spaliny-v-kabine/#article-now	čerstvý vzduch	
+cs	message	1	Syčení pod kapotou	rady-pro-ridice/auto-ztraci-vykon/#article-smoke-leak-test	zvuk sám neurčuje vadný díl	
