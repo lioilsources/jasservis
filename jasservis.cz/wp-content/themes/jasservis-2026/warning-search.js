@@ -5163,6 +5163,19 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
           return specific('Neplatí jeden interval ani povinná výměna spojky s každým setrvačníkem. U manuálu i DSG se rozsah určuje podle provedení, výsledku kontroly a stavu dalších dílů s ohledem na překryv práce.',
             'dvouhmotovy-setrvacnik-priznaky','article-decision','Kdy se spolu s dvouhmotou mění spojka');
       }
+      const coolingFan = /\b(?:(?:ventilator\w*|vetrak\w*) (?:chladic\w*|motoru)|sahar\w*)\b/;
+      const fanAfterRun = /\b(?:po (?:vypn\w*|zamcen\w*|zhasnut\w*|jizde)|dobeh\w*|u (?:zcela )?studen\w* motoru|na studen\w* motoru)\b/;
+      const unplugFan = /\b(?:odpoj\w*|vynd\w*|vytahn\w*|vyjm\w*|bez pojistk\w*)\b/;
+      if (coolingFan.test(normalized) && (fanAfterRun.test(normalized) || unplugFan.test(normalized) || has(/\b(?:bezi porad|bezi naplno|vybij\w* bateri\w*|nevypina|neprestava)\b/)) &&
+          !has(/\b(?:ventilator kabin\w*|ventilator topen\w*|cenik|kolik (?:to )?stoji)\b/)) {
+        const persistent = has(/\b(?:bezi porad|porad bezi|bez prestan\w*|nevypina|neprestava|studen\w* motoru|vybij\w*|vybil\w*|az do vybit\w*|celou noc)\b/);
+        return specific(unplugFan.test(normalized)
+          ? 'Ventilátor neodpojujte a nevyndávejte jeho pojistku. S vyřazeným chlazením nejezděte ani do servisu. Ventilátor se může rozběhnout i po vypnutí zapalování; nesahejte k lopatkám. Domluvte odbornou kontrolu nebo asistenci.'
+          : persistent
+            ? 'Jestli ventilátor po odstavení nepřestává běžet a vybíjí baterii nebo běží naplno opakovaně u studeného motoru, nechte závadu prověřit. Samotný projev neurčuje vadný díl. Ventilátor neodpojujte a nesahejte k lopatkám; může se spustit i při vypnutém zapalování.'
+            : 'Krátký doběh po vypnutí může být normální dochlazování. Samotný chod ventilátoru nedokazuje regeneraci DPF a neexistuje jeden časový limit pro všechny vozy. Pokud ventilátor nepřestává běžet nebo vybíjí baterii, nechte příčinu prověřit.',
+          'motor-se-prehriva','article-cooling-fan-after-run','Ventilátor chladiče po vypnutí motoru');
+      }
       const requestedPrice = /\b(?:cen\w*|stoji|vyjde|objedn\w*|sazb\w*)\b/.test(normalized);
       if (!requestedPrice) {
         if (has(/\badblue\b/) && has(/\b(?:kolik (?:\w+ ){0,2}litr\w*|jake mnozstvi)\b/))
