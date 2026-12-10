@@ -47,6 +47,7 @@ second_audit = [
     ('Cuká DSG po výměně oleje je nutná adaptace spojek',r'neznamená povinnou adaptaci','/udrzba-dsg-s-tronic/#article-topic-502'),
     ('Tiguan zadní ostřikovač nestříká a v kufru je mokro',r'po dešti či mytí','/voda-v-interieru-a-elektricke-zavady/#article-topic-436'),
     ('Passat B8 DCC klepe na kostkách diagnostika nic nehlásí',r'nevylučuje mechanickou vůli','/dcc-klepani-adaptivniho-podvozku/#article-topic-411'),
+    ('DCC bez klepání, zajímá mě záruka',r'!Prázdná paměť závad v ODIS nevylučuje mechanickou vůli',None),
     ('1.5 TSI DSG vibruje sedačka na volnoběh v P i N',r'nejsou důkazem vadné spojky','/klepani-na-volnobeh-a-pri-vypnuti-motoru/#article-topic-462'),
     ('Crafter chvíli dobíjí a chvíli ne po pohnutí konektorem',r'kontrolu spojů','/kontrolka-dobijeni-za-jizdy/#article-topic-441'),
     ('Golf po opravě předku vypadává ACC a Front Assist',r'ověří i kryt a uchycení','/acc-front-assist-nedostupny/#article-topic-505'),

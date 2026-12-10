@@ -5032,7 +5032,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
 
   function releaseTopic(q) {
     if (!czech || /\b(?:cenik|cena|kolik (?:to )?stoji|objednat|stop|pozar|nehoda)\b/.test(q)) return;
-    if (/\bdcc\b/.test(q) && /\b(?:klep\w*|lupe|bouch\w*)\b/.test(q) && !/\b(?:nestabil\w*|nedrzi smer|netoci volant|cerven\w*)\b/.test(q))
+    if (/\bdcc\b/.test(q) && /\b(?:klep\w*|lupe|bouch\w*)\b/.test(q) && !/\b(?:nestabil\w*|nedrzi smer|netoci volant|cerven\w*|bez klep\w*|neklepe|nelupe|neboucha)\b/.test(q))
       return ['dcc-klepani-adaptivniho-podvozku','411','DCC klepe i bez zapsané závady','Prázdná paměť závad v ODIS nevylučuje mechanickou vůli. Při kontrole se rozlišuje tlumič, jeho uložení a ostatní části nápravy.'];
     if (/\b(?:zadni\w* ostrikov\w*|ostrikov\w* zadni\w*)\b/.test(q) && /\b(?:kufr\w*|rezerv\w*)\b/.test(q) && /\b(?:mokr\w*|voda|vlhk\w*|vytek\w*)\b/.test(q))
       return ['voda-v-interieru-a-elektricke-zavady','436','Zadní ostřikovač a voda v kufru','Objeví se mokro při použití zadního ostřikovače, nebo po dešti či mytí? Pokud souvisí s ostřikem, dál jej nezkoušejte. Servis prověří hadičku a vedení; mokré konektory sami nerozpojujte.'];
