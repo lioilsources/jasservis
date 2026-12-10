@@ -5227,7 +5227,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
           'motor-se-prehriva','article-cooling-fan-after-run','Ventilátor chladiče (sahara)'),clarification:{label:'Kdy ventilátor běží?',choices:coolingFanChoices}};
       if (!has(/\b(?:cenik|kolik (?:to )?stoji|objedn\w*)\b/)) {
         if (has(/\b(?:pcv|odlucovac\w* oleje|odvetran\w* klikov\w*)\b/) && has(/\b(?:pisk\w*|kvili|gufer\w*)\b/))
-          return specific('Pískání ani netěsnost samy nepotvrzují vadné PCV. Servis ověří tlak v klikové skříni a místo netěsnosti podle provedení motoru. Víčko ani měrku neotvírejte za chodu jako zkoušku.',
+          return specific('Odvětrání reguluje tlak v klikové skříni. Pískání ani netěsnost samy nepotvrzují vadné PCV. Servis ověří tlak v klikové skříni a místo netěsnosti podle provedení motoru. Víčko ani měrku neotvírejte za chodu jako zkoušku.',
             has(/\b(?:spotreb\w* oleje|bere olej|zere olej|odlucovac\w* oleje)\b/) ? 'odvetrani-klikove-skrine-pcv-tsi-tfsi' : 'motor-spotrebovava-olej',
             has(/\b(?:spotreb\w* oleje|bere olej|zere olej|odlucovac\w* oleje)\b/) ? 'article-pcv-measurement' : 'practice-pcv',
             'Odvětrání klikové skříně a měření tlaku');
