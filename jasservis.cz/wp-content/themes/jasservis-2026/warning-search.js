@@ -5231,6 +5231,15 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
             has(/\b(?:spotreb\w* oleje|bere olej|zere olej|odlucovac\w* oleje)\b/) ? 'odvetrani-klikove-skrine-pcv-tsi-tfsi' : 'motor-spotrebovava-olej',
             has(/\b(?:spotreb\w* oleje|bere olej|zere olej|odlucovac\w* oleje)\b/) ? 'article-pcv-measurement' : 'practice-pcv',
             'Odvětrání klikové skříně a měření tlaku');
+        if (has(/\b(?:vyfuk\w*|vejfuk\w*|tlumic\w*)\b/) &&
+            has(/\b(?:po (?:vymen\w*|oprav\w*|montaz\w*)|nov\w* (?:vyfuk\w*|vejfuk\w*|tlumic\w*)|od oprav\w*)\b/) &&
+            has(/\b(?:dun\w*|vibru\w*|rezonu\w*|drnc\w*|huc\w*)\b/))
+          return specific('Po výměně výfuku se kontrolují spoje, závěsy a odstup od karoserie. Poznamenejte si otáčky a zátěž, při kterých výfuk duní nebo vibruje. Zvuk sám neprokazuje ucpaný DPF.',
+            'spaliny-v-kabine','article-exhaust-noise-after-repair','Výfuk duní nebo vibruje po výměně');
+        if (has(/\b(?:klimatizac\w*|klima|chladiv\w*)\b/) &&
+            ((has(/\bkompresor\w*\b/) && has(/\b(?:zadren\w*|zadrel\w*|spalil\w*)\b/)) || has(/\b(?:spon\w*|kovov\w* castic\w*)\b/)))
+          return specific('Po zadření kompresoru mohou v okruhu zůstat kovové částice nebo znečištěný olej. Podle nálezu a postupu výrobce se rozhodne, co lze vyčistit a které díly je nutné vyměnit.',
+            'klimatizace-prestava-chladit','article-ac-compressor-contamination','Klimatizace po zadření kompresoru');
         if (has(/\bnapravnic\w*\b/) && has(/\b(?:koroz\w*|rezav\w*|zrezl\w*|prorez\w*|praskl\w*)\b/))
           return specific('Povrchová rez a zeslabená nosná část nejsou totéž. Stav ověří servis na zvedáku; z popisu nelze předpovědět výsledek STK. Při prasklině nebo silném prorezavění v uchycení nejezděte.',
             'koroze-napravnice-a-ramen','article-povrch-a-pevnost','Koroze zadní nápravnice');
