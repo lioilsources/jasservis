@@ -473,3 +473,11 @@ cs	message	1	Má smysl vodíková dekarbonizace u motoru TSI?	rady-pro-ridice/ka
 cs	message	1	Kolik litrů AdBlue musím dolít, aby zmizelo varování?	rady-pro-ridice/adblue-a-odpocet-do-zakazu-startu/#adblue-refill	minimálním a maximálním	
 cs	message	1	Jak probíhá zjištění úniku z klimatizace?	rady-pro-ridice/klimatizace-chladivo-r134a-r1234yf/#article-ac-smell-and-leaks	Vakuová	
 cs	message	1	Jak se kontroluje stav vysokonapěťové baterie při servisu?	rady-pro-ridice/udrzba-elektromobilu-a-hybridu/#article-ev-hybrid-service-scope	vnitřní opravy trakčních baterií	
+cs	urgent	1	Po výměně destiček cítím silný zápach spáleniny a kolo je horké	rady-pro-ridice/jedno-kolo-je-nezvykle-horke/#article-action	dál nejeďte	
+cs	message	1	Co jsou readiness kódy při měření emisí?	rady-pro-ridice/pred-stk-a-merenim-emisi/#article-observe	podporované emisní testy	
+cs	message	1	Kontroluje se na STK funkce elektronické ruční brzdy?	rady-pro-ridice/pred-stk-a-merenim-emisi/#article-parking-brake-at-inspection	funkce a účinek	
+cs	message	1	Musí se měnit prošlá lékárnička před STK?	rady-pro-ridice/pred-stk-a-merenim-emisi/#article-parking-brake-at-inspection	jen kvůli datu expirace	
+cs	message	1	Mění se jen samotný silentblok nebo celé rameno?	rady-pro-ridice/vrzani-napravy-pri-zhoupnuti/#article-bushing-or-arm	samy závadu neprokazují	
+cs	message	1	Přestal fungovat Front Assist po lehké nehodě, stačí kalibrace?	rady-pro-ridice/dopravni-nehoda-v-cesku/#article-minor-impact-inspection	zkontrolujeme držák radaru	
+cs	message	1	Co se kontroluje u elektromobilu po nárazu na spodek auta?	rady-pro-ridice/naraz-do-vymolu-nebo-obrubniku/#article-ev-underbody	nepokračujte ani nenabíjejte	
+cs	message	1	Kdy se musí vyměnit brzdové kotouče?	rady-pro-ridice/brzdy-hluci-nebo-vibruji/#article-disc-limit-and-epb	rozhoduje tloušťka	

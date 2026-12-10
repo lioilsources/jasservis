@@ -4628,6 +4628,12 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         !/\b(?:nemam p0016|bez p0016|nechrasti|neklepe|zadn\w* (?:kovov\w* )?chrast\w*)\b/.test(x)))
       return advice('Bezpečně zastavte, vypněte motor a znovu ho nestartujte. Silné kovové chrastění spolu s P0016 vyžaduje kontrolu časování; samotný kód neurčuje vadný díl. Zavolejte asistenci.',
         guide('kdy-menit-rozvody/#timing-correlation','Kovové chrastění a kód P0016'));
+    if (reports.some(x => /\b(?:kolo\w*|brzd\w*|kotouc\w*)\b/.test(x) &&
+        /\b(?:hork\w*|rozpal\w*|prehrat\w*|pali\w*)\b/.test(x) &&
+        /\b(?:spalenin\w*|smrdi|zapach\w*)\b/.test(x) &&
+        !/\b(?:neni (?:nezvykle )?hork\w*|nehreje|necitim\w*|zadn\w* zapach\w*)\b/.test(x)))
+      return advice('Bezpečně zastavte a dál nejeďte. Na horké kolo ani brzdy nesahejte a nechlaďte je vodou. Zavolejte asistenci; při kouři nebo plamenech se vzdalte a volejte 150 nebo 112.',
+        guide('jedno-kolo-je-nezvykle-horke/#article-action','Horké kolo a zápach spáleniny'));
     // A real gas smell in a CNG vehicle outranks the maintenance guide.
     // Evaluate each contrast separately so a denied smell cannot hide a real leak.
     const cng = /\b(?:cng|g tec|tgi|zemni\w* plyn\w*)\b/;
@@ -5005,6 +5011,38 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       const has = re => re.test(normalized);
       const specific = (message,slug,anchor,title) => ({...answer(message,
         {title,href:guideHref('../rady-pro-ridice/'+slug+'/#'+anchor,selectedBrand),description:ui.guide}),noIntake:true,noTopicAI:true});
+      if (!has(/\b(?:cena|cenik|kolik (?:to )?stoji|objedn\w*)\b/)) {
+        if (has(/\bstk\b/) && has(/\blekarnick\w*\b/) && has(/\b(?:prosl\w*|expirac\w*|platnost\w*)\b/))
+          return specific('V Česku se autolékárnička nemění jen kvůli datu expirace. Zkontrolujte předepsaný obsah a nahraďte použité, chybějící nebo poškozené součásti.',
+            'pred-stk-a-merenim-emisi','article-parking-brake-at-inspection','Povinná výbava a autolékárnička před STK');
+        if (has(/\b(?:emis\w*|stk)\b/) && (has(/\breadiness\b/) ||
+            has(/\b(?:smaz\w*|vymaz\w*)\b/) && has(/\b(?:chyb\w*|zavad\w*|diagnostik\w*)\b/)))
+          return specific('Readiness ukazuje, které podporované emisní testy palubní diagnostika dokončila. Smazání závad může jejich stav vynulovat, ale neopraví příčinu. Výsledek emisí není možné předpovědět jen z readiness; záleží na stavu auta a použité metodice.',
+            'pred-stk-a-merenim-emisi','article-observe','Readiness a měření emisí');
+        if (has(/\bstk\b/) && has(/\b(?:parkovac\w* brz\w*|rucn\w* brz\w*|epb)\b/))
+          return specific('Ano. Při STK se kontroluje funkce a účinek parkovací brzdy, také u elektrického ovládání. Pokud se brzda neuvolňuje nebo hlásí závadu, nechte příčinu prověřit před technickou kontrolou.',
+            'pred-stk-a-merenim-emisi','article-parking-brake-at-inspection','Parkovací brzda před STK');
+        if (has(/\bsilentblok\w*\b/) && has(/\b(?:ramen\w*|naprav\w*|utrhn\w*)\b/)) {
+          if (has(/\bgeometri\w*\b/))
+            return specific('Po výměně silentbloků nebo demontáži ramene se potřeba měření určuje podle provedené práce a postupu výrobce. Před seřizováním se kontroluje, zda podvozek nemá vůle.',
+              'auto-tahne-ke-strane','article-alignment-after-repair','Geometrie po opravě uložení nápravy');
+          return specific('Vrzání, rázy a nejisté vedení stopy mohou souviset s uložením ramene, ale samy závadu neprokazují. Podle stavu a postupu výrobce se rozhoduje, zda stačí samostatné lůžko, nebo se mění celé rameno.',
+            'vrzani-napravy-pri-zhoupnuti','article-bushing-or-arm','Silentblok, nebo celé rameno?');
+        }
+        if (has(/\b(?:po (?:(?:mens\w*|lehk\w*|drobn\w*) )?(?:nehod\w*|naraz\w*|stret\w*)|tukan\w*)\b/) &&
+            has(/\b(?:front assist|radar\w*|naraznik\w*)\b/) &&
+            !has(/\b(?:zran\w*|bezvedom\w*|unik\w*|spalin\w*|nehoda prave|cekam na policii)\b/))
+          return specific('Po střetu nemusí být poškození vidět zvenku. Než se řeší kalibrace, zkontrolujeme držák radaru, poškození pod nárazníkem a uložené závady. Na nedostupný asistent nespoléhejte; jeho zásah nezkoušejte v provozu.',
+            'dopravni-nehoda-v-cesku','article-minor-impact-inspection','Co zkontrolovat po drobném nárazu');
+        if (has(/\b(?:elektromobil\w*|hybrid\w*|enyaq\w*|id [3457])\b/) && has(/\bnaraz\w*\b/) &&
+            has(/\b(?:podvozk\w*|spod\w*|spodek)\b/) && has(/\b(?:co se kontroluje|co zkontrolovat|jak se kontroluje)\b/))
+          return specific('Po silném nárazu do spodku bezpečně zastavte. Při podezření na poškození nepokračujte ani nenabíjejte a zavolejte asistenci. Vysokonapěťové části nechte posoudit pracovištěm s potřebnou kvalifikací.',
+            'naraz-do-vymolu-nebo-obrubniku','article-ev-underbody','Náraz do podvozku elektromobilu');
+        if (has(/\bbrzdov\w* kotouc\w*\b/) && has(/\b(?:kdy (?:se )?(?:musi|menit|vymen\w*)|zrezl\w*|koroze|minimaln\w* tloust\w*)\b/) ||
+            has(/\b(?:elektrick\w* rucn\w* brz\w*|elektrick\w* parkovac\w* brz\w*|epb)\b/) && has(/\b(?:pri vymen\w*|po vymen\w*)\b/) && has(/\b(?:zadn\w* brzd\w*|kotouc\w*|destic\w*)\b/))
+          return specific('O výměně rozhoduje tloušťka, stav třecí plochy a funkce brzdy. U zadních brzd s elektrickou parkovací brzdou se podle postupu pro konkrétní vůz ověřuje předepsaný servisní režim diagnostiky.',
+            'brzdy-hluci-nebo-vibruji','article-disc-limit-and-epb','Brzdové kotouče: výměna a servisní režim EPB');
+      }
       const requestedPrice = /\b(?:cen\w*|stoji|vyjde|objedn\w*|sazb\w*)\b/.test(normalized);
       if (!requestedPrice) {
         if (has(/\badblue\b/) && has(/\b(?:kolik (?:\w+ ){0,2}litr\w*|jake mnozstvi)\b/))
