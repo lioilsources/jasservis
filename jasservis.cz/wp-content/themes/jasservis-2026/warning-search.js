@@ -5038,14 +5038,14 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       return ['voda-v-interieru-a-elektricke-zavady','436','Zadní ostřikovač a voda v kufru','Objeví se mokro při použití zadního ostřikovače, nebo po dešti či mytí? Pokud souvisí s ostřikem, dál jej nezkoušejte. Servis prověří hadičku a vedení; mokré konektory sami nerozpojujte.'];
     if (/\b(?:vibru\w*|chve\w*|duni)\b/.test(q) && /\bvolnobeh\w*\b/.test(q) && /\b(?:dsg|s tronic)\b/.test(q) && /\bp (?:i|a|nebo) n\b/.test(q))
       return ['klepani-na-volnobeh-a-pri-vypnuti-motoru','462','DSG: vibrace i v P nebo N','Vibrace už v P nebo N nejsou důkazem vadné spojky. Sdělte, zda se projev mění v D/R nebo až při rozjezdu; podle toho servis rozliší chod motoru, uložení a pohon.'];
-    if (/\b(?:dsg|s tronic|dq200|dq250|dq381|dq500|dl382)\b/.test(q) && /\b(?:adaptac\w*|zakladni nastaveni)\b/.test(q) && /\b(?:po vymen\w* olej\w*|vymen\w* olej\w*)\b/.test(q))
+    if (/\b(?:dsg|s tronic|dq200|dq250|dq381|dq500|dl382)\b/.test(q) && /\b(?:adaptac\w*|zakladni nastaveni)\b/.test(q) && /\b(?:po vymen\w* olej\w*|vymen\w* olej\w*)\b/.test(q) && /\b(?:cuk\w*|skub\w*|trh\w*|vibr\w*|prokluz\w*)\b/.test(q))
       return ['udrzba-dsg-s-tronic','502','Adaptace po výměně oleje DSG','Samotná běžná výměna oleje neznamená povinnou adaptaci. Pokud převodovka po servisu cuká, nejdřív se ověří předepsaný postup, náplň a skutečný stav převodovky.'];
     if (/\bdobij\w*\b/.test(q) && /\b(?:konektor\w*|kontakt\w*)\b/.test(q) && /\b(?:chvili|prerusov\w*|kolis\w*|na stridacku)\b/.test(q) && !/\b(?:cerven\w*|sviti kontrolka)\b/.test(q))
       return ['kontrolka-dobijeni-za-jizdy','441','Dobíjení vypadává při pohybu konektorem','Výpadek po pohybu konektorem je důležitý pro kontrolu spojů a řízení dobíjení. Konektorem za chodu nehýbejte. Při červené výstraze bezpečně zastavte a řiďte se přesným hlášením.'];
     if (/\b(?:kufr\w*|vik\w*|pat\w* dver\w*)\b/.test(q) && /\b(?:pohyb\w*|otevren\w*|zavir\w*)\b/.test(q) && /\bkamer\w*\b/.test(q) && /\b(?:zlob\w*|vypad\w*|cern\w*|nefung\w*)\b/.test(q))
       return ['elektricke-viko-kufru-zlobi','509','Kamera vypadává při pohybu víka','Souvislost s pohybem víka pomůže nasměrovat kontrolu vedení a konektorů. Není to důkaz přerušeného kabelu. Při manévrování sledujte okolí přímo.'];
     if (/\b(?:acc|front assist)\b/.test(q) && /\b(?:po oprav\w* predk\w*|po vymen\w* naraznik\w*|po oprav\w* naraznik\w*)\b/.test(q) && /\b(?:vypad\w*|nedostup\w*|nefung\w*|hlasi)\b/.test(q))
-      return ['acc-front-assist-nedostupny','505','ACC nebo Front Assist po opravě předku','Na nedostupný asistent nespoléhejte. Po opravě předku se ověří kryt a uchycení snímačů i to, zda výrobce pro konkrétní zásah předepisuje kalibraci.'];
+      return ['acc-front-assist-nedostupny','505','ACC nebo Front Assist po opravě předku','Nespoléhejte na automatické varování ani brzdění. Po opravě předku se ověří i kryt a uchycení snímačů i to, zda výrobce pro konkrétní zásah předepisuje kalibraci.'];
   }
 
   function releaseDrivingPriority(q, make) {
