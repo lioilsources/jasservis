@@ -4613,6 +4613,21 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       return;
     }
     const clauses = symptomClauses(q);
+    const reports = q.split(/\b(?:ale|avsak|zatimco|ovsem|nybrz)\b/);
+    const vent = '(?:vydech\\w*|pruduch\\w*|ventilac\\w*|klimatizac\\w*)';
+    const smokeAction = '(?:se (?:kouri|dymi)|(?:jde|vali se|stoupa|unika) (?:husty )?(?:kour|dym)|(?:se )?vali (?:husty )?(?:kour|dym))';
+    const ventSmoke = new RegExp('\\b(?:z|ze|od) ' + vent + ' (?:mi )?' + smokeAction + '\\b');
+    if (reports.some(x => ventSmoke.test(x) && !/\b(?:nevidim|uz nejde|uz se nekouri|nedymi|zadny kour|co kdyby)\b/.test(x)))
+      return {...advice('Bezpečně zastavte, vypněte pohon a všichni opusťte vůz. Vzdalte se od něj a z bezpečného místa volejte 150 nebo 112. Nečekejte, jestli kouř zmizí.',
+        guide('kour-nebo-pozar-auta/#article-now','Kouř z výdechů ventilace: co udělat hned')),emergency:true};
+    if (reports.some(x => /\bcerven\w* (?:kontrolk\w* |vystrah\w* |varovan\w* |hlasen\w* )?(?:zavad\w* )?elektrick\w* pohon\w*\b/.test(x) &&
+        !/\b(?:nesviti|neblika|bez cerven\w*|zadn\w* cerven\w*|cervena nesviti)\b/.test(x)))
+      return advice('Bezpečně zastavte, vypněte pohon a dál nejeďte ani nenabíjejte. Zavolejte asistenci a do vysokonapěťových částí nezasahujte. Při kouři nebo požáru opusťte vůz, vzdalte se a volejte 112.',
+        guide('elektromobil-omezil-vykon/#article-now','Červená výstraha elektrického pohonu'));
+    if (reports.some(x => /\bp0016(?:00)?\b/.test(x) && /\b(?:kovov\w* chrast\w*|siln\w* chrast\w*|kovov\w* klep\w*)\b/.test(x) &&
+        !/\b(?:nemam p0016|bez p0016|nechrasti|neklepe|zadn\w* (?:kovov\w* )?chrast\w*)\b/.test(x)))
+      return advice('Bezpečně zastavte, vypněte motor a znovu ho nestartujte. Silné kovové chrastění spolu s P0016 vyžaduje kontrolu časování; samotný kód neurčuje vadný díl. Zavolejte asistenci.',
+        guide('kdy-menit-rozvody/#timing-correlation','Kovové chrastění a kód P0016'));
     // A real gas smell in a CNG vehicle outranks the maintenance guide.
     // Evaluate each contrast separately so a denied smell cannot hide a real leak.
     const cng = /\b(?:cng|g tec|tgi|zemni\w* plyn\w*)\b/;
@@ -4990,6 +5005,39 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       const has = re => re.test(normalized);
       const specific = (message,slug,anchor,title) => ({...answer(message,
         {title,href:guideHref('../rady-pro-ridice/'+slug+'/#'+anchor,selectedBrand),description:ui.guide}),noIntake:true,noTopicAI:true});
+      const requestedPrice = /\b(?:cen\w*|stoji|vyjde|objedn\w*|sazb\w*)\b/.test(normalized);
+      if (!requestedPrice) {
+        if (has(/\badblue\b/) && has(/\b(?:kolik (?:\w+ ){0,2}litr\w*|jake mnozstvi)\b/))
+          return specific('Řiďte se minimálním a maximálním množstvím uvedeným ve výzvě nebo návodu vašeho vozu. Jedna dávka neplatí pro všechny modely. Pokud hlášení říká závada SCR, samotné dolití nemusí pomoci.','adblue-a-odpocet-do-zakazu-startu','adblue-refill','Kolik AdBlue dolít');
+        if (has(/\badblue\b/) && has(/\b(?:uplne za jizdy|vycerp\w* za jizdy|dojde (?:mi )?za jizdy|dojde (?:uplne )?adblue)\b/))
+          return specific('Odpočet AdBlue se týká dalšího startu. Po dosažení nuly samotný nedostatek kapaliny běžící motor automaticky nevypne, ale po vypnutí už vůz nemusí nastartovat. Řešte výzvu včas a pokyny k zastavení mají přednost.','adblue-a-odpocet-do-zakazu-startu','article-chapter-2','AdBlue: co znamená konec odpočtu');
+        if (has(/\bkalibr\w*\b/) && (has(/\b(?:statick\w*|dynamick\w*)\b/) ||
+            has(/\bgeometri\w*\b/) && has(/\b(?:radar\w*|kamer\w*|acc|adas|asisten\w*)\b/)))
+          return specific('Potřebu kalibrace po geometrii určuje výbava a předepsaný postup pro daný vůz. Statická kalibrace probíhá v dílně s odpovídajícími pomůckami, dynamická při předepsané jízdě; některé systémy vyžadují oba kroky.','vymena-celniho-skla-a-kalibrace-kamery','article-calibration-after-alignment','Kalibrace po geometrii: statická a dynamická');
+        if (has(/\bgeometri\w*\b/) && has(/\bpo (?:vymen\w*|oprav\w*)\b/) && has(/\b(?:tlumic\w*|cep\w*|pruzin\w*)\b/))
+          return specific('Po opravě podvozku či řízení se potřeba měření určuje podle vyměněného dílu a postupu výrobce. Nejdřív zkontrolujeme pneumatiky a vůle. Křivý volant sám příčinu neurčí.','auto-tahne-ke-strane','article-alignment-after-repair','Geometrie po výměně tlumičů nebo čepů');
+        if (has(/\b(?:co je|co znamena|jak funguje)\b/) && has(/\b(?:gvo|blokov\w* vyjimk\w*)\b/))
+          return specific('GVO jsou evropská soutěžní pravidla mimo jiné pro servis vozidel. Pravidelná údržba mimo autorizovanou síť sama o sobě neruší tovární záruku. Dodržte předpis výrobce a uschovejte doklady. Záruční oprava nebo smluvní servisní balíček je jiná věc.','zaruka-mobilita-kulance','article-regular-maintenance-warranty','GVO: pravidelná údržba a záruka');
+        if (has(/\b(?:rozdil|lze zamenit|muzu zamenit)\b/) && has(/\br134a\b/) && has(/\br1234yf\b/))
+          return specific('R134a a R1234yf jsou různé druhy chladiva a nelze je zaměňovat. Správný druh i hmotnost náplně určuje štítek nebo dokumentace pro konkrétní vůz; některé vozy používají R744.','klimatizace-chladivo-r134a-r1234yf','article-now','Jak poznat správné chladivo');
+        if (has(/\bklimatizac\w*\b/) && has(/\b(?:zjist\w*|hled\w*|detek\w*|test\w*|zkousk\w*)\b/) && has(/\b(?:unik\w*|netesn\w*|tesnost)\b/))
+          return specific('Když chladivo po naplnění opět ubývá, hledá se příčina. Vakuová zkouška sama nemusí odhalit každý únik při provozu; vhodnou metodu detekce volíme podle vozidla a chladiva. Okruh sami neotvírejte.','klimatizace-chladivo-r134a-r1234yf','article-ac-smell-and-leaks','Jak se hledá únik chladiva');
+        if ((has(/\b(?:seriz\w*|nastav\w*)\b/) && has(/\b(?:matrix|iq light|svetl\w*|svetel|xenon\w*)\b/)) &&
+            (has(/\b(?:matrix|iq light)\b/) && has(/\b(?:odis|diagnostik\w*|regloskop\w*|seriz\w*)\b/) ||
+             has(/\bpo vymen\w* (?:tlumic\w*|pruzin\w*)\b/)))
+          return specific('Po výměně světlometu nebo zásahu do podvozku se nejdřív ověřuje správný postup pro danou výbavu. U některých systémů patří k měření světel i diagnostický seřizovací režim; obyčejné pootočení šroubu jej nenahradí.','svetlomety-sviti-nizko-nebo-oslnuji','article-matrix-headlight-setting','Jak se seřizují adaptivní světlomety');
+        if (has(/\b(?:vodik\w* dekarboniz\w*|dekarboniz\w* vodik\w*|orechov\w* skorapk\w*|walnut blasting)\b/))
+          return specific('Vodíková dekarbonizace nenahrazuje přímé odstranění potvrzených tvrdých úsad ze sacích ventilů. Nejdřív ověříme příčinu potíží. U vhodného motoru lze podle nálezu zvolit mechanické čištění, například granulátem s odsáváním.','karbonovani-motoru-tsi','article-hydrogen-versus-mechanical','Vodíková dekarbonizace a mechanické čištění sání');
+        if (has(/\brozvod\w*\b/) && has(/\bvodni (?:pump\w*|cerpadl\w*)\b/) && !has(/\b(?:prehriv\w*|tece|unik\w*|protek\w*|p0016)\b/))
+          return specific('Vodní čerpadlo se při výměně rozvodů nemění automaticky u každého motoru. Záleží na jeho pohonu, přístupu a předepsaném rozsahu práce. Nabídku určujeme podle kódu motoru nebo VIN.','kdy-menit-rozvody','article-section-4','Vodní čerpadlo a rozsah výměny rozvodů');
+        if (has(/\bproc\b/) && has(/\b(?:elektromobil\w*|enyaq\w*|id [3457])\b/) && has(/\bbubnov\w* brzd\w*\b/))
+          return specific('U řady vozů na platformě MEB jsou zadní bubny chráněné před nečistotami a s rekuperací se třecí brzdy při běžné jízdě používají méně. Bubny ale nejsou bezúdržbové; rozsah kontroly určuje servisní plán a stav vozu.','zadni-bubnove-brzdy-elektromobily-meb','article-observe','Proč má elektromobil vzadu bubnové brzdy');
+        if (has(/\b(?:jak se kontroluje|jak zkontrolovat|jak zmerit|kontrola) stav\w* (?:vysokonapet\w*|trakcni\w*) bateri\w*\b/))
+          return specific('Vizuální kontrola a načtení závad nejsou měřením využitelné kapacity trakční baterie. Rozsah diagnostiky je potřeba ověřit pro konkrétní vůz; vnitřní opravy trakčních baterií v J&S neprovádíme.','udrzba-elektromobilu-a-hybridu','article-ev-hybrid-service-scope','Co lze prověřit při údržbě elektromobilu');
+        if (has(/\b(?:jak\w* servis potreb\w*|jak\w* udrzb\w* potreb\w*)\b/) &&
+            has(/\b(?:elektromobil\w*|enyaq\w*|id [3457])\b/))
+          return specific('U elektromobilu se podle plánu kontrolují brzdy, pneumatiky, podvozek a další části výbavy, i když vůz často brzdí rekuperací. Pošlete VIN a údaj o poslední prohlídce; rozsah ověříme pro konkrétní vůz.','udrzba-elektromobilu-a-hybridu','article-meb-service','Pravidelný servis Škoda Enyaq a Volkswagen ID.');
+      }
       if (has(/\b(?:zlut\w*|oranzov\w*) (?:kontrolk\w* )?(?:volant\w*|posilovac\w*|rizen\w*)\b/) &&
           has(/\b(?:esp|po vymene bateri\w*|posilovac\w*)\b/) &&
           !has(/\b(?:zamek|zamcen\w*|nesviti|neblika|cerven\w*)\b/))
