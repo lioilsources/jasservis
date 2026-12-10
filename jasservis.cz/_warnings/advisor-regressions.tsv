@@ -498,3 +498,10 @@ cs	message	1	Přestal fungovat asistent vyparkování po lehkém ťukanci	rady-p
 cs	message	1	Musí se s dvouhmotovým setrvačníkem měnit i spojka?	rady-pro-ridice/dvouhmotovy-setrvacnik-priznaky/#article-decision	Neplatí jeden interval	
 cs	message	1	Jak odblokovat převodovku DSG při vybité baterii?	rady-pro-ridice/odtah-nepojizdneho-vozu/#article-locked-tow-12v	Nepřemáhejte volič ani brzdu	
 cs	message	1	Může se auto s převodovkou DSG táhnout na laně?	rady-pro-ridice/odtah-nepojizdneho-vozu/#article-section-2	zablokovaný vůz netahejte	
+cs	message	1	Ventilátor chladiče běží pořád i po vypnutí motoru a vybijí se baterie	rady-pro-ridice/motor-se-prehriva/#article-cooling-fan-after-run	Samotný projev neurčuje vadný díl	
+cs	message	1	Jak dlouho má běžet sahara po vypnutí auta u TDI nebo TSI?	rady-pro-ridice/motor-se-prehriva/#article-cooling-fan-after-run	nedokazuje regeneraci DPF	
+cs	message	1	Vyndal jsem pojistku sahary, můžu dojet do servisu?	rady-pro-ridice/motor-se-prehriva/#article-cooling-fan-after-run	nejezděte ani do servisu	
+cs	urgent	1	Ventilátor chladiče běží a svítí červená kontrolka přehřátí	rady-pro-ridice/motor-se-prehriva/#article-now	neotvírejte	
+cs	message	1	Běží vrtule naplno	rady-pro-ridice/motor-se-prehriva/#article-cooling-fan-after-run	Kdy ventilátor chladiče běží	
+cs	message	1	bezi vrtule na plno	rady-pro-ridice/motor-se-prehriva/#article-cooling-fan-after-run	Kdy ventilátor chladiče běží	
+cs	message	1	Sahara běží i po zamčení	rady-pro-ridice/motor-se-prehriva/#article-cooling-fan-after-run	Krátký doběh	
