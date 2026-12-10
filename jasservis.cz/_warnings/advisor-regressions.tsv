@@ -481,3 +481,13 @@ cs	message	1	Mění se jen samotný silentblok nebo celé rameno?	rady-pro-ridic
 cs	message	1	Přestal fungovat Front Assist po lehké nehodě, stačí kalibrace?	rady-pro-ridice/dopravni-nehoda-v-cesku/#article-minor-impact-inspection	zkontrolujeme držák radaru	
 cs	message	1	Co se kontroluje u elektromobilu po nárazu na spodek auta?	rady-pro-ridice/naraz-do-vymolu-nebo-obrubniku/#article-ev-underbody	nepokračujte ani nenabíjejte	
 cs	message	1	Kdy se musí vyměnit brzdové kotouče?	rady-pro-ridice/brzdy-hluci-nebo-vibruji/#article-disc-limit-and-epb	rozhoduje tloušťka	
+cs	urgent	1	Svítí červená kontrolka přehřátí a mizí chladicí kapalina	rady-pro-ridice/motor-se-prehriva/#article-now	neotvírejte	
+cs	urgent	1	Svítí mi TPMS po přezutí a uniká tlak z pneumatiky	rady-pro-ridice/defekt-pneumatiky/#article-now	dál nejeďte	
+cs	message	1	Svítí mi kontrolka tlaku v pneumatikách po přezutí, jak ji resetovat?	rady-pro-ridice/tlak-pneumatik/#article-tpms-after-wheel-change	Nejdřív změřte tlak	
+cs	message	1	Proč se musí chladicí systém u nových motorů plnit vakuově?	rady-pro-ridice/ubyva-chladici-kapalina/#article-coolant-pressure-and-filling	Vakuové plnění je jiný úkon	
+cs	message	1	Jak často se servisují zadní bubnové brzdy u ID.3 nebo Enyaqu?	rady-pro-ridice/zadni-bubnove-brzdy-elektromobily-meb/#article-drum-service-plan	servisní plán	
+cs	message	1	Proč se chyba po výměně čidla znovu vrátila?	rady-pro-ridice/co-znamena-chybovy-kod/#article-diagnosis	napájení, kabeláž	
+cs	message	1	Musí se při výměně oleje v Haldexu čistit sítko čerpadla?	rady-pro-ridice/udrzba-pohonu-4x4/#haldex-pump	nejsou univerzálním předpisem	
+cs	message	1	Jak se zjišťuje zaplnění filtru pevných částic popílkem?	rady-pro-ridice/cisteni-vyfukovych-plynu/#article-dpf-service-regeneration	Regenerace spaluje saze, nikoli popílek	
+cs	message	1	Provádíte geometrii i pro delší rozvory užitkových vozů?	rady-pro-ridice/crafter-transporter-caddy-kontrola-pred-cestou/#article-detail-2	podle rozvoru	
+cs	message	1	Musí se nová autobaterie u Škody nebo Volkswagenu nakódovat?	rady-pro-ridice/zakladni-nastaveni-po-vymene-dilu/#practice-battery	Ne u každého vozu	
