@@ -4649,6 +4649,12 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         !/\b(?:nepraskl\w*|neunika|opravili|netesni uz ne)\b/.test(x)))
       return advice('Pokud ventilek skutečně praskl nebo pneumatika ztrácí tlak, bezpečně zastavte a dál nejeďte. Neřešte to resetem TPMS. Zajistěte pomoc s výměnou kola nebo odtah.',
         guide('defekt-pneumatiky/#article-now','Prasklý ventilek a únik tlaku'));
+    if (reports.some(x => /\b(?:nasel|nasli|objevil\w*|jsou|mam|zjistil\w*)\b/.test(x) &&
+        /\b(?:pilin\w*|spon\w*)\b/.test(x) &&
+        /\b(?:naft\w*|palivov\w* filtr\w*|naftov\w* filtr\w*)\b/.test(x) &&
+        !/\b(?:nenasel|nenasli|nebyl\w*|zadn\w*|nejsou|nemam)\b/.test(x)))
+      return advice('Pokud už vůz stojí, nestartujte. Jestli ještě jedete, bezpečně zastavte a vypněte motor. Vysokotlaké vedení neotvírejte. Domluvte odbornou kontrolu nebo odtah; z pilin samotných nelze určit rozsah poškození.',
+        guide('auto-ztraci-vykon/#practice-rail-debris','Kovové částice v naftě: nestartujte'));
     // A real gas smell in a CNG vehicle outranks the maintenance guide.
     // Evaluate each contrast separately so a denied smell cannot hide a real leak.
     const cng = /\b(?:cng|g tec|tgi|zemni\w* plyn\w*)\b/;
@@ -5118,6 +5124,44 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         if (has(/\bstart stop\b/) && has(/\bv zime\b/) && has(/\b(?:nefung\w*|prestal\w*)\b/))
           return specific('V zimě může Start-Stop motor záměrně ponechat běžet kvůli nabití 12V baterie, odmlžování nebo potřebě topení. Samo o sobě to neprokazuje závadu. Pokud se zobrazuje hlášení o poruše, opište jeho přesné znění.',
             'start-stop-vyssi-volnobeh-a-hruby-restart','article-start-stop-inhibited','Proč Start-Stop v zimě nevypíná motor');
+      }
+      if (!has(/\b(?:cena|cenik|kolik (?:to )?stoji|objedn\w*)\b/)) {
+        if ((has(/\b(?:odblok\w*|odjist\w*|odbrzd\w*)\b/) && has(/\b(?:vybit\w* bateri\w*|odtah\w*)\b/) &&
+             has(/\b(?:dsg|prevodovk\w*|volic\w*|brzd\w*)\b/)) ||
+            has(/\b(?:odtahnout|odtahovk\w*|tahnout na lane)\b/) && has(/\b(?:dsg|automat\w*|elektromobil\w*|4x4|4 x 4)\b/))
+          return specific('Vůz zajistěte proti pohybu, pokud to jde bezpečně. Nepřemáhejte volič ani brzdu a zablokovaný vůz netahejte na laně. Asistenci sdělte výbavu a co přesně je zablokované; způsob napájení či naložení musí odpovídat návodu konkrétního vozu.',
+            'odtah-nepojizdneho-vozu',has(/\b(?:vybit\w* bateri\w*|odblok\w*|odbrzd\w*)\b/) ? 'article-locked-tow-12v' : 'article-section-2','Bezpečný odtah podle provedení vozu');
+        if (has(/\b(?:kour\w* diagnostik\w*|smoke test|netesnost\w* (?:v )?sani|sycen\w* od motoru)\b/) &&
+            !has(/\b(?:kouri se|hust\w* kour|spalin\w* v kabin\w*|plamen\w*)\b/))
+          return specific('Kouřová zkouška může pomoci najít netěsnost v prověřovaném okruhu. Samotné syčení či slabší tah závadu turba nepotvrzují; servis porovná zkoušku s měřenými hodnotami a s projevem.',
+            'auto-ztraci-vykon','article-smoke-leak-test','Jak se hledá netěsnost sání');
+        if (has(/\b(?:netesnost\w* vyfuk\w*|netesn\w* vyfuk\w*)\b/) && has(/\bdpf\b/) &&
+            !has(/\b(?:blik\w*|nouz\w*|spalin\w* v kabin\w*)\b/))
+          return specific('Netěsnost výfuku může podle polohy zkreslit údaje snímačů; sama ale nepotvrdí problém s regenerací. Ověřuje se místo úniku, měřené hodnoty i uložené závady.',
+            'auto-ztraci-vykon','article-smoke-leak-test','Netěsnost výfuku a údaje snímačů');
+        if (has(/\b(?:chemick\w* test co2|endoskop\w* valc\w*|tesnen\w* pod hlav\w*)\b/) &&
+            !has(/\b(?:var\w* motor|prehriv\w* se|cerven\w*|para zpod kapoty)\b/))
+          return specific('Měření CO₂ může ukázat na průnik spalin do chlazení. Samotný výsledek neurčí těsnění pod hlavou; podle motoru se prověřuje i jiná cesta úniku, například chladič EGR. Endoskopie ukáže viditelné stopy, ne vždy přesnou příčinu.',
+            'ubyva-chladici-kapalina','article-coolant-co2-endoscopy','Měření CO₂ a endoskopie válců');
+        if (has(/\b(?:tlakuje|vytlacuje|vyteka)\b/) && has(/\b(?:vick\w* nadrzk\w*|expanz\w* nadrzk\w*)\b/) && has(/\b(?:chladic\w*|voda|kapalin\w*)\b/))
+          return specific('Víčko horké nádobky neotvírejte. Kapalinu může vytlačovat netěsné víčko, závada chlazení nebo nadměrný tlak z jiné příčiny; z projevu samotného nelze určit těsnění pod hlavou. Pokud kapalina dál uniká nebo se objeví červená výstraha, bezpečně zastavte a dál nejeďte.',
+            'ubyva-chladici-kapalina','article-expansion-tank-cap','Vytéká kapalina kolem víčka nádobky');
+        if (has(/\b(?:cp4|vysokotlak\w* cerpadl\w*)\b/) && has(/\b(?:zadren\w*|zadrel\w*)\b/) && has(/\b(?:tdi|naft\w*)\b/))
+          return specific('Při podezření na poškození vysokotlakého čerpadla se nejprve ověřuje dodávka paliva a skutečný tlak. Nález kovových částic může znamenat kontaminaci více částí soustavy. Pokud se potvrdí, vůz dál nestartujte.',
+            'auto-ztraci-vykon','practice-rail-debris','Kontrola vysokotlakého čerpadla a kovových částic');
+        if (has(/\bpalivov\w* filtr\w*\b/) && has(/\b(?:odvzdusn\w*|napln\w*)\b/) && has(/\b(?:tdi|common rail)\b/))
+          return specific('Po výměně filtru se podle provedení nejprve naplní nízkotlaká část předepsaným postupem, u některých vozů i přes diagnostiku. Nepoužívejte opakované startování jako náhradu naplnění a vysokotlaké vedení neotvírejte.',
+            'auto-ztraci-vykon','article-tdi-fuel-filter','Naplnění palivového okruhu před startem');
+        if (has(/\b(?:side assist|asistent\w* vyparkov\w*|rear traffic alert|zadn\w* radar\w*)\b/) &&
+            has(/\b(?:naraznik\w*|lak\w*|tukan\w*|nedostupn\w*)\b/))
+          return specific('Na nedostupný Side Assist ani asistenta vyparkování se nespoléhejte. Po nárazu, výměně nebo lakování se prověří držák radaru a provedení opravy v jeho zóně. Potřeba kalibrace závisí na modelu a postupu výrobce.',
+            'acc-front-assist-nedostupny','article-side-assist','Zadní radary: lak, nárazník a kalibrace');
+        if (has(/\b(?:zatres\w*|skubn\w*|rana)\b/) && has(/\bpri vypn\w* motor\w*\b/))
+          return specific('Výrazné zatřesení při vypnutí může souviset s uložením motoru, způsobem jeho doběhu nebo setrvačníkem. Samotný projev závadu dvouhmoty nedokazuje. Pokud se k vibracím přidají silné kovové rány, vypněte motor a dál nejeďte.',
+            'dvouhmotovy-setrvacnik-priznaky','article-diagnosis','Ráz při vypnutí motoru: co prověřit');
+        if (has(/\b(?:dvouhmot\w*|setrvacnik\w*)\b/) && has(/\b(?:spojk\w*|vydrzi|zivotnost\w*)\b/))
+          return specific('Neplatí jeden interval ani povinná výměna spojky s každým setrvačníkem. U manuálu i DSG se rozsah určuje podle provedení, výsledku kontroly a stavu dalších dílů s ohledem na překryv práce.',
+            'dvouhmotovy-setrvacnik-priznaky','article-decision','Kdy se spolu s dvouhmotou mění spojka');
       }
       const requestedPrice = /\b(?:cen\w*|stoji|vyjde|objedn\w*|sazb\w*)\b/.test(normalized);
       if (!requestedPrice) {
