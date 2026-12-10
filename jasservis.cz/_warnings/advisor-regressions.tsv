@@ -463,3 +463,13 @@ cs	link	1	vybitá baterie v klíči KESSY nouzové odemčení	rady-pro-ridice/ke
 cs	link	1	digitální servisní kniha DSP zápis	rady-pro-ridice/zaruka-mobilita-kulance/#article-regular-maintenance-warranty		
 cs	link	1	snímač diferenčního tlaku DPF G450	rady-pro-ridice/cisteni-vyfukovych-plynu/#article-dpf-differential-pressure		
 cs	link	1	prasklý vlnovec výfuku	rady-pro-ridice/spaliny-v-kabine/#article-exhaust-flex-pipe		
+cs	urgent	1	Při zapnutí klimatizace se z výdechů valí kouř	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	opusťte vůz	
+cs	urgent	1	Po nárazu pod auto mám červené varování elektrického pohonu	rady-pro-ridice/elektromobil-omezil-vykon/#article-now	dál nejeďte	
+cs	urgent	1	Motor TSI má silné kovové chrastění, chyba P0016	rady-pro-ridice/kdy-menit-rozvody/#timing-correlation	znovu ho nestartujte	
+cs	message	1	Kouř z elektrického auta nevidím, jaký servis potřebuje Enyaq	rady-pro-ridice/udrzba-elektromobilu-a-hybridu/#article-meb-service	podle plánu	
+cs	message	1	Proč je nutná kalibrace radaru po geometrii kol?	rady-pro-ridice/vymena-celniho-skla-a-kalibrace-kamery/#article-calibration-after-alignment	výbava a předepsaný postup	
+cs	message	1	Musí se dělat geometrie po výměně tlumičů nebo čepů?	rady-pro-ridice/auto-tahne-ke-strane/#article-alignment-after-repair	vyměněného dílu	
+cs	message	1	Má smysl vodíková dekarbonizace u motoru TSI?	rady-pro-ridice/karbonovani-motoru-tsi/#article-hydrogen-versus-mechanical	nenahrazuje	
+cs	message	1	Kolik litrů AdBlue musím dolít, aby zmizelo varování?	rady-pro-ridice/adblue-a-odpocet-do-zakazu-startu/#adblue-refill	minimálním a maximálním	
+cs	message	1	Jak probíhá zjištění úniku z klimatizace?	rady-pro-ridice/klimatizace-chladivo-r134a-r1234yf/#article-ac-smell-and-leaks	Vakuová	
+cs	message	1	Jak se kontroluje stav vysokonapěťové baterie při servisu?	rady-pro-ridice/udrzba-elektromobilu-a-hybridu/#article-ev-hybrid-service-scope	vnitřní opravy trakčních baterií	
