@@ -4144,7 +4144,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
   function fanWords(q) {
     if (/\b(?:ventilator|vetrak|vrtul\w*)(?:\w*) (?:kabin\w*|topen\w*|v kabin\w*)\b|\b(?:kabinov\w* ventilator|uvnitr auta|z pruduch\w*|v kabine fouka)\b/.test(q)) return '';
     if (/\b(?:sahar\w*|(?:ventilator\w*|vetrak\w*|vrtul\w*) (?:chladic\w*|motoru))\b/.test(q) ||
-        /\b(?:ventilator\w*|vetrak\w*|vrtul\w*)\b/.test(q) && /\b(?:pod kapotou|zpod kapoty|po zamcen\w*)\b/.test(q) ||
+        /\b(?:ventilator\w*|vetrak\w*|vrtul\w*)\b/.test(q) && /\b(?:pod kapotou|zpod kapoty|po zamcen\w*|po vypn\w*(?: motoru)?)\b/.test(q) ||
         /\bvrtul\w*\b/.test(q) && /\b(?:naplno|na plno|po vypn\w*|vybij\w*)\b/.test(q))
       return 'cooling';
     if (/^(?:vetrak\w*|vrtul\w*|ventilator\w*)$/.test(q) ||
@@ -5183,7 +5183,8 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
           return specific('Neplatí jeden interval ani povinná výměna spojky s každým setrvačníkem. U manuálu i DSG se rozsah určuje podle provedení, výsledku kontroly a stavu dalších dílů s ohledem na překryv práce.',
             'dvouhmotovy-setrvacnik-priznaky','article-decision','Kdy se spolu s dvouhmotou mění spojka');
       }
-      const fanSubject = fanWords(normalized);
+      const fanHasIndependentProblem = /\b(?:vybij\w*|vybil\w*|celou noc|studen\w* motoru|nevypina|neprestava|pojistk\w*|odpoj\w*|vynd\w*)\b/.test(normalized);
+      const fanSubject = /\b(?:dpf|gpf|opf)\b/.test(normalized) && !fanHasIndependentProblem ? '' : fanWords(normalized);
       if (fanSubject === 'ambiguous' && !has(/\b(?:cenik|kolik (?:to )?stoji)\b/))
         return {...answer('Hučení slyšíte pod kapotou, nebo jde o větrák topení a klimatizace, který fouká uvnitř auta?'),noIntake:true,noTopicAI:true,
           clarification:{label:'Kde se větrák ozývá?',choices:fanLocationChoices}};
