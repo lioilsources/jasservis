@@ -264,3 +264,11 @@
 /infotainment-nefunguje-spravne/#article-cabin-mains-socket|230v v autě nabíječka notebooku
 /spojkovy-pedal-se-nevraci/#article-manual-selector-cables|řadicí páka se nevrací do středu
 /nalozeni-auta-a-stresni-box/#article-naklad-v-kufru|červená pojistka zadního opěradla|zadní opěradlo červený kolík
+/zamena-kapalin-pod-kapotou/#article-now~dál nejezděte|nalil jsem ostřikovače do brzdové kapaliny|ostřikovače v brzdovce
+/tlak-pneumatik/#article-seasonal-tyre-storage|jak skladovat pneumatiky|můžu prohodit přední a zadní kola
+/auto-ztraci-vykon/#article-air-mass-sensor|váha vzduchu MAF
+/kontrola-auta-pred-delsi-cestou/#article-crew-protect|Crew Protect Assist
+/dvere-nejdou-bezpecne-zavrit/#article-child-safety-lock|neotevřu zadní dveře zevnitř
+/opakovane-zamlzena-skla/#article-clean-tinted-windows|čím čistit tónovaná okna
+/parkovaci-brzda-nejde-uvolnit/#article-topic-444|přimrzla mechanická ruční brzda
+/keyless-nereaguje-na-kliku/#article-alarm-transport|alarm houká na trajektu

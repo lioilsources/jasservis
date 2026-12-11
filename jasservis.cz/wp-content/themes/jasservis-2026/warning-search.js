@@ -5090,6 +5090,14 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const priority = drivingPriority(customer, selectedBrand, safety);
     if (priority) return priority;
     const normalized = safety.query;
+    if (czech && (/\b(?:nalil[ay]?|dolil[ay]?|nalili|dolili)\b/.test(normalized) &&
+        /\b(?:ostrikovac\w*|nemrznouc\w*|vodu|chladic\w* kapalin\w*)\b.*\b(?:do|v) (?:brzdov\w* kapalin\w*|brzdovk\w*|nadrzk\w* brzd\w*)\b/.test(normalized) ||
+        /^(?:kapalina do )?ostrikovac\w* (?:v|do) (?:brzdov\w* kapalin\w*|brzdovk\w*)$/.test(normalized))) {
+      return {...answer('Pokud se jiná kapalina dostala do nádržky brzdové kapaliny, s autem dál nejezděte. Jestli právě jedete, bezpečně zastavte. Zajistěte odbornou kontrolu a odtah; normální pocit z pedálu nepotvrzuje bezpečné brzdy.',
+        {title:'Záměna kapalin pod kapotou: co udělat hned',
+          href:guideHref('../rady-pro-ridice/zamena-kapalin-pod-kapotou/#article-now',selectedBrand),description:ui.guide}),
+        noIntake:true,noTopicAI:true,drivingAdvice:true};
+    }
     if (wantsAdviceDirectory(customer)) return adviceDirectory();
     const focused = releaseTopic(normalized);
     if (focused) {
