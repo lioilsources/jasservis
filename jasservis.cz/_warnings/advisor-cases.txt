@@ -272,3 +272,5 @@
 /opakovane-zamlzena-skla/#article-clean-tinted-windows|čím čistit tónovaná okna
 /parkovaci-brzda-nejde-uvolnit/#article-topic-444|přimrzla mechanická ruční brzda
 /keyless-nereaguje-na-kliku/#article-alarm-transport|alarm houká na trajektu
+/piskani-vetru-kolem-dveri-a-zrcatek/|píská vítr kolem dveří|svist větru od zrcátka
+/prihlaseni-online-sluzby/#article-guest-profile|profil host ve voze|aplikace ukazuje starý stav vozu
