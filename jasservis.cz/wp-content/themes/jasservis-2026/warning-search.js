@@ -5098,6 +5098,14 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
           href:guideHref('../rady-pro-ridice/zamena-kapalin-pod-kapotou/#article-now',selectedBrand),description:ui.guide}),
         noIntake:true,noTopicAI:true,drivingAdvice:true};
     }
+    if (czech && /\b(?:vitr|vetru|aerodynamick\w*)\b/.test(normalized) &&
+        /\b(?:pisk\w*|svist\w*|hvizd\w*|hluk)\b/.test(normalized) &&
+        /\b(?:dver\w*|zrcatk\w*|okn\w*|pricnik\w*|strech\w*)\b/.test(normalized)) {
+      return {...answer('Svist, který sílí s rychlostí jízdy, může vznikat u dveří, zrcátka nebo střešního nosiče. Na zaparkovaném voze zkontrolujte dovření dveří a oken a zda není viditelně volné těsnění, kryt nebo příčník.',
+        {title:'Za jízdy píská vítr kolem dveří nebo zrcátka',
+          href:guideHref('../rady-pro-ridice/piskani-vetru-kolem-dveri-a-zrcatek/',selectedBrand),description:ui.guide}),
+        noIntake:true,noTopicAI:true};
+    }
     if (wantsAdviceDirectory(customer)) return adviceDirectory();
     const focused = releaseTopic(normalized);
     if (focused) {
