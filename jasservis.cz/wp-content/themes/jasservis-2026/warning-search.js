@@ -5608,6 +5608,14 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const words = query.split(' ');
     if (query === 'vin' && vinGuide) return {items:[fromAnchor(vinGuide, selectedBrand)]};
     const requestedColours = readColours(words);
+    // A red latch marker on a rear seat is not a dashboard warning.
+    if (language === 'cs' &&
+        /\b(?:zadn\w* (?:op[e]?radl\w*|sedadl\w*)|op[e]?radl\w* zadn\w*)\b/.test(query) &&
+        /\b(?:cerven\w*|sklop\w*|priskrip\w*)\b/.test(query) &&
+        !/\b(?:kontrolk\w*|displej\w*|palub\w*|vystrah\w*|stop|airbag\w*|brzd\w*|motor\w*)\b/.test(query)) {
+      return {items:[{title:'Zajištění zadního opěradla a bezpečnostní pásy',
+        href:guideHref('../rady-pro-ridice/nalozeni-auta-a-stresni-box/#article-naklad-v-kufru', selectedBrand),description:ui.guide}]};
+    }
     const terms = words.filter(word => !colourWords.has(word) && (!requestedColours.length || !prefixes.has(word)));
     if (stopHelp && terms.includes('stop') && terms.every(word => stopContext.has(word))) {
       return {items:[fromAnchor(stopHelp, selectedBrand)], message:ui.stop_warning};
