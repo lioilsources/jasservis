@@ -259,3 +259,8 @@
 /zakladni-nastaveni-po-vymene-dilu/#practice-dsg-setting~Samotná výměna oleje|adaptace po vymene oleje dsg
 /co-znamena-chybovy-kod/~název řídicí jednotky a přesný text závady|P2453|U112100|C111204
 #chybove-kody~označení řídicí jednotky|chybovy kod A1234|diagnosticky kod A1234
+/autokoberec-u-pedalu/|kobereček pod plynem
+/soundaktor-drnceni-pod-celnim-sklem/|Soundaktor
+/infotainment-nefunguje-spravne/#article-cabin-mains-socket|230v v autě nabíječka notebooku
+/spojkovy-pedal-se-nevraci/#article-manual-selector-cables|řadicí páka se nevrací do středu
+/nalozeni-auta-a-stresni-box/#article-naklad-v-kufru|červená pojistka zadního opěradla|zadní opěradlo červený kolík
