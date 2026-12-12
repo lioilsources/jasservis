@@ -396,6 +396,24 @@
           "terms": [
             "startér cvaká netočí TDI teplý start"
           ]
+        },
+        {
+          "id": "article-start-request",
+          "terms": [
+            "Klíč nejde otočit, tlačítko KESSY nereaguje nebo startér cvakne",
+            "spínací skříňka",
+            "startovací tlačítko KESSY",
+            "startér jen cvakne"
+          ]
+        },
+        {
+          "id": "article-tsi-pump",
+          "terms": [
+            "TSI a TFSI ztrácí tah pod plynem a hlásí P0087",
+            "vysokotlaké čerpadlo TSI",
+            "zdvihátko čerpadla",
+            "tlak v railu TFSI"
+          ]
         }
       ]
     },
@@ -566,6 +584,23 @@
             "vzduchový podvozek režim výměny kola",
             "Touareg režim zvedáku hever",
             "Audi Q7 air suspension wheel change zvedání"
+          ]
+        },
+        {
+          "id": "article-van-rear",
+          "terms": [
+            "Crafter, Caddy a Transporter sedí vzadu nízko",
+            "listová pera",
+            "dorazy zadní nápravy",
+            "pružiny Transporter"
+          ]
+        },
+        {
+          "id": "article-van-tyres",
+          "terms": [
+            "Pneumatiky C a XL pro naloženou dodávku",
+            "pneumatiky C a XL",
+            "dodávka index nosnosti"
           ]
         }
       ]
@@ -1424,6 +1459,15 @@
             "zadní dveře jdou jen zvenku",
             "dětský zámek zadních dveří"
           ]
+        },
+        {
+          "id": "article-door-loom",
+          "terms": [
+            "Okno, zámek nebo zrcátko reagují podle polohy dveří",
+            "kabeláž dveří",
+            "zlomené dráty v průchodce",
+            "svazek pátých dveří"
+          ]
         }
       ]
     },
@@ -2262,6 +2306,15 @@
           "terms": [
             "Ztracený nebo odcizený klíč"
           ]
+        },
+        {
+          "id": "article-seal-care",
+          "terms": [
+            "Jak předejít přimrznutí těsnění dveří",
+            "sametové lišty",
+            "ošetření těsnění dveří",
+            "přimrzlé dveře"
+          ]
         }
       ]
     },
@@ -2476,6 +2529,15 @@
           "id": "article-topic-439",
           "terms": [
             "zadřený kompresor proplach kondenzátor vysoušeč"
+          ]
+        },
+        {
+          "id": "article-ac-drier",
+          "terms": [
+            "Kdy se mění vysoušeč klimatizace",
+            "patrona vysoušeče",
+            "vlhkost v chladivu",
+            "piliny v klimatizaci"
           ]
         }
       ]
@@ -4245,6 +4307,16 @@
             "servisní poloha předních stěračů pod kapotou",
             "po dolití kapaliny stále svítí nízká hladina ostřikovačů"
           ]
+        },
+        {
+          "id": "article-rls-pad",
+          "terms": [
+            "Gelová podložka dešťového senzoru po výměně skla",
+            "gelová podložka",
+            "RLS",
+            "RLHS",
+            "dešťový senzor"
+          ]
         }
       ]
     },
@@ -4336,6 +4408,25 @@
             "chyba snímače NOx",
             "lambda sonda a teplotní čidlo výfuku",
             "NOx AdBlue odpočet"
+          ]
+        },
+        {
+          "id": "article-lambda-probe",
+          "terms": [
+            "Regulační a diagnostická lambda sonda",
+            "lambda sonda",
+            "lambdasonda",
+            "vyhřívání sondy",
+            "P0135",
+            "P0030"
+          ]
+        },
+        {
+          "id": "article-nox-scr",
+          "terms": [
+            "Snímač NOx a účinnost SCR",
+            "čidlo NOx",
+            "snímač oxidů dusíku"
           ]
         }
       ]
@@ -5024,6 +5115,15 @@
           "id": "article-topic-499",
           "terms": [
             "dešťový senzor gel po výměně čelního skla"
+          ]
+        },
+        {
+          "id": "article-heated-zones",
+          "terms": [
+            "Čelní sklo odmrazí jen polovinu nebo výhřev bliká",
+            "nehřeje polovina čelního skla",
+            "bliká výhřev skla",
+            "odmrazování čelního skla"
           ]
         }
       ]

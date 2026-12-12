@@ -301,3 +301,147 @@
 /keyless-nereaguje-na-kliku/#article-lost-key|ztraceny klic
 /poskozene-celni-sklo/#article-hail|krupobiti
 /jizda-s-privesem-nebo-karavanem/#article-towbar-lock|vyklopne tazne zarizeni
+/auto-nestartuje/#article-psg-glow-plug|Jak se projevuje vadná žhavicí svíčka u naftových motorů 1.6 TDI a 2.0 TDI v zimě i v létě?
+/auto-nestartuje/#article-psg-glow-plug|Co je speciální žhavicí svíčka se snímačem tlaku ve válci (PSG) a proč bývá dražší než ostatní?
+/auto-nestartuje/#article-psg-glow-plug|Mám vyměnit jen jednu vadnou žhavicí svíčku, nebo celou sadu všech čtyř kusů najednou?
+/auto-nestartuje/#article-psg-glow-plug|Proč je demontáž starých žhavicích svíček z hliníkové hlavy válců riziková a hrozí jejich zalomení?
+/auto-nestartuje/#article-psg-glow-plug|Pomáhají žhavicí svíčky u moderních motorů TDI také při regeneraci filtru pevných částic DPF?
+/auto-nestartuje/#article-psg-glow-plug|Otestujete a vyměníte mi žhavicí svíčky u vozu Škoda, VW, Audi nebo SEAT v J&S SERVIS?
+/motor-po-startu-vynechava/#article-ignition-coils-or-leads|Jak poznám, zda cukání motoru TSI pod plynem způsobuje vadná zapalovací cívka, nebo opotřebená svíčka?
+/sviti-nebo-blika-kontrolka-motoru/#article-action|Proč se při výpadku zapalování jednoho válce rozbliká kontrolka motoru a omezí výkon?
+/motor-po-startu-vynechava/#article-ignition-coils-or-leads|Po kolika kilometrech doporučujete měnit zapalovací svíčky u motorů 1.0 TSI, 1.4 TSI, 1.5 TSI a 2.0 TSI?
+/motor-po-startu-vynechava/#article-ignition-coils-or-leads|Vyplatí se při poruše jedné zapalovací cívky vyměnit preventivně všechny cívky najednou?
+/motor-po-startu-vynechava/#article-ignition-coils-or-leads|Proč je při demontáži zapalovacích cívek na motorech TSI potřeba speciální vytahovák a mazivo na gumovou manžetu?
+/motor-po-startu-vynechava/#article-ignition-coils-or-leads|Diagnostikujete a vyměníte mi zapalovací cívky i svíčky u vozu Škoda, VW, Audi nebo SEAT v J&S SERVIS?
+/klepani-napravy-na-nerovnostech/#article-cv-joint-boot|Jak poznám rozdíl mezi vadným vnějším homokinetickým kloubem a vadným vnitřním kloubem poloosy?
+/klepani-napravy-na-nerovnostech/#article-cv-joint-boot|Proč auto vibruje jen při zrychlení pod plynem, ale po sundání nohy z plynu vibrace okamžitě zmizí?
+/klepani-napravy-na-nerovnostech/#article-cv-joint-boot|Dá se vyměnit samotný homokinetický kloub nebo manžeta poloosy, nebo se musí měnit celá poloosa?
+/klepani-napravy-na-nerovnostech/#article-cv-joint-boot|Jak poznám prasklou manžetu poloosy podle stop maziva na vnitřní straně disku kola nebo v podběhu?
+/klepani-napravy-na-nerovnostech/#article-cv-joint-boot|Proč je po demontáži poloosy nutné použít nový středový šroub náboje kola a utáhnout ho na přesný moment?
+/klepani-napravy-na-nerovnostech/#article-cv-joint-boot|Zkontrolujete a vyměníte mi manžetu, kloub nebo celou poloosu v J&S SERVIS?
+/volant-za-jizdy-ztezkne/#article-electric-steering|Proč se po odpojení nebo vybití autobaterie rozsvítí žlutá kontrolka volantu a kontrolka ESP a jak ji zhasnout?
+/volant-za-jizdy-ztezkne/#article-now|Jaký je rozdíl mezi žlutou a červenou kontrolkou posilovače řízení na přístrojové desce?
+/volant-za-jizdy-ztezkne/#article-diagnosis|Proč je po každém seřízení 3D geometrie přední nápravy nutné provést kalibraci snímače úhlu natočení volantu (G85)?
+/volant-za-jizdy-ztezkne/#article-diagnosis|Co způsobuje vniknutí vody a oxidaci konektorů u elektrického posilovače řízení na nápravnici?
+/volant-za-jizdy-ztezkne/#article-diagnosis|Může slabý alternátor nebo stará 12V baterie způsobit dočasný výpadek posilovače řízení při parkování?
+/volant-za-jizdy-ztezkne/#article-diagnosis|Diagnostikujete a nakalibrujete v J&S SERVIS elektrický posilovač řízení a snímač úhlu volantu přes ODIS?
+/dvere-nejdou-bezpecne-zavrit/#article-door-loom|Jak poznám přelámané elektrické kabely v gumové průchodce mezi karoserií a dveřmi řidiče?
+/dvere-nejdou-bezpecne-zavrit/#article-door-loom|Proč se nedoporučuje pájet zlomené dráty přímo uvnitř ohebné gumové průchodky dveří?
+/dvere-nejdou-bezpecne-zavrit/#article-door-loom|Jaké závady nejčastěji způsobují zlomené vodiče v průchodce pátých dveří (víka kufru)?
+/dvere-nejdou-bezpecne-zavrit/#article-door-loom|Může zkrat prodřených vodičů v průchodce dveří způsobovat vybíjení 12V autobaterie přes noc?
+/dvere-nejdou-bezpecne-zavrit/#article-door-loom|Existují na koncernové vozy Škoda a VW opravné sady kabelových svazků dveří se silikonovou izolací?
+/dvere-nejdou-bezpecne-zavrit/#article-door-loom|Opravíte mi v J&S SERVIS zlomenou kabeláž v průchodce dveří nebo pátých dveří?
+/voda-v-interieru-a-elektricke-zavady/#article-sunroof-stuck-maintenance|Proč se panoramatické střešní okno při zavírání samo zastaví a vrátí zpět do otevřené polohy?
+/voda-v-interieru-a-elektricke-zavady/#article-sunroof-stuck-maintenance|Jakým mazivem se správně mažou vodicí lišty a gumová těsnění panoramatického střešního okna (a proč nepoužívat WD-40)?
+/voda-v-interieru-a-elektricke-zavady/#article-sunroof-stuck-maintenance|Jak často by se měla provádět servisní údržba panoramatické střechy a čištění odtokových kanálků?
+/voda-v-interieru-a-elektricke-zavady/#article-sunroof-stuck-maintenance|Jak se provádí základní nastavení (adaptace dorazů) panoramatického okna a elektrické sluneční roletky?
+/voda-v-interieru-a-elektricke-zavady/#practice-roof|Co způsobuje praskání nebo vrzání rámu panoramatické střechy při přejezdu nerovností?
+/voda-v-interieru-a-elektricke-zavady/#article-sunroof-stuck-maintenance|Provedete mi v J&S SERVIS kompletní servis panoramatického střešního okna včetně pročištění odtoků?
+/acc-front-assist-nedostupny/#article-parking-pdc-camera|Proč jediný vadný parkovací senzor vypne celý systém ParkPilot vpředu i vzadu?
+/acc-front-assist-nedostupny/#article-parking-pdc-camera|Jak v servisu zjistíte, který konkrétní parkovací senzor z osmi nebo dvanácti kusů je vadný?
+/acc-front-assist-nedostupny/#article-parking-pdc-camera|Proč parkovací senzory falešně pípají za deště, v zimě nebo po umytí auta tlakovou myčkou?
+/acc-front-assist-nedostupny/#article-parking-pdc-camera|Jak se lakují nové originální parkovací senzory, aby vrstva barvy neomezila jejich citlivost?
+/infotainment-nefunguje-spravne/#article-parking-assist|Co způsobuje výpadky obrazu couvací kamery nebo její hlášení o nedostupnosti?
+/acc-front-assist-nedostupny/#article-parking-pdc-camera|Diagnostikujete a vyměníte mi vadný parkovací senzor nebo couvací kameru v J&S SERVIS?
+/auto-tahne-ke-strane/#article-steering-linkage-play|Jak poznám vůli ve vnějším kulovém čepu řízení a jak ve vnitřním axiálním táhle řízení?
+/auto-tahne-ke-strane/#article-steering-linkage-play|Proč prasklá manžeta na hřebenu řízení ohrožuje celý elektrický posilovač řízení?
+/auto-tahne-ke-strane/#article-steering-linkage-play|Je po výměně čepu řízení nebo axiálního táhla vždy nutné seřídit 3D geometrii přední nápravy?
+/auto-tahne-ke-strane/#article-steering-linkage-play|Může vůle v řízení způsobit rychlé sjíždění vnitřních nebo vnějších hran předních pneumatik?
+/auto-tahne-ke-strane/#article-steering-linkage-play|Proč je dobré měnit čepy a táhla řízení v páru na levé i pravé straně najednou?
+/auto-tahne-ke-strane/#article-steering-linkage-play|Zkontrolujete mi v J&S SERVIS vůle v řízení, vyměníte čepy i manžety a seřídíte 3D geometrii?
+/huceni-od-kola-za-jizdy/#article-abs-bearing-encoder|Jak poznám, zda hučení od kola způsobuje vadné ložisko kola, nebo oskákaný vzorek pneumatiky?
+/huceni-od-kola-za-jizdy/#article-abs-bearing-encoder|Jak podle zvuku v zatáčce poznám, zda hučí levé nebo pravé ložisko kola?
+/huceni-od-kola-za-jizdy/#article-abs-bearing-encoder|Proč může poškozené ložisko kola rozsvítit kontrolky ABS, ESP a chybu kontroly tlaku v pneumatikách?
+/huceni-od-kola-za-jizdy/#article-abs-bearing-encoder|Mění se u moderních vozů Škoda, VW, Audi a SEAT samotné ložisko, nebo celý náboj kola najednou?
+/huceni-od-kola-za-jizdy/#article-abs-bearing-encoder|Proč je při výměně ložiska kola nutné vždy použít nový středový šroub a utáhnout ho momentovým klíčem?
+/huceni-od-kola-za-jizdy/#article-abs-bearing-encoder|Ověříte a vyměníte mi hlučné ložisko kola u mého vozu v J&S SERVIS?
+/kontrolka-dobijeni-za-jizdy/#article-alternator-overrunning-pulley|Jak poznám zadřenou volnoběžku alternátoru podle chování napínací kladky na volnoběh?
+/kontrolka-dobijeni-za-jizdy/#article-alternator-overrunning-pulley|Proč může přetržený drážkový (klínový) řemen příslušenství způsobit přeskočení a zničení rozvodů motoru?
+/kontrolka-dobijeni-za-jizdy/#article-alternator-overrunning-pulley|Po kolika kilometrech nebo letech doporučujete preventivně vyměnit drážkový řemen a napínací kladku?
+/kontrolka-dobijeni-za-jizdy/#article-alternator-overrunning-pulley|Co znamená, když na drážkovém řemenu uvidím příčné praskliny v gumě nebo roztřepené okraje?
+/kontrolka-dobijeni-za-jizdy/#article-alternator-overrunning-pulley|Proč se při výměně drážkového řemene kontroluje také pryžový tlumič kmitů na řemenici klikové hřídele?
+/kontrolka-dobijeni-za-jizdy/#article-alternator-overrunning-pulley|Vyměníte mi v J&S SERVIS drážkový řemen příslušenství, napínací kladku i volnoběžku alternátoru?
+/klimatizace-prestava-chladit/#article-ac-compressor|Jak poznám, zda je vadný celý kompresor klimatizace, nebo jen jeho elektronický regulační ventil N280?
+/klimatizace-prestava-chladit/#article-diagnosis|Proč se chladič klimatizace (kondenzátor) v předním nárazníku nejčastěji proděraví po zimě?
+/klimatizace-prestava-chladit/#article-ac-drier|Kdy je nutné vyměnit patronu vysoušeče klimatizace a proč je vlhkost v chladivu nebezpečná?
+/klimatizace-prestava-chladit/#article-ac-drier|Co se stane, když do okruhu klimatizace s moderním chladivem R1234yf někdo naplní starší chladivo R134a?
+/klimatizace-prestava-chladit/#article-ac-compressor-contamination|Proč je při zadření kompresoru klimatizace nutné propláchnout celý okruh i vyměnit expanzní ventil?
+/klimatizace-prestava-chladit/#article-diagnosis|Diagnostikujete a opravíte mi klimatizaci včetně vakuování a plnění chladivem v J&S SERVIS?
+/sviti-nebo-blika-kontrolka-motoru/#article-lambda-probe|Jaký je rozdíl mezi regulační lambda sondou před katalyzátorem a diagnostickou sondou za katalyzátorem?
+/sviti-nebo-blika-kontrolka-motoru/#article-lambda-probe|Jak se projevuje vadná lambda sonda u benzinových motorů TSI a u naftových motorů TDI?
+/sviti-nebo-blika-kontrolka-motoru/#article-lambda-probe|Může netěsnost výfukového potrubí před katalyzátorem vyvolat chybu lambda sondy nebo čidla NOx?
+/sviti-nebo-blika-kontrolka-motoru/#article-nox-scr|Proč je čidlo NOx u motorů TDI se systémem AdBlue tak citlivé na vlhkost a teplotní šoky?
+/sviti-nebo-blika-kontrolka-motoru/#article-lambda-probe|Lze použít univerzální lambda sondu se spojováním drátů, nebo je nutná originální sonda s přesným konektorem?
+/sviti-nebo-blika-kontrolka-motoru/#article-lambda-probe|Otestujete v J&S SERVIS průběh napětí lambda sond i čidel NOx v diagnostice ODIS?
+/auto-nestartuje/#article-start-request|Jak poznám rozdíl mezi vybitou autobaterií a vadným startérem, když auto při otočení klíčem jen cvakne?
+/auto-nestartuje/#article-start-request|Proč auto s manuální převodovkou nebo DSG občas vůbec nereaguje na stisknutí tlačítka Start/Stop (spínač pedálu)?
+/auto-nestartuje/#article-start-request|Jak nastartovat vůz se systémem KESSY, když je vybitá baterie v klíči nebo zlobí startovací tlačítko?
+/auto-nestartuje/#article-start-request|Vydrží startér ve vozech se systémem Start-Stop stejně dlouho jako u starších vozů bez Start-Stopu?
+/auto-nestartuje/#article-key-not-detected|Co dělat, když nejde otočit klíčem ve spínací skříňce u starších modelů Škoda a Volkswagen?
+/auto-nestartuje/#article-start-request|Otestujete a vyměníte mi startér, spínací skříňku nebo tlačítko KESSY v J&S SERVIS?
+/jizda-s-privesem-nebo-karavanem/#article-towbar-lock|Proč elektricky odjišťované výklopné tažné zařízení po stisknutí tlačítka v kufru nevyjede nebo nezapadne do koncové polohy?
+/jizda-s-privesem-nebo-karavanem/#article-towbar-electrics|Co dělat, když auto trvale hlásí připojený přívěs a nefungují zadní parkovací senzory, i když za autem nic není?
+/jizda-s-privesem-nebo-karavanem/#article-towball-clean|Proč se na kouli tažného zařízení nesmí dávat vazelína, když taháte karavan nebo přívěs se stabilizátorem?
+/jizda-s-privesem-nebo-karavanem/#article-towbar-retrofit|Jak se liší originální tovární příprava pro tažné zařízení (včetně silnějšího chlazení motoru) od dodatečné montáže?
+/jizda-s-privesem-nebo-karavanem/#article-towbar-lock|Jak správně pečovat o odnímatelný bajonet tažného zařízení a plastovou záslepku v nárazníku?
+/jizda-s-privesem-nebo-karavanem/#article-towbar-electrics|Opravíte mi v J&S SERVIS zaseknuté výklopné tažné zařízení nebo zoxidovanou 13pinovou zásuvku?
+/auto-nestartuje/#article-tsi-pump|Jak poznám vadné vysokotlaké palivové čerpadlo u motorů 1.4 TSI, 1.5 TSI, 1.8 TSI nebo 2.0 TSI?
+/auto-nestartuje/#article-tsi-pump|Proč může vadné vysokotlaké palivové čerpadlo u motoru TSI způsobit přibývání motorového oleje a zápach benzinu?
+/auto-nestartuje/#article-tsi-pump|Co je vačkové zdvihátko pod vysokotlakým čerpadlem paliva a kdy se musí preventivně vyměnit?
+/auto-nestartuje/#article-tsi-pump|Jak v servisu měříte požadovaný a skutečný tlak paliva v railu u motorů TSI v diagnostice ODIS?
+/auto-nestartuje/#article-tsi-pump|Může ucpaný palivový filtr nebo slabé podávací čerpadlo v nádrži zničit vysokotlaké čerpadlo TSI?
+/auto-nestartuje/#article-tsi-pump|Diagnostikujete a vyměníte mi vysokotlaké čerpadlo paliva u motoru TSI v J&S SERVIS?
+/motor-spotrebovava-olej/#article-tdi-oil-separator|Je normální, když je uvnitř tlakových hadic sání a intercooleru u motoru TDI lehký olejový film?
+/motor-spotrebovava-olej/#article-tdi-oil-separator|Jak poznám, zda olej v sání motoru TDI pochází z vadného odlučovače oleje (separátoru), nebo z turbodmychadla?
+/motor-spotrebovava-olej/#article-tdi-oil-separator|Proč se u motorů 1.6 TDI a 2.0 TDI mění při závadě separátoru celé ventilové víko hlavy válců?
+/auto-ztraci-vykon/#article-intake-controls|Jak souvisí olejové páry z odvětrání klikové skříně se zanášením sání a chybou vířivých klapek P2015?
+/motor-spotrebovava-olej/#article-tdi-oil-separator|Může ucpaný odlučovač oleje způsobit tlakování v klikové skříni a vytlačení gufer na motoru TDI?
+/motor-spotrebovava-olej/#article-tdi-oil-separator|Zkontrolujete mi v J&S SERVIS těsnost sání, stav turbodmychadla i funkci odlučovače oleje u motoru TDI?
+/ubyva-chladici-kapalina/#article-ea888-coolant-leak|Jak poznám netěsný termostatický regulační modul u motorů 1.8 TSI a 2.0 TSI (EA888)?
+/ubyva-chladici-kapalina/#article-ea888-coolant-leak|Proč je při výměně termostatického modulu u motoru EA888 nutné vyměnit i spojovací kus k chladiči oleje?
+/ubyva-chladici-kapalina/#article-ea888-coolant-leak|Jak se projevuje zaseknutý elektronický termostat u motoru 2.0 TSI (kolísání teploty nebo hučení ventilátorů)?
+/ubyva-chladici-kapalina/#article-coolant-pressure-and-filling|Proč se musí chladicí soustava u moderních motorů TSI po výměně termostatu plnit vakuovou plničkou?
+/ubyva-chladici-kapalina/#article-now-title|Může únik chladicí kapaliny z termostatického modulu poškodit vodní čerpadlo nebo řemen jeho pohonu?
+/ubyva-chladici-kapalina/#article-ea888-coolant-leak|Vyměníte mi v J&S SERVIS termostatický modul i vodní pumpu u motoru 1.8 TSI nebo 2.0 TSI?
+/dvere-nejdou-bezpecne-zavrit/#article-topic-430|Proč se auto po odemknutí dálkovým ovladačem a otevření dveří řidiče samo po 30 sekundách znovu zamkne?
+/dvere-nejdou-bezpecne-zavrit/#article-topic-430|Jak poznám vadný mikrospínač v zámku dveří u vozů Škoda Octavia, Superb, Fabia, VW Golf nebo Passat?
+/dvere-nejdou-bezpecne-zavrit/#article-door-status|Co dělat, když jedny dveře nejdou odemknout centrálním zamykáním zvenčí ani zevnitř (aktivovaný Safe-Lock)?
+/dvere-nejdou-bezpecne-zavrit/#article-topic-430|Může vadný mikrospínač zámku dveří způsobovat vybíjení 12V autobaterie přes noc (jednotky neusnou)?
+/dvere-nejdou-bezpecne-zavrit/#article-topic-430|Lze opravit samotný mikrospínač v zámku dveří, nebo je spolehlivější vyměnit celý modul zámku?
+/dvere-nejdou-bezpecne-zavrit/#article-door-status|Diagnostikujete a vyměníte mi vadný zámek dveří u vozu Škoda, VW, Audi nebo SEAT v J&S SERVIS?
+/auto-netopi-ventilator-fouka/#article-climatronic-clicking|Proč po zapnutí zapalování nebo změně teploty na Climatronicu cvaká pod palubní deskou?
+/auto-netopi-ventilator-fouka/#article-climatronic-clicking|Jak se spouští základní nastavení (kalibrace) klapek klimatizace Climatronic tlačítky na panelu nebo v ODIS?
+/auto-netopi-ventilator-fouka/#article-climatronic-clicking|Jak poznám rozdíl mezi vadnou směšovací klapkou topení a ucpaným radiátorem topení?
+/auto-netopi-ventilator-fouka/#article-climatronic-clicking|Musí se při výměně ucpaného radiátoru topení u vozů Škoda Octavia, Superb, VW Golf nebo Passat vyndávat celá palubní deska?
+/g13-mit-silikat-topeni-jedna-strana/#article-detail-1|Proč je po výměně ucpaného výměníku topení nutné propláchnout celý chladicí okruh a vyměnit nádobku se silikátem?
+/auto-netopi-ventilator-fouka/#article-climatronic-clicking|Diagnostikujete a opravíte mi klapky klimatizace Climatronic nebo vyměníte radiátor topení v J&S SERVIS?
+/auto-se-houpe-nebo-je-nestabilni/#article-van-rear|Jak poznám unavená listová pera nebo vymačkané dorazy zadní nápravy u vozů VW Crafter a Caddy?
+/auto-se-houpe-nebo-je-nestabilni/#article-van-rear|Proč u vozů Volkswagen Transporter a Multivan (T5, T6, T6.1) často praská spodní závit zadní pružiny?
+/auto-se-houpe-nebo-je-nestabilni/#article-van-rear|Mají se zadní pružiny a tlumiče u užitkových vozů VW měnit vždy v páru na obou stranách?
+/auto-se-houpe-nebo-je-nestabilni/#article-van-tyres|Jaký je rozdíl mezi zesílenými pneumatikami s označením C a osobními pneumatikami XL u dodávek?
+/auto-se-houpe-nebo-je-nestabilni/#article-van-rear|Dá se u zadní nápravy VW Transporter T5/T6 seřídit geometrie zadních kol?
+/auto-se-houpe-nebo-je-nestabilni/#article-van-rear|Zkontrolujete a opravíte mi zadní nápravu na voze VW Crafter, Transporter nebo Caddy v J&S SERVIS?
+/nezavisle-topeni-nefunguje/#article-topic-522|Proč se nezávislé topení Webasto po třech neúspěšných pokusech o zapálení softwarově zablokuje?
+/nezavisle-topeni-nefunguje/#article-section-3|Co způsobuje, že nezávislé topení nastartuje, ale po 2 minutách se samo vypne kvůli přehřátí (čerpadlo V55)?
+/nezavisle-topeni-nefunguje/#article-topic-522|Proč nezávislé topení při spuštění silně kouří bílým štiplavým dýmem zpod motoru nebo podlahy?
+/nezavisle-topeni-nefunguje/#article-section-3|Proč se nezávislé topení automaticky nespustí, když svítí rezerva paliva nebo je slabá 12V autobaterie?
+/nezavisle-topeni-nefunguje/#article-section-3|Proč je dobré zapnout nezávislé topení alespoň jednou za měsíc na 15 minut i během léta?
+/nezavisle-topeni-nefunguje/#article-topic-522|Diagnostikujete, vyčistíte a odblokujete mi nezávislé topení v ODIS v J&S SERVIS?
+/vymena-celniho-skla-a-kalibrace-kamery/#article-heated-zones|Proč u vyhřívaného čelního skla někdy odmrzne jen levá nebo pravá polovina okna?
+/vymena-celniho-skla-a-kalibrace-kamery/#article-heated-zones|Proč tlačítko vyhřívání čelního skla v mrazu někdy bliká nebo nejde zapnout ihned po nastartování?
+/vymena-celniho-skla-a-kalibrace-kamery/#article-wire-free-windscreen|Jaký je rozdíl mezi vyhřívaným čelním sklem s tenkými drátky a bezdrátovým pokoveným sklem ClimaCoat?
+/vymena-celniho-skla-a-kalibrace-kamery/#article-heated-zones|Může malý odštěpek od kamínku na okraji čelního skla přerušit vyhřívací fólii nebo drátky?
+/vymena-celniho-skla-a-kalibrace-kamery/#article-heated-zones|Jak dlouho trvá jeden automatický cyklus vyhřívání čelního skla a proč se samo po pár minutách vypne?
+/vymena-celniho-skla-a-kalibrace-kamery/#article-heated-zones|Zkontrolujete mi v J&S SERVIS napájení vyhřívaného čelního skla nebo zajistíte jeho odbornou výměnu?
+/sterace-prestaly-stirat/#article-rls-pad|Jak podle pohledu zvenčí na čelní sklo poznám poškozenou gelovou podložku dešťového a světelného senzoru?
+/sterace-prestaly-stirat/#article-rls-pad|Proč po výměně čelního skla často přestanou správně fungovat automatické stěrače nebo automatické přepínání světel?
+/sterace-prestaly-stirat/#article-rls-pad|Musí se při závadě dešťového senzoru měnit celý elektronický modul, nebo stačí vyměnit gelovou podložku?
+/sterace-prestaly-stirat/#article-rls-pad|K čemu slouží integrovaný snímač vlhkosti vzduchu v senzoru pod zpětným zrcátkem (prevence zamlžení skel)?
+/sterace-prestaly-stirat/#article-rls-pad|Proč je po výměně čelního skla nutné v diagnostice ODIS zkontrolovat kódování senzoru RLS?
+/sterace-prestaly-stirat/#article-rls-pad|Vyměníte mi v J&S SERVIS gelovou podložku dešťového senzoru a nakalibrujete ho v diagnostice?
+/keyless-nereaguje-na-kliku/#article-seal-care|Proč po nastříkání běžného silikonového oleje začnou těsnění dveří u vozů Škoda a VW na nerovnostech hlasitě vrzat?
+/keyless-nereaguje-na-kliku/#article-seal-care|Čím správně ošetřit gumová těsnění dveří a sametové lišty před zimou, aby dveře nepřimrzly?
+/keyless-nereaguje-na-kliku/#article-seal-care|Co dělat ráno, když jsou dveře auta přimrzlé, abych neutrhl gumové těsnění ani neulomil kliku?
+/keyless-nereaguje-na-kliku/#article-seal-care|Kde najdu odtokové otvory ve spodní hraně dveří a jak poznat, že se uvnitř dveří drží voda?
+/keyless-nereaguje-na-kliku/#article-seal-care|Jak ošetřit těsnění bezrámových oken (např. u vozů Arteon, Passat CC, Audi A5 nebo TT) před mrazem?
+/keyless-nereaguje-na-kliku/#article-seal-care|Zkontrolujete mi v J&S SERVIS stav dveřních těsnění, odtokových otvorů i seřízení zámků dveří?

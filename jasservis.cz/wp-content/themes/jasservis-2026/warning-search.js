@@ -5109,6 +5109,65 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
   for (const [slug, id, terms] of guideIntents) {
     for (const term of terms.split('|')) byPhrase.set(fold(term), {slug,id});
   }
+  // Czech component questions. Keep emergency triage and explicit pricing ahead of these.
+  function componentGuide(q) {
+    if (!czech || /\b(cen[auy]|cenik|kolik (stoji|zaplatim|za)|objednat|termin|kontakt|odtah|mu[zs]u jet|mohu jet|cervena|stop motor|pozar|hori|nehoda)\b/.test(q)) return;
+    const topic = (slug, id) => ({slug, id:'article-'+id});
+    const has = re => re.test(q);
+    // Retain more specific existing answers for equipment, starting and accessory faults.
+    if (has(/\bhud\b|\bj500\b|ostrikovac\w* couvaci kamer|madl\w* patych dver|vysokotlak\w* vstrikov|starter\w* (?:pomalu|tezko) toci|vynechav\w* valc/)) return;
+    const start = id => topic('auto-nestartuje',id);
+    const glass = id => topic('vymena-celniho-skla-a-kalibrace-kamery',id);
+    const van = id => topic('auto-se-houpe-nebo-je-nestabilni',id);
+    const door = id => topic('dvere-nejdou-bezpecne-zavrit',id);
+    if (has(/nezavisl\w* topen/) && has(/ovladac|aplikac/) && !has(/kour|dym|zapach/)) return topic('nezavisle-topeni-nefunguje','section-1');
+    if (!has(/nekour|bez koure/) && has(/nezavisl\w* topen|webasto|eberspa?cher|\bv55\b/)) {
+      return topic('nezavisle-topeni-nefunguje',has(/kour|dym|zapach|zablok|odblok/) ? 'topic-522' : 'section-3');
+    }
+    if (has(/gelov\w* podlozk|destov\w* (?:a sveteln\w* )?(?:senzor|snimac)|\brlh?s\b|snimac\w* vlhkosti.*zrcat|vymen\w* celniho skla.*automatick\w* sterac/))
+      return topic('sterace-prestaly-stirat','rls-pad');
+    if (has(/climacoat|vyhriv\w* celni|vyhrev\w* celni|celni\w* skl\w*.*(?:odmrz|vyhriv|vyhrev|nehrej)/))
+      return glass(has(/climacoat|pokoven|bezdratov/) ? 'wire-free-windscreen' : 'heated-zones');
+    if (has(/pruchod\w*.*(?:dver|kufr)|(?:kabelaz|svaz(?:ek|k)|vodic|drat)\w*.*(?:dver|kufr)|dver\w*.*(?:kabelaz|pruchodk)/)) return door('door-loom');
+    if (has(/tesnen\w*.*(?:dver|bezramov|sametov)|dver\w*.*(?:tesnen|primrz|odtok)|primrz\w* dver|odtok\w*.*dver/))
+      return topic('keyless-nereaguje-na-kliku','seal-care');
+    if (has(/(?:mikrospinac|zamek|zamk\w*|odemkn\w*|otevren\w*).*dver|dver\w*.*(?:zamk|mikrospinac|odemkn)|safe lock/))
+      return door(has(/mikrospinac|znovu zamk/) ? 'topic-430':'door-status');
+    if (has(/lambda ?sond|lambd[ay] |p0135|p0030|\bnox\b/))
+      return topic('sviti-nebo-blika-kontrolka-motoru',has(/lambda|lambdy|p0135|p0030/)?'lambda-probe':'nox-scr');
+    if (has(/\bn280\b/)) return topic('klimatizace-prestava-chladit','ac-compressor');
+    if (has(/zadren\w* kompresor\w* klimatiz|proplach\w*.*expanzni ventil/)) return topic('klimatizace-prestava-chladit','ac-compressor-contamination');
+    if (has(/vysous\w* klimatiz|r1234yf.*(?:napln|zamen|smich).*r134a/))
+      return topic('klimatizace-prestava-chladit','ac-drier');
+    if (has(/kondenzator\w*.*(?:klimatiz|naraznik)|chladic\w* klimatiz|klimatiz\w*.*(?:vakuov|kompresor)/))
+      return topic('klimatizace-prestava-chladit','diagnosis');
+    if (has(/silikat|g13/) && has(/vymenik|radiator/)) return topic('g13-mit-silikat-topeni-jedna-strana','detail-1');
+    if (has(/climatronic\w*.*cvak\w* pod palubni desk|climatronic.*klap|klap\w*.*climatronic|radiator\w* topeni|vymenik\w* topeni/))
+      return topic('auto-netopi-ventilator-fouka','climatronic-clicking');
+    if (!has(/chladic egr/) && has(/(?:termostat|termostatick|vodni pump)\w*.*(?:tsi|ea888)|(?:tsi|ea888).*termostat/))
+      return topic('ubyva-chladici-kapalina',has(/vakuov/)?'coolant-pressure-and-filling':'ea888-coolant-leak');
+    if (has(/(?:vysokotlak|tlak\w* paliv|zdvihatk).*(?:\btsi\b|tfsi|vysokotlak)|(?:\btsi\b|tfsi).*(?:vysokotlak|p0087|tlak\w* paliv)/)) return start('tsi-pump');
+    if (has(/\btdi\b/)&&has(/odlucovac|separator|olejov\w* film|olej v sani/)) return topic('motor-spotrebovava-olej','tdi-oil-separator');
+    if (has(/p2015/)&&has(/viriv|klapk/)) return topic('auto-ztraci-vykon','intake-controls');
+    if (has(/\bstarter(?!generator)(?! toci)|spinaci skrink|startovac\w* tlacitk|tlacitk\w* start stop.*pedal|kessy.*bater/)) return start('start-request');
+    if (has(/tazn\w* zarizen|(?:prives|karavan).*stabilizator|pripojen\w* prives.*parkovac/))
+      return topic('jizda-s-privesem-nebo-karavanem',has(/zasuvk|parkovac/)?'towbar-electrics':has(/vazelin|stabilizator/)?'towball-clean':has(/priprav|dodatecn/)?'towbar-retrofit':'towbar-lock');
+    if (has(/pneumatik.*\bxl\b/)&&has(/\bc\b|dodav/)) return van('van-tyres');
+    if (has(/listov\w* per|(?:crafter|transport(er|ru)|multivan|caddy|uzitkov).*?(?:naprav|pruzin|doraz)|(?:zadni naprav|pruzin|doraz).*?(?:crafter|transporter|caddy|uzitkov)/)) return van('van-rear');
+    if (has(/vypadk\w* zapalovani.*kontrolka motoru/)) return topic('sviti-nebo-blika-kontrolka-motoru','action');
+    if (has(/zhavic\w* svi|svic\w*.*snimac\w* tlaku|\bpsg\b/)) return start('psg-glow-plug');
+    if (has(/zapalovac\w* (?:civ|svic)|civk\w*.*(?:tsi|tfsi|svic)/)) return topic('motor-po-startu-vynechava','ignition-coils-or-leads');
+    if (has(/vibruje.*zrychleni.*plyn|poloos|homokinetick/)) return topic('klepani-napravy-na-nerovnostech','cv-joint-boot');
+    if (has(/vule v rizeni|manzet\w*.*hreben/)) return topic('auto-tahne-ke-strane','steering-linkage-play');
+    if (has(/posilovac\w* rizeni|snimac\w* uhlu (?:natoceni )?volantu|\bg85\b/)) return topic('volant-za-jizdy-ztezkne','diagnosis');
+    if (has(/panoramatick\w* (?:stres|okn)|panoram\w*.*(?:listy|odtok|rolet)/)) return topic('voda-v-interieru-a-elektricke-zavady','sunroof-stuck-maintenance');
+    if (has(/couvaci kamer/) && !has(/parkovac|parkpilot/)) return topic('infotainment-nefunguje-spravne','parking-assist');
+    if (!has(/pipa\w* naprazdno/) && has(/parkpilot|parkovac\w* (?:senzor|cidl)|couvaci kamer/)) return topic('acc-front-assist-nedostupny','parking-pdc-camera');
+    if (has(/(?:cep|tahl)\w* rizeni|axialni\w* tahl|manzet\w*.*hreben/)) return topic('auto-tahne-ke-strane','steering-linkage-play');
+    if (has(/lozisk\w*.*naboj kol|lozisk\w* (?:predniho |zadniho )?kol|magnetick\w* krouz/)) return topic('huceni-od-kola-za-jizdy','abs-bearing-encoder');
+    if (has(/volnobezk\w* alternator|drazkov\w* (?:klinovy )?rem|remen\w* prislusenstvi/)) return topic('kontrolka-dobijeni-za-jizdy','alternator-overrunning-pulley');
+  }
+
   async function focusedGuide(raw,make) {
     const key = fold(raw);
     for (const [slug,brandInfo] of brandLinks) {
@@ -5117,7 +5176,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         return answer(local.found,{title:prefix+' – '+brandInfo.name,href:brandInfo.href,description:ui.guide});
       }
     }
-    const route = byPhrase.get(key);
+    const route = byPhrase.get(key) || componentGuide(key);
     if (!route && key.length < 15) return;
     try {
       const {advice} = await loadCatalogue();
@@ -5136,8 +5195,25 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
           return template.content;
         }).catch(e=>{practicePages.delete(page.slug);throw e;}));
         const section=(await practicePages.get(page.slug)).getElementById(id);
-        const heading=section?.querySelector('h2,h3')?.textContent.trim();
-        const body=section?.querySelector('p')?.textContent.trim();
+        const subheading=section?.matches('h2,h3');
+        const heading=(subheading ? section : section?.querySelector('h2,h3'))?.textContent.trim();
+        const paragraph = subheading ? section.nextElementSibling : section?.querySelector('p');
+        const detail = paragraph?.nextElementSibling;
+        const second = {
+          'article-tdi-oil-separator': /tdi/,
+          'article-ea888-coolant-leak': /ea888|tsi/,
+          'article-door-loom': /pajet|opravn|spoj/,
+          'article-lambda-probe': /univerzal|netesnost|prubeh|napeti|konektor/,
+          'article-tsi-pump': /zdvihat/,
+          'article-start-request': /vydrz|zivotnost|nevraci/,
+          'article-ac-drier': /r1234yf|r134a/,
+          'article-van-rear': /listov|doraz|vinut|geometri|paru|zavit/,
+          'article-heated-zones': /cyklus|odstepek|vypne/,
+          'article-rls-pad': /vlhkost|kodovan/,
+          'article-seal-care': /odtok|vrza/
+        };
+        const excerpt = czech && second[id]?.test(key) && detail?.matches('p') ? detail : paragraph;
+        const body = excerpt?.matches('p') ? excerpt.textContent.trim() : '';
         if (heading && id!=='article-now') item.title=heading;
         if (body) return {...answer(page.slug==='porucha-nehoda-pozar-v-tunelu' ? body+' '+section.parentNode.querySelector('#article-detail-1 p').textContent.trim() : body,item),noTopicAI:true,noIntake:true};
       } catch { /* The guide link remains usable when the excerpt is unavailable. */ }
