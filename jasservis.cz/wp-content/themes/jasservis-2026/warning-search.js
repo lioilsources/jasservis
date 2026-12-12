@@ -5121,7 +5121,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const van = id => topic('auto-se-houpe-nebo-je-nestabilni',id);
     const door = id => topic('dvere-nejdou-bezpecne-zavrit',id);
     if (has(/nezavisl\w* topen/) && has(/ovladac|aplikac/) && !has(/kour|dym|zapach/)) return topic('nezavisle-topeni-nefunguje','section-1');
-    if (has(/nezavisl\w* topen|webasto|eberspa?cher|\bv55\b/)) {
+    if (!has(/nekour|bez koure/) && has(/nezavisl\w* topen|webasto|eberspa?cher|\bv55\b/)) {
       return topic('nezavisle-topeni-nefunguje',has(/kour|dym|zapach|zablok|odblok/) ? 'topic-522' : 'section-3');
     }
     if (has(/gelov\w* podlozk|destov\w* (?:a sveteln\w* )?(?:senzor|snimac)|\brlh?s\b|snimac\w* vlhkosti.*zrcat|vymen\w* celniho skla.*automatick\w* sterac/))
@@ -5142,7 +5142,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     if (has(/kondenzator\w*.*(?:klimatiz|naraznik)|chladic\w* klimatiz|klimatiz\w*.*(?:vakuov|kompresor)/))
       return topic('klimatizace-prestava-chladit','diagnosis');
     if (has(/silikat|g13/) && has(/vymenik|radiator/)) return topic('g13-mit-silikat-topeni-jedna-strana','detail-1');
-    if (has(/climatronic.*(?:cvak|klap)|klap\w*.*climatronic|radiator\w* topeni|vymenik\w* topeni/))
+    if (has(/climatronic\w*.*cvak\w* pod palubni desk|climatronic.*klap|klap\w*.*climatronic|radiator\w* topeni|vymenik\w* topeni/))
       return topic('auto-netopi-ventilator-fouka','climatronic-clicking');
     if (!has(/chladic egr/) && has(/(?:termostat|termostatick|vodni pump)\w*.*(?:tsi|ea888)|(?:tsi|ea888).*termostat/))
       return topic('ubyva-chladici-kapalina',has(/vakuov/)?'coolant-pressure-and-filling':'ea888-coolant-leak');
@@ -5162,7 +5162,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     if (has(/posilovac\w* rizeni|snimac\w* uhlu (?:natoceni )?volantu|\bg85\b/)) return topic('volant-za-jizdy-ztezkne','diagnosis');
     if (has(/panoramatick\w* (?:stres|okn)|panoram\w*.*(?:listy|odtok|rolet)/)) return topic('voda-v-interieru-a-elektricke-zavady','sunroof-stuck-maintenance');
     if (has(/couvaci kamer/) && !has(/parkovac|parkpilot/)) return topic('infotainment-nefunguje-spravne','parking-assist');
-    if (has(/parkpilot|parkovac\w* (?:senzor|cidl)|couvaci kamer/)) return topic('acc-front-assist-nedostupny','parking-pdc-camera');
+    if (!has(/pipa\w* naprazdno/) && has(/parkpilot|parkovac\w* (?:senzor|cidl)|couvaci kamer/)) return topic('acc-front-assist-nedostupny','parking-pdc-camera');
     if (has(/(?:cep|tahl)\w* rizeni|axialni\w* tahl|manzet\w*.*hreben/)) return topic('auto-tahne-ke-strane','steering-linkage-play');
     if (has(/lozisk\w*.*naboj kol|lozisk\w* (?:predniho |zadniho )?kol|magnetick\w* krouz/)) return topic('huceni-od-kola-za-jizdy','abs-bearing-encoder');
     if (has(/volnobezk\w* alternator|drazkov\w* (?:klinovy )?rem|remen\w* prislusenstvi/)) return topic('kontrolka-dobijeni-za-jizdy','alternator-overrunning-pulley');
