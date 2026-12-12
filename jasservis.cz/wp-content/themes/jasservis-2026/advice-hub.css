@@ -300,3 +300,12 @@ body:has(.maintenance-links:not([hidden]))>.footer .top-link{margin-right:78px}
 #warning-lights.in-stk .find button.ask-js{display:none}
 #warning-lights.in-stk .field input{text-transform:uppercase}
 #warning-lights.in-stk .field input::placeholder{text-transform:none}
+
+/* Keep the short editorial note on the opening screen only. */
+#prehled>.advice-promise{display:none}
+#prehled:has(>.brand-start:not([hidden]))>.advice-promise{
+ display:block;grid-column:1/-1;margin:12px 0 0;color:var(--quiet);
+ font-size:1rem;line-height:1.5;text-wrap:pretty
+}
+.advice-promise strong{color:var(--text);font-weight:600}
+#warning-lights :is([data-warning-search-feedback],#advice-feedback-title){overflow-wrap:anywhere}

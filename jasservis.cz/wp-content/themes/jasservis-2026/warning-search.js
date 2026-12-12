@@ -6347,6 +6347,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const ask = dialog.querySelector('form');
     const field = ask.querySelector('input');
     field.removeAttribute('maxlength');
+    const adviceEmail = panel.querySelector('[data-warning-search-feedback]');
     const feedback = dialog.querySelector('[role="status"]');
     const links = dialog.querySelector('ul');
     const suggestions = dialog.querySelector('.examples');
@@ -6867,6 +6868,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     let turn = 0;
     function reset() {
       turn++;
+      dialog.querySelector('.advisor-contact-miss')?.remove();
       aiBox.replaceChildren();
       closeHints();
       extra.open = false;
@@ -6985,6 +6987,15 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
           ? best.summary : '';
         const ambiguous = items.length > 1 && best.score !== undefined && best.score === items[1].score;
         showMessage(feedback,message || (ambiguous ? local.choose : best?.section ? local.found : replies[slug] || summary || local.found),result.emergency);
+        if (ordinaryMiss && adviceEmail) {
+          // A blank, editable template only. Do not copy the query or the VIN.
+          const contact = adviceEmail.cloneNode(true);
+          contact.hidden = false;
+          contact.removeAttribute('data-warning-search-feedback');
+          contact.style.overflowWrap = 'anywhere';
+          feedback.parentNode.insertBefore(contact,feedback.nextSibling);
+          contact.className = 'advisor-contact-miss';
+        }
         suggestions.hidden = !!items.length;
         // Keep the most relevant guide first. Preserve explicit warnings, codes,
         // prices and ambiguous choices instead of turning them into a booking.
