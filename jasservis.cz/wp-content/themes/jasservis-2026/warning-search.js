@@ -3441,7 +3441,8 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       parked && /\b(?:hlasi|pise|hlasen\w*|chyb\w*|zavad\w*|dejte|prehodte)\b/.test(q) && selectorWord;
     if (warning) {
       const message = 'Polohu P zvolte až po úplném zastavení. Držte nožní brzdu a použijte parkovací brzdu. Pokud vůz nepotvrdí P nebo nejde spolehlivě zajistit, nepokračujte v jízdě a volejte asistenci. Samotné hlášení nedokazuje vadný mikrospínač.';
-      if (/\b(?:zavada dilna (?:vozidlo )?|vozidlo )opustte (?:jen|pouze) v poloze p\b/.test(q))
+      if (/\bzavada dilna (?:vozidlo )?opustte jen v poloze p\b/.test(q) ||
+          /\bopustte (?:jen|pouze) v poloze p\b/.test(q) && /\b(?:volic|paka) (?:je |uz je |je uz )?v p\b/.test(q))
         return guide('shift-by-wire-volic-dsg-mikrospinac-p','article-detail-2','Výstraha polohy P a mikrospínač',message);
       return guide(selector,'practice-park-warning','Hlášení o poloze P',message);
     }
