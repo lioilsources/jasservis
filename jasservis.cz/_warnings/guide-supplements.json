@@ -1,0 +1,5469 @@
+{
+  "cs": {
+    "acc-front-assist-nedostupny": {
+      "sections": [
+        {
+          "id": "article-travel-assist",
+          "terms": [
+            "Travel Assist nebo Emergency Assist není dostupný",
+            "asistent jízdy není dostupný",
+            "snímač rukou",
+            "ruce na volantu",
+            "držím volant",
+            "převezměte řízení",
+            "Travel Assist",
+            "Emergency Assist",
+            "TravelAssist",
+            "EmergencyAssist",
+            "Výzva k řízení, únava a Emergency Assist",
+            "Emergency Assist nedostupný",
+            "Driver Alert únava",
+            "stále pípá převezměte řízení",
+            "rozdíl ACC a Travel Assist odstup v koloně",
+            "Travel Assist ACC zase se nerozjede po zastavení"
+          ]
+        },
+        {
+          "id": "article-unexpected-front-assist",
+          "terms": [
+            "Front Assist nečekaně zabrzdil: co udělat",
+            "ghost braking",
+            "falešné nouzové brzdění",
+            "front assist sám zabrzdil",
+            "front assist zabrzdil bez překážky",
+            "Front Assist nečekaně varuje nebo přibrzďuje",
+            "Front Assist falešně brzdí",
+            "Front Assist omezená dostupnost",
+            "radar oslepený sněhem",
+            "Front Assist červené varování u značky v zatáčce",
+            "Front Assist svodidla v zatáčce falešně pípá",
+            "citlivost předvarování Front Assist",
+            "Front Assist pípá před odbočujícím autem"
+          ]
+        },
+        {
+          "id": "article-winter-radar",
+          "terms": [
+            "ACC a Front Assist v zimě: omezený výhled radaru",
+            "výpadek acc a front assist v zimě",
+            "front assist nemá výhled z čidla ve sněhu",
+            "vyhřívání krytu radaru acc",
+            "radar acc nefunguje ve sněhu"
+          ]
+        },
+        {
+          "id": "article-side-assist",
+          "terms": [
+            "Side Assist a asistent vyparkování: zadní radary",
+            "side assist momentálně není k dispozici",
+            "hlídání mrtvého úhlu falešně varuje",
+            "zadní radary side assist po opravě nárazníku",
+            "asistent vyparkování nedostupný",
+            "Rear Traffic Alert vyparkování z řady velká dodávka stíní",
+            "asistent vyparkování provoz ze strany nouzové brzdění"
+          ]
+        },
+        {
+          "id": "practice-hands",
+          "terms": [
+            "Travel Assist: opakovaný gong a rozpoznání rukou na volantu",
+            "travel assist opakovaný gong kapacitní volant",
+            "kapacitní volant travel assist emergency assist chyba",
+            "travel assist nedostupný hands on detection",
+            "snímač dotyku volantu a travel assist"
+          ]
+        },
+        {
+          "id": "article-parking-pdc-camera",
+          "terms": [
+            "Parkovací senzory dlouze pípají nebo chybí obraz kamery",
+            "dlouhý tón po zařazení zpátečky",
+            "optický parkovací systém není k dispozici",
+            "nefunguje couvací kamera",
+            "PDC nefunguje"
+          ]
+        },
+        {
+          "id": "article-exit-warning",
+          "terms": [
+            "Exit Warning a Side Assist: výstraha při otevření dveří",
+            "Exit Warning nedostupný",
+            "asistent vystupování cyklista",
+            "zadní radar varování při vystupování",
+            "Exit Warning po vypnutí zapalování cyklista",
+            "gong červené světlo při vystupování"
+          ]
+        },
+        {
+          "id": "article-lane-assist-intervention",
+          "terms": [
+            "Lane Assist tahá za volant nebo není dostupný",
+            "Lane Assist tahá za volant",
+            "Lane Assist na úzké silnici",
+            "Lane Assist zase zapnutý po startu",
+            "lane assist tahá volant na úzké silnici bez středové čáry"
+          ]
+        },
+        {
+          "id": "article-traffic-sign-display",
+          "terms": [
+            "Rozpoznávání značek ukazuje jinou rychlost než značka",
+            "rozpoznávání dopravních značek omezené",
+            "auto ukazuje špatný rychlostní limit",
+            "Traffic Sign Recognition mapa",
+            "Sign Assist ukazuje rychlost z dálničního sjezdu",
+            "auto čte značku z odbočovacího pruhu",
+            "rozpoznávání dopravních značek je momentálně omezené"
+          ]
+        },
+        {
+          "id": "article-predictive-acc-speed",
+          "terms": [
+            "Prediktivní tempomat zpomaluje podle značky nebo mapy",
+            "pACC na dálnici zpomalí",
+            "ACC není k dispozici",
+            "tempomat zpomaluje před obcí"
+          ]
+        },
+        {
+          "id": "article-side-assist-unexpected-alert",
+          "terms": [
+            "Side Assist svítí bez auta vedle vás nebo na auto nereaguje",
+            "Side Assist bliká bez auta",
+            "fólie na nárazníku a Side Assist",
+            "falešné varování mrtvého úhlu"
+          ]
+        },
+        {
+          "id": "article-intelligent-speed-assistance",
+          "terms": [
+            "Proč pípá upozornění na rychlost ISA",
+            "ISA pípá při překročení rychlosti",
+            "po startu se zapne upozornění rychlosti",
+            "chybně přečtený limit ISA"
+          ]
+        },
+        {
+          "id": "article-car2x-local-warning",
+          "terms": [
+            "Car2X: místní upozornění, které nezachytí každé nebezpečí",
+            "Car2X omezená funkce",
+            "V2X potřebuje mobilní data",
+            "výstraha Car2X práce na dálnici"
+          ]
+        },
+        {
+          "id": "article-traffic-jam-assist",
+          "terms": [
+            "Asistent v koloně a opětovný rozjezd",
+            "Traffic Jam Assist v koloně",
+            "ACC po zastavení sám nerozjede",
+            "Travel Assist popojíždění"
+          ]
+        },
+        {
+          "id": "article-limiter-vs-cruise-control",
+          "terms": [
+            "Na displeji svítí LIM: omezovač, tempomat a ACC",
+            "LIM místo tempomatu",
+            "tempomat nejde zapnout",
+            "brzdový spínač vypíná tempomat",
+            "LIM omezovač rychlosti auto zrychluje z kopce",
+            "speed limiter a tempomat jaký je rozdíl"
+          ]
+        },
+        {
+          "id": "article-topic-505",
+          "terms": [
+            "Golf po opravě předku vypadává ACC a Front Assist",
+            "senzor nemá výhled led radar"
+          ]
+        },
+        {
+          "id": "article-topic-507",
+          "terms": [
+            "Lane Assist převezměte řízení držím volant"
+          ]
+        },
+        {
+          "id": "article-topic-508",
+          "terms": [
+            "Side Assist Rear Traffic Alert nosič kol přívěs"
+          ]
+        },
+        {
+          "id": "article-topic-535",
+          "terms": [
+            "Šálek kávy: upozornění na únavu řidiče",
+            "symbol šálek kávy rozpoznána únava",
+            "Driver Alert doporučuje přestávku",
+            "kontrola bdělosti kamera oči sledování pozornosti nahrává řidiče",
+            "kamera pozornosti zakrytá sluneční brýle"
+          ]
+        },
+        {
+          "id": "article-topic-536",
+          "terms": [
+            "Emergency Assist: co umí při nereagujícím řidiči",
+            "Emergency Assist zavolá 112 po zastavení",
+            "asistent nouzové zastavení řidič nereaguje"
+          ]
+        },
+        {
+          "id": "article-topic-537",
+          "terms": [
+            "Night Vision: co vidí termokamera",
+            "Night Vision Touareg termokamera nevidí chodce",
+            "asistent nočního vidění nedostupný"
+          ]
+        }
+      ]
+    },
+    "adblue-a-odpocet-do-zakazu-startu": {
+      "sections": [
+        {
+          "id": "article-p20ee-scr",
+          "terms": [
+            "P20EE: účinnost systému SCR pod prahovou hodnotou",
+            "chyba P20EE",
+            "P20EE00",
+            "p20ee účinnost katalyzátoru SCR",
+            "chyba p20ee a odpočet AdBlue"
+          ]
+        }
+      ]
+    },
+    "aktivace-android-auto-apple-carplay": {
+      "sections": [
+        {
+          "id": "article-topic-484",
+          "terms": [
+            "Phone Box USB C CarPlay Android Auto telefon se přehřívá"
+          ]
+        }
+      ]
+    },
+    "auto-nahodne-ztraci-vykon": {
+      "sections": [
+        {
+          "id": "article-boost-control",
+          "terms": [
+            "Regulace turba u TDI a TSI: nízký nebo vysoký plnicí tlak",
+            "turbo houká jako sanitka",
+            "regulace turba wastegate VTG",
+            "aktuátor turba N75",
+            "P0299 nízký plnicí tlak",
+            "Před montáží nového turba",
+            "proč odešlo nové turbo",
+            "olejová trubka při výměně turba",
+            "olej v intercooleru po poškození turba"
+          ]
+        },
+        {
+          "id": "article-topic-407",
+          "terms": [
+            "P0234 přebíjí turbo"
+          ]
+        },
+        {
+          "id": "article-topic-487",
+          "terms": [
+            "pískání pod zadními sedadly palivové čerpadlo"
+          ]
+        }
+      ]
+    },
+    "auto-nestartuje": {
+      "sections": [
+        {
+          "id": "article-start-stop-status",
+          "terms": [
+            "Start-Stop nevypíná motor nebo hlásí závadu",
+            "start stop",
+            "startstop",
+            "závada start stop",
+            "chyba start stop",
+            "start stop nefunguje",
+            "nefunguje start stop",
+            "start stop nedostupný",
+            "start stop není k dispozici",
+            "motor se na křižovatce nevypne",
+            "nevypíná motor",
+            "start stop závada",
+            "startstop nefunguje",
+            "start stop není dostupný",
+            "závada systému start stop",
+            "start stop hlásí závadu"
+          ]
+        },
+        {
+          "id": "article-tdi-cold-start",
+          "terms": [
+            "TDI za studena dlouho točí",
+            "špatný studený start TDI",
+            "diesel dlouho točí v mrazu"
+          ]
+        },
+        {
+          "id": "article-fuel-delivery-pressure",
+          "terms": [
+            "Nízký tlak paliva: podávací nebo vysokotlaké čerpadlo?",
+            "nízký tlak paliva vysokotlaké čerpadlo",
+            "závada palivového čerpadla v nádrži",
+            "auto točí nízký tlak paliva p0087",
+            "Podávací čerpadlo v nádrži a řídicí jednotka J538",
+            "řídicí jednotka palivového čerpadla J538",
+            "neslyším palivové čerpadlo v nádrži",
+            "auto cuká v zatáčkách při nízké hladině paliva",
+            "vadné podávací čerpadlo v nádrži"
+          ]
+        },
+        {
+          "id": "article-keyless-access-kessy",
+          "terms": [
+            "KESSY: klika nereaguje nebo vůz nerozpozná klíč",
+            "kessy klika nereaguje na dotyk",
+            "bezklíčové odemykání kessy nefunguje",
+            "kessy nerozpozná klíč v kabině",
+            "auto nejde odemknout dotykem kliky"
+          ]
+        },
+        {
+          "id": "article-psg-glow-plug",
+          "terms": [
+            "Žhavicí svíčka se snímačem tlaku PSG u některých TDI",
+            "žhavicí svíčka se snímačem tlaku psg",
+            "chyba snímač tlaku ve válci žhavicí svíčka",
+            "žhavicí svíčka psg ea288",
+            "zhavici svicka se snimacem tlaku tdi"
+          ]
+        },
+        {
+          "id": "article-power-grounds",
+          "terms": [
+            "Pomalý start: kostření a silové kabely",
+            "zoxidované kostřicí body",
+            "kostřicí kabel motoru",
+            "pomalý start s novou baterií",
+            "startér pomalu točí i s novou baterií",
+            "silový plusový kabel baterie",
+            "špatná kostra motoru",
+            "úbytek napětí na startéru"
+          ]
+        },
+        {
+          "id": "article-after-refuelling",
+          "terms": [
+            "EVAP a ventil N80: benzínový motor špatně startuje po tankování",
+            "ventil N80 odvětrávání palivové nádrže",
+            "N80 TSI špatně startuje po natankování",
+            "evap závada odvětrávání nádrže",
+            "uhlíkový filtr EVAP",
+            "benzínový motor špatně startuje po tankování",
+            "pistole při tankování předčasně vypíná",
+            "nádobka s aktivním uhlím TSI"
+          ]
+        },
+        {
+          "id": "article-start-button-permission",
+          "terms": [
+            "Startovací tlačítko zapne zapalování, motor ale nenastartuje",
+            "tlačítko startování jen zapne zapalování",
+            "brzdový pedál tvrdý a nejde nastartovat",
+            "start tlačítko nereaguje"
+          ]
+        },
+        {
+          "id": "article-tdi-winter-cranking",
+          "terms": [
+            "TDI v mrazu dlouho točí nebo krátce po startu zhasne",
+            "TDI dlouho točí v mrazu",
+            "zamrzla nafta v palivovém filtru",
+            "žhavit dvakrát"
+          ]
+        },
+        {
+          "id": "article-fuel-reserve-no-start",
+          "terms": [
+            "Rezerva paliva a prázdná nádrž",
+            "došla nafta a auto nestartuje",
+            "kolik ujedu po rezervě",
+            "nezávislé topení na rezervu"
+          ]
+        },
+        {
+          "id": "article-topic-442",
+          "terms": [
+            "startér cvaká netočí TDI teplý start"
+          ]
+        }
+      ]
+    },
+    "auto-netopi-ventilator-fouka": {
+      "sections": [
+        {
+          "id": "article-heating-one-side",
+          "terms": [
+            "Topení hřeje jen na jedné straně",
+            "vpravo topi vlevo ne",
+            "vlevo topi vpravo ne",
+            "u spolujezdce fouka zima",
+            "jedna strana netopi",
+            "spolujezdec mrzne",
+            "jedna strana auta topí druhá chladí",
+            "climatronic jedna strana studená",
+            "klapka nebo radiátor topení u spolujezdce",
+            "Topení hřeje jen na jedné straně: klapka, nebo výměník?",
+            "u řidiče topí u spolujezdce fouká studený vzduch",
+            "ucpaný radiátor topení silikagel",
+            "klapka Climatronic cvaká"
+          ]
+        },
+        {
+          "id": "article-slow-warmup-thermostat",
+          "terms": [
+            "Motor se dlouho ohřívá nebo teplota za jízdy klesá",
+            "motor se pomalu ohřívá",
+            "teplota motoru nedrží 90 stupňů",
+            "za jízdy klesá teplota motoru",
+            "vadný termostat motor se dlouho ohřívá"
+          ]
+        },
+        {
+          "id": "article-electric-ptc-heater",
+          "terms": [
+            "Elektrické přídavné topení PTC po studeném startu",
+            "elektrické přídavné topení ptc nefunguje",
+            "ptc přídavné topení po studeném startu",
+            "elektrický přihřívač vzduchu z35",
+            "přídavné topení ptc v zimě netopí",
+            "Elektromobil nebo hybrid netopí",
+            "elektromobil netopí ptc",
+            "hybrid topí jen se spalovacím motorem",
+            "Enyaq nefunguje předehřev kabiny"
+          ]
+        },
+        {
+          "id": "article-climatronic-hot-zone",
+          "terms": [
+            "Climatronic chladí na jedné straně a na druhé fouká horký vzduch",
+            "u spolujezdce horko řidič chladí",
+            "zadní zóna Climatronic horká",
+            "kalibrace klapky Climatronic"
+          ]
+        },
+        {
+          "id": "article-topic-443",
+          "terms": [
+            "motor se neohřeje na 90 termostat DSG"
+          ]
+        },
+        {
+          "id": "article-topic-455",
+          "terms": [
+            "TDI elektrický přihřívač PTC přestal topit za studena"
+          ]
+        }
+      ]
+    },
+    "auto-se-houpe-nebo-je-nestabilni": {
+      "sections": [
+        {
+          "id": "article-air-suspension-after-parking",
+          "terms": [
+            "Vzduchový podvozek po zaparkování klesá",
+            "vzduchový podvozek",
+            "vzduchové pérování",
+            "auto po stání klesne",
+            "padá podvozek",
+            "vzduchový podvozek touareg sedne přes noc na jeden roh",
+            "audi q7 vzduchový podvozek přes noc klesne",
+            "audi a6 klesá vzduchové odpružení",
+            "netěsný měch vzduchového podvozku touareg"
+          ]
+        },
+        {
+          "id": "article-worn-dampers",
+          "terms": [
+            "Jak poznat opotřebené tlumiče",
+            "opotřebené tlumiče pérování",
+            "auto odskakuje na nerovnostech",
+            "vyteklý tlumič",
+            "Tlumiče a horní uložení: houpání, lupání a sjeté pneumatiky",
+            "výměna tlumičů a horního uložení",
+            "horní uložení tlumiče lupá",
+            "uskákané pneumatiky tlumiče",
+            "tlumič teče DCC",
+            "výměna tlumičů v páru brzdná dráha"
+          ]
+        },
+        {
+          "id": "practice-spring",
+          "terms": [
+            "Prasklá pružina: rána od kola nebo pokles jednoho rohu",
+            "prasklá pružina pérování",
+            "auto sedí nakřivo prasklá pružina",
+            "lupnutí od kola a jeden roh auta je níž",
+            "Prasklá pružina: proč se může ulomit závit i při stání",
+            "prasklá pružina na stojícím autě",
+            "ulomený poslední závit pružiny",
+            "praskla pružina přes noc",
+            "výměna pružin v páru",
+            "péro prasklo když auto stálo"
+          ]
+        },
+        {
+          "id": "article-damper-film-and-dcc",
+          "terms": [
+            "Tlumič je mastný nebo DCC hlásí závadu",
+            "mastný tlumič vyteklý tlumič",
+            "závada podvozku DCC kalibrace",
+            "auto odskakuje na nerovnostech"
+          ]
+        },
+        {
+          "id": "article-broken-coil-spring",
+          "terms": [
+            "Prasklá pružina: cinkání od kola nebo níž stojící roh auta",
+            "praskla pružina na parkovišti",
+            "můžu jet s prasklou pružinou",
+            "pružiny měnit v páru"
+          ]
+        },
+        {
+          "id": "article-air-suspension-workshop",
+          "terms": [
+            "Vzduchové odpružení kleslo: měch, vedení, nebo regulace výšky?",
+            "Touareg spadl na dorazy",
+            "Audi Q7 režim zvedáku",
+            "vzduchový podvozek jeden roh dole",
+            "vzduchový podvozek režim zvedáku touareg audi"
+          ]
+        },
+        {
+          "id": "article-drive-profile-coasting",
+          "terms": [
+            "Eco, Sport a progresivní řízení",
+            "jízdní profily eco sport",
+            "plachtění dsg z kopce",
+            "progresivní řízení rozdíl",
+            "DCC Individual měkké tlumiče Sport řízení",
+            "profil Eco plachtění po startu se vrátí Normal"
+          ]
+        },
+        {
+          "id": "article-shock-absorber-seals-and-boots",
+          "terms": [
+            "Tlumič, doraz a prachovka",
+            "vyteklý tlumič nebo rosení",
+            "rozpadlé dorazy tlumiče",
+            "odskakuje zadní kolo tlumič"
+          ]
+        },
+        {
+          "id": "article-topic-530",
+          "terms": [
+            "vzduchový podvozek režim výměny kola",
+            "Touareg režim zvedáku hever",
+            "Audi Q7 air suspension wheel change zvedání"
+          ]
+        }
+      ]
+    },
+    "auto-tahne-ke-strane": {
+      "sections": [
+        {
+          "id": "article-after-wheel-change",
+          "terms": [
+            "Auto táhne ke straně a volant je nakřivo",
+            "auto tahne doprava",
+            "auto tahne doleva",
+            "volant je sikmo",
+            "volant nakrivo po vymene kol",
+            "po prezuti tahne ke strane",
+            "geometrie po vymolu",
+            "geometrie po narazu",
+            "Proč vůle předcházejí geometrii",
+            "vůle v čepu před geometrií",
+            "seřízení geometrie se silentbloky",
+            "nejdou povolit šrouby geometrie"
+          ]
+        },
+        {
+          "id": "article-multilink",
+          "terms": [
+            "Proč se měří i víceprvková zadní náprava (Multilink)",
+            "geometrie multilink",
+            "geometrie víceprvkové nápravy",
+            "zarezlé excentrické šrouby",
+            "zadní náprava torzní příčka nebo multilink geometrie",
+            "jde seřídit sbíhavost zadní torzní nápravy"
+          ]
+        },
+        {
+          "id": "article-vibrations-title",
+          "terms": [
+            "volant vibruje i po vyvážení",
+            "měření pneumatiky pod zatížením",
+            "vyvážení kol s přítlakem"
+          ]
+        },
+        {
+          "id": "article-steering-joint-play",
+          "terms": [
+            "Vůle v řízení a kontrola čepů před geometrií",
+            "vůle v řízení před geometrií",
+            "vůle v čepu řízení a axiálním táhle",
+            "opotřebený kulový čep přední nápravy",
+            "vůle v čepu ramene geometrie"
+          ]
+        },
+        {
+          "id": "article-alignment-after-repair",
+          "terms": [
+            "Kdy změřit geometrii po opravě podvozku",
+            "geometrie po výměně tlumičů nebo čepů",
+            "měření sbíhavosti po výměně pružin"
+          ]
+        },
+        {
+          "id": "article-vibration-by-driving-mode",
+          "terms": [
+            "Třese se volant nebo karoserie: rychlost, brzda, nebo plyn?",
+            "třese se volant při 110 km/h",
+            "auto vibruje pod plynem",
+            "vibrace auta po vyvážení kol"
+          ]
+        },
+        {
+          "id": "article-cv-boot",
+          "terms": [
+            "Prasklá manžeta poloosy: kdy stačí vyměnit manžetu?",
+            "vazelína v podběhu",
+            "prasklá manžeta poloosy",
+            "cvaká při rozjezdu v plném rejdu"
+          ]
+        },
+        {
+          "id": "article-rear-axle-geometry",
+          "terms": [
+            "Geometrie zadní nápravy: co se dá seřídit a co jen změřit",
+            "geometrie zadní nápravy torzní příčka",
+            "víceprvková náprava sbíhavost",
+            "geometrická osa jízdy"
+          ]
+        },
+        {
+          "id": "article-steering-wheel-off-centre",
+          "terms": [
+            "Volant po geometrii nakřivo: zkontrolovat měření i jízdní projev",
+            "volant nakřivo po geometrii",
+            "kalibrace G85 po seřízení",
+            "auto táhne i po geometrii"
+          ]
+        },
+        {
+          "id": "article-steering-linkage-play",
+          "terms": [
+            "Vůle ve volantu a táhla řízení",
+            "volant má vůli a auto plave",
+            "axiální táhlo nebo čep řízení",
+            "vůle v řízení přes nerovnosti"
+          ]
+        }
+      ]
+    },
+    "auto-v-hluboke-vode": {
+      "sections": [
+        {
+          "id": "article-topic-432",
+          "terms": [
+            "zaplavené auto nenastartovat vodní ráz"
+          ]
+        },
+        {
+          "id": "article-topic-584",
+          "terms": [
+            "mytí motoru vapkou po mytí motor cuká",
+            "tlaková voda pod kapotou elektromobil oranžové kabely"
+          ]
+        }
+      ]
+    },
+    "auto-v-mycce": {
+      "sections": [
+        {
+          "id": "article-priprava",
+          "terms": [
+            "ptačí trus míza asfalt šetrně odstranit z laku",
+            "zaschlý hmyz na laku nemýt nasucho",
+            "bezkontaktní mycí box tlaková pistole pneumatiky matná fólie",
+            "kartáčová myčka nebo ruční mytí škrábance",
+            "diamond cut bílé mapy oxidace leštěné ráfky"
+          ]
+        }
+      ]
+    },
+    "auto-ztraci-vykon": {
+      "sections": [
+        {
+          "id": "article-engine-management",
+          "terms": [
+            "Bliká spirála žhavení nebo svítí EPC",
+            "bliká žhavení",
+            "bliká spirála",
+            "spirála bliká",
+            "bliká kontrolka žhavení",
+            "žhavení před startem",
+            "žhavení bliká",
+            "blikající žhavení",
+            "blikající spirála",
+            "EPC",
+            "svítí EPC",
+            "EPC a nejede",
+            "kontrolka EPC",
+            "EPC svítí",
+            "blikající žlutá spirála TDI ztráta výkonu brzdový spínač",
+            "žhavení bliká za jízdy turbo EGR"
+          ]
+        },
+        {
+          "id": "article-intake-controls",
+          "terms": [
+            "Škrticí klapka a klapky sacího potrubí",
+            "škrticí klapka",
+            "škrtící klapka",
+            "škrticí klapky",
+            "klapky v sání",
+            "klapky sání",
+            "klapka sání",
+            "vířivé klapky",
+            "vířivá klapka",
+            "sací klapky",
+            "chyba sacího potrubí",
+            "klapky v sacím potrubí",
+            "P2015",
+            "P2015: signál polohy klapek v sacím potrubí",
+            "chyba P2015",
+            "P201500",
+            "P2015 opravný doraz klapek",
+            "chybový kód P2015 klapky sání",
+            "Vzduchový filtr, filtrbox a sání",
+            "ucpaný vzduchový filtr slabý výkon",
+            "voda ve filtrboxu",
+            "interval výměny vzduchového filtru",
+            "vzduchový filtr motoru interval výměny",
+            "intercooler syčí při přidání plynu netěsná hadice"
+          ]
+        },
+        {
+          "id": "article-fault-freeze-frame",
+          "terms": [
+            "Nouzový režim: před diagnostikou nechte záznam závady uložený",
+            "freeze frame při závadě",
+            "doprovodná data chyby"
+          ]
+        },
+        {
+          "id": "article-diagnosis",
+          "terms": [
+            "P0299: nedosažený plnicí tlak u TDI a TSI",
+            "chyba P0299",
+            "P029900",
+            "p0299 ztráta tahu v kopci",
+            "nízký plnicí tlak při zrychlování"
+          ]
+        },
+        {
+          "id": "article-tdi-egr-cleaning",
+          "terms": [
+            "P0401: nedostatečný průtok EGR u TDI",
+            "chyba P0401",
+            "P040100",
+            "p0401 nedostatečný průtok EGR",
+            "p0401 nefunguje chladič egr"
+          ]
+        },
+        {
+          "id": "article-v6-intake-flaps",
+          "terms": [
+            "Vířivé klapky sání 3.0 TDI V6: Audi a VW Touareg",
+            "vířivé klapky sání 3.0 tdi v6",
+            "klapky sání audi 3.0 tdi",
+            "klapky sání touareg 3.0 tdi",
+            "chyba klapek sání druhá řada válců v6 tdi"
+          ]
+        },
+        {
+          "id": "practice-rail-injectors",
+          "terms": [
+            "Vstřikovače Common Rail u TDI: korekce, přepad a těsnost",
+            "závady vstřikovačů common rail tdi",
+            "přepadová zkouška vstřikovačů tdi",
+            "vstřiky 2.0 tdi ea288 korekce dávek",
+            "podfouknuté těsnění vstřikovače tdi",
+            "Korekce TDI a přepadový test",
+            "korekční dávky tdi odis",
+            "baňkový přepadový test",
+            "ima kód vstřikovač"
+          ]
+        },
+        {
+          "id": "article-tsi-throttle-idle",
+          "terms": [
+            "Kolísání volnoběhu u TSI: škrticí klapka a těsnost sání",
+            "kolísání volnoběhu tsi škrticí klapka",
+            "čištění škrticí klapky tsi a základní nastavení",
+            "kolísají otáčky tsi na volnoběh",
+            "škrticí klapka tsi a falešný vzduch"
+          ]
+        },
+        {
+          "id": "article-tdi-fuel-filter",
+          "terms": [
+            "Palivový filtr TDI Common Rail: proč naplnit okruh před startem",
+            "výměna palivového filtru tdi",
+            "odvzdušnění nafty po výměně filtru",
+            "po výměně palivového filtru tdi nestartuje",
+            "palivový filtr common rail odis",
+            "Palivový filtr TDI a TSI: interval a naplnění po výměně",
+            "interval palivového filtru TDI",
+            "výměna palivového filtru ODIS",
+            "má TSI výměnný palivový filtr",
+            "výměna palivového filtru tdi common rail odvzdušnění odis"
+          ]
+        },
+        {
+          "id": "article-tsi-high-pressure-fuel",
+          "terms": [
+            "Vysokotlaké vstřikování TSI a TFSI: tlak paliva a dlouhé starty",
+            "závada vysokotlakého vstřikování TSI",
+            "vysokotlaké čerpadlo TFSI",
+            "vstřikovač TSI netěsní",
+            "zdvihátko vysokotlakého čerpadla TSI",
+            "benzin v oleji motor TSI",
+            "Tlak benzínu, vstřikovače a sání u TSI",
+            "tsi přibývá olej zapáchá benzínem",
+            "tsi dlouho startuje nízký tlak",
+            "výpadky po studeném startu karbon"
+          ]
+        },
+        {
+          "id": "article-tdi-fuel-pressure",
+          "terms": [
+            "Tlak paliva Common Rail: N276, N290 a G247",
+            "regulátor tlaku N276 N290 TDI",
+            "snímač tlaku paliva G247",
+            "chyba tlaku paliva v liště rail při akceleraci",
+            "kovové špony v palivu TDI"
+          ]
+        },
+        {
+          "id": "article-smoke-leak-test",
+          "terms": [
+            "Kouřová zkouška při podezření na netěsné sání",
+            "kouřová diagnostika sání u TSI nebo TDI",
+            "smoke test a netěsnost sání"
+          ]
+        },
+        {
+          "id": "article-topic-401",
+          "terms": [
+            "P0299 turbo TSI TFSI TDI"
+          ]
+        },
+        {
+          "id": "article-topic-402",
+          "terms": [
+            "P0401 ucpaný chladič EGR"
+          ]
+        },
+        {
+          "id": "article-topic-403",
+          "terms": [
+            "P2015 doraz klapek"
+          ]
+        },
+        {
+          "id": "article-topic-437",
+          "terms": [
+            "škrticí klapka adaptace ODIS kolísá volnoběh TDI",
+            "motor po čištění škrticí klapky kolísá",
+            "základní nastavení škrticí klapky po čištění odis"
+          ]
+        },
+        {
+          "id": "article-topic-461",
+          "terms": [
+            "palivový filtr TDI odvzdušnění ODIS"
+          ]
+        },
+        {
+          "id": "article-air-mass-sensor",
+          "terms": [
+            "Váha vzduchu: chyba snímače sama neurčuje vadný díl",
+            "váha vzduchu MAF",
+            "chyba váhy vzduchu",
+            "snímač množství nasávaného vzduchu",
+            "váha vzduchu auto ztrácí tah"
+          ]
+        }
+      ]
+    },
+    "brzdova-kapalina": {
+      "sections": [
+        {
+          "id": "article-brake-fluid-interval",
+          "terms": [
+            "výměna brzdové kapaliny jednou za dva roky",
+            "jak často měnit brzdovou kapalinu",
+            "kdy vyměnit brzdovou kapalinu"
+          ]
+        },
+        {
+          "id": "article-brake-hoses-and-pipes",
+          "terms": [
+            "Popraskané brzdové hadičky a zkorodované potrubí",
+            "popraskané brzdové hadičky před STK",
+            "zkorodované brzdové trubky",
+            "praskla brzdová hadice teče kapalina",
+            "únik brzdové kapaliny z hadičky",
+            "zpuchřelá brzdová hadice boule horké kolo"
+          ]
+        },
+        {
+          "id": "article-fluid-replacement",
+          "terms": [
+            "Brzdová kapalina: proč se řeší i okruh spojky",
+            "odvzdušnění ABS po výměně třmenu",
+            "mění se brzdová kapalina i ve spojce"
+          ]
+        },
+        {
+          "id": "article-brake-fluid-age-and-boiling",
+          "terms": [
+            "Brzdová kapalina stárne i při stání",
+            "brzdová kapalina při malém nájezdu",
+            "mokrý bod varu brzdové kapaliny",
+            "po kopci změkl pedál",
+            "měření bodu varu barva brzdové kapaliny"
+          ]
+        }
+      ]
+    },
+    "brzdovy-pedal-ztvrdl-nebo-se-propada": {
+      "sections": [
+        {
+          "id": "article-tdi-brake-vacuum",
+          "terms": [
+            "Tvrdý brzdový pedál u TDI: vývěva a podtlak",
+            "vakuová vývěva brzd tdi",
+            "podtlakové čerpadlo posilovače brzd tdi",
+            "zpětný ventil podtlaku brzd tdi",
+            "tvrdý brzdový pedál tdi vývěva"
+          ]
+        },
+        {
+          "id": "article-brake-booster-types",
+          "terms": [
+            "Tvrdý pedál za jízdy: podtlakový a elektromechanický posilovač",
+            "vakuová pumpa tvrdý brzdový pedál",
+            "eBKV závada posilovače",
+            "brzda je tvrdá ráno před startem"
+          ]
+        },
+        {
+          "id": "article-topic-448",
+          "terms": [
+            "boule brzdová hadice prasklá hadice brzdy"
+          ]
+        },
+        {
+          "id": "article-topic-504",
+          "terms": [
+            "tvrdý brzdový pedál ráno po nastartování posilovač"
+          ]
+        }
+      ]
+    },
+    "brzdy-hluci-nebo-vibruji": {
+      "sections": [
+        {
+          "id": "article-rear-drums",
+          "terms": [
+            "Hluk zadních brzd a brzdové bubny",
+            "bubnové brzdy",
+            "zadní bubny",
+            "brzdové bubny",
+            "bubnové brzdy elektromobilů",
+            "koroze brzdových bubnů",
+            "zadní brzdy",
+            "pískají zadní brzdy",
+            "drhnou zadní brzdy",
+            "zadní brzdy po dešti",
+            "brzdy po odstavení",
+            "brzdy po dešti",
+            "brzdy Enyaq",
+            "pískání zadních brzd",
+            "hluk od zadních brzd",
+            "servis bubnů",
+            "koroze bubnů",
+            "Rekuperace a koroze třecích brzd",
+            "rez kotouče elektromobil rekuperace",
+            "rez na předních kotoučích enyaq",
+            "zadní bubny elektromobil údržba"
+          ]
+        },
+        {
+          "id": "article-new-brake-pads",
+          "terms": [
+            "První jízda po výměně destiček",
+            "nové destičky",
+            "nové brzdové destičky",
+            "zajíždění destiček",
+            "zajíždění brzd",
+            "zajetí destiček",
+            "zajetí brzd",
+            "záběh destiček",
+            "záběh brzd",
+            "zajet destičky",
+            "zajet brzdy",
+            "zajet nové brzdy",
+            "zajet nové destičky",
+            "zajet brzdové destičky",
+            "záběh nových brzdových destiček",
+            "po výměně brzdových destiček",
+            "jak správně zajet nové brzdy",
+            "záběh nových brzdových kotoučů a destiček",
+            "zajíždění nových brzd",
+            "zajet nové brzdové kotouče a destičky jak brzdit",
+            "záběh nového motoru a pneumatik"
+          ]
+        },
+        {
+          "id": "article-brake-disc-measurement",
+          "terms": [
+            "Vibrace při brzdění: kdy připadá v úvahu srovnání kotoučů",
+            "kdy srovnat brzdové kotouče",
+            "rozdílná tloušťka brzdových kotoučů",
+            "Nové kotouče po čase znovu vibrují",
+            "nové kotouče zase hází",
+            "vibrace po výměně kotoučů",
+            "házivost náboje úchylkoměr"
+          ]
+        },
+        {
+          "id": "article-disc-limit-and-epb",
+          "terms": [
+            "Kdy kotouč vyměnit a jak souvisí elektrická parkovací brzda",
+            "minimální tloušťka nebo koroze brzdového kotouče",
+            "výměna zadních kotoučů s EPB",
+            "zadní brzdy epb vodicí čepy montážní poloha"
+          ]
+        },
+        {
+          "id": "article-brake-pad-warning-range",
+          "terms": [
+            "Žlutá kontrolka destiček: zbývající kilometry neodhadujte",
+            "kontrolka brzdových destiček kolik ujedu",
+            "svítí opotřebení nových destiček",
+            "sjeté brzdy na kov"
+          ]
+        },
+        {
+          "id": "article-rear-disc-rust",
+          "terms": [
+            "Rez na zadních brzdových kotoučích",
+            "zrezlé zadní kotouče",
+            "rez na vnitřní straně kotouče",
+            "krátery v kotouči rez",
+            "přilepené destičky po dešti",
+            "rez na brzdách elektromobilu neutrál",
+            "ranní pískání brzd po dešti rez na kotouči",
+            "oranžový povlak na brzdových kotoučích po myčce"
+          ]
+        },
+        {
+          "id": "article-topic-491",
+          "terms": [
+            "nové brzdy pískají při couvání lehké dobržďování"
+          ]
+        }
+      ]
+    },
+    "cervena-kontrolka-ecall": {
+      "sections": [
+        {
+          "id": "article-ecall-ocu-backup",
+          "terms": [
+            "Závada SOS: záložní baterie a komunikační jednotka",
+            "závada nouzového volání záložní baterie",
+            "baterie modulu ocu ecall",
+            "sos svítí červeně a hlásí závadu",
+            "závada systému tísňového volání SOS",
+            "Závada SOS: záložní napájení a technická kontrola",
+            "červené SOS ve stropě",
+            "záložní baterie eCall",
+            "závada SOS STK",
+            "musí se po výměně záložní baterie ecall dělat reset v odis"
+          ]
+        },
+        {
+          "id": "article-topic-510",
+          "terms": [
+            "závada funkce tísňového volání záložní baterie OCU"
+          ]
+        }
+      ]
+    },
+    "cervena-vystraha-tlaku-oleje": {
+      "sections": [
+        {
+          "id": "article-oil-pressure-workshop",
+          "terms": [
+            "Jak dílna ověřuje tlak oleje a jeho ztrátu",
+            "šestihran olejového čerpadla 2.0 TDI",
+            "měření tlaku oleje manometrem",
+            "nízký tlak oleje po zahřátí"
+          ]
+        },
+        {
+          "id": "article-oil-level-sensor-warning",
+          "terms": [
+            "Žlutá olejnička SENSOR: jak odlišit měření od ztráty tlaku",
+            "žlutá olejnička sensor G266",
+            "závada snímače hladiny oleje",
+            "neukazuje teplotu oleje"
+          ]
+        }
+      ]
+    },
+    "chladici-kapaliny": {
+      "sections": [
+        {
+          "id": "article-coolant-spec-and-cap",
+          "terms": [
+            "G12evo, G13 a víčko nádobky: co ověřit před dolitím",
+            "můžu míchat G12evo a G13",
+            "vadné víčko expanzní nádobky",
+            "splasklá hadice chladiče",
+            "dolití chladicí kapaliny destilovaná voda G12evo",
+            "chladicí kapalina pod MIN červená výstraha dolít"
+          ]
+        },
+        {
+          "id": "article-topic-435",
+          "terms": [
+            "mit Silikat sáček G13 G12evo jedna strana netopí"
+          ]
+        },
+        {
+          "id": "article-topic-471",
+          "terms": [
+            "olej ve vodě emulze expanzka výměník DSG"
+          ]
+        }
+      ]
+    },
+    "cisteni-vyfukovych-plynu": {
+      "sections": [
+        {
+          "id": "article-dpf-service-regeneration",
+          "terms": [
+            "DPF: kdy je možná servisní regenerace a kdy ne",
+            "servisní regenerace DPF",
+            "nucená regenerace DPF",
+            "popílek ve filtru DPF",
+            "DPF a GPF: čištění nebo výměna",
+            "čištění dpf nebo výměna",
+            "popílek filtr regenerace",
+            "prasklý filtr dpf čištění",
+            "Jak poznat možnou regeneraci DPF",
+            "dpf regenerace ventilátor dobíhá",
+            "dpf zvýšený volnoběh start stop",
+            "svítí dpf a bliká žhavení"
+          ]
+        },
+        {
+          "id": "article-exhaust-temperature-sensors",
+          "terms": [
+            "Snímač teploty výfukových plynů (EGT) a regenerace DPF",
+            "snímač teploty výfukových plynů EGT",
+            "diagnostika hlásí teplotní čidlo výfuku 3",
+            "čidlo teploty spalin a regenerace DPF",
+            "teplota výfuku 1000 stupňů za studena"
+          ]
+        },
+        {
+          "id": "article-dpf-differential-pressure",
+          "terms": [
+            "Snímač diferenčního tlaku DPF (G450) a jeho vedení",
+            "snímač diferenčního tlaku DPF G450",
+            "prasklá hadička od filtru pevných částic ke snímači tlaku",
+            "vyměnil jsem čidlo rozdílového tlaku DPF a chyba trvá",
+            "DPF tlak při vypnutém motoru"
+          ]
+        },
+        {
+          "id": "article-gpf-petrol-filter",
+          "terms": [
+            "GPF nebo OPF u benzinu",
+            "filtr opf tsi",
+            "gpf krátké jízdy",
+            "benzinová kontrolka filtru pevných částic",
+            "GPF OPF regenerace benzín TSI brzdění motorem",
+            "kontrolka filtru pevných částic benzín krátké trasy"
+          ]
+        },
+        {
+          "id": "article-topic-470",
+          "terms": [
+            "EGT snímač teploty výfukových plynů DPF"
+          ]
+        },
+        {
+          "id": "article-topic-492",
+          "terms": [
+            "G450 G505 diferenční tlak DPF časté regenerace"
+          ]
+        }
+      ]
+    },
+    "co-znamena-chybovy-kod": {
+      "sections": [
+        {
+          "id": "article-svm-update",
+          "terms": [
+            "Aktualizace softwaru řídicí jednotky: TPI a SVM",
+            "aktualizace softwaru řídicí jednotky SVM",
+            "přehrání softwaru převodovky DSG",
+            "kdy pomůže aktualizace infotainmentu SVM",
+            "aktualizace firmwaru přes ODIS"
+          ]
+        }
+      ]
+    },
+    "defekt-pneumatiky": {
+      "sections": [
+        {
+          "id": "article-seal-vs-runflat",
+          "terms": [
+            "samozacelovací pneumatika ContiSeal hřebík",
+            "AirStop versus Run Flat",
+            "defekt Run Flat jak daleko dojet"
+          ]
+        },
+        {
+          "id": "article-puncture-repairability",
+          "terms": [
+            "Hřebík, bočnice a těsnicí sada: rozhoduje prohlídka pneumatiky",
+            "hřebík v pneumatice nevytahovat",
+            "oprava poškozené bočnice",
+            "těsnicí sprej oprava TPMS",
+            "oprava pneumatiky knot nebo hříbek",
+            "knot zvenku pneumatika trvalá oprava"
+          ]
+        },
+        {
+          "id": "article-topic-482",
+          "terms": [
+            "dojezdové kolo tlak rychlost rezerva 4x4",
+            "dojezdové rezervní kolo nízký tlak můžu jet",
+            "dojezdovka 4x4 na kterou nápravu"
+          ]
+        },
+        {
+          "id": "article-topic-483",
+          "terms": [
+            "ztracený ořech bezpečnostní šroub kola",
+            "alu kolo přirezlé k náboji povolené šrouby nejezdit",
+            "utahovací moment kolových šroubů 120 nebo 140"
+          ]
+        },
+        {
+          "id": "article-burst",
+          "terms": [
+            "Praskla pneumatika za jízdy"
+          ]
+        }
+      ]
+    },
+    "dopravni-nehoda-v-cesku": {
+      "sections": [
+        {
+          "id": "article-minor-impact-inspection",
+          "terms": [
+            "Co prověřit v servisu i po drobném nárazu",
+            "kontrola po ťukanci na parkovišti",
+            "skryté poškození nárazníku",
+            "Po lehkém nárazu do nárazníku",
+            "parkovací ťukanec radar držák",
+            "po nárazu nárazník nepraskl",
+            "ťukanec do kola a geometrie",
+            "kontrola po nehodě tloušťka laku geometrie radar nárazník",
+            "radar po výměně nárazníku kalibrace po nehodě"
+          ]
+        }
+      ]
+    },
+    "dvere-nejdou-bezpecne-zavrit": {
+      "sections": [
+        {
+          "id": "article-door-status",
+          "terms": [
+            "Dveře nejdou odemknout nebo vůz nepozná otevření",
+            "nejdou otevřít dveře",
+            "dveře nejdou otevřít",
+            "nejdou odemknout dveře",
+            "nejdou odemčít dveře",
+            "zámek dveří",
+            "centrální zamykání",
+            "centrál",
+            "auto nepozná otevřené dveře",
+            "nepozná otevření dveří",
+            "nerozpozná otevření dveří",
+            "nezamykají dveře",
+            "nejde odemknout",
+            "dveře nejdou odemknout",
+            "auto nerozpozná otevřené dveře mikrospínač",
+            "auto nepozná otevření dveří a znovu se zamkne",
+            "mikrospínač zámku dveří spouští alarm",
+            "Jedny dveře nereagují na centrál nebo hlásí, že jsou otevřené",
+            "jedny dveře nejdou odemknout zvenku",
+            "auto hlásí otevřené zavřené dveře",
+            "nejde zamknout jedny dveře",
+            "selektivní odemykání a safelock"
+          ]
+        },
+        {
+          "id": "article-folding-heated-mirror",
+          "terms": [
+            "Zrcátko se nesklápí, přetáčí nebo nehřeje",
+            "elektrické zrcátko se přetáčí dopředu",
+            "nefunguje vyhřívání vnějšího zrcátka",
+            "zpětné zrcátko se nesklápí",
+            "sklo zpětného zrcátka se uvolnilo",
+            "automaticky zatmavovací elektrochromatické zrcátko"
+          ]
+        },
+        {
+          "id": "article-soft-close-doors",
+          "terms": [
+            "Soft Close nedotahuje dveře: elektrické dovírání a zámek",
+            "soft close nedotahuje dveře",
+            "elektrické dovírání dveří audi nefunguje",
+            "soft close touareg motorek vrčí",
+            "dveře soft close nedotáhnou do zámku"
+          ]
+        },
+        {
+          "id": "article-electric-sliding-doors",
+          "terms": [
+            "Elektrické posuvné dveře se vracejí nebo nedovřou",
+            "elektrické posuvné dveře se vracejí",
+            "vw multivan elektrické posuvné dveře nedovírají",
+            "sharan alhambra posuvné dveře zůstanou otevřené",
+            "posuvné dveře caravelle zadrhávají"
+          ]
+        },
+        {
+          "id": "article-reverse-mirror-dip",
+          "terms": [
+            "Pravé zrcátko se při couvání nesklopí k obrubníku",
+            "zrcátko se při couvání nesklopí",
+            "pravé zrcátko se po zpátečce nevrátí",
+            "paměť zrcátka při couvání",
+            "sklopení zrcátka k obrubníku"
+          ]
+        },
+        {
+          "id": "article-mirror-folding-travel",
+          "terms": [
+            "Zrcátko se přetočilo nebo nedojede do polohy",
+            "zrcátko přetočené dopředu",
+            "nevyklopí se elektrické zrcátko",
+            "nejde blinkr ve zrcátku"
+          ]
+        },
+        {
+          "id": "article-interior-ambient-lights",
+          "terms": [
+            "Nesvítí část ambientního osvětlení nebo světlo v kufru",
+            "ambientní osvětlení nesvítí ve dveřích",
+            "světlo kufru nefunguje",
+            "stropní světlo nezhasne"
+          ]
+        },
+        {
+          "id": "article-topic-430",
+          "terms": [
+            "auto nevidí otevřené dveře znovu se zamkne",
+            "přimrzlé dveře zamrzlý zámek po myčce",
+            "bezrámové okno v mrazu dveře neotevřu"
+          ]
+        },
+        {
+          "id": "article-topic-494",
+          "terms": [
+            "zrcátko se přetočilo nevyklopí vyhřívání side assist"
+          ]
+        },
+        {
+          "id": "article-topic-524",
+          "terms": [
+            "přimrzlé zrcátko se nerozklopí ani po odemčení",
+            "pravé zrcátko se při zpátečce nenaklápí k obrubníku"
+          ]
+        },
+        {
+          "id": "article-child-safety-lock",
+          "terms": [
+            "Zadní dveře jdou otevřít zvenku, ale ne zevnitř",
+            "dětská pojistka zadních dveří",
+            "neotevřu zadní dveře zevnitř",
+            "zadní dveře jdou jen zvenku",
+            "dětský zámek zadních dveří"
+          ]
+        }
+      ]
+    },
+    "dvirka-palivove-nadrze-nejdou-otevrit": {
+      "sections": [
+        {
+          "id": "article-fuel-flap-actuator",
+          "terms": [
+            "Zámek klapky nádrže a její servomotorek",
+            "vadný servomotorek dvířek nádrže",
+            "aktuátor zámku palivové nádrže",
+            "klapka palivové nádrže zůstává odemčená",
+            "zaseknutý trn víčka nádrže"
+          ]
+        },
+        {
+          "id": "article-fuel-flap-release-by-model",
+          "terms": [
+            "Dvířka nádrže nejdou otevřít: námraza a nouzové odjištění",
+            "dvířka nádrže přimrzla",
+            "nouzové lanko nádrže v kufru",
+            "motorek víčka nádrže bzučí",
+            "zamrzlá dvířka nádrže nouzové táhlo odtok"
+          ]
+        }
+      ]
+    },
+    "elektricke-okno-se-vraci-nebo-nejde-zavrit": {
+      "sections": [
+        {
+          "id": "article-window-regulator",
+          "terms": [
+            "Prasklé lanko stahovačky nebo nefunkční dojezd okna",
+            "prasklé lanko stahovačky",
+            "praskla stahovačka okna",
+            "nefunguje automatický dojezd okna",
+            "motor okna běží a sklo nejede"
+          ]
+        },
+        {
+          "id": "article-window-travel-after-battery",
+          "terms": [
+            "Okno se vrací nebo po odpojení baterie nemá automatický dojezd",
+            "automatický dojezd oken po baterii",
+            "okno sjede zpátky",
+            "stahovačka praská"
+          ]
+        },
+        {
+          "id": "article-window-switch-vs-drive",
+          "terms": [
+            "Okno nereaguje na jeden spínač",
+            "tlačítko okna jen silný stisk",
+            "okno jde z jiného tlačítka",
+            "nejde samotný automatický dojezd"
+          ]
+        },
+        {
+          "id": "article-topic-454",
+          "terms": [
+            "Arteon Audi A5 přimrzlé bezrámové okno",
+            "Arteon A5 bezrámové sklo nesjede při otevření dveří",
+            "odskok bezrámového okna po odpojení baterie"
+          ]
+        },
+        {
+          "id": "article-topic-463",
+          "terms": [
+            "komfortní zavírání oken klíčem KESSY"
+          ]
+        },
+        {
+          "id": "article-topic-493",
+          "terms": [
+            "okno se při zavírání vrátí dojezd po baterii"
+          ]
+        },
+        {
+          "id": "article-topic-515",
+          "terms": [
+            "po odpojení autobaterie okno nemá automatický dojezd",
+            "elektrické sklo opakovaně sjede zpátky při zavírání"
+          ]
+        }
+      ]
+    },
+    "elektricke-viko-kufru-zlobi": {
+      "sections": [
+        {
+          "id": "article-tailgate-latch",
+          "terms": [
+            "elektrický kufr nedovírá",
+            "kufr nezaklapne",
+            "páté dveře sjíždějí dolů"
+          ]
+        },
+        {
+          "id": "article-easy-open",
+          "terms": [
+            "Kufr nereaguje na pohyb nohou: Easy Open a virtuální pedál",
+            "nefunguje virtuální pedál kufru",
+            "easy open kufr nefunguje",
+            "kufr nejde otevřít kopnutím pod nárazník",
+            "bezklíčové otevírání kufru pohybem nohy"
+          ]
+        },
+        {
+          "id": "article-cargo-cover",
+          "terms": [
+            "Roletka zavazadlového prostoru se zasekává",
+            "elektrická roletka kufru nevyjíždí",
+            "roletka zavazadlového prostoru se nesvine",
+            "roleta kufru kombi se zasekává",
+            "automatická roletka kufru zadrhává",
+            "svinovací roletka kufru nenavíjí"
+          ]
+        },
+        {
+          "id": "article-rear-seat-backrest-release",
+          "terms": [
+            "Zadní opěradlo nejde sklopit nebo zajistit",
+            "nejde sklopit zadní opěradlo páčkou z kufru",
+            "zadní opěradlo nedocvakne červený indikátor",
+            "nefunguje dálkové sklápění zadních sedadel",
+            "odjišťovací páčka sedadla v kufru nefunguje"
+          ]
+        },
+        {
+          "id": "article-tailgate-handle-number-plate",
+          "terms": [
+            "Tlačítko kufru nereaguje nebo nesvítí osvětlení SPZ",
+            "mikrospínač madla pátých dveří",
+            "kufr jde otevřít jen dálkovým ovladačem",
+            "chyba světla registrační značky po výměně",
+            "zámek kufru zadní stěrač a světla spz nefungují"
+          ]
+        },
+        {
+          "id": "article-tailgate-height-vs-fault",
+          "terms": [
+            "Elektrický kufr se otevře jen napůl nebo se vrací",
+            "elektrický kufr se otevře jen do poloviny",
+            "uložit výšku otevření kufru",
+            "víko kufru nedovírá a pípá",
+            "nastavení nižší výšky elektrického kufru nízká garáž"
+          ]
+        },
+        {
+          "id": "article-topic-456",
+          "terms": [
+            "páté dveře padají plynové vzpěry výška víka garáž"
+          ]
+        },
+        {
+          "id": "article-topic-509",
+          "terms": [
+            "černá couvací kamera když otevřu kufr Area View",
+            "Kufr zlobí jen při pohybu víka nefunguje osvětlení ani kamera"
+          ]
+        },
+        {
+          "id": "article-topic-517",
+          "terms": [
+            "uložení nižší výšky víka kufru v garáži",
+            "virtuální pedál nefunguje ale tlačítko kufru funguje"
+          ]
+        }
+      ]
+    },
+    "elektromobil-nenabiji": {
+      "sections": [
+        {
+          "id": "article-locked-plug",
+          "terms": [
+            "kabel nejde odpojit od auta",
+            "zámek nabíjecí zásuvky",
+            "kabel zůstal ve stojanu",
+            "konektor drží v autě",
+            "Nabíjecí kabel nejde odpojit",
+            "nejde vytáhnout nabíjecí kabel",
+            "nejde odpojit kabel",
+            "zaseknutý kabel",
+            "zaseknutý konektor",
+            "nejde odpojit konektor",
+            "zablokovaný nabíjecí konektor",
+            "nejde vytáhnout zástrčka",
+            "odjištění kabelu",
+            "nejde odpojit nabíječka",
+            "nejde vyndat kabel",
+            "nejde vytáhnout konektor",
+            "nejde odpojit nabíjecí kabel",
+            "zamčený kabel",
+            "nejde ukončit nabíjení",
+            "kabel nejde vytáhnout",
+            "kabel nejde odpojit",
+            "odblokovat kabel",
+            "Pomalé DC nabíjení nebo konektor nejde odpojit",
+            "pomalé rychlonabíjení v zimě",
+            "červená kontrolka u nabíjecí zásuvky",
+            "Type 2 konektor po ukončení nabíjení nejde odemknout",
+            "nouzové táhlo nabíjecího konektoru Enyaq ID.4",
+            "kabel po dobití zůstane zamčený ve voze",
+            "nabíjení elektromobilu venku za deště sněhu a bouřky"
+          ]
+        },
+        {
+          "id": "article-ev-battery-care-limit",
+          "terms": [
+            "Limit nabíjení a dlouhé stání elektromobilu",
+            "Enyaq nabíjet na 80 nebo 100 procent",
+            "Battery Care Mode",
+            "jak nabitý elektromobil na letiště",
+            "Battery Care Mode 80 nebo 100 balancování článků",
+            "musím občas nabít elektromobil na 100 procent"
+          ]
+        }
+      ]
+    },
+    "elektromobil-omezil-vykon": {
+      "sections": [
+        {
+          "id": "article-ev-hybrid-cooling",
+          "terms": [
+            "Závada chlazení elektromobilu nebo plug-in hybridu",
+            "závada systému chlazení elektromobilu",
+            "závada chlazení trakční baterie",
+            "enyaq hlásí závadu systému chlazení",
+            "termomanagement elektromobilu závada"
+          ]
+        }
+      ]
+    },
+    "huceni-od-kola-za-jizdy": {
+      "sections": [
+        {
+          "id": "article-wheel-scraping",
+          "terms": [
+            "kamínek mezi kotoučem a krycím plechem",
+            "ostré skřípání od kola bez brzdění"
+          ]
+        },
+        {
+          "id": "article-abs-bearing-encoder",
+          "terms": [
+            "Hučení kola a kontrolka ABS: ložisko a snímací kroužek",
+            "ložisko kola s magnetickým kroužkem ABS",
+            "hučí kolo a svítí ABS a ESP",
+            "mechanická závada snímače otáček kola ABS s novým čidlem",
+            "magnetický kroužek ložiska kola ABS",
+            "Hučí kolo a svítí ABS nebo ESC: co ověří dílna",
+            "hučí kolo a svítí ABS ESP",
+            "nové čidlo ABS chyba snímače",
+            "magnetický kroužek ložiska ABS",
+            "Hučení a změny povrchu nebo zátěže",
+            "hučí pneumatika nebo ložisko",
+            "pilka na pneumatice hučí",
+            "hučení při ubrání plynu",
+            "hučení ložiska kola v zatáčce nebo oskákaná pneumatika"
+          ]
+        },
+        {
+          "id": "article-topic-438",
+          "terms": [
+            "ložisko po výměně chyba ABS magnetický kroužek",
+            "cvakání v rejdu a prasklá manžeta poloosy"
+          ]
+        }
+      ]
+    },
+    "identifikace-vozu-vin": {
+      "sections": [
+        {
+          "id": "article-what-to-bring-to-service",
+          "terms": [
+            "Před telefonátem do servisu: VIN, nájezd a popis závady",
+            "co si připravit před objednáním do servisu",
+            "mám smazat chyby z diagnostiky",
+            "jak popsat občasnou závadu auta"
+          ]
+        }
+      ]
+    },
+    "infotainment-nefunguje-spravne": {
+      "sections": [
+        {
+          "id": "article-parking-assist",
+          "terms": [
+            "Parkovací asistent, čidla a kamera",
+            "parkovací asistent",
+            "park assist",
+            "asistent parkování",
+            "auto samo nezaparkuje",
+            "Park Assist nevidí volné místo podélně příčně",
+            "automatické parkování kdo ovládá pedály"
+          ]
+        },
+        {
+          "id": "article-rear-view-camera",
+          "terms": [
+            "Area View nefunguje",
+            "černý obraz kamery Area View",
+            "nesedí pohled shora",
+            "360° kamera nefunguje",
+            "kalibrace kamer Area View",
+            "Top View ukazuje nakřivo",
+            "Couvací kamera nezobrazuje obraz",
+            "nejde zadní kamera",
+            "nefunguje zadní kamera",
+            "nefunguje couvací kamera",
+            "nejde couvací kamera",
+            "černá obrazovka při couvání",
+            "kamera neukazuje obraz",
+            "kamera nejde",
+            "výpadek couvací kamery",
+            "černý obraz při couvání",
+            "kamera při couvání",
+            "zadní kamera",
+            "couvací kamera",
+            "nevidím při couvání",
+            "couvací kamera nefunguje"
+          ]
+        },
+        {
+          "id": "article-parking-sensors-warning",
+          "terms": [
+            "Parkovací senzory hlásí překážku",
+            "parkovací senzory",
+            "parkovací čidla",
+            "parkovací senzor",
+            "parkovací čidlo",
+            "čidla při couvání",
+            "pípá při couvání",
+            "pípání při couvání",
+            "pípá při zpátečce",
+            "couvací čidla",
+            "couvací senzory",
+            "parkovák",
+            "parkováky",
+            "ParkPilot",
+            "park pilot",
+            "parkpilot nedostupný",
+            "park pilot nefunguje",
+            "senzory pípají",
+            "pípají senzory",
+            "pípají čidla",
+            "čidla pípají",
+            "parkovací čidla nefungují",
+            "píská při couvání",
+            "senzory při parkování",
+            "PDC",
+            "parkpilot po zařazení zpátečky dlouze pípne",
+            "parkpilot momentálně není k dispozici",
+            "parkovací senzory dlouhý tón a vypnou se",
+            "parkovací senzory pípají bez překážky podložka SPZ",
+            "parkovací čidla pípají po lakování nárazníku",
+            "PDC falešné pípání po mytí",
+            "pdc pípá po lakování nárazníku"
+          ]
+        },
+        {
+          "id": "article-camera-washer",
+          "terms": [
+            "Ostřikovač couvací kamery: neostřikuje nebo po ní kape",
+            "ostřikovač couvací kamery nefunguje",
+            "ostřikovač zadní kamery nestříká",
+            "z kamery kape kapalina ostřikovače",
+            "jak vyčistit senzor ADAS",
+            "ostřik kamery nebo lidar"
+          ]
+        },
+        {
+          "id": "article-phone-box-usb",
+          "terms": [
+            "Phone Box a USB-C: telefon se nenabíjí, přehřívá nebo vypadává spojení",
+            "phone box nenabíjí",
+            "telefon se v phone boxu přehřívá",
+            "bezdrátové nabíjení telefonu škoda nefunguje",
+            "usb-c nenabíjí telefon",
+            "usb-c odpojuje carplay"
+          ]
+        },
+        {
+          "id": "article-mib-restart-and-audio",
+          "terms": [
+            "MIB2/MIB3 zamrzá nebo nejde zvuk: co vyzkoušet na místě",
+            "zamrzl infotainment MIB3",
+            "rádio se samo restartuje",
+            "nejde zvuk navigace ani rádio"
+          ]
+        },
+        {
+          "id": "article-hud-vs-instrument-cluster",
+          "terms": [
+            "Není vidět HUD, nebo zhasl celý přístrojový štít?",
+            "HUD polarizační brýle",
+            "zčernal digitální přístrojový štít",
+            "dvojitý obraz HUD po výměně skla",
+            "HUD rozmazaný dvojitý obraz po výměně čelního skla",
+            "HUD sklíčko nevyjede",
+            "head up displej nakřivo nastavení výšky"
+          ]
+        },
+        {
+          "id": "article-area-view-image",
+          "terms": [
+            "Area View má černé pole nebo nesedí spojení obrazu",
+            "360 kamera Area View černé pole",
+            "kalibrace po výměně zrcátka",
+            "rozmazaná kamera v zrcátku",
+            "čištění kamer area view 360 a radarových krytů"
+          ]
+        },
+        {
+          "id": "article-phone-charging-vs-connection",
+          "terms": [
+            "Telefon se zahřívá: nabíjení Phone Box, nebo výpadek CarPlay?",
+            "Phone Box cizí předmět",
+            "CarPlay se odpojuje při nabíjení",
+            "telefon v autě přestane nabíjet"
+          ]
+        },
+        {
+          "id": "article-manoeuvre-braking",
+          "terms": [
+            "Auto samo prudce zabrzdilo při couvání",
+            "Maneuver Braking při couvání",
+            "auto brzdí s nosičem kol",
+            "parkovací asistent sám zastavil",
+            "Manoeuvre Braking auto prudce zabrzdilo při couvání tráva",
+            "nouzové brzdění parkování prudká rampa"
+          ]
+        },
+        {
+          "id": "article-topic-449",
+          "terms": [
+            "PDC pípá po dešti nebo myčce bez překážky"
+          ]
+        },
+        {
+          "id": "article-topic-496",
+          "terms": [
+            "Virtual Cockpit zhasl za jízdy nevidím rychlost",
+            "digitální kokpit černá obrazovka za jízdy",
+            "zamrzl tachometr neukazuje rychlost",
+            "Virtual Cockpit chybí jen mapa"
+          ]
+        },
+        {
+          "id": "article-topic-511",
+          "terms": [
+            "dotykové stropní světýlko se samo rozsvěcí ambientní osvětlení"
+          ]
+        },
+        {
+          "id": "article-topic-512",
+          "terms": [
+            "MIB2 MIB3 výpadek zvuku rádio senzory praská"
+          ]
+        },
+        {
+          "id": "article-topic-514",
+          "terms": [
+            "Phone Box přehřívá telefon a přerušuje nabíjení",
+            "USB-C pouze nabíjí a 12V zásuvka nefunguje"
+          ]
+        },
+        {
+          "id": "article-topic-566",
+          "terms": [
+            "čištění Alcantara Suedia kožený volant dotykový displej",
+            "čím čistit antireflexní displej v autě",
+            "loupe se kůže volantu dezinfekce řadicí páka",
+            "kluzký kožený volant čím vyčistit"
+          ]
+        },
+        {
+          "id": "article-cabin-mains-socket",
+          "terms": [
+            "Palubní zásuvka 230 V: co do ní připojit",
+            "zásuvka 230 v uvnitř auta",
+            "230v v autě nabíječka notebooku",
+            "palubní měnič 230 voltů nefunguje",
+            "nejde zásuvka 230 V v Superb"
+          ]
+        }
+      ]
+    },
+    "jak-poznat-motor-tsi-tdi": {
+      "sections": [
+        {
+          "id": "article-topic-477",
+          "terms": [
+            "EA211 1.0 TSI 1.5 TSI ACT 508 00"
+          ]
+        }
+      ]
+    },
+    "jedno-kolo-je-nezvykle-horke": {
+      "sections": [
+        {
+          "id": "article-handbrake-cable",
+          "terms": [
+            "Ruční brzda s pákou: zatuhlé lanko nebo mechanismus",
+            "zatuhlé lanko ruční brzdy",
+            "lanovod mechanické ruční brzdy",
+            "ruční brzda má dlouhý chod páky",
+            "zadní kolo přibrzďuje po uvolnění ruční brzdy"
+          ]
+        },
+        {
+          "id": "article-parking-brake-drag",
+          "terms": [
+            "Zadní kolo přibrzďuje po uvolnění parkovací brzdy",
+            "po mrazu přimrzla ruční brzda",
+            "zatuhlý lanovod",
+            "zadní kolo horké po jízdě"
+          ]
+        }
+      ]
+    },
+    "jizda-s-manualem-a-dsg": {
+      "sections": [
+        {
+          "id": "article-popojizdeni",
+          "terms": [
+            "Popojíždění v koloně",
+            "jízda v koloně",
+            "popojíždění",
+            "v koloně",
+            "kolona",
+            "DSG v koloně",
+            "couvání s DSG",
+            "plazení creep dsg přehřívání převodovky v koloně"
+          ]
+        },
+        {
+          "id": "article-topic-452",
+          "terms": [
+            "manuál nejde řadit jednička dvojka lanovody"
+          ]
+        },
+        {
+          "id": "article-topic-465",
+          "terms": [
+            "DSG kolona D nebo N parkování ve svahu ruční brzda"
+          ]
+        },
+        {
+          "id": "article-coasting",
+          "terms": [
+            "pádla pod volantem DSG návrat do D",
+            "Tiptronic ruční řazení brzdění motorem ve sjezdu"
+          ]
+        },
+        {
+          "id": "article-parkovani",
+          "terms": [
+            "řazení zpátečky nebo polohy P za pohybu"
+          ]
+        }
+      ]
+    },
+    "jizda-s-privesem-nebo-karavanem": {
+      "sections": [
+        {
+          "id": "article-towbar-electrics",
+          "terms": [
+            "kódování tažného zařízení",
+            "po připojení přívěsu pípají senzory",
+            "elektroinstalace zásuvky přívěsu",
+            "Před delší cestou s karavanem",
+            "tahání karavanu kontrola chlazení",
+            "tlak pneumatik s přívěsem",
+            "zatížení koule podle návodu"
+          ]
+        },
+        {
+          "id": "article-towball-clean",
+          "terms": [
+            "mazání koule tažného zařízení",
+            "mastná koule tažného zařízení nosič kol",
+            "karavan stabilizátor AL-KO odmaštění koule",
+            "mazat kouli pod nosič kol"
+          ]
+        },
+        {
+          "id": "practice-tow-lock",
+          "terms": [
+            "Výklopná tažná koule nejde vysunout nebo zajistit",
+            "sklopné tažné zařízení se nezajistí",
+            "červená kontrolka sklopného tažného zařízení",
+            "odjišťovací lanko tažného zařízení",
+            "koule tažného zařízení nejde vyklopit"
+          ]
+        },
+        {
+          "id": "article-towbar-retrofit",
+          "terms": [
+            "Kódování tažného zařízení: co má po montáži fungovat",
+            "kódování dodatečného tažného zařízení",
+            "tažné pípá parkovací senzory",
+            "Side Assist s nosičem kol",
+            "Příprava chlazení pro dodatečné tažné",
+            "tažné dodatečně chladič ventilátor",
+            "tovární příprava chlazení přívěsu",
+            "montáž tažného podle vin"
+          ]
+        },
+        {
+          "id": "article-topic-406",
+          "terms": [
+            "Trailer Assist asistent couvání s přívěsem",
+            "Trailer Assist ovladač zrcátek přívěs nerozpoznán",
+            "couvání karavan joystick zrcátka"
+          ]
+        },
+        {
+          "id": "article-topic-479",
+          "terms": [
+            "bliká tažné zařízení nezaklaplo kontrolka"
+          ]
+        },
+        {
+          "id": "article-topic-518",
+          "terms": [
+            "bliká tlačítko výklopného tažného zařízení nepotvrzená aretace",
+            "tažná koule nejde bezpečně zajistit a hlásí závadu"
+          ]
+        },
+        {
+          "id": "article-hmotnost",
+          "terms": [
+            "přívěs se rozkmitá stabilizace soupravy TSA zatížení koule",
+            "jak naložit karavan správné svislé zatížení"
+          ]
+        }
+      ]
+    },
+    "kapaliny-do-ostrikovacu": {
+      "sections": [
+        {
+          "id": "article-topic-445",
+          "terms": [
+            "ostřikovač světla krytka zůstala vysunutá"
+          ]
+        },
+        {
+          "id": "article-topic-472",
+          "terms": [
+            "ostřikovač čelního skla vrčí plná nádržka",
+            "ředění zimního koncentrátu a ucpané sítko ostřikovače"
+          ]
+        }
+      ]
+    },
+    "karbonovani-motoru-tsi": {
+      "sections": [
+        {
+          "id": "article-cold-start-deposits",
+          "terms": [
+            "Neklidný studený start TSI ještě neznamená karbon",
+            "karbon na ventilech TSI za studena",
+            "zakarbonované sací ventily TSI",
+            "dekarbonizace sacích ventilů tsi ořechovými skořápkami",
+            "walnut blasting tsi a tfsi",
+            "čištění zakarbonovaných sacích ventilů tsi",
+            "tfsi po studeném startu vynechává karbon ventily"
+          ]
+        },
+        {
+          "id": "article-hydrogen-versus-mechanical",
+          "terms": [
+            "Vodíková dekarbonizace versus mechanické čištění sání",
+            "vodíková dekarbonizace motoru TSI a TFSI",
+            "mechanické čištění ventilů ořechovými skořápkami",
+            "vodík versus walnut blasting čištění ventilů",
+            "vodíková dekarbonizace vyčistí karbon sání TSI"
+          ]
+        }
+      ]
+    },
+    "kdy-menit-motorovy-olej": {
+      "sections": [
+        {
+          "id": "article-oil-fixed-flexible",
+          "terms": [
+            "výměna oleje 15000 nebo longlife",
+            "longlife 30000 nebo 15000 km",
+            "olej 15000 km krátké trasy"
+          ]
+        }
+      ]
+    },
+    "kdy-menit-rozvody": {
+      "sections": [
+        {
+          "id": "article-age-and-conditions",
+          "terms": [
+            "Stáří a provozní podmínky rozvodů TDI a TSI",
+            "stáří řemene rozvodů",
+            "stáří rozvodového řemene"
+          ]
+        },
+        {
+          "id": "article-oil-pump-belt",
+          "terms": [
+            "Samostatný řemen olejového čerpadla u některých TDI",
+            "řemen olejového čerpadla v olejové lázni EA288",
+            "řemínek olejového čerpadla v oleji",
+            "výměna řemene olejového čerpadla 2.0 tdi",
+            "mokrý řemen olejového čerpadla ea288"
+          ]
+        },
+        {
+          "id": "article-ea211-timing-belt",
+          "terms": [
+            "Rozvodový řemen u TSI EA211: kontrola a výměna",
+            "rozvodový řemen tsi ea211 kontrola a výměna",
+            "kdy měnit rozvody 1.5 tsi ea211 evo",
+            "interval rozvodů 1.0 tsi ea211",
+            "rozvody 1.4 tsi ea211 doživotní řemen",
+            "rozvodový řemen tsi ea211 a řemínek vodní pumpy"
+          ]
+        },
+        {
+          "id": "article-15-tsi-evo-maintenance",
+          "terms": [
+            "1.5 TSI evo a evo2: ACT, olej a kontrola rozvodů",
+            "1.5 TSI evo olej 0W20",
+            "ACT vypínání válců",
+            "rozvody 1.5 TSI evo2"
+          ]
+        },
+        {
+          "id": "article-10-tsi-belt-and-pump",
+          "terms": [
+            "1.0 TSI: hlavní rozvodový řemen a pohon vodního čerpadla",
+            "1.0 TSI rozvody a vodní pumpa",
+            "EA211 tříválec interval rozvodů",
+            "olej 1.0 TSI"
+          ]
+        },
+        {
+          "id": "article-14-tsi-ea211-belt",
+          "terms": [
+            "1.4 TSI EA211: ověřit řemen podle kódu motoru",
+            "1.4 TSI EA211 řemen nebo řetěz",
+            "vodní pumpa 1.4 TSI",
+            "olej 1.4 TSI EA211"
+          ]
+        },
+        {
+          "id": "article-chain-vs-belt-symptoms",
+          "terms": [
+            "Řemen a řetěz: co prozradí příznaky",
+            "rozvody řemen nebo řetěz",
+            "rachot rozvodů po startu",
+            "rozvody měnit i vodní pumpu"
+          ]
+        },
+        {
+          "id": "article-topic-404",
+          "terms": [
+            "P0016 korelace vačka klika"
+          ]
+        }
+      ]
+    },
+    "keyless-nereaguje-na-kliku": {
+      "sections": [
+        {
+          "id": "article-wet-key",
+          "terms": [
+            "vypraný klíč od auta",
+            "klíč KESSY spadl do vody co dělat",
+            "mokrý klíč neodemkne auto"
+          ]
+        },
+        {
+          "id": "article-emergency-key",
+          "terms": [
+            "Vybitá baterie v klíči KESSY: nouzové odemčení a start",
+            "vybitá baterie v klíči KESSY nouzové odemčení",
+            "kam přiložit vybitý klíč kessy pro nouzový start",
+            "skrytý zámek na klíč pod krytkou kliky",
+            "vybitý klíč nebo autobaterie",
+            "Klíč nebyl rozpoznán nebo není ve vozidle",
+            "auto nevidí klíč",
+            "kessy nerozpozná klíč",
+            "klíč není ve vozidle",
+            "nouzový start keyless",
+            "vybitá baterie v klíči cr2032 cr2025 nouzový start kessy"
+          ]
+        },
+        {
+          "id": "article-key-range-and-battery",
+          "terms": [
+            "Slabý dosah dálkového ovládání nebo krátká výdrž baterie",
+            "baterie v klíči rychle vybitá",
+            "klíč funguje jen u dveří",
+            "vypraný dálkový klíč",
+            "klíč kessy pohybový senzor uspání"
+          ]
+        },
+        {
+          "id": "article-topic-490",
+          "terms": [
+            "KESSY vybitý klíč CR2025 CR2032 nouzový start"
+          ]
+        },
+        {
+          "id": "article-topic-506",
+          "terms": [
+            "Coming Home Leaving Home automatické zamykání trojblik"
+          ]
+        },
+        {
+          "id": "article-topic-513",
+          "terms": [
+            "KESSY hlásí klíč nebyl rozpoznán nouzové čtecí místo",
+            "slabá baterie ovladače a nouzový start KESSY"
+          ]
+        },
+        {
+          "id": "article-alarm-transport",
+          "terms": [
+            "Alarm při přepravě auta na trajektu nebo autovlaku",
+            "alarm houká na trajektu",
+            "hlídání náklonu na autovlaku",
+            "hlídání vnitřního prostoru na lodi",
+            "samovolně houká alarm po zamčení"
+          ]
+        },
+        {
+          "id": "article-lost-key",
+          "terms": [
+            "Ztracený nebo odcizený klíč"
+          ]
+        }
+      ]
+    },
+    "klepani-na-volnobeh-a-pri-vypnuti-motoru": {
+      "sections": [
+        {
+          "id": "article-engine-mounts",
+          "terms": [
+            "Vibrace a rány od motoru: lůžka a reakční vzpěra",
+            "opotřebený silentblok motoru",
+            "reakční vzpěra převodovky klepe",
+            "vibrace motoru na volnoběh a rána při rozjezdu",
+            "silentblok nebo dvouhmotový setrvačník",
+            "Dvouhmota, spojka nebo uložení",
+            "dvouhmota klepe v p nebo n",
+            "klepání zmizí po sešlápnutí spojky",
+            "vibruje sedačka na volnoběh dsg"
+          ]
+        },
+        {
+          "id": "article-topic-462",
+          "terms": [
+            "1.5 TSI DSG vibruje sedačka na volnoběh v P i N",
+            "sedačka vibruje při stání na D"
+          ]
+        },
+        {
+          "id": "article-observe",
+          "terms": [
+            "jak šetřit dvouhmotový setrvačník při jízdě DSG",
+            "podtáčení motoru a životnost dvouhmoty"
+          ]
+        }
+      ]
+    },
+    "klepani-napravy-na-nerovnostech": {
+      "sections": [
+        {
+          "id": "article-front-arm-bushings",
+          "terms": [
+            "Co může klepat na přední nápravě: ramena, nápravnice nebo stabilizátor",
+            "silentbloky předních ramen klepou",
+            "Tupá rána při změně směru zatížení",
+            "tupá rána při rozjezdu brzdění",
+            "nápravnice silentblok rána",
+            "dogbone záchyt reakce rány"
+          ]
+        },
+        {
+          "id": "article-cv-joint-boot",
+          "terms": [
+            "Cvakání v rejdu a mastnota v podběhu: manžeta a kloub poloosy",
+            "prasklá manžeta poloosy",
+            "cvaká homokinetický kloub v rejdu",
+            "vazelína na disku od poloosy"
+          ]
+        },
+        {
+          "id": "article-front-suspension-noises",
+          "terms": [
+            "Klepe to na kostkách, vrže na retardéru, nebo lupá při rejdu?",
+            "klepe přední náprava na kostkách",
+            "vrže náprava na retardéru",
+            "lupání při otáčení volantem na místě"
+          ]
+        },
+        {
+          "id": "article-topic-425",
+          "terms": [
+            "prasklá pružina ulomený závit"
+          ]
+        },
+        {
+          "id": "article-topic-446",
+          "terms": [
+            "lupe volant horní uložení axiální ložisko",
+            "lupá při otáčení volantem na místě horní ložisko McPherson",
+            "při parkování vrže a přeskočí pružina horní uložení"
+          ]
+        },
+        {
+          "id": "article-topic-453",
+          "terms": [
+            "kost stabilizátoru klepe kočičí hlavy"
+          ]
+        }
+      ]
+    },
+    "klimatizace-chladivo-r134a-r1234yf": {
+      "sections": [
+        {
+          "id": "article-ac-smell-and-leaks",
+          "terms": [
+            "Klimatizace zapáchá, nebo málo chladí? Jsou to různé kontroly",
+            "klimatizace chladí ale zapáchá",
+            "zatuchlý zápach z klimatizace"
+          ]
+        },
+        {
+          "id": "article-diagnosis",
+          "terms": [
+            "únik chladiva z klimatizace",
+            "netěsný kondenzátor klimatizace",
+            "klimatizace po naplnění zase nechladí"
+          ]
+        },
+        {
+          "id": "article-ac-spring-check",
+          "terms": [
+            "Klimatizace před prvními vedry",
+            "jarní kontrola klimatizace",
+            "klimatizace nechladí po zimě",
+            "před létem kontrola kondenzátoru"
+          ]
+        },
+        {
+          "id": "article-ac-service-when",
+          "terms": [
+            "Kdy je na místě kontrola klimatizace nebo plnění",
+            "jak často se plní klimatizace",
+            "kolik chladiva ubývá ročně",
+            "r744 není r1234yf"
+          ]
+        },
+        {
+          "id": "article-r744-label-and-service",
+          "terms": [
+            "Tepelné čerpadlo a ověření R744",
+            "má enyaq r744 nebo r1234yf",
+            "servis tepelného čerpadla co2",
+            "tepelné čerpadlo hlásí závadu",
+            "tepelné čerpadlo R744 CO2 potřebuje speciální servis",
+            "elektromobil slabě topí únik R744 CO2"
+          ]
+        },
+        {
+          "id": "article-topic-521",
+          "terms": [
+            "Climatronic vzduch vlažný zapáchá a mlží skla",
+            "slabé chlazení po opakovaném doplnění chladiva"
+          ]
+        }
+      ]
+    },
+    "klimatizace-prestava-chladit": {
+      "sections": [
+        {
+          "id": "article-ac-compressor",
+          "terms": [
+            "kompresor klimatizace po zimě nesepne",
+            "regulační ventil kompresoru n280",
+            "klimatizace po zimě nechladí",
+            "Klimatizace chladí až za jízdy: regulační ventil N280",
+            "regulační ventil kompresoru klimatizace N280",
+            "klimatizace začne chladit až po deseti minutách",
+            "klimatizace v koloně fouká teple a za jízdy chladí",
+            "dá se vyměnit jen ventil N280"
+          ]
+        },
+        {
+          "id": "article-cabin-filter-evaporator",
+          "terms": [
+            "Zatuchlý zápach, slabý proud vzduchu a kabinový filtr",
+            "zanesený kabinový filtr a zatuchlá klimatizace",
+            "dezinfekce výparníku klimatizace",
+            "ozon na zápach v klimatizaci",
+            "ozón nebo čištění výparníku",
+            "zapáchá klimatizace a mlží se okna",
+            "ucpaný pylový filtr"
+          ]
+        },
+        {
+          "id": "article-rear-climatronic",
+          "terms": [
+            "Climatronic vzadu nechladí nebo netopí",
+            "třízónový climatronic vzadu nechladí",
+            "zadní zóna klimatizace fouká teple",
+            "zadní výparník klimatizace netěsní",
+            "zadní klimatizace multivan sharan",
+            "klimatizace vepředu chladí vzadu ne"
+          ]
+        },
+        {
+          "id": "article-ac-noise-vibration",
+          "terms": [
+            "Klimatizace po zapnutí hučí nebo vibruje",
+            "hlučný kompresor klimatizace po zapnutí",
+            "klimatizace po zapnutí hučí a vibruje",
+            "vibrace auta po zapnutí klimatizace",
+            "hučí klima při zapnutí ac"
+          ]
+        },
+        {
+          "id": "article-ac-only-cools-moving",
+          "terms": [
+            "Klimatizace chladí za jízdy, ale ne na semaforu",
+            "klimatizace chladí jen za jízdy",
+            "klimatizace v koloně fouká teple",
+            "regulační ventil kompresoru N280"
+          ]
+        },
+        {
+          "id": "article-ac-compressor-contamination",
+          "terms": [
+            "zadřený kompresor klimatizace",
+            "špony v klimatizaci",
+            "proplach klimatizace po zadření kompresoru",
+            "proč po zadření kompresoru měníte kondenzátor"
+          ]
+        },
+        {
+          "id": "article-topic-439",
+          "terms": [
+            "zadřený kompresor proplach kondenzátor vysoušeč"
+          ]
+        }
+      ]
+    },
+    "kontrola-auta-pred-delsi-cestou": {
+      "sections": [
+        {
+          "id": "article-motion-sickness-on-road",
+          "terms": [
+            "cestovní nevolnost v autě kinetóza dítě",
+            "je mi špatně v elektromobilu rekuperace"
+          ]
+        },
+        {
+          "id": "article-winter-check",
+          "terms": [
+            "Příprava vozu Volkswagen Group na zimu",
+            "příprava vozu vw group na zimu",
+            "zimní prohlídka vozu",
+            "předzimní kontrola auta",
+            "připravit škodu na zimu",
+            "co zkontrolovat před zimou",
+            "sněhové řetězy 4x4 na kterou nápravu",
+            "Enyaq ID.4 sněhové řetězy rozměr kola",
+            "zapadlé auto ve sněhu ASR ESC Sport vypnout",
+            "sníh protiprokluz brání vyproštění"
+          ]
+        },
+        {
+          "id": "article-summer-trip",
+          "terms": [
+            "Před letní dovolenou autem: kontrola vozu Volkswagen Group",
+            "příprava vozu vw group na letní dovolenou",
+            "kontrola auta před dovolenou",
+            "co zkontrolovat před cestou k moři",
+            "letní prohlídka auta",
+            "letní cesta autem k moři"
+          ]
+        },
+        {
+          "id": "article-before-winter-or-holiday",
+          "terms": [
+            "Před zimou a dovolenou: co přidat ke kontrole vozu",
+            "kontrola auta před zimou",
+            "auto plně naložené tlak pneumatik",
+            "kontrola před cestou do Alp"
+          ]
+        },
+        {
+          "id": "article-road-trip-equipment",
+          "terms": [
+            "Výbava po ruce před zahraniční cestou",
+            "povinná výbava do zahraničí",
+            "vesta pro posádku",
+            "pojistný šroub kola před dovolenou",
+            "cesta do zahraničí emisní plaketa N1 Německo Rakousko",
+            "Umweltplakette reflexní vesta výbava do Itálie"
+          ]
+        },
+        {
+          "id": "article-post-winter-inspection",
+          "terms": [
+            "Kontrola vozu po zimě",
+            "jarní kontrola auta po zimě",
+            "sůl podvozek po zimě",
+            "po zimních výmolech auto táhne"
+          ]
+        },
+        {
+          "id": "article-topic-474",
+          "terms": [
+            "svítí airbag pípá pás snímač pod sedadlem"
+          ]
+        },
+        {
+          "id": "article-topic-488",
+          "terms": [
+            "dětská autosedačka isofix top tether airbag off",
+            "kudy vést Top Tether pod nebo přes opěrku",
+            "dětská autosedačka proti směru airbag off ISOFIX"
+          ]
+        },
+        {
+          "id": "article-crew-protect",
+          "terms": [
+            "Crew Protect Assist zatáhl pásy nebo přivřel okna",
+            "crew protect assist",
+            "precrash",
+            "auto prudce utáhlo pásy",
+            "po brzdění se přivřela okna"
+          ]
+        }
+      ]
+    },
+    "kontrola-ojetiny-pred-koupi": {
+      "sections": [
+        {
+          "id": "article-dsg-service-record",
+          "terms": [
+            "DSG a S tronic: co skutečně dokládá faktura",
+            "koupě ojetiny s DSG",
+            "faktura za olej v DSG",
+            "jak prověřit DSG před koupí"
+          ]
+        },
+        {
+          "id": "article-prepurchase-odis",
+          "terms": [
+            "Předkupní prohlídka: co ukáže ODIS a co zvedák",
+            "předkupní prohlídka odis",
+            "kontrola nájezdu přes odis před koupí",
+            "koupě ojetého vozu škoda vw audi seat",
+            "předkupní prohlídka ojetiny na zvedáku",
+            "Co diagnostika ojetiny ukáže a co nepotvrdí",
+            "ODIS skutečné kilometry u ojetiny",
+            "kontrola DSG a DPF před koupí",
+            "předkupní prohlídka podle VIN",
+            "předkupní prohlídka DPf popílek korekce vstřiků DSG nájezd",
+            "readiness smazaná paměť závad skutečné kilometry ODIS"
+          ]
+        },
+        {
+          "id": "article-used-ev-soh",
+          "terms": [
+            "Ojetý elektromobil: SoH, využitelná kapacita a stav krytu baterie",
+            "SoH baterie Enyaq před koupí",
+            "ODIS kapacita ID4",
+            "promáčklý kryt trakční baterie"
+          ]
+        },
+        {
+          "id": "article-used-car-first-service",
+          "terms": [
+            "První servis po koupi ojetiny",
+            "co vyměnit po koupi ojetiny",
+            "bez dokladu o rozvodech po koupi",
+            "vstupní servis ojetiny"
+          ]
+        },
+        {
+          "id": "article-topic-434",
+          "terms": [
+            "předkupní prohlídka ODIS skutečný nájezd readiness"
+          ]
+        }
+      ]
+    },
+    "kontrolka-dobijeni-za-jizdy": {
+      "sections": [
+        {
+          "id": "article-smart-charging",
+          "terms": [
+            "inteligentní alternátor LIN",
+            "řízené dobíjení alternátoru"
+          ]
+        },
+        {
+          "id": "article-accessory-belt",
+          "terms": [
+            "píská drážkový řemen",
+            "řemen příslušenství a napínací kladka",
+            "přetržený drážkový řemen"
+          ]
+        },
+        {
+          "id": "article-crankshaft-pulley",
+          "terms": [
+            "Řemenice klikového hřídele u TDI: klepání na straně řemenu",
+            "klepe řemenice klikového hřídele tdi",
+            "tlumič torzních kmitů řemenice tdi",
+            "hází spodní řemenice motoru tdi",
+            "od řemenů klepe motor tdi řemenice"
+          ]
+        },
+        {
+          "id": "article-alternator-overrunning-pulley",
+          "terms": [
+            "Píská drážkový řemen nebo kmitá napínák: volnoběžka alternátoru",
+            "volnoběžka alternátoru",
+            "zadřená volnoběžka alternátoru",
+            "kmitá napínací kladka řemene alternátoru",
+            "píská řemen alternátoru",
+            "klepe napínák drážkového řemene",
+            "pískání pomocného řemenu TDI TSI"
+          ]
+        },
+        {
+          "id": "article-charging-range",
+          "terms": [
+            "Červená baterie: kolik ještě ujedu?",
+            "červená kontrolka baterie jak daleko dojedu",
+            "svítí baterka za jízdy",
+            "závada dobíjení akumulátoru"
+          ]
+        },
+        {
+          "id": "article-accessory-belt-noise",
+          "terms": [
+            "Pískání drážkového řemene po startu nebo při zapnutí klimatizace",
+            "řemen píská po studeném startu",
+            "napínací kladka kmitá",
+            "volnoběžka alternátoru klepe",
+            "píská drážkový řemen volnoběžka alternátoru"
+          ]
+        },
+        {
+          "id": "article-topic-441",
+          "terms": [
+            "Crafter chvíli dobíjí a chvíli ne po pohnutí konektorem",
+            "problikávají světla kolísá dobíjení"
+          ]
+        }
+      ]
+    },
+    "koroze-napravnice-a-ramen": {
+      "sections": [
+        {
+          "id": "article-underbody-corrosion",
+          "terms": [
+            "Koroze podvozku: nápravnice, prahy a brzdové trubky",
+            "kontrola koroze podvozku",
+            "ochrana podvozku proti korozi",
+            "zkorodované brzdové trubky a prahy",
+            "rez na prazích a nápravnici",
+            "kontrola podvozku po zimě koroze",
+            "jak umýt podvozek po zimě od posypové soli",
+            "jarní oplach podběhů elektromobil koroze trubek"
+          ]
+        },
+        {
+          "id": "article-odborna-kontrola",
+          "terms": [
+            "Zadní nápravnice: povrchová rez, oslabené uchycení a geometrie",
+            "zrezlá zadní nápravnice STK",
+            "prasklá zadní nápravnice",
+            "zatuhlé excentrické šrouby geometrie"
+          ]
+        },
+        {
+          "id": "article-underbody-winter-check",
+          "terms": [
+            "Podvozek před zimou: trubky, štíty a zvedací body",
+            "koroze brzdových trubek pod krytem",
+            "antikorozní nástřik",
+            "rez zvedací body prahy",
+            "utržený spodní kryt motoru drhne o zem"
+          ]
+        },
+        {
+          "id": "article-topic-485",
+          "terms": [
+            "koroze nápravnice brzdová trubka rez STK"
+          ]
+        }
+      ]
+    },
+    "kuna-pod-kapotou": {
+      "sections": [
+        {
+          "id": "article-animal-wiring",
+          "terms": [
+            "poškozená kabeláž od kuny",
+            "kuna překousala hadici",
+            "oprava kabeláže po kuně"
+          ]
+        },
+        {
+          "id": "article-article-prevention",
+          "terms": [
+            "Kuna pod kapotou: co prověřit a jak chránit vedení",
+            "kuna překousala hadičku a auto netáhne",
+            "ochrana proti kunám v motoru",
+            "plašička proti kuně",
+            "ochrana proti kunám odstranění pachové stopy plašička",
+            "kuna chráničky a úbytek baterie odpuzovač"
+          ]
+        },
+        {
+          "id": "article-topic-421",
+          "terms": [
+            "kuna překousla oranžový kabel"
+          ]
+        }
+      ]
+    },
+    "louze-pod-autem": {
+      "sections": [
+        {
+          "id": "article-tdi-injector-return",
+          "terms": [
+            "Nafta kolem vstřikovačů: vratné vedení a spojky",
+            "přepadové hadičky nafty na vstřikovačích",
+            "prasklá spojka přepadové hadičky tdi",
+            "nafta kolem vstřikovačů TDI",
+            "z motoru kolem vstřikovačů stříká nafta"
+          ]
+        },
+        {
+          "id": "article-oil-film-vs-dripping",
+          "terms": [
+            "Mastný film nebo kapky: jak se hledá zdroj úniku oleje",
+            "mastný motor STK",
+            "UV detekce úniku oleje",
+            "olej mezi motorem a převodovkou"
+          ]
+        }
+      ]
+    },
+    "motor-po-startu-vynechava": {
+      "sections": [
+        {
+          "id": "article-misfire-catalyst",
+          "terms": [
+            "vynechávání zapalování a katalyzátor",
+            "tsi cuká při zrychlení svíčky nebo cívky",
+            "TSI a TFSI vynechává pod plynem: cívka, svíčka, nebo jiná příčina?",
+            "motor TSI vynechává pod plynem",
+            "TSI cuká při akceleraci",
+            "vynechávání zapalování TSI cívka svíčka",
+            "misfire TFSI pod zátěží",
+            "P0301 cívka nebo svíčka TSI"
+          ]
+        },
+        {
+          "id": "article-injector-corrections",
+          "terms": [
+            "Vstřikovače TDI a TSI: co říkají korekce a přepad",
+            "korekční dávky vstřikovačů TDI",
+            "měření přepadu vstřikovačů common rail",
+            "kódování vstřikovače IMA"
+          ]
+        },
+        {
+          "id": "article-coil-vs-spark-plug",
+          "terms": [
+            "Svíčky nebo cívky u TSI/TFSI: jak je servis rozliší",
+            "TSI běží na tři válce",
+            "mění se všechny zapalovací cívky",
+            "vadná cívka nebo svíčka TSI"
+          ]
+        },
+        {
+          "id": "article-tdi-glow-plug",
+          "terms": [
+            "Žhavicí svíčky TDI: studený start a riziko zalomení",
+            "žhavicí svíčka se snímačem tlaku PSG",
+            "TDI žhavicí svíčka zalomení",
+            "vadná žhavicí svíčka studený start",
+            "vada žhavicí svíčky P0671 blokuje regeneraci DPF",
+            "žhavicí svíčky TDI měnit jednu nebo sadu"
+          ]
+        },
+        {
+          "id": "article-compression-vs-leak-down",
+          "terms": [
+            "Kompresní tlaky, leak-down a endoskopie nejsou stejná zkouška",
+            "leak down test těsnosti válců",
+            "měření komprese TSI TDI",
+            "nízká komprese na jednom válci",
+            "měření komprese a leak down únik do sání"
+          ]
+        },
+        {
+          "id": "article-ignition-coils-or-leads",
+          "terms": [
+            "Kabely, společný zapalovací modul, nebo samostatné cívky?",
+            "TSI cuká za deště zapalovací kabel",
+            "EA111 kabel nebo cívka",
+            "zapalovací soustava MPI"
+          ]
+        },
+        {
+          "id": "article-topic-467",
+          "terms": [
+            "P0300 P0301 cívka svíčka vynechává"
+          ]
+        },
+        {
+          "id": "guide-spark-service",
+          "terms": [
+            "interval výměny zapalovacích svíček tsi tfsi a cívky"
+          ]
+        }
+      ]
+    },
+    "motor-se-prehriva": {
+      "sections": [
+        {
+          "id": "article-radiator-fan",
+          "terms": [
+            "Přehřívání v koloně a ventilátor chladiče po vypnutí",
+            "nefunguje ventilátor chladiče sahara",
+            "ventilátor chladiče běží po vypnutí motoru",
+            "ventilátor chladiče hučí po zamčení auta",
+            "Chladiče, proudění vzduchu a jízda do kopce",
+            "zanesené chladiče přehřívání do kopce",
+            "mezera mezi kondenzátorem a chladičem",
+            "wapka na lamely chladiče"
+          ]
+        },
+        {
+          "id": "article-cooling-fan-after-run",
+          "terms": [
+            "Ventilátor chladiče běží i po vypnutí motoru",
+            "ventilátor chladiče vybíjí baterii",
+            "sahara běží i po zamčení auta",
+            "sahara hučí po dálnici dochlazení turba",
+            "ventilátor běží po vypnutí motoru po regeneraci"
+          ]
+        },
+        {
+          "id": "article-coolant-pump-thermal-module",
+          "terms": [
+            "Přehřívání nebo pomalý ohřev: čerpadlo, termostat a skutečné teploty",
+            "clona vodní pumpy TDI přehřívání",
+            "termostat DSG motor se neohřeje",
+            "elektronický termoregulační modul TSI",
+            "přehřívá se motor plná nádržka vodní pumpa regulační límec",
+            "TDI rychle stoupá teplota topení studené kapalina plná"
+          ]
+        }
+      ]
+    },
+    "motor-spotrebovava-olej": {
+      "sections": [
+        {
+          "id": "article-tdi-oil-separator",
+          "terms": [
+            "Motor TDI bere olej: odvětrání a odlučovač olejové mlhy",
+            "motor tdi bere olej odlučovač",
+            "odlučovač olejových par tdi",
+            "přetlak v klikové skříni tdi",
+            "pcv 2.0 tdi spotřeba oleje"
+          ]
+        },
+        {
+          "id": "article-oil-consumption-log",
+          "terms": [
+            "Jak změřit úbytek oleje a co zapsat pro servis",
+            "motor bere olej kolik dolít",
+            "kolik oleje mezi MIN a MAX",
+            "hustší olej na spotřebu oleje"
+          ]
+        }
+      ]
+    },
+    "motor-za-jizdy-zhasl": {
+      "sections": [
+        {
+          "id": "article-crank-cam-sensors",
+          "terms": [
+            "Snímače klikového a vačkového hřídele G28/G40",
+            "snímač otáček klikového hřídele G28",
+            "snímač polohy vačkového hřídele G40",
+            "závada snímače G28",
+            "závada snímače G40",
+            "chyba snímačů G28 G40",
+            "motor TDI za tepla nechytá snímač kliky",
+            "motor TSI nechce za tepla nastartovat G28"
+          ]
+        }
+      ]
+    },
+    "nalozeni-auta-a-stresni-box": {
+      "sections": [
+        {
+          "id": "article-ebike-battery-transport",
+          "terms": [
+            "přeprava baterie elektrokola v autě",
+            "baterie elektrokola v kufru horko zkrat kontakty"
+          ]
+        },
+        {
+          "id": "article-topic-501",
+          "terms": [
+            "střešní box příčníky hagusy nosnost střechy",
+            "střešní příčníky pískají krycí pásek T drážka",
+            "nosnost střechy dynamická hagusy panoramatická střecha"
+          ]
+        },
+        {
+          "id": "article-topic-542",
+          "terms": [
+            "Jak bezpečně převážet psa v autě",
+            "jak bezpečně převážet psa v autě přepravní box postroj",
+            "psí bezpečnostní postroj ISOFIX obojek"
+          ]
+        },
+        {
+          "id": "article-naklad-v-kufru",
+          "terms": [
+            "upevnit náklad v kufru vázací oka lyže průvlak",
+            "lyže v autě vak upevnění sklopená opěradla",
+            "červená pojistka zadního opěradla",
+            "sklopení zadních sedadel červený kolík",
+            "pás skřípnutý za opěradlem"
+          ]
+        }
+      ]
+    },
+    "nerovnomerne-opotrebeni-pneumatik": {
+      "sections": [
+        {
+          "id": "article-tyre-noise",
+          "terms": [
+            "Proč může „pilka“ na pneumatikách znít jako ložisko",
+            "bláto v ráfku vibruje volant",
+            "sníh v kole chvění ve vyšší rychlosti",
+            "pilka na pneumatikách",
+            "pilovité sjíždění pneumatik",
+            "pilovitý vzorek hučí",
+            "Vibrace po přezutí: vyvážení nebo házivost",
+            "vibrace po přezutí vyvážení",
+            "házení ráfku pneuservis",
+            "moment dotažení šroubů kol",
+            "vibrace volantu ve 130 po vyvážení kol",
+            "road force přítlačný válec",
+            "volant se třese na dálnici po vyvážení"
+          ]
+        },
+        {
+          "id": "article-bearing-abs-encoder",
+          "terms": [
+            "Hučení od kola a chyba ABS: ložisko nebo jiná příčina?",
+            "hučení ložiska a magnetický kroužek abs",
+            "ložisko kola svítí abs",
+            "magnetický kroužek abs v ložisku"
+          ]
+        }
+      ]
+    },
+    "nesviti-brzdova-svetla-auta": {
+      "sections": [
+        {
+          "id": "article-brake-pedal-signal",
+          "terms": [
+            "Spínač brzdových světel a snímač brzdového pedálu: světla, volič P a tempomat",
+            "snímač polohy brzdového pedálu",
+            "brzdový spínač G100",
+            "vadný spínač brzdových světel",
+            "brzdová světla svítí trvale",
+            "DSG nejde vyřadit z polohy P ani s brzdou",
+            "bliká žhavení a nefunguje tempomat brzdový spínač",
+            "P0571 snímač brzdového pedálu"
+          ]
+        },
+        {
+          "id": "article-plate-and-direction-lights",
+          "terms": [
+            "Kontrolka žárovky: SPZ, směrovky a LED náhrady",
+            "zkontrolujte osvětlení registrační značky",
+            "rychle bliká blinkr",
+            "LED žárovka svítí ale hlásí chybu",
+            "nesvítí třetí brzdové světlo osvětlení spz"
+          ]
+        },
+        {
+          "id": "article-topic-459",
+          "terms": [
+            "sešlápněte brzdu spojku nejde start tempomat"
+          ]
+        }
+      ]
+    },
+    "nesviti-potkavaci-svetla": {
+      "sections": [
+        {
+          "id": "article-halogen-cover-and-fit",
+          "terms": [
+            "H7 po výměně svítí křivě",
+            "chybí zadní krytka světlometu po výměně žárovky"
+          ]
+        },
+        {
+          "id": "article-led-light-module",
+          "terms": [
+            "Nesvítí LED denní světlo, blinkr nebo část světlometu",
+            "nesvítí led denní svícení",
+            "led denní svícení svítí slabě",
+            "vadný výkonový modul led světlometu",
+            "nefunguje dynamický blinkr v LED světlometu"
+          ]
+        },
+        {
+          "id": "article-body-control-module",
+          "terms": [
+            "Palubní síť BCM/J519: světla, stěrače a centrální zamykání",
+            "řídicí jednotka palubní sítě BCM J519",
+            "BCM světla a centrální zamykání po zatečení",
+            "výměna a kódování jednotky BCM",
+            "nejdou světla a stěrače BCM"
+          ]
+        },
+        {
+          "id": "article-drl-and-corner-light",
+          "terms": [
+            "Denní svícení a Corner: kdy svítí jedna strana záměrně",
+            "svítí jedna mlhovka v zatáčce",
+            "nesvítí LED denní svícení",
+            "Corner nefunguje"
+          ]
+        },
+        {
+          "id": "article-headlamp-aim-after-repair",
+          "terms": [
+            "Světla oslňují po výměně nebo opravě",
+            "světla svítí krátce po výměně",
+            "regloskop po výměně světlometu",
+            "seřízení led světel po zásahu do podvozku"
+          ]
+        },
+        {
+          "id": "article-auto-lights-rear-fog",
+          "terms": [
+            "AUTO za mlhy a zadní mlhovka",
+            "auto světla v mlze nesvítí zadek",
+            "nejde zadní mlhovka",
+            "potkávací světla hustý déšť",
+            "coming home leaving home nastavení svícení"
+          ]
+        },
+        {
+          "id": "article-topic-422",
+          "terms": [
+            "LED retrofit H7 H4 homologace STK"
+          ]
+        },
+        {
+          "id": "article-topic-460",
+          "terms": [
+            "rychle bliká blinkr směrovka přívěsu"
+          ]
+        }
+      ]
+    },
+    "nesviti-svetla-privesu-nebo-nosice-kol": {
+      "sections": [
+        {
+          "id": "article-bike-carrier-electrics",
+          "terms": [
+            "Nosič kol: zásuvka, redukce a parkovací senzory",
+            "světla nosiče kol nefungují",
+            "závada zásuvky tažného zařízení nosič kol",
+            "nosič kol pípají senzory",
+            "nosič kol nefungují blinkry",
+            "LED nosič kol tažné zařízení",
+            "Mlhovka a zpátečka s redukcí",
+            "zadní mlhovka auta nesvítí s vozíkem",
+            "zpátečka na 7pólovém přívěsu",
+            "led nosič kol hlásí žárovku",
+            "nosič elektrokol svislé zatížení koule třetí registrační značka",
+            "nosnost nosiče kol na tažné kolik váží elektrokola"
+          ]
+        }
+      ]
+    },
+    "nezavisle-topeni-nefunguje": {
+      "sections": [
+        {
+          "id": "article-fuel-fired-booster",
+          "terms": [
+            "Naftový přihřívač u TDI: motor a kabina se ohřívají pomalu",
+            "naftový přihřívač motoru webasto tdi",
+            "přihřívač motoru transporter t5 t6 nefunguje",
+            "webasto sharan přihřívač pomalu topí",
+            "automatický přihřívač touran v zimě netopí"
+          ]
+        },
+        {
+          "id": "article-heater-smoke-lockout",
+          "terms": [
+            "Topení nenastartuje nebo kouří: kdy ho nezapínat znovu",
+            "Webasto kouří",
+            "nezávislé topení se zablokovalo",
+            "topení nejde při rezervě"
+          ]
+        },
+        {
+          "id": "article-topic-428",
+          "terms": [
+            "Webasto kouří zablokované nezávislé topení"
+          ]
+        },
+        {
+          "id": "article-topic-497",
+          "terms": [
+            "Webasto dálkový ovladač bliká párování"
+          ]
+        },
+        {
+          "id": "article-topic-522",
+          "terms": [
+            "Webasto silný kouř a zápach paliva při zapnutí",
+            "nezávislé topení se zablokovalo po neúspěšném startu"
+          ]
+        }
+      ]
+    },
+    "ochrana-komponent-a-sfd": {
+      "sections": [
+        {
+          "id": "article-used-electronics-compatibility",
+          "terms": [
+            "Použitá řídicí jednotka: co ověřit před koupí",
+            "kompatibilita použité řídicí jednotky",
+            "použitá jednotka před koupí"
+          ]
+        },
+        {
+          "id": "practice-sfd",
+          "terms": [
+            "po kódování OBD adaptérem nesvítí světla",
+            "mobilní OBD neoficiální kódování SFD SFD2"
+          ]
+        }
+      ]
+    },
+    "odtah-nepojizdneho-vozu": {
+      "sections": [
+        {
+          "id": "article-topic-534",
+          "terms": [
+            "Tažné oko není univerzální bod pro vyproštění",
+            "tažné oko nejde našroubovat levý závit",
+            "tažné oko vyproštění zapadlé auto"
+          ]
+        },
+        {
+          "id": "article-section-2",
+          "terms": [
+            "odtah 4x4 quattro dsg se zvednutou nápravou"
+          ]
+        }
+      ]
+    },
+    "oleje": {
+      "sections": [
+        {
+          "id": "zluta-olejnicka",
+          "terms": [
+            "žlutá olejnička po dolití svítí snímač kapoty",
+            "chyba snímač hladiny oleje jak měřit měrkou",
+            "hladina oleje na displeji bez měrky údaj není k dispozici",
+            "vw 508 00 509 00 olej 0w20 zelený kompatibilita"
+          ]
+        }
+      ]
+    },
+    "opakovane-zamlzena-skla": {
+      "sections": [
+        {
+          "id": "article-coolant-or-oil-smell",
+          "terms": [
+            "nasládlý zápach z topení a mastné sklo",
+            "pach spáleného oleje z ventilace"
+          ]
+        },
+        {
+          "id": "article-wet-floor-mats",
+          "terms": [
+            "mokré koberečky v zimě namrzá sklo zevnitř",
+            "gumové koberce fixace pod pedály"
+          ]
+        },
+        {
+          "id": "article-climatronic-air-sensors",
+          "terms": [
+            "Climatronic: snímač G238, vlhkost a klapka recirkulace",
+            "chyba snímače kvality vzduchu G238",
+            "klapka recirkulace se zasekla a mlží se okna",
+            "zamlžené sklo i se zapnutým climatronicem",
+            "snímač vlhkosti a kvality vzduchu G238",
+            "climatronic auto ac sync recirkulace při couvání"
+          ]
+        },
+        {
+          "id": "article-cabin-filter-airflow",
+          "terms": [
+            "Slabý proud vzduchu a mlžení: co může ovlivnit kabinový filtr",
+            "pylový filtr aktivní uhlí",
+            "ventilátor hučí ale nefouká",
+            "mlží se okna kabinový filtr",
+            "kabinový filtr aktivní uhlí polyfenol rozdíl mlžení",
+            "pylový filtr Air Flow interval"
+          ]
+        },
+        {
+          "id": "article-heated-glass-and-mirrors",
+          "terms": [
+            "Nehřeje půl skla, pruh zadního okna nebo zrcátko",
+            "vyhřívání čelního skla jen polovina",
+            "nehřeje zadní okno",
+            "zapnout vyhřívání zrcátek",
+            "zadní okno jeden vodorovný pruh nehřeje vodivý lak",
+            "zadní sklo vyhřívání nefunguje celý pás",
+            "max defrost odmlžení čelního skla climatronic"
+          ]
+        },
+        {
+          "id": "article-clean-tinted-windows",
+          "terms": [
+            "Jak čistit tónovaná okna a fólie",
+            "čím čistit tónovaná okna",
+            "tónovací fólie uvnitř okna",
+            "sunset nebo nalepená fólie",
+            "čištění vyhřívaného zadního skla"
+          ]
+        }
+      ]
+    },
+    "parkovaci-brzda-nejde-uvolnit": {
+      "sections": [
+        {
+          "id": "article-auto-hold-jerk",
+          "terms": [
+            "Auto Hold: cuknutí při rozjezdu nebo hlášení závady",
+            "auto hold cuká při rozjezdu",
+            "auto hold škube při rozjezdu",
+            "auto hold hlásí závadu",
+            "po uvolnění auto holdu zadní brzda přibržďuje",
+            "Auto Hold průjezdní myčka pás",
+            "auto hold kolona parkování z kopce"
+          ]
+        },
+        {
+          "id": "article-epb-vs-auto-hold",
+          "terms": [
+            "Auto Hold nefunguje, nebo nejde odbrzdit EPB?",
+            "Auto Hold nedostupný",
+            "elektrická ruční brzda zůstala zatažená",
+            "vybitá baterie zablokovala EPB"
+          ]
+        },
+        {
+          "id": "article-topic-405",
+          "terms": [
+            "EPB Auto Hold servisní režim destičky"
+          ]
+        },
+        {
+          "id": "article-topic-444",
+          "terms": [
+            "přimrzlé destičky po mytí kolo zablokované",
+            "přimrzla mechanická ruční brzda",
+            "zatuhlý lanovod ruční brzdy",
+            "ručka nezabrzdí nebo nepovolí",
+            "jedno zadní kolo blokuje po mrazu"
+          ]
+        }
+      ]
+    },
+    "plug-in-hybrid-topeni-a-palivo": {
+      "sections": [
+        {
+          "id": "article-observe",
+          "terms": [
+            "Elektrické topení PTC",
+            "vysokonapěťové topení",
+            "elektrické topení",
+            "PTC topení",
+            "elektrický ohřívač",
+            "PTC",
+            "plug-in hybrid E-Mode Hybrid Battery Hold",
+            "plug-in hybrid jak udržet nabití na město"
+          ]
+        }
+      ]
+    },
+    "pohonne-hmoty": {
+      "sections": [
+        {
+          "id": "article-fuel-gauge",
+          "terms": [
+            "Palivoměr ukazuje špatnou hladinu nebo padá na nulu",
+            "nepřesný palivoměr plovák",
+            "ručička palivoměru spadla na nulu",
+            "palivoměr ukazuje prázdnou nádrž po natankování",
+            "druhý snímač hladiny paliva 4motion"
+          ]
+        },
+        {
+          "id": "article-topic-457",
+          "terms": [
+            "VIF zimní aditiva nafta vstřikovače",
+            "zimní a arktická nafta CFPP v mrazu motor zhasl",
+            "ztuhlá nafta parafín ve filtru TDI"
+          ]
+        },
+        {
+          "id": "article-topic-475",
+          "terms": [
+            "N80 EVAP P0441 špatně startuje po tankování",
+            "aditiva do benzínu e10 a nafty b7"
+          ]
+        }
+      ]
+    },
+    "pojistky": {
+      "sections": [
+        {
+          "id": "article-topic-481",
+          "terms": [
+            "kde je pojistka ostřikovač zadní stěrač"
+          ]
+        },
+        {
+          "id": "article-topic-486",
+          "terms": [
+            "klakson houkačka jeden tón kroužek pod volantem",
+            "12v zásuvka nefunguje po kompresoru usb-c pd"
+          ]
+        }
+      ]
+    },
+    "pomocny-start-auta": {
+      "sections": [
+        {
+          "id": "article-topic-458",
+          "terms": [
+            "přepóloval startovací kabely auto nereaguje"
+          ]
+        }
+      ]
+    },
+    "porucha-48v-site": {
+      "sections": [
+        {
+          "id": "article-etsi-belt",
+          "terms": [
+            "Mild hybrid eTSI a e-TEC: řemen startér-generátoru a údržba",
+            "servis eTSI řemen startér generátoru 48v",
+            "kontrola řemene mild hybrid 1.5 etsi",
+            "řemen startér generátoru octavia e tec",
+            "údržba 1.0 etsi a 1.5 etsi"
+          ]
+        },
+        {
+          "id": "article-mhev-belt-generator",
+          "terms": [
+            "Mild hybrid 48 V: startér-generátor, dobíjení a výstrahy",
+            "eTSI závada 48V palubní síť",
+            "řemen startér generátoru mild hybrid",
+            "48V baterie červená výstraha",
+            "eTSI 48V otáčky spadnou za jízdy na nulu",
+            "mild hybrid plachtí s vypnutým motorem za jízdy"
+          ]
+        }
+      ]
+    },
+    "poskozene-celni-sklo": {
+      "sections": [
+        {
+          "id": "article-gritter-stone",
+          "terms": [
+            "kamínek od sypače do čelního skla",
+            "odstup za sypačem rozbité sklo",
+            "kamínek čelní sklo fotky pro pojišťovnu"
+          ]
+        },
+        {
+          "id": "article-chip-camera-zone",
+          "terms": [
+            "Kamínek u kamery: kdy posoudit opravu skla a kalibraci",
+            "kamínek do čelního skla",
+            "prasklina u kamery Lane Assist",
+            "kalibrace kamery po výměně skla",
+            "kamínek odštěpek oprava pryskyřicí nebo výměna skla"
+          ]
+        },
+        {
+          "id": "article-hail",
+          "terms": [
+            "Škody po krupobití"
+          ]
+        }
+      ]
+    },
+    "pred-stk-a-merenim-emisi": {
+      "sections": [
+        {
+          "id": "article-stk-service",
+          "terms": [
+            "Jak probíhá příprava a vyřízení STK",
+            "jak probiha priprava na stk",
+            "co zahrnuje vyrizeni stk",
+            "co kontrolujete pred stk",
+            "zajistite mi stk",
+            "Readiness před emisemi",
+            "readiness kódy před emisemi",
+            "proč nemazat chyby před stk",
+            "kontrola emisí bez kontrolky motoru"
+          ]
+        },
+        {
+          "id": "article-observe",
+          "terms": [
+            "Kontrolka motoru a readiness před emisemi",
+            "readiness",
+            "readiness kódy",
+            "readiness po smazání závad",
+            "nedokončené readiness",
+            "emisní testy OBD",
+            "smazání chyb před STK",
+            "zahřát motor před emisemi a readiness po smazání chyb"
+          ]
+        },
+        {
+          "id": "article-parking-brake-at-inspection",
+          "terms": [
+            "Parkovací brzda, kontrolky a výbava před STK",
+            "kontrola elektrické ruční brzdy při STK",
+            "EPB na technické kontrole"
+          ]
+        },
+        {
+          "id": "article-topic-423",
+          "terms": [
+            "chiptuning vypnutý DPF EGR AdBlue STK"
+          ]
+        },
+        {
+          "id": "article-topic-433",
+          "terms": [
+            "fólie přední okna zatmavení světel STK"
+          ]
+        },
+        {
+          "id": "article-topic-440",
+          "terms": [
+            "10 důvodů neprošel STK vozidlo emise"
+          ]
+        },
+        {
+          "id": "article-topic-498",
+          "terms": [
+            "4x4 quattro Haldex STK válce zkouška"
+          ]
+        }
+      ]
+    },
+    "prevodovka-dsg-nebo-s-tronic-hlasi-zavadu": {
+      "sections": [
+        {
+          "id": "article-dq381-position-sensors",
+          "terms": [
+            "DSG DQ381: některé stupně chybí a převodovka hlásí závadu",
+            "závada dsg dq381 řadí jen některé stupně",
+            "mechatronika dq381 snímač polohy spojky",
+            "dq381 jen liché nebo sudé stupně",
+            "dq381 porucha snímače spojky"
+          ]
+        },
+        {
+          "id": "article-tiptronic-gearbox-identification",
+          "terms": [
+            "Tiptronic, ZF 8HP a Multitronic: nejdřív určit kód převodovky",
+            "ZF 8HP výměna oleje tiptronic",
+            "Multitronic nebo Tiptronic",
+            "vana s filtrem automat Audi"
+          ]
+        }
+      ]
+    },
+    "prihlaseni-online-sluzby": {
+      "sections": [
+        {
+          "id": "article-topic-464",
+          "terms": [
+            "prodej auta smazat data infotainment odebrat hlavního uživatele"
+          ]
+        },
+        {
+          "id": "article-guest-profile",
+          "terms": [
+            "Profil Host: co uvidí další řidič",
+            "profil host ve voze",
+            "předání vozu do servisu profil host",
+            "aplikace ukazuje starý stav vozu",
+            "host infotainment a soukromí"
+          ]
+        }
+      ]
+    },
+    "servisni-intervaly": {
+      "sections": [
+        {
+          "id": "article-sale-handback",
+          "terms": [
+            "před prodejem auta servisní historie a diagnostika",
+            "předání ojetiny dva klíče a odhlášení účtu"
+          ]
+        },
+        {
+          "id": "article-transporter-t5-t6",
+          "terms": [
+            "VW Transporter T5, T6 a T6.1: údržba při práci s nákladem",
+            "servis VW Transporter T5 T6 T6.1",
+            "údržba dodávky transporter t6.1",
+            "servis transporter t5 nebo t6",
+            "servis převodovky a 4motion transporter",
+            "Užitkový VW při časté jízdě s nákladem",
+            "servis multivan s nákladem",
+            "užitkový volkswagen california brzdy",
+            "transporter caddy crafter kontrola"
+          ]
+        },
+        {
+          "id": "article-octavia-iii-iv",
+          "terms": [
+            "Škoda Octavia III a IV: co prověřit při údržbě",
+            "servis škoda octavia III a IV",
+            "typické závady octavia III",
+            "údržba škoda octavia IV",
+            "kontrola ojeté octavie III a IV"
+          ]
+        },
+        {
+          "id": "article-passat-b8-superb-iii",
+          "terms": [
+            "VW Passat B8 a Škoda Superb III: kontrola a servis",
+            "servis passat b8 a superb iii",
+            "typické závady passat b8 superbu iii",
+            "co kontrolovat passat b8 superb 3",
+            "údržba passat b8 a škoda superb iii"
+          ]
+        },
+        {
+          "id": "article-kodiaq-tiguan-ii",
+          "terms": [
+            "Škoda Kodiaq a VW Tiguan II: servis 4×4, DSG a podvozku",
+            "servis škoda kodiaq a vw tiguan ii",
+            "údržba kodiaq a tiguan druhé generace",
+            "servis kodiaq 4x4",
+            "servis tiguan ii 4motion"
+          ]
+        },
+        {
+          "id": "article-audi-a4-a6-mlb",
+          "terms": [
+            "Audi A4 a A6: servis převodovky, quattro a podvozku",
+            "servis audi a4 a a6",
+            "servis audi a4 b8 b9",
+            "servis audi a6 c7 c8",
+            "údržba audi a4 b9 a a6 c8",
+            "s tronic audi a4 a6 údržba"
+          ]
+        },
+        {
+          "id": "article-golf-vii-viii",
+          "terms": [
+            "VW Golf VII a Golf VIII: co prověřit při údržbě",
+            "servis vw golf vii a golf viii",
+            "typické závady vw golf vii",
+            "servis golf vii",
+            "servis golf viii",
+            "kontrola ojetého golfu 7 nebo 8"
+          ]
+        },
+        {
+          "id": "article-seat-cupra-leon-formentor",
+          "terms": [
+            "SEAT Leon a CUPRA Formentor nebo Leon: servis a údržba",
+            "servis seat leon a cupra formentor",
+            "servis cupra formentor nebo leon",
+            "údržba seat leon cupra leon",
+            "servis cupra formentor 4drive",
+            "servis brzd cupra formentor vz"
+          ]
+        },
+        {
+          "id": "article-scala-kamiq",
+          "terms": [
+            "Škoda Scala a Kamiq: servis motoru, DSG a elektroniky",
+            "servis škoda scala a kamiq",
+            "servis scala",
+            "servis škoda kamiq",
+            "škoda scala kamiq údržba",
+            "kamiq škube dsg"
+          ]
+        },
+        {
+          "id": "article-audi-q5-q7",
+          "terms": [
+            "Audi Q5 a Q7: servis převodovky, quattro a podvozku",
+            "servis audi q5 a q7",
+            "servis audi q5",
+            "servis audi q7",
+            "audi q5 q7 tiptronic quattro údržba",
+            "q5 q7 servis v6 tdi"
+          ]
+        },
+        {
+          "id": "article-vw-touran-caddy",
+          "terms": [
+            "VW Touran II a Caddy: servis při jízdě s nákladem",
+            "servis vw touran ii a caddy",
+            "servis vw touran",
+            "servis vw caddy",
+            "vw caddy touran dsg údržba",
+            "touran caddy brzdy při jízdě s nákladem"
+          ]
+        },
+        {
+          "id": "article-crafter-tge",
+          "terms": [
+            "VW Crafter II a MAN TGE: servis motoru, převodovky a podvozku",
+            "servis VW Crafter II",
+            "servis MAN TGE",
+            "údržba dodávky VW Crafter",
+            "výměna oleje v automatu Crafter",
+            "Crafter 2.0 TDI AdBlue servis",
+            "Crafter 8stupňový automat údržba",
+            "Crafter 4Motion servis"
+          ]
+        },
+        {
+          "id": "article-bitdi-176",
+          "terms": [
+            "Servis 2.0 BiTDI 176 kW: přeplňování, DSG a pohon 4×4",
+            "servis 2.0 BiTDI 176 kW",
+            "servis 2.0 BiTDI",
+            "2.0 BiTDI 240 koní",
+            "CUAA údržba",
+            "Passat B8 BiTDI servis",
+            "Kodiaq RS 176 kW servis",
+            "Arteon BiTDI servis",
+            "Tiguan BiTDI olej a rozvody"
+          ]
+        },
+        {
+          "id": "article-digital-service-history",
+          "terms": [
+            "Servis podle VIN: olejový servis, inspekce a historie",
+            "servisní prohlídka podle VIN",
+            "olejový servis nebo inspekce",
+            "zápis do digitální servisní knížky",
+            "Hlášení inspekce krátce po výměně oleje",
+            "po výměně oleje svítí inspekce",
+            "reset oleje a servisní prohlídky",
+            "servisní prohlídka nyní po oleji",
+            "Co uchovat k digitální servisní historii",
+            "elektronická servisní knížka faktury",
+            "servisní historie před prodejem",
+            "zápis do digitálního servisu po opravě",
+            "elektronická servisní knížka erWin digitální servisní historie výpis",
+            "DSP zápis nezávislý servis podle VIN"
+          ]
+        },
+        {
+          "id": "article-rs-gti-r-vz-service",
+          "terms": [
+            "Servis RS, GTI, R, S a VZ: co přidává konkrétní výbava",
+            "olej VAQ Golf GTI RS",
+            "Torque Splitter servis Golf R",
+            "servis brzdy Cupra VZ"
+          ]
+        },
+        {
+          "id": "article-ea888-gen3-gen4",
+          "terms": [
+            "Servis 2.0 TSI/TFSI EA888: olej, chlazení a stav rozvodů",
+            "olej 2.0 TSI EA888 Gen3 Gen4",
+            "rozvodový řetěz 2.0 TFSI",
+            "únik vody EA888 termostat"
+          ]
+        },
+        {
+          "id": "article-v6-tdi-tfsi-maintenance",
+          "terms": [
+            "3.0 TDI a 3.0 TFSI: poznatky pro servis V6",
+            "3.0 TDI únik kapaliny mezi válci",
+            "řetěz 3.0 TFSI chrastí",
+            "V6 Touareg Audi servis"
+          ]
+        },
+        {
+          "id": "article-16-tdi-ea288",
+          "terms": [
+            "1.6 TDI EA288: servis rozvodů, palivového filtru a DPF",
+            "1.6 TDI EA288 servis voda",
+            "rozvody 1.6 TDI",
+            "1.6 TDI DQ200 olej"
+          ]
+        },
+        {
+          "id": "article-bitdi-separate-variants",
+          "terms": [
+            "2.0 BiTDI: neslučovat osobní a užitkové varianty",
+            "BiTDI 176 kW CUAA servis",
+            "dvoustupňové přeplňování BiTDI",
+            "BiTDI interval oleje"
+          ]
+        },
+        {
+          "id": "article-20-tdi-ea288-service",
+          "terms": [
+            "2.0 TDI EA288 110 a 140 kW: rozvody, pumpa a sledování oleje",
+            "rozvody 2.0 TDI EA288 110 kW",
+            "2.0 TDI 140 kW bere olej",
+            "přehřívá se 2.0 TDI do kopce"
+          ]
+        },
+        {
+          "id": "article-topic-412",
+          "terms": [
+            "Octavia 3 4 III IV servis DSG olej"
+          ]
+        },
+        {
+          "id": "article-topic-413",
+          "terms": [
+            "Superb 3 4 III IV servis iV"
+          ]
+        },
+        {
+          "id": "article-topic-414",
+          "terms": [
+            "Kodiaq 1 2 I II servis iV DSG"
+          ]
+        },
+        {
+          "id": "article-topic-415",
+          "terms": [
+            "Passat B8 B9 eHybrid servis"
+          ]
+        },
+        {
+          "id": "article-topic-416",
+          "terms": [
+            "Golf 7 8 VII VIII eTSI GTE R servis"
+          ]
+        },
+        {
+          "id": "article-topic-417",
+          "terms": [
+            "Tiguan 2 3 II III eHybrid 4Motion servis"
+          ]
+        },
+        {
+          "id": "article-topic-418",
+          "terms": [
+            "Audi A4 B9 A6 C7 C8 DL382 servis"
+          ]
+        },
+        {
+          "id": "article-topic-419",
+          "terms": [
+            "Audi Q5 FY Q7 Q8 4M servis tiptronic"
+          ]
+        },
+        {
+          "id": "article-topic-420",
+          "terms": [
+            "Formentor Leon VZ eHYBRID Torque Splitter"
+          ]
+        },
+        {
+          "id": "article-topic-500",
+          "terms": [
+            "komplexní servis J&S originální diagnostika ODIS měření místo odhadů"
+          ]
+        }
+      ]
+    },
+    "slaba-12v-baterie": {
+      "sections": [
+        {
+          "id": "article-battery-technology",
+          "terms": [
+            "AGM, EFB a výměna baterie",
+            "kódování baterie",
+            "registrace baterie",
+            "přizpůsobení baterie",
+            "AGM",
+            "EFB",
+            "AGM nebo EFB a přizpůsobení",
+            "lze vyměnit EFB za AGM",
+            "baterie agm efb adaptace",
+            "odplynění baterie v kufru"
+          ]
+        },
+        {
+          "id": "article-charging-12v",
+          "terms": [
+            "Dobíjení 12V baterie ve voze",
+            "nabíjení 12V baterie",
+            "dobíjení 12V baterie",
+            "nabíjení autobaterie",
+            "nabít baterii",
+            "připojit nabíječku",
+            "nabíjení AGM",
+            "nabíjení EFB",
+            "jak nabít autobaterii",
+            "kostřicí bod pro nabíjení",
+            "nabíjení baterky",
+            "nabít autobaterii",
+            "klidový odběr",
+            "správa energie",
+            "J367",
+            "IBS",
+            "dobíjení 12v bez odpojení ibs kostřicí bod",
+            "registrace nové baterie agm efb bem odis start stop"
+          ]
+        },
+        {
+          "id": "article-overnight-12v",
+          "terms": [
+            "Co odhalí měření klidového odběru při vybíjení přes noc",
+            "měření klidového odběru",
+            "nadměrný klidový odběr",
+            "neusínající řídicí jednotka",
+            "obd adaptér vybíjí baterii přes noc"
+          ]
+        },
+        {
+          "id": "article-battery-technology",
+          "terms": [
+            "Výměna AGM nebo EFB a registrace nové baterie",
+            "výměna baterie AGM EFB start stop",
+            "registrace nové baterie AGM po výměně",
+            "lze dát agm místo efb",
+            "kódování autobaterie start stop"
+          ]
+        },
+        {
+          "id": "article-battery-long-parking",
+          "terms": [
+            "Baterie při odstavení vozu",
+            "udržovací nabíječka při dlouhém stání",
+            "vybitá baterie po dovolené",
+            "auto stojí několik týdnů",
+            "auto dlouho stojí udržovací nabíječka 12V",
+            "dlouhodobé odstavení auta dovolená baterie brzdy pneumatiky"
+          ]
+        },
+        {
+          "id": "article-ev-12v-ready",
+          "terms": [
+            "Když se elektromobil nebo hybrid nepřepne do READY",
+            "Enyaq nejde zapnout 12v",
+            "vybitá 12V baterie elektromobil booster",
+            "startovací kabely z elektromobilu"
+          ]
+        },
+        {
+          "id": "article-battery-after-starter-alternator",
+          "terms": [
+            "Pomalý start po výměně startéru nebo alternátoru",
+            "po výměně alternátoru se vybíjí baterie",
+            "nový startér točí pomalu",
+            "měření úbytku napětí kostra"
+          ]
+        },
+        {
+          "id": "article-topic-424",
+          "terms": [
+            "autokamera dashcam parkovací režim vybíjí baterii",
+            "autokamera USB-C u zrcátka parkovací režim vybíjí 12V baterii",
+            "dashcam pojistková skříň kabel hlavový airbag"
+          ]
+        },
+        {
+          "id": "article-topic-429",
+          "terms": [
+            "12V zásuvka v kufru vybíjí autochladnička"
+          ]
+        }
+      ]
+    },
+    "spaliny-v-kabine": {
+      "sections": [
+        {
+          "id": "article-heat-shield-drattle",
+          "terms": [
+            "můžu sundat tepelný štít výfuku",
+            "uvolněný štít výfuku visí pod autem"
+          ]
+        },
+        {
+          "id": "article-exhaust-flex-pipe",
+          "terms": [
+            "Prasklý vlnovec nebo jiná netěsnost výfuku",
+            "prasklý vlnovec výfuku",
+            "netěsný vlnovec výfuku drnčí",
+            "výfuk syčí u vlnovce",
+            "Drnčí výfuk: vlnovec, spony, závěsy a tepelné štíty",
+            "utržený závěs nebo spona výfuku",
+            "výfuk duní či drnčí pod podlahou",
+            "zápach výfukových plynů v kabině od motoru",
+            "Drnčí plech pod autem: tepelný štít, závěs nebo jiný díl výfuku",
+            "drnčí plech pod autem",
+            "rezonance výfuku při otáčkách",
+            "výfukový vlnovec duní drnčí tepelný štít"
+          ]
+        },
+        {
+          "id": "article-tailpipe-soot-and-muffler",
+          "terms": [
+            "Saze v koncovce a uvolněný tlumič výfuku",
+            "černé saze v koncovce DPF nebo GPF",
+            "odlupuje se plášť tlumiče",
+            "klepe zadní tlumič výfuku"
+          ]
+        },
+        {
+          "id": "article-exhaust-noise-after-repair",
+          "terms": [
+            "po výměně výfuku auto duní",
+            "nový výfuk vibruje",
+            "dunění po výměně tlumiče výfuku",
+            "výfuk rezonuje od opravy"
+          ]
+        },
+        {
+          "id": "article-topic-447",
+          "terms": [
+            "prasklý vlnovec výfuku zápach v kabině"
+          ]
+        }
+      ]
+    },
+    "spatne-natankovane-palivo": {
+      "sections": [
+        {
+          "id": "article-section-2",
+          "terms": [
+            "Špatné palivo: co když už byl motor spuštěný?",
+            "natankoval benzin do nafty a už nastartoval",
+            "nafta v benzínu co dělat",
+            "doředit špatně natankované palivo"
+          ]
+        },
+        {
+          "id": "article-topic-431",
+          "terms": [
+            "nejde zasunout naftová pistole klapka TDI"
+          ]
+        }
+      ]
+    },
+    "spojkovy-pedal-se-nevraci": {
+      "sections": [
+        {
+          "id": "article-manual-gearbox-oil",
+          "terms": [
+            "Olej v manuální převodovce a tuhé řazení za studena",
+            "výměna oleje v manuální převodovce",
+            "olej do manuální převodovky",
+            "manuál špatně řadí za studena olej",
+            "Olej v manuální převodovce a rozvodovce: co znamená doživotní náplň",
+            "doživotní olej manuální převodovka",
+            "olej v manuálu ztuha řadí dvojka",
+            "výměna oleje zadní diferenciál 4x4"
+          ]
+        },
+        {
+          "id": "article-clutch-slip-noise",
+          "terms": [
+            "Prokluz spojky a hluk při sešlápnutí pedálu",
+            "prokluzuje mi spojka u manuálu",
+            "otáčky stoupají ale auto nezrychluje spojka",
+            "hučí vypínací ložisko spojky",
+            "píská při sešlápnutí spojkového pedálu"
+          ]
+        },
+        {
+          "id": "article-clutch-hydraulics",
+          "terms": [
+            "Spojkový pedál zůstává na podlaze: hydraulika spojky",
+            "únik kapaliny z pracovního válce spojky",
+            "spojkový pedál zůstal na podlaze hydraulika spojky",
+            "hlavní spojkový válec pedál se nevrací",
+            "hydraulika spojky pedál zůstává dole",
+            "Pedál zůstal dole, nebo motor zvyšuje otáčky bez zrychlení?",
+            "spojkový pedál na podlaze",
+            "spojka prokluzuje do kopce",
+            "otáčky stoupají ale auto nezrychluje"
+          ]
+        },
+        {
+          "id": "article-manual-selector-cables",
+          "terms": [
+            "Manuál řadí ztuha: páka, lanovody, kulisa nebo spojka",
+            "ztuhlá řadicí páka manuál nevrací se do středu",
+            "lanovody řazení manuální převodovky",
+            "po výměně spojky jde hůř řadit jednička a zpátečka",
+            "velká vůle řadicí páky manuál",
+            "řadicí páka se nevrací do středu",
+            "páka v neutrálu jde ztuha do stran",
+            "zatuhlá kulisa řazení ruční převodovky"
+          ]
+        },
+        {
+          "id": "article-clutch-hydraulic-bleeding",
+          "terms": [
+            "Hydraulická spojka zabírá u podlahy: co ověřit před odvzdušněním",
+            "spojka zabírá těsně u podlahy",
+            "odvzdušnění hydraulické spojky",
+            "spojkový pedál pomalu nahoru",
+            "sdílená nádržka brzdová kapalina hydraulická spojka",
+            "mění se brzdová kapalina i ve spojkovém okruhu"
+          ]
+        },
+        {
+          "id": "article-clutch-driving-habits",
+          "terms": [
+            "Prokluz spojky při popojíždění nebo v kopci",
+            "spálená spojka z kopce",
+            "jak šetřit spojkový pedál",
+            "otáčky stoupají auto nezrychluje spojka"
+          ]
+        }
+      ]
+    },
+    "sterace-prestaly-stirat": {
+      "sections": [
+        {
+          "id": "article-inside-windshield-cleaning",
+          "terms": [
+            "Mastný povlak na čelním skle zevnitř",
+            "jak vyčistit čelní sklo zevnitř",
+            "mastný film na čelním skle",
+            "jak čistit zadní sklo s vyhříváním"
+          ]
+        },
+        {
+          "id": "article-wiper-coating-haze",
+          "terms": [
+            "tekuté stěrače poskakují po skle",
+            "mléčný závoj po setření čelního skla po vosku"
+          ]
+        },
+        {
+          "id": "article-washers",
+          "terms": [
+            "Stěrače pracují, ostřikovače nestříkají",
+            "nefungují ostřikovače",
+            "nejdou ostřikovače",
+            "nestříkají ostřikovače",
+            "ostřikovače nefungují",
+            "ostřik zadní kamery",
+            "ostřik kamery",
+            "nejde ostřikovač",
+            "ostřikovače",
+            "nefunguje zadní ostřikovač",
+            "nestříká zadní ostřikovač",
+            "nestříká ostřikovač",
+            "seřízení vějířových trysek ostřikovačů jehla"
+          ]
+        },
+        {
+          "id": "article-rear-wiper-washer",
+          "terms": [
+            "Zadní stěrač se zadrhává nebo ostřikovač teče do kufru",
+            "zadní stěrač se zadrhává",
+            "zadní ostřikovač teče do kufru",
+            "zadní stěrač se zastavil uprostřed skla",
+            "hřídelka zadního stěrače",
+            "zadní stěrač stírá při zařazení zpátečky"
+          ]
+        },
+        {
+          "id": "article-rain-light-sensor",
+          "terms": [
+            "Automatické stěrače a světla: dešťový a světelný snímač",
+            "nefunguje dešťový a světelný senzor",
+            "automatické stěrače nefungují po výměně skla",
+            "závada snímače deště a světla",
+            "automatické osvětlení vozidla závada senzor",
+            "bubliny v gelové podložce dešťového senzoru",
+            "stěrače stírají nasucho po výměně čelního skla"
+          ]
+        },
+        {
+          "id": "article-winter-washer-nozzles",
+          "terms": [
+            "Ostřikovač v mrazu: vyhřívané trysky a hadička kapoty",
+            "nefungují vyhřívané trysky ostřikovačů",
+            "prasklá hadička ostřikovače pod kapotou",
+            "čerpadlo hučí ale ostřikovače v mrazu nestříkají",
+            "Ostřikovač v mrazu: vyhřívané trysky, ramínka a vedení",
+            "vyhřívané vedení ostřikovačů Audi",
+            "vyhřívané hadičky ostřikovačů Touareg",
+            "zamrzají ostřikovače i se zimní směsí",
+            "výpadek vyhřívání trysky ostřikovače",
+            "vyhřívání hadice ostřikovače VW Touareg",
+            "v mrazu čerpadlo hučí a čelní ostřikovač nestříká",
+            "vyhřívané trysky ostřikovačů hadičky zamrzly",
+            "jak se zapíná vyhřívání trysek ostřikovačů"
+          ]
+        },
+        {
+          "id": "article-headlamp-washer",
+          "terms": [
+            "Ostřikovač světlometu nestříká, netěsní nebo nezajede",
+            "ostřikovač světlometu nezajede zpět",
+            "krytka ostřikovače světel trčí z nárazníku",
+            "uniká kapalina z ostřikovače světlometů",
+            "ostřikovače světlometů nefungují",
+            "krytka ostřikovače světlometu zůstala vysunutá",
+            "ostřikovače světlometů nejdou a kape kapalina u nárazníku"
+          ]
+        },
+        {
+          "id": "article-wet-arm-wipers",
+          "terms": [
+            "Ostřikovač stříká z ramínka nebo lišty stěrače",
+            "ostřikovače v lištách stěračů",
+            "aquablade nestříká",
+            "ostřikovač z ramínka stěrače audi",
+            "ostřikovač v liště stěrače nestříká na jedné straně",
+            "vyhřívané lišty stěračů audi"
+          ]
+        },
+        {
+          "id": "article-hood-contact",
+          "terms": [
+            "Kapota je zavřená, ale vůz ji hlásí jako otevřenou (F266)",
+            "spínač kapoty F266",
+            "vadný spínač přední kapoty",
+            "auto hlásí otevřenou kapotu",
+            "kapota je zavřená a stěrače nefungují",
+            "zámek kapoty a start stop",
+            "chyba kontaktu kapoty",
+            "po dolití oleje svítí žlutá olejnička a kapota se nepozná",
+            "otevřená kapota za jízdy a nejdou stěrače"
+          ]
+        },
+        {
+          "id": "article-wiper-service-position",
+          "terms": [
+            "Jak dát stěrače do servisní polohy",
+            "nejdou zvednout stěrače",
+            "servisní poloha stěračů",
+            "stěrače drhnou o kapotu",
+            "výměna lišt stěračů Aero správné uchycení",
+            "holé ramínko stěrače praskne čelní sklo"
+          ]
+        },
+        {
+          "id": "article-washer-reservoir-level",
+          "terms": [
+            "Ostřikovače hlásí nízkou hladinu i po dolití",
+            "kontrolka ostřikovačů po dolití",
+            "teče nádobka ostřikovačů",
+            "zamrzlé ostřikovače"
+          ]
+        },
+        {
+          "id": "article-hood-latch-and-signal",
+          "terms": [
+            "Kapota nejde otevřít nebo vůz hlásí, že není zavřená",
+            "nejde otevřít kapota",
+            "otevřená kapota nefungují stěrače",
+            "olejnička po dolití a spínač kapoty"
+          ]
+        },
+        {
+          "id": "article-topic-427",
+          "terms": [
+            "stěrače skáčou servisní poloha nové stěrače"
+          ]
+        },
+        {
+          "id": "article-topic-520",
+          "terms": [
+            "servisní poloha předních stěračů pod kapotou",
+            "po dolití kapaliny stále svítí nízká hladina ostřikovačů"
+          ]
+        }
+      ]
+    },
+    "svetlomet-se-mlzi-zevnitr": {
+      "sections": [
+        {
+          "id": "article-topic-468",
+          "terms": [
+            "po myčce voda ve světlometu zamlžená svítilna"
+          ]
+        },
+        {
+          "id": "article-topic-519",
+          "terms": [
+            "Matrix LED uvnitř stéká voda a svítí závada osvětlení",
+            "LED světla zamlžení nebo kaluž uvnitř"
+          ]
+        }
+      ]
+    },
+    "svetlomety-sviti-nizko-nebo-oslnuji": {
+      "sections": [
+        {
+          "id": "article-matrix-headlight-setting",
+          "terms": [
+            "Proč u adaptivních světel nestačí mechanické seřízení",
+            "základní nastavení světlometů matrix"
+          ]
+        },
+        {
+          "id": "article-chapter-3",
+          "terms": [
+            "Regulace sklonu světlometů a snímač výšky nápravy",
+            "závada regulace sklonu světlometů snímač výšky nápravy",
+            "ulomené táhlo snímače sklonu světel",
+            "světla svítí těsně před nárazník snímač",
+            "světlomety svítí nízko po výměně pružin"
+          ]
+        },
+        {
+          "id": "article-headlamp-condensation",
+          "terms": [
+            "Zamlžený světlomet: dočasný opar, kapky nebo stojící voda",
+            "rosí se LED světlo",
+            "voda ve světlometu Matrix",
+            "mlží se světla po mytí",
+            "matné zažloutlé kryty světel renovace uv"
+          ]
+        },
+        {
+          "id": "article-matrix-beam-masking",
+          "terms": [
+            "Matrix LED a Dynamic Light Assist: když vykrývání nefunguje",
+            "IQ LIGHT nevykrývá auta",
+            "závada Dynamic Light Assist",
+            "Matrix LED svítí do země",
+            "rozdíl Light Assist Matrix LED oslňuje kamion",
+            "automatické dálkové světlo neztlumí za svodidly"
+          ]
+        },
+        {
+          "id": "article-topic-478",
+          "terms": [
+            "Matrix LED IQ LIGHT oslňují vykrývání"
+          ]
+        },
+        {
+          "id": "article-topic-595",
+          "terms": [
+            "Travel Mode světla pro jízdu vlevo Anglie Irsko",
+            "potkávací světla levostranný provoz nálepky LED"
+          ]
+        }
+      ]
+    },
+    "sviti-nebo-blika-kontrolka-motoru": {
+      "sections": [
+        {
+          "id": "article-emission-sensors",
+          "terms": [
+            "závada snímače NOx",
+            "chyba lambda sondy"
+          ]
+        },
+        {
+          "id": "article-exhaust-sensor-diagnosis",
+          "terms": [
+            "NOx, lambda a teplotní čidla: co ověřit před výměnou",
+            "chyba snímače NOx",
+            "lambda sonda a teplotní čidlo výfuku",
+            "NOx AdBlue odpočet"
+          ]
+        }
+      ]
+    },
+    "tlak-pneumatik": {
+      "sections": [
+        {
+          "id": "article-tpms-after-wheel-change",
+          "terms": [
+            "TPMS po přezutí: přímé a nepřímé hlídání tlaku",
+            "přímé a nepřímé TPMS",
+            "nepřímé měření tlaku pneumatik",
+            "přímé měření tlaku pneumatik",
+            "Po ochlazení svítí TPMS: jak ověřit tlak",
+            "kontrolka pneumatik po ochlazení",
+            "TPMS po dohuštění znovu svítí",
+            "tlačítko SET tlak pneumatik",
+            "ztráta tlaku v pneumatice jak uložit SET",
+            "kontrolka tlaku znovu po dohuštění"
+          ]
+        },
+        {
+          "id": "article-direct-tpms-sensor",
+          "terms": [
+            "Přímé TPMS: pomlčky po přezutí, ventilky a načtení snímačů",
+            "TPMS pomlčky po přezutí baterie senzoru",
+            "načtení snímačů TPMS zimní kola",
+            "lomený ventilek TPMS"
+          ]
+        },
+        {
+          "id": "article-tyre-dot-and-direction",
+          "terms": [
+            "DOT, směr otáčení a vnější strana pneumatiky",
+            "datum výroby pneumatik dot",
+            "outside rotation pneumatika",
+            "stará pneumatika dobrý vzorek",
+            "směrové asymetrické pneumatiky ROTATION OUTSIDE přezutí",
+            "prohodit přední a zadní kola quattro rozdílné rozměry",
+            "převážení uložené sady kol a výměna ventilků"
+          ]
+        },
+        {
+          "id": "article-winter-wheel-fitment",
+          "terms": [
+            "Výběr druhé sady ráfků a pneumatik",
+            "zimní kola zális et",
+            "kulový nebo kuželový šroub",
+            "ráfek nevejde přes brzdu"
+          ]
+        },
+        {
+          "id": "article-topic-469",
+          "terms": [
+            "TPMS SET po přezutí kontrolka bliká"
+          ]
+        },
+        {
+          "id": "article-all-season-3pmsf",
+          "terms": [
+            "celoroční pneumatiky 3pmsf",
+            "celoroční pneumatiky vs letní a zimní",
+            "celoroční pneumatiky sněhová vločka německo rakousko"
+          ]
+        },
+        {
+          "id": "article-seasonal-tyre-storage",
+          "terms": [
+            "Jak uložit sezónní sadu pneumatik",
+            "jak skladovat pneumatiky",
+            "uložení zimních kol v garáži",
+            "pneumatiky s ráfkem vs bez ráfků skladování",
+            "uskladnění gum na zimu",
+            "můžu prohodit přední a zadní kola",
+            "rotace pneumatik",
+            "prohodit kola zleva doprava",
+            "stejný rozměr při rotaci"
+          ]
+        }
+      ]
+    },
+    "ubyva-chladici-kapalina": {
+      "sections": [
+        {
+          "id": "article-egr-cooler",
+          "terms": [
+            "Úbytek chladicí kapaliny u TDI: kdy prověřit chladič EGR",
+            "prasklý chladič EGR",
+            "netěsný chladič EGR",
+            "kapalina mizí do výfuku"
+          ]
+        },
+        {
+          "id": "article-expansion-tank-cap",
+          "terms": [
+            "Netěsná expanzní nádobka nebo vadné víčko chlazení",
+            "vadné víčko expanzní nádobky",
+            "prasklá expanzní nádobka chladicí kapaliny",
+            "růžové stopy kolem nádržky chladicí kapaliny",
+            "tlakuje expanzní nádobka"
+          ]
+        },
+        {
+          "id": "article-ea888-coolant-leak",
+          "terms": [
+            "EA888 Gen3: únik chladicí kapaliny u pumpy nebo termostatu",
+            "únik chladicí kapaliny pod sáním ea888 gen3",
+            "vodní pumpa termostat 2.0 tsi ea888 gen3 teče",
+            "modul vodní pumpy 1.8 tsi pod sáním netěsní",
+            "ea888 gen3 úbytek chladicí kapaliny bez louže"
+          ]
+        },
+        {
+          "id": "article-aux-coolant-pump",
+          "terms": [
+            "Závada přídavného elektrického čerpadla chlazení",
+            "chyba přídavného čerpadla chladicí kapaliny",
+            "elektrické vodní čerpadlo tdi tsi",
+            "čerpadlo dochlazování turba V51",
+            "závada čerpadla V188",
+            "přídavné čerpadlo V50",
+            "přídavné čerpadlo V488"
+          ]
+        },
+        {
+          "id": "article-coolant-pressure-and-filling",
+          "terms": [
+            "Tlaková zkouška, měření CO₂ a vakuové plnění nejsou totéž",
+            "VAS 531 009 měření CO2 v chladicí kapalině",
+            "vakuové plnění a odvzdušnění chladicího okruhu"
+          ]
+        },
+        {
+          "id": "article-coolant-co2-endoscopy",
+          "terms": [
+            "CO₂ v expanzní nádobce a endoskopie válců",
+            "chemický test CO2 v chladicí kapalině",
+            "měření CO2 a prasklé těsnění pod hlavou válců"
+          ]
+        },
+        {
+          "id": "article-topic-476",
+          "terms": [
+            "EA888 2.0 TSI pumpa termostat únik chladicí kapaliny"
+          ]
+        }
+      ]
+    },
+    "udrzba-dsg-s-tronic": {
+      "sections": [
+        {
+          "id": "practice-dq200",
+          "terms": [
+            "DQ200: oddělený olej převodovky a mechatroniky",
+            "výměna oleje dsg dq200 mechatronika a převodovka",
+            "dq200 dvě olejové náplně",
+            "olej v mechanické části dq200",
+            "dq200 olej v mechatronice interval"
+          ]
+        },
+        {
+          "id": "article-tiptronic-zf-8hp",
+          "terms": [
+            "Tiptronic a ZF 8HP: nejdřív ověřit typ převodovky",
+            "výměna oleje tiptronic zf 8hp",
+            "servis tiptronic audi q7",
+            "tiptronic touareg výměna oleje",
+            "interval výměny oleje zf 8hp"
+          ]
+        },
+        {
+          "id": "article-dsg-identification-and-oil",
+          "terms": [
+            "Jak určit typ DSG a servis jeho náplní",
+            "dq200 suchá spojka olej mechatroniky",
+            "dq250 dq381 dq500 interval",
+            "musí se po výměně oleje adaptovat dsg"
+          ]
+        },
+        {
+          "id": "article-topic-502",
+          "terms": [
+            "adaptace spojek DSG po výměně oleje ODIS"
+          ]
+        },
+        {
+          "id": "article-topic-503",
+          "terms": [
+            "chladič převodovky DSG DQ250 DQ381 emulze únik"
+          ]
+        },
+        {
+          "id": "article-launch-control-limits",
+          "terms": [
+            "Launch Control: proč nemusí být dostupný"
+          ]
+        }
+      ]
+    },
+    "udrzba-elektromobilu-a-hybridu": {
+      "sections": [
+        {
+          "id": "article-v2l-equipment",
+          "terms": [
+            "V2L Enyaq Elroq napájení spotřebiče",
+            "zásuvka 230 V v autě V2L rozdíl",
+            "Volkswagen ID.3 Neo adaptér V2L"
+          ]
+        },
+        {
+          "id": "article-ev-hybrid-service-scope",
+          "terms": [
+            "Co se liší při údržbě elektromobilu a plug-in hybridu",
+            "pravidelná údržba elektrifikovaných vozů"
+          ]
+        },
+        {
+          "id": "article-meb-service",
+          "terms": [
+            "Pravidelný servis Škoda Enyaq a Volkswagen ID.",
+            "servis škoda enyaq a vw id",
+            "servis elektromobilu enyaq",
+            "pravidelná prohlídka vw id.4",
+            "servis enyaq po dvou letech",
+            "údržba elektromobilu platforma meb"
+          ]
+        },
+        {
+          "id": "article-phev-engine-service",
+          "terms": [
+            "Olej a svíčky plug-in hybridu při jízdě převážně na elektřinu",
+            "jak často olej plug in hybrid",
+            "výměna svíček Superb iV eHybrid",
+            "olej v DQ400e"
+          ]
+        },
+        {
+          "id": "article-hv-coolant-circuit",
+          "terms": [
+            "Závada chlazení elektrického pohonu a zaplombovaná nádržka",
+            "zaplombované víčko chlazení Enyaq",
+            "závada chlazení elektrického pohonu",
+            "únik kapaliny baterie ID4"
+          ]
+        },
+        {
+          "id": "article-topic-533",
+          "terms": [
+            "Rekuperace: rozdíl mezi D a B",
+            "rekuperace elektromobil D B brzdová světla",
+            "po nabití na sto procent elektromobil méně rekuperuje"
+          ]
+        },
+        {
+          "id": "article-meb-reducer-oil",
+          "terms": [
+            "výměna oleje v převodovce Škoda Enyaq",
+            "olej v reduktoru Enyaq",
+            "olej v reduktoru VW ID.3 ID.4 ID.5 ID.7",
+            "převodový olej CUPRA Born",
+            "APP310 APP550 MEB olej",
+            "kdy měnit olej v převodovce Enyaq"
+          ]
+        },
+        {
+          "id": "article-ev-reducer-oil",
+          "terms": [
+            "převodový olej v elektromobilu",
+            "výměna oleje v převodovce VW e-Golf",
+            "olej v reduktoru elektromobilu",
+            "olej převodovka e-up",
+            "olej reduktor Citigoe iV",
+            "olej převodovka Citigo e iV",
+            "servis převodovky 0CZ",
+            "hučení reduktoru elektromobilu"
+          ]
+        }
+      ]
+    },
+    "udrzba-pohonu-4x4": {
+      "sections": [
+        {
+          "id": "article-prop-shaft-vibration",
+          "terms": [
+            "Vibrace kardanu, pružná spojka a středové uložení",
+            "vibrace kardanu při akceleraci",
+            "hardy spojka kardanu",
+            "středové ložisko kardanu",
+            "4x4 vibruje pod podlahou při přidání plynu",
+            "Vibrace pod plynem, poloosy a kardan",
+            "třese se v tahu po ubrání klid",
+            "vibrace středového tunelu kardan",
+            "hučí diferenciál při tahu"
+          ]
+        },
+        {
+          "id": "article-audi-quattro-differentials",
+          "terms": [
+            "Audi quattro: únik oleje a vibrace při zatáčení",
+            "únik oleje z diferenciálu audi quattro",
+            "výměna oleje torsen audi quattro",
+            "audi quattro drhne při plném rejdu",
+            "přední rozvodovka audi quattro únik oleje",
+            "mezinápravový diferenciál torsen audi",
+            "4×4: spojka, převod a Torque Splitter",
+            "torque splitter výměna oleje",
+            "haldex sítko podle generace",
+            "quattro ultra jaký olej"
+          ]
+        },
+        {
+          "id": "article-section-2",
+          "terms": [
+            "Úhlová převodovka a zadní diferenciál: co zahrnuje servis 4×4",
+            "výměna oleje v úhlové převodovce a zadním diferenciálu",
+            "olej úhlové převodovky 4motion",
+            "servis zadního diferenciálu quattro",
+            "mění se olej v zadní rozvodovce",
+            "olej diferenciálu není olej Haldex",
+            "přední úhlový převod olej",
+            "haldex a olej v rozvodovkách"
+          ]
+        },
+        {
+          "id": "article-topic-426",
+          "terms": [
+            "prasklá manžeta poloosy kloub cvaká v rejdu"
+          ]
+        },
+        {
+          "id": "article-topic-480",
+          "terms": [
+            "mastný diferenciál gufero poloosy Haldex únik"
+          ]
+        },
+        {
+          "id": "article-topic-589",
+          "terms": [
+            "Hill Descent Control asistent sjíždění prudkého kopce",
+            "asistent sjezdu z kopce 4x4 Offroad brzda"
+          ]
+        },
+        {
+          "id": "guide-axle-oil",
+          "terms": [
+            "olej úhlová převodovka a zadní diferenciál quattro"
+          ]
+        },
+        {
+          "id": "article-torque-vectoring-and-xds",
+          "terms": [
+            "eds xds nebo mechanická uzávěrka diferenciálu",
+            "rozdíl XDS a VAQ",
+            "XDS opotřebení brzdových destiček"
+          ]
+        }
+      ]
+    },
+    "ventilator-kabiny-nefunguje": {
+      "sections": [
+        {
+          "id": "article-blower-speed",
+          "terms": [
+            "Kabinový ventilátor píská nebo funguje jen naplno",
+            "ventilátor topení píská",
+            "kabinový ventilátor fouká jen na nejvyšší rychlost",
+            "regulátor otáček ventilátoru J126",
+            "po výměně kabinového filtru drnčí ventilátor"
+          ]
+        },
+        {
+          "id": "article-topic-451",
+          "terms": [
+            "ventilátor kabiny fouká jen na nejvyšší 4 stupeň"
+          ]
+        }
+      ]
+    },
+    "voda-v-interieru-a-elektricke-zavady": {
+      "sections": [
+        {
+          "id": "article-spill-in-boot",
+          "terms": [
+            "rozlité mléko v kufru",
+            "vylitá kapalina pod podlahou kufru",
+            "rozlitá voda v zavazadlovém prostoru"
+          ]
+        },
+        {
+          "id": "article-water-from-windscreen-cowl",
+          "terms": [
+            "zatékání dveřmi",
+            "mokrý práh po dešti",
+            "netěsná fólie dveří",
+            "těsnění reproduktoru a mokrý koberec"
+          ]
+        },
+        {
+          "id": "article-sunroof-drains",
+          "terms": [
+            "Panoramatická střecha a odtoky",
+            "panoramatická střecha",
+            "čištění odtoků",
+            "odtoky střechy",
+            "ucpané odtoky",
+            "panoráma",
+            "zatéká střechou",
+            "zatéká panoramou",
+            "zatéká střešním oknem",
+            "střešní okno",
+            "odtokové kanálky",
+            "Panoramatická střecha: zatékání, rám a zaseknutá roletka",
+            "panoramatické střešní okno zatéká",
+            "prasklý rám panoramatické střechy",
+            "zasekla se roletka panoramatické střechy"
+          ]
+        },
+        {
+          "id": "article-wet-carpet-by-location",
+          "terms": [
+            "Mokrý práh nebo voda u rezervy: kde hledat cestu zatékání",
+            "voda v kufru u rezervy",
+            "mokrý koberec po dešti",
+            "voda teče přes práh dveří"
+          ]
+        },
+        {
+          "id": "article-sunroof-stuck-maintenance",
+          "terms": [
+            "Panoramatická střecha se vrací, drhne nebo nejde zavřít",
+            "panoramatická střecha se vrací",
+            "mazání kolejnic střechy",
+            "adaptace po odpojení baterie",
+            "panoramatické střešní okno kolejničky mazání WD40",
+            "větrná clona deflektor panoramatické střechy vrže"
+          ]
+        },
+        {
+          "id": "article-water-entry-where",
+          "terms": [
+            "Mokré koberce, šplouchání ve dveřích a voda v kufru",
+            "šplouchá voda ve dveřích",
+            "voda u rezervního kola",
+            "zatékání torpédo po dešti",
+            "čištění skvrn na stropnici bez páry"
+          ]
+        },
+        {
+          "id": "article-topic-436",
+          "terms": [
+            "Tiguan zadní ostřikovač nestříká v kufru je mokro",
+            "zadní ostřikovač čerpadlo vrčí kapalina v kufru"
+          ]
+        },
+        {
+          "id": "article-topic-489",
+          "terms": [
+            "voda v kufru pod rezervou větrací klapky"
+          ]
+        },
+        {
+          "id": "article-topic-495",
+          "terms": [
+            "panoramatická střecha roleta zasekla odtok mazání"
+          ]
+        },
+        {
+          "id": "article-topic-516",
+          "terms": [
+            "panoramatická střecha vrže a zadrhává",
+            "zatéká střešním oknem po dešti tehdy mokrá stropnice"
+          ]
+        }
+      ]
+    },
+    "volant-za-jizdy-ztezkne": {
+      "sections": [
+        {
+          "id": "article-electric-steering",
+          "terms": [
+            "diagnostika elektromechanického posilovače",
+            "elektromechanický posilovač řízení",
+            "Elektromechanický posilovač: červený či žlutý volant",
+            "závada elektrického posilovače řízení J500",
+            "po výměně baterie svítí žlutý volant a ESP",
+            "převodka řízení drhne a lupe",
+            "elektromechanický posilovač řízení G85"
+          ]
+        },
+        {
+          "id": "article-steering-column-memory",
+          "terms": [
+            "Elektrické nastavení volantu a komfortní nastupování Easy Entry",
+            "elektrické nastavení volantu audi nefunguje",
+            "volant se neposune do paměti easy entry",
+            "elektrický sloupek řízení touareg nejde nastavit",
+            "elektrický posuv volantu nefunguje"
+          ]
+        },
+        {
+          "id": "article-elv-no-ignition",
+          "terms": [
+            "Elektronický zámek řízení (ELV): nejde zapnout zapalování",
+            "závada elektronického zámku volantu elv",
+            "elektronický zámek řízení nejde zapnout zapalování",
+            "chyba zámku řízení po stisku start",
+            "elv j764 závada zámku sloupku"
+          ]
+        },
+        {
+          "id": "article-rear-wheel-steering",
+          "terms": [
+            "Řízení zadních kol: výstraha, geometrie a základní nastavení",
+            "závada řízení zadních kol",
+            "zadní natáčecí náprava",
+            "závada řízení všech kol",
+            "kalibrace zadní natáčecí nápravy",
+            "geometrie řízení zadních kol Touareg Audi"
+          ]
+        },
+        {
+          "id": "article-steering-after-battery",
+          "terms": [
+            "Žlutý volant po výměně baterie: kdy už nejet",
+            "žlutý volant po odpojení baterie",
+            "ztuhlo řízení po nastartování",
+            "červená kontrolka posilovače řízení",
+            "žlutá kontrolka volantu a ESP po odpojení baterie",
+            "kalibrace koncových dorazů řízení G85 po pomocném startu"
+          ]
+        },
+        {
+          "id": "article-airbag-and-steering-controls",
+          "terms": [
+            "Svítí kontrolka airbagu: čím se liší od nápisu PASSENGER AIR BAG OFF",
+            "svítí kontrolka airbagu",
+            "airbag po posunutí sedadla",
+            "předpínač pásu závada",
+            "kontrolka airbagu po posunutí sedadla konektor nemazat",
+            "závada airbagu předpínač pásu funguje",
+            "správný posed opěrka hlavy odstup od airbagu",
+            "pomalé navíjení bezpečnostního pásu čištění popruhu"
+          ]
+        },
+        {
+          "id": "article-precrash-occupant-protection",
+          "terms": [
+            "Proaktivní ochrana cestujících: omezení funkce a pásy",
+            "Crew Protect Assist omezen",
+            "PreCrash závada",
+            "auto přitáhlo bezpečnostní pás",
+            "PreCrash prudké brzdění auto přitáhlo pásy",
+            "Crew Protect Assist přivřel okna po smyku"
+          ]
+        },
+        {
+          "id": "article-topic-450",
+          "terms": [
+            "ELV červený zámek volantu"
+          ]
+        },
+        {
+          "id": "article-topic-466",
+          "terms": [
+            "žlutý červený volant EPS po výměně baterie"
+          ]
+        }
+      ]
+    },
+    "vrzani-napravy-pri-zhoupnuti": {
+      "sections": [
+        {
+          "id": "article-mqb-control-arm-bushings",
+          "terms": [
+            "MQB: vrzání přední nápravy a zadní silentbloky předních ramen",
+            "zadní silentbloky předních ramen MQB",
+            "puky předních ramen",
+            "vrzání předních ramen MQB při přejezdu prahu",
+            "vržou puky přední nápravy",
+            "vrzání přední nápravy přes retardér MQB",
+            "zadní uložení předního ramene Octavia III"
+          ]
+        },
+        {
+          "id": "article-bushing-or-arm",
+          "terms": [
+            "Kdy stačí vyměnit silentblok a kdy celé rameno",
+            "samotný silentblok nebo celé rameno",
+            "nové silentbloky ramen předčasně popraskaly"
+          ]
+        }
+      ]
+    },
+    "vyhrivani-sedadla-nefunguje-nebo-prehriva": {
+      "sections": [
+        {
+          "id": "article-heated-steering-wheel-settings",
+          "terms": [
+            "Vyhřívaný volant: nastavení a automatické zapnutí",
+            "automatické vyhřívání volantu po startu",
+            "jak zapnout vyhřívání volantu",
+            "vyhřívání volantu se sedadlem"
+          ]
+        },
+        {
+          "id": "article-seat-wheel-heating",
+          "terms": [
+            "Vyhřívání sedadla nebo volantu se vypíná",
+            "kontrolka vyhřívání sedadla hned zhasne",
+            "nehřeje sedák ale opěradlo ano",
+            "nefunguje vyhřívání volantu",
+            "vyhřívání sedačky se hned vypne",
+            "perforovaná odvětrávaná sedadla čištění",
+            "vyhřívání sedadla se za pár sekund vypne"
+          ]
+        },
+        {
+          "id": "article-seat-memory",
+          "terms": [
+            "Elektrické sedadlo: nastavení, paměť a bederní opěrka",
+            "elektrické sedadlo s pamětí nereaguje",
+            "paměť polohy sedadla nefunguje",
+            "bederní opěrka sedadla nejde nastavit",
+            "elektrické nastavení sedadla řidiče nefunguje"
+          ]
+        },
+        {
+          "id": "article-topic-410",
+          "terms": [
+            "volant nehřeje vyhřívání sedadla se vypne"
+          ]
+        },
+        {
+          "id": "article-topic-523",
+          "terms": [
+            "vyhřívané čelní sklo nehřeje v jednom pruhu",
+            "vyhřívaný volant nebo sedadlo se rychle samo vypne"
+          ]
+        }
+      ]
+    },
+    "vymena-celniho-skla-a-kalibrace-kamery": {
+      "sections": [
+        {
+          "id": "article-chapter-4",
+          "terms": [
+            "omezený Lane Assist špinavá přední kamera",
+            "přední kamera a ostřikovač zadní kamery",
+            "Statická a dynamická kalibrace asistentů",
+            "statická nebo dynamická kalibrace adas",
+            "kalibrace po výměně skla",
+            "protokol po kalibraci kamery"
+          ]
+        },
+        {
+          "id": "article-glass-camera-fit",
+          "terms": [
+            "Čelní sklo: výhřev, akustická vrstva a kamera Lane Assist",
+            "kalibrace kamery lane assist po výměně čelního skla",
+            "výměna vyhřívaného čelního skla a kalibrace kamery",
+            "akustické čelní sklo lane assist",
+            "dešťový senzor po výměně skla gelová podložka"
+          ]
+        },
+        {
+          "id": "article-wire-free-windscreen",
+          "terms": [
+            "Vyhřívané čelní sklo bez drátků: výhřev a rádiový signál",
+            "vyhřívané čelní sklo bez drátků nehřeje",
+            "klimatické sklo s vodivou fólií nehřeje",
+            "klimatické čelní sklo a signál gps po výměně",
+            "pokovené sklo mýtná jednotka komunikační okénko",
+            "determální sklo komunikační okénko mýtná jednotka",
+            "GO Box pokovené čelní sklo"
+          ]
+        },
+        {
+          "id": "article-calibration-after-alignment",
+          "terms": [
+            "Kalibrace kamery nebo radaru po geometrii",
+            "statická kalibrace kamery a dynamická kalibrace ADAS",
+            "kalibrace radaru po seřízení geometrie"
+          ]
+        },
+        {
+          "id": "article-topic-499",
+          "terms": [
+            "dešťový senzor gel po výměně čelního skla"
+          ]
+        }
+      ]
+    },
+    "zadni-bubnove-brzdy-elektromobily-meb": {
+      "sections": [
+        {
+          "id": "article-drum-service-plan",
+          "terms": [
+            "Kdy kontrolovat zadní bubny a kdy je potřeba diagnostika",
+            "interval kontroly zadních bubnů elektromobilu",
+            "diagnostika parkovací brzdy při servisu bubnů",
+            "zadní bubnové brzdy Enyaq ID.4 čištění interval MEB",
+            "proč elektromobil bubnové brzdy rekuperace životnost"
+          ]
+        }
+      ]
+    },
+    "zakladni-nastaveni-po-vymene-dilu": {
+      "sections": [
+        {
+          "id": "article-throttle-egr",
+          "terms": [
+            "Škrticí klapka a EGR: kdy má smysl adaptace",
+            "adaptace škrticí klapky po čištění",
+            "základní nastavení EGR ODIS",
+            "TDI se zatřese při vypnutí"
+          ]
+        }
+      ]
+    },
+    "zaruka-mobilita-kulance": {
+      "sections": [
+        {
+          "id": "article-regular-maintenance-warranty",
+          "terms": [
+            "Pravidelná údržba v nezávislém servisu a tovární záruka",
+            "pravidelná údržba a tovární záruka",
+            "Prohlídka v záruce a zápis do digitální servisní historie",
+            "digitální servisní kniha DSP zápis",
+            "servis nového auta v záruce GVO",
+            "servisní prohlídka mimo autorizovaný servis a tovární záruka",
+            "zápis do digitální servisní knihy VW skupina",
+            "Doklady po údržbě v nezávislém servisu",
+            "nezávislý servis a tovární záruka",
+            "faktura pro záruční reklamaci",
+            "GVO prodloužená záruka",
+            "GVO nezávislý servis prodloužená tovární záruka",
+            "garanční prohlídka mimo autorizovanou síť doklady"
+          ]
+        },
+        {
+          "id": "article-assistance-coverage",
+          "terms": [
+            "Porucha na cestě: záruka mobility, nebo asistence pojišťovny?",
+            "záruka mobility nebo pojišťovna odtah",
+            "kam zavolat odtah 1224",
+            "neobjednaná odtahovka"
+          ]
+        }
+      ]
+    },
+    "zimni-cesta-elektromobilem": {
+      "sections": [
+        {
+          "id": "priprava-baterie",
+          "terms": [
+            "předehřev baterie před DC Enyaq ID nabíjení v mrazu",
+            "zahřátí baterie navigace CarPlay rychlonabíječka"
+          ]
+        },
+        {
+          "id": "pred-odjezdem",
+          "terms": [
+            "zimní dojezd elektromobil předehřev kabiny na wallboxu",
+            "vyhřívání sedadel a volantu elektromobil zima"
+          ]
+        }
+      ]
+    },
+    "cng-spatne-startuje-nebo-cuka": {
+      "sections": [
+        {
+          "id": "article-cng-service-plan",
+          "terms": [
+            "CNG G-TEC a TGI: údržba, tlakové nádrže a příprava na STK",
+            "servis CNG G-TEC a TGI",
+            "údržba Škoda G-TEC VW TGI",
+            "kontrola nádrží CNG před STK",
+            "kontrola tlakové láhve CNG",
+            "výměna svíček a filtrů CNG"
+          ]
+        },
+        {
+          "id": "article-cng-service-and-tanks",
+          "terms": [
+            "Údržba CNG: olej, svíčky a kontrola tlakových nádrží",
+            "CNG G-TEC interval výměny oleje",
+            "kontrola nádrží CNG před STK",
+            "svíčky VW TGI"
+          ]
+        }
+      ]
+    },
+    "start-stop-vyssi-volnobeh-a-hruby-restart": {
+      "sections": [
+        {
+          "id": "article-start-stop-inhibited",
+          "terms": [
+            "Start-Stop nevypíná motor: běžná podmínka, nebo závada?",
+            "start stop nevypíná motor",
+            "start stop nefunguje",
+            "přeškrtnuté A start stop",
+            "spotřeba energie je vysoká start stop",
+            "start stop chod motoru nutný",
+            "start stop regenerace dpf"
+          ]
+        },
+        {
+          "id": "article-manual-neutral-reverse",
+          "terms": [
+            "Manuální převodovka: snímač neutrálu G701 a spínač zpátečky F4",
+            "snímač neutrálu G701",
+            "spínač zpátečky F4",
+            "nesvítí couvačka manuální převodovka",
+            "nesvítí couvací světla a nejde kamera",
+            "manuál nepozná zařazenou zpátečku",
+            "G701 start stop neutrál",
+            "manuál nepozná neutrál"
+          ]
+        },
+        {
+          "id": "article-start-stop-inhibit",
+          "terms": [
+            "Proč Start-Stop motor nevypnul a otáčky zůstaly vyšší",
+            "start stop nefunguje bez chyby",
+            "volnoběh 1000 otáček TDI",
+            "závada systému Start-Stop"
+          ]
+        }
+      ]
+    },
+    "shift-by-wire-volic-dsg-mikrospinac-p": {
+      "sections": [
+        {
+          "id": "article-detail-2",
+          "terms": [
+            "„Závada: dílna! Vozidlo opusťte jen v poloze P“",
+            "Závada dílna vozidlo opusťte jen v poloze P",
+            "DSG řadí normálně ale pípne chyba polohy P",
+            "opravný mikrospínač polohy P B116229",
+            "auto nepozná parkovací polohu P"
+          ]
+        },
+        {
+          "id": "article-topic-473",
+          "terms": [
+            "závada dílna vozidlo opusťte pouze v poloze P"
+          ]
+        }
+      ]
+    },
+    "odvetrani-klikove-skrine-pcv-tsi-tfsi": {
+      "sections": [
+        {
+          "id": "article-detail-2",
+          "terms": [
+            "Pískání a spotřeba oleje: odlučovač oleje PCV",
+            "vadný odlučovač oleje PCV",
+            "motor EA888 píská na volnoběh",
+            "motor TSI žere olej a píská",
+            "PCV odloučení oleje a únik mezi motorem a převodovkou"
+          ]
+        },
+        {
+          "id": "article-pcv-measurement",
+          "terms": [
+            "Pískání a únik oleje: jak ověřit odvětrání klikové skříně",
+            "pískání PCV na volnoběh",
+            "odlučovač oleje adaptace",
+            "motor tlačí olej přes gufero",
+            "pcv pískání na volnoběh podtlak oleje"
+          ]
+        },
+        {
+          "id": "article-topic-409",
+          "terms": [
+            "P0171 chudá směs kouřová zkouška"
+          ]
+        }
+      ]
+    },
+    "elektromobil-netopi-ptc-tepelne-cerpadlo-r744": {
+      "sections": [
+        {
+          "id": "article-r744-workshop",
+          "terms": [
+            "Jak se ověřuje tepelné čerpadlo s chladivem R744",
+            "R744 CO2 Enyaq ID4 servis",
+            "plnička klimatizace R744",
+            "únik CO₂ z tepelného čerpadla"
+          ]
+        }
+      ]
+    },
+    "adblue-scr-p20e8-p20ee-krystalizace-vyhrivani": {
+      "sections": [
+        {
+          "id": "article-tdi-twin-dosing",
+          "terms": [
+            "Twin Dosing: dvě místa dávkování AdBlue",
+            "2.0 TDI evo dvě trysky AdBlue",
+            "Twin Dosing chyba dávkování 1 nebo 2",
+            "dvojité SCR"
+          ]
+        },
+        {
+          "id": "article-tdi-evo-147-maintenance",
+          "terms": [
+            "2.0 TDI evo 147 kW: náplně a servis podle kódu",
+            "2.0 TDI 147 kW olej 509 00",
+            "DTUA 200 koní servis",
+            "147 kW 507 nebo 509"
+          ]
+        },
+        {
+          "id": "article-adblue-refill-or-fault",
+          "terms": [
+            "Dolití AdBlue, mráz a odpočet",
+            "adblue zůstala hláška po dolití",
+            "zamrzlé adblue",
+            "adblue nepřelévat"
+          ]
+        },
+        {
+          "id": "article-topic-408",
+          "terms": [
+            "P20EE dávkování AdBlue NOx"
+          ]
+        }
+      ]
+    },
+    "karticka-rychle-pomoci": {
+      "sections": [
+        {
+          "id": "article-warning-colours-and-context",
+          "terms": [
+            "Jak číst barvu kontrolky",
+            "červená nebo žlutá kontrolka",
+            "zelená kontrolka",
+            "symbol bliká co teď"
+          ]
+        }
+      ]
+    },
+    "dcc-klepani-adaptivniho-podvozku": {
+      "sections": [
+        {
+          "id": "article-topic-411",
+          "terms": [
+            "Passat B8 DCC klepe na kostkách diagnostika nic nehlásí",
+            "DCC klepe bez chyby"
+          ]
+        }
+      ]
+    },
+    "elektromobil-nenabiji-ac-palubni-nabijecka-12v": {
+      "sections": [
+        {
+          "id": "article-detail-2",
+          "terms": [
+            "domácí nabíjení elektromobilu zásuvka 230 V nebo wallbox",
+            "nabíjecí zásuvka horká prodlužovací kabel EV"
+          ]
+        }
+      ]
+    },
+    "autokoberec-u-pedalu": {
+      "keywords": [
+        "autokoberce",
+        "koberec u pedálů",
+        "kobereček pod plynem",
+        "rohož řidiče",
+        "fixační čepy koberce",
+        "posunutý koberec",
+        "plyn zaseklý o koberec"
+      ]
+    },
+    "soundaktor-drnceni-pod-celnim-sklem": {
+      "keywords": [
+        "soundaktor",
+        "generátor zvuku motoru",
+        "zvukový aktuátor",
+        "drnčení pod čelním sklem",
+        "Golf GTI zvuk motoru",
+        "Octavia RS umělý zvuk"
+      ]
+    },
+    "zamena-kapalin-pod-kapotou": {
+      "keywords": [
+        "záměna kapalin pod kapotou",
+        "nalil jsem ostřikovače do brzdové kapaliny",
+        "ostřikovače v brzdovce",
+        "nalil jsem špatnou kapalinu do nádržky",
+        "chladicí kapalina v ostřikovačích"
+      ]
+    },
+    "piskani-vetru-kolem-dveri-a-zrcatek": {
+      "keywords": [
+        "píská vítr kolem dveří",
+        "svist větru od zrcátka",
+        "pískání u bočního okna",
+        "píská kolem dveří na dálnici",
+        "aerodynamický hluk v kabině",
+        "pískají příčníky",
+        "hvízdá od zrcátka"
+      ]
+    }
+  },
+  "en": {
+    "autokoberec-u-pedalu": {
+      "keywords": [
+        "floor mat",
+        "driver’s floor mat",
+        "trapped accelerator",
+        "floor mat fasteners"
+      ]
+    },
+    "soundaktor-drnceni-pod-celnim-sklem": {
+      "keywords": [
+        "soundaktor",
+        "sound actuator",
+        "rattle under windscreen",
+        "Golf GTI engine sound"
+      ]
+    },
+    "zamena-kapalin-pod-kapotou": {
+      "keywords": [
+        "wrong fluid in reservoir",
+        "screenwash in brake fluid",
+        "coolant in screenwash"
+      ]
+    },
+    "piskani-vetru-kolem-dveri-a-zrcatek": {
+      "keywords": [
+        "wind whistle at the door",
+        "wind noise by the door mirror",
+        "wind noise around side window"
+      ]
+    },
+    "defekt-pneumatiky": {
+      "sections": [
+        {
+          "id": "article-burst",
+          "terms": [
+            "Tyre blowout while driving"
+          ]
+        }
+      ]
+    },
+    "keyless-nereaguje-na-kliku": {
+      "sections": [
+        {
+          "id": "article-lost-key",
+          "terms": [
+            "Lost or stolen key"
+          ]
+        }
+      ]
+    },
+    "poskozene-celni-sklo": {
+      "sections": [
+        {
+          "id": "article-hail",
+          "terms": [
+            "Hail damage"
+          ]
+        }
+      ]
+    }
+  },
+  "de": {
+    "autokoberec-u-pedalu": {
+      "keywords": [
+        "Fußmatte",
+        "Fahrermatte",
+        "Fußmatte am Gaspedal",
+        "Gaspedal klemmt"
+      ]
+    },
+    "soundaktor-drnceni-pod-celnim-sklem": {
+      "keywords": [
+        "Soundaktor",
+        "Klappern unter Frontscheibe",
+        "Golf GTI Motorklang"
+      ]
+    },
+    "zamena-kapalin-pod-kapotou": {
+      "keywords": [
+        "falsche Flüssigkeit im Behälter",
+        "Scheibenwaschmittel im Bremsflüssigkeitsbehälter",
+        "Kühlmittel im Waschbehälter"
+      ]
+    },
+    "piskani-vetru-kolem-dveri-a-zrcatek": {
+      "keywords": [
+        "Windpfeifen an der Tür",
+        "Windgeräusche am Außenspiegel",
+        "Pfeifen am Seitenfenster"
+      ]
+    },
+    "defekt-pneumatiky": {
+      "sections": [
+        {
+          "id": "article-burst",
+          "terms": [
+            "Reifenplatzer während der Fahrt"
+          ]
+        }
+      ]
+    },
+    "keyless-nereaguje-na-kliku": {
+      "sections": [
+        {
+          "id": "article-lost-key",
+          "terms": [
+            "Schlüssel verloren oder gestohlen"
+          ]
+        }
+      ]
+    },
+    "poskozene-celni-sklo": {
+      "sections": [
+        {
+          "id": "article-hail",
+          "terms": [
+            "Hagelschaden"
+          ]
+        }
+      ]
+    }
+  }
+}

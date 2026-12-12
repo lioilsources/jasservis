@@ -142,6 +142,7 @@ function families(card) {
 }
 
 const catalogueSlugs = new Set(brands.map(brand => `kontrolky-${brand}`));
+const supplements = JSON.parse(readFileSync(new URL('./guide-supplements.json', import.meta.url), 'utf8'));
 const guideKeywords = {
   'nerovnomerne-opotrebeni-pneumatik': {
     cs: ['pilka na zadní nápravě', 'zubaté pneumatiky', 'oskákané gumy', 'nerovnoměrné opotřebení pneumatik', 'sjetý okraj'],
@@ -613,6 +614,17 @@ function readGuide(file, slug, locale) {
       }
       return { id, terms };
     });
+  }
+  const extra = supplements[language]?.[slug];
+  if (extra) {
+    guide.keywords = [...new Set([...guide.keywords, ...(extra.keywords || [])])];
+    for (const {id, terms} of extra.sections || []) {
+      if (!main.includes(`id="${id}"`) || !terms?.length) throw Error('Invalid topic: '+slug+'#'+id);
+      const sections = guide.sections ??= [];
+      const existing = sections.find(section => section.id === id);
+      if (existing) existing.terms = [...new Set([...existing.terms, ...terms])];
+      else sections.push({id, terms});
+    }
   }
   return guide;
 }
