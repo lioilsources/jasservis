@@ -511,3 +511,24 @@ cs	message	1	Syčení pod kapotou	rady-pro-ridice/auto-ztraci-vykon/#article-smo
 cs	nonurgent	1	Po výměně výfuku auto duní	rady-pro-ridice/spaliny-v-kabine/#article-exhaust-noise-after-repair	závěsy a odstup od karoserie	
 cs	urgent	1	Po výměně výfuku auto duní a cítím spaliny v kabině	rady-pro-ridice/spaliny-v-kabine/#article-now	čerstvý vzduch	
 cs	message	1	Zadřený kompresor klimatizace	rady-pro-ridice/klimatizace-prestava-chladit/#article-ac-compressor-contamination	kovové částice	
+cs	urgent	1	Nefungují brzdy	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	asistenc
+cs	urgent	1	Nejdou brzdy	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	asistenc
+cs	urgent	1	Ztráta brzdného účinku	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	asistenc
+cs	urgent	1	Selhání brzd	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	asistenc
+cs	urgent	1	Brzdový pedál na podlaze	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	asistenc
+cs	urgent	1	Ztrácí se brzdová kapalina	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	asistenc
+cs	message	1	Svítí kontrolka brzd	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	jakou barvu
+cs	message	1	Závada brzd	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	jakou barvu
+cs	not_brake_failure	1	Nefungují brzdová světla
+cs	not_brake_failure	1	Nefunguje Auto Hold
+cs	not_brake_failure	1	Nefungují brzdy přívěsu
+cs	urgent	1	Smrdí plyn	rady-pro-ridice/cng-spatne-startuje-nebo-cuka/#article-now	112
+cs	urgent	1	Únik CNG	rady-pro-ridice/cng-spatne-startuje-nebo-cuka/#article-now	112
+cs	urgent	1	Nejde řízení	rady-pro-ridice/volant-za-jizdy-ztezkne/#article-now	nevypínejte
+cs	urgent	1	Řídící volant ztuhl	rady-pro-ridice/volant-za-jizdy-ztezkne/#article-now	nevypínejte
+cs	urgent	1	Motorový olej tlak příliš nízký	rady-pro-ridice/cervena-vystraha-tlaku-oleje/#article-now	vypněte motor
+cs	urgent	1	Olej červeně bliká	rady-pro-ridice/cervena-vystraha-tlaku-oleje/#article-now	vypněte motor
+cs	urgent	1	Únik paliva	rady-pro-ridice/louze-pod-autem/#article-now	nestartujte
+cs	urgent	1	Žhavé kolo	rady-pro-ridice/jedno-kolo-je-nezvykle-horke/#article-action	nedotýkejte
+cs	urgent	1	Žluté ABS Tiguan eHybrid	rady-pro-ridice/kontrolky-volkswagen/#kontrolka-abs	Volkswagen UK
+cs	message	1	A/C ECO	rady-pro-ridice/kontrolky-audi/	Ovládací znaky

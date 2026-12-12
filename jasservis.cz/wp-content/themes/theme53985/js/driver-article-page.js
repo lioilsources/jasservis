@@ -17,6 +17,27 @@
  document.querySelectorAll('.guide-article__back a').forEach(function(link){
   link.setAttribute('href','../../kontrolky-a-vystrazna-hlaseni/#'+destination);
  });
+ // Only list permanent topics. Keep the immediate safety instructions first.
+ var sections=Array.from(article.querySelectorAll('section.article-section[id]')).filter(function(section){
+  return section.id!=='article-related' && !section.closest('[data-advice-brands], [hidden], details') &&
+   section.querySelector(':scope > h2') && section.querySelector('p,ul,ol');
+ });
+ if(sections.length>=6){
+  var contents=document.createElement('details');
+  contents.className='advice-evidence';
+  var heading=document.createElement('summary');
+  heading.textContent=({cs:'Přejít na téma v článku',en:'Jump to a topic',de:'Direkt zum Thema'})[document.documentElement.lang]||'Obsah';
+  var list=document.createElement('ul');
+  sections.forEach(function(section){
+   var item=document.createElement('li'),link=document.createElement('a');
+   link.href='#'+section.id;
+   link.textContent=section.querySelector(':scope > h2').textContent;
+   item.appendChild(link);
+   list.appendChild(item);
+  });
+  contents.append(heading,list);
+  sections[0].before(contents);
+ }
  var variants=Array.from(article.querySelectorAll('[data-advice-brands]'));
  var buttons=Array.from(article.querySelectorAll('[data-guide-brand]'));
  var contextual=Array.from(document.querySelectorAll('.language-switcher a, .guide-article a[href]')).filter(function(link){var path=new URL(link.getAttribute('href'),location.href).pathname;return path.indexOf('/rady-pro-ridice/')!==-1||path.indexOf('/kontrolky-a-vystrazna-hlaseni/')!==-1;});
