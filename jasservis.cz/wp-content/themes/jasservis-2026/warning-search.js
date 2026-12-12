@@ -1471,14 +1471,18 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const redWater = s => lang === 'cs' &&
       (!/\bcervena chladici kapalina\b/.test(s) || /\b(?:sviti|blika|hlasi|kontrolka|vystraha|stop|displeji)\b/.test(s) ||
         electricCool.test(q) && !/\b(?:g1[123]|g12evo|smichat|namichat|koupit|cena|dolit|barv\w*)\b/.test(s)) &&
-      /\b(?:(?:voda|teplota(?: vody| motoru)?|chlazeni|chladici kapalina|kontrolka vody) (?:mi )?(?:sviti|blika) cervene|(?:sviti|blika) (?:mi )?(?:voda|teplota|chlazeni) cervene|cervena (?:kontrolka vody|chladici kapalina)|teplota (?:vody|motoru) (?:je )?v cerven(?:em|ym|e zone))\b/.test(s) &&
+      /\b(?:(?:voda|teplota(?: vody| motoru)?|chlazeni|chladici kapalina|kontrolka vody) (?:mi )?(?:sviti|blika) cervene|(?:sviti|blika) (?:mi )?(?:voda|teplota|chlazeni) cervene|cervena (?:kontrolka vody|chladici kapalina|voda na (?:palubce|displeji))|teplota (?:vody|motoru) (?:je )?v cerven(?:em|ym|e zone))\b/.test(s) &&
       !/\b(?:ostrikovac\w*|paliv\w*|v nafte|barva kapaliny|ma barvu|nemrznouci smes|prevodov\w*|nesviti|neblika)\b/.test(s);
     const majorLoss = {
       cs:/\b(?:(?:vytekla|utekla|unikla) (?:mi )?(?:vsechna |veskera |cela )?(?:chladici kapalina|voda z chladice)|(?:nemam|neni) (?:v motoru |v chladici |v nadrzce )?zadn(?:ou|a) chladici kapalin[au]|(?:uplne )?prazdna (?:expanzka|expanzni nadobka|nadobka chladici kapaliny)|(?:expanzka|expanzni nadobka) (?:je )?(?:uplne )?prazdna|praskla hadice a (?:mi )?tece chladici kapalina)\b/,
       en:/\b(?:(?:lost|leaked out) all (?:the |my )?coolant|(?:coolant (?:reservoir|tank)|expansion tank) (?:is )?(?:completely )?empty|all (?:the )?coolant (?:has )?(?:leaked|drained) out)\b/,
       de:/\b(?:(?:kuhlmittel(?:ausgleichsbehalter|behalter)|ausgleichsbehalter) (?:ist )?(?:ganz |vollig |komplett )?leer|(?:das )?(?:gesamte|ganze) kuhlmittel (?:ist )?ausgelaufen)\b/
     }[lang];
-    const lostCoolant = clauses.some(s => majorLoss.test(s) &&
+    const radiatorLoss = s => lang === 'cs' && (
+      /\b(?:nemam (?:zadnou )?(?:vodu|kapalinu) v chladici|v chladici (?:neni|nemam) (?:zadnou |zadna )?(?:vodu|voda|kapalinu|kapalina)|chladic (?:je )?(?:uplne )?prazdny|vsechna voda z chladice je venku)\b/.test(s) ||
+      /\b(?:z chladice (?:mi )?(?:tece|strika) (?:proudem )?(?:voda|kapalina)|(?:tece|strika) (?:mi )?proudem chladici kapalina|chladici kapalina (?:mi )?(?:tece|strika) proudem)\b/.test(s) ||
+      /\b(?:praskla|rupla|spadla) (?:mi )?(?:hadice (?:od chladice|k chladici|chlazeni)|chladici hadice)\b/.test(s));
+    const lostCoolant = clauses.some(s => (majorLoss.test(s) || radiatorLoss(s)) &&
       !/\b(?:neni prazdna|nevytekla|neunikla|bez uniku|not empty|nicht leer|brzdov\w*|ostrikovac\w*)\b/.test(s));
     if (lang === 'cs' && electricCool.test(q) && clauses.some(s =>
       (redWater(s) || lostCoolant || redCool.test(s) || /\b(?:chladic\w*|chlazen\w*)\b/.test(s) && /\b(?:stop|zastavte)\b/.test(s.replace(/\bstart stop\b/g,' '))) &&

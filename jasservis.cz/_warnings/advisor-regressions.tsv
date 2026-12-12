@@ -674,3 +674,14 @@ cs	text	1	červená voda v ostřikovačích			Při přehřátí motoru|dál neje
 cs	message	1	červená chladicí kapalina G12	rady-pro-ridice/chladici-kapaliny/	Barva kapaliny	Při přehřátí motoru|dál nejeďte
 cs	text	1	expanzka není prázdná			Při přehřátí motoru|dál nejeďte
 cs	text	1	chladicí kapalina nevytekla			Při přehřátí motoru|dál nejeďte
+cs	urgent	1	praskla mi hadice od chladiče a vytekla voda	rady-pro-ridice/ubyva-chladici-kapalina/#article-empty-coolant	nestartujte	""
+cs	urgent	1	praskla mi hadice od chladiče a všechno vyteklo	rady-pro-ridice/ubyva-chladici-kapalina/#article-empty-coolant	nestartujte	""
+cs	urgent	1	nemám vodu v chladiči	rady-pro-ridice/ubyva-chladici-kapalina/#article-empty-coolant	nestartujte	""
+cs	urgent	1	chladič je úplně prázdný	rady-pro-ridice/ubyva-chladici-kapalina/#article-empty-coolant	nestartujte	""
+cs	urgent	1	z chladiče teče proudem voda	rady-pro-ridice/ubyva-chladici-kapalina/#article-empty-coolant	nestartujte	""
+cs	urgent	1	teče mi proudem chladicí kapalina	rady-pro-ridice/ubyva-chladici-kapalina/#article-empty-coolant	nestartujte	""
+cs	urgent	1	všechna voda z chladiče je venku	rady-pro-ridice/ubyva-chladici-kapalina/#article-empty-coolant	nestartujte	""
+cs	urgent	1	červená voda na palubce	rady-pro-ridice/motor-se-prehriva/#article-now	bezpečně zastavte	""
+cs	text	1	praskla hadice od turba			Při přehřátí motoru|ztrátě chladicí kapaliny
+cs	text	1	červená kontrolka vody v palivovém filtru			Při přehřátí motoru|ztrátě chladicí kapaliny
+cs	text	1	chladič není prázdný			Při přehřátí motoru|ztrátě chladicí kapaliny
