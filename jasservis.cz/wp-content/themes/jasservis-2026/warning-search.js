@@ -7182,7 +7182,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
           const base = new URL(panel.dataset.site,hub);
           const selected = brand.value;
           const valid = () => current===turn && dialog.open && field.value===submitted && brand.value===selected;
-          import(new URL('wp-content/themes/jasservis-2026/topic-search/fallback-client.mjs?v=4',base).href)
+          import(new URL('wp-content/themes/jasservis-2026/topic-search/fallback-client.mjs?v=5',base).href)
             .then(({offer})=>offer({box:aiBox,question:submitted,lang:language,hub,valid,result,ordinaryMiss,weakMatch}))
             .catch(()=>{});
         }
