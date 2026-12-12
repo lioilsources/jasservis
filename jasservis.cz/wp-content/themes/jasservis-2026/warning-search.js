@@ -1022,7 +1022,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       .replace(/\b(?:(?:blika|sviti) (?:mi )?(?:kontrolka (?:mazani|(?:tlaku )?oleje)|olejnicka) cervene|(?:kontrolka (?:mazani|(?:tlaku )?oleje)|olejnicka) (?:(?:mi )?(?:blika|sviti) cervene|je cervena)|cervene (?:mi )?(?:blika|sviti) (?:mi )?(?:kontrolka (?:mazani|(?:tlaku )?oleje)|olejnicka))\b/g, 'cervena olejnicka')
       .replace(/\b(?:engine )?oil (?:pressure )?(?:light|lamp|can|warning) (?:flashes|blinks|glows|is (?:flashing|blinking|glowing)) red\b/g, 'red oil can')
       .replace(/\b(?:oe|o)l(?:druckleuchte|kanne|lampe) (?:blinkt|leuchtet) (?:(?:nach dem warmfahren|bei warmem motor) )?rot\b/g, 'rote olkanne')
-      .replace(/\boilcan\b/g, 'oil can').replace(/\b(cerven\w*) konvick\w* s kapk\w*\b/g, '$1 olejnicka').replace(/\bkonvick\w* (?:s olejem|oleje)\b/g, 'olejnicka')
+      .replace(/\boilcan\b/g, 'oil can').replace(/\b(cerven\w*) konvick\w*(?: s kapk\w*)?\b/g, '$1 olejnicka').replace(/\bkonvick\w* (?:s olejem|oleje)\b/g, 'olejnicka')
       .replace(/\b(?:ol|oel)kanne (?:leuchtet |blinkt |ist )?rot\b/g, 'rote olkanne')
       .replace(/\boil can (?:is )?(?:(?:flashing|glowing|lit) )?red\b/g, 'red oil can');
     const fragments = warningInput.split(/\b(?:ale|av[cs]ak|zato|but|however|aber|jedoch|sondern)\b/);
@@ -1207,6 +1207,9 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       if (current.some(s => /\b(?:(?:zhave|rozpalene|prehrate) (?:(?:leve|prave|predni|zadni) ){0,2}kolo|kolo (?:je )?(?:zhave|rozpalene|prehrate))\b/.test(s))) return urgent('wheel');
     }
     if (clauses.some(s => leakingFuel.some(re => re.test(s.replace(deniedFuel,' '))))) return urgent('fuel');
+    if (lang === 'cs' && clauses.some(s =>
+      /\b(?:smrdi|zapacha) (?:to |mi |tu |tady |v aute |z auta |silne |po )*(?:benzinem|benzinu|naftou|nafte|palivem|palivu)\b/.test(s) &&
+      !/\b(?:olej\w*|merka|vyfuk\w*|nesmrdi|nezapacha|uz ne|neni pravda|drive|vcera|loni)\b/.test(s))) return urgent('fuel');
     if (lang==='cs' && clauses.some(s=>/^citim (?:silne )?(?:benzin|naftu|palivo)$/.test(s))) return urgent('fuel');
     if (lang==='cs' && (q==='zapach paliva' || /^(?:puch|smrad|zapach) (?:z )?(?:benzinu|nafty|paliva)$/.test(q))) return urgent('fuel');
     if (lang === 'cs' && clauses.some(s => /\b(?:v kabine|v interieru|uvnitr(?: auta| vozu)?)\b/.test(s) &&
@@ -1263,6 +1266,9 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       return text;
     }
     const brakeClauses = clauses.map(currentBrakeReport);
+    if (lang === 'cs' && brakeClauses.some(s =>
+        /\b(?:(?:prestalo (?:mi )?(?:to |auto |vozidlo )?|vuz prestal (?:mi )?)brzdit(?! (?:motorem|rekuperaci|automaticky|samo))|(?:brzda|brzdovy pedal|pedal brzdy) (?:mi )?(?:jde|pada|propada se) (?:az )?(?:na podlahu|k podlaze)|(?:brzdovy pedal|pedal brzdy) (?:je |zustal )?(?:moc |uplne )?mekky)\b/.test(s) &&
+        !/\b(?:prives\w*|vozik\w*|parkovaci|rucni|simulace|loni|po oprave|neni pravda|uz ne)\b/.test(s))) return urgent('brake');
     if (lang === 'cs' && brakeClauses.some(s =>
         /\b(?:(?:nefunguji|nefungujou|nejdou) (?:mi )?(?:vubec )?brzdy|selhani brzd|ztrata brzdneho ucinku|(?:brzdovy pedal|pedal brzdy) (?:je |zustal )?(?:az )?na podlaze)\b/.test(s) &&
         !/\b(?:bez|zadna|nejde o|loni|po oprave|prives\w*|vozik\w*|parkovaci|rucni|simulace)\b/.test(s))) return urgent('brake');
@@ -1333,7 +1339,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const lowPressure = /\b(?:nizk\w* tlak (?:motorov\w* )?oleje|low (?:engine )?oil pressure|(?:engine )?oil pressure (?:too )?low|(?:oel|ol)druck (?:ist )?(?:zu )?niedrig|niedrig\w* (?:oel|ol)druck)\b/;
     const oilStop = /\b(?:stop (?:tlak\w* (?:motorov\w* )?oleje|(?:engine )?oil pressure|(?:oe|o)ldruck)|(?:tlak\w* (?:motorov\w* )?oleje|(?:engine )?oil pressure(?: (?:warning|light))?|(?:oe|o)ldruck(?:warnung)?) (?:(?:hlasi|ukazuje|says|shows|reads|zeigt|meldet) )?stop)\b/;
     if (clauses.some(s=>oilStop.test(s.replace(/\bstart stop\b/g,' ')) || lowPressure.test(s) || movingOil.test(s) || pressureWarning.test(s) || redOil.test(s) && !/\b(?:red oil level|cerven\w* (?:kontrolk\w* )?hladin\w*|rote?[nrs]? (?:oel|ol)stand\w*)\b/.test(s))) return urgent('oil');
-    const redCool = /\b(?:(?:sviti|blika) (?:mi )?cerven\w* voda|cerven\w* (?:kontrolk\w*|vystrah\w*|symbol) (?:chladici kapal\w*|chlazen\w*|teplot\w*|teplomer\w*)|cerven\w* (?:(?:mi )?(?:blika|sviti) (?:mi )?)?(?:teplot\w* (?:motor\w*|vody)|teplomer\w*)|teplomer (?:mi )?(?:blika|sviti) cervene|red (?:(?:engine|coolant) )?(?:coolant|cooling(?: system)?|temperature) (?:warn\w*|light|lamp|symbol|icon)|red thermometer(?: symbol| icon)?|rot\w* (?:ku(?:e)?hl(?:mittel|wasser)|motortemperatur|temperatur)(?:warn\w*|leucht\w*|kontroll\w*)|rot\w* warn(?:leuchte|lampe|ung) (?:fur |fuer )?(?:ku(?:e)?hlmittel|motortemperatur))\b/;
+    const redCool = /\b(?:rucicka|ukazatel) teploty (?:motoru |vody |chladici kapaliny )?(?:je |stoji |zustala )?v cerven(?:em|ym|e zone)\b|\b(?:(?:sviti|blika) (?:mi )?cerven\w* voda|cerven\w* (?:kontrolk\w*|vystrah\w*|symbol) (?:chladici kapal\w*|chlazen\w*|teplot\w*|teplomer\w*)|cerven\w* (?:(?:mi )?(?:blika|sviti) (?:mi )?)?(?:teplot\w* (?:motor\w*|vody)|teplomer\w*)|teplomer (?:mi )?(?:blika|sviti) cervene|red (?:(?:engine|coolant) )?(?:coolant|cooling(?: system)?|temperature) (?:warn\w*|light|lamp|symbol|icon)|red thermometer(?: symbol| icon)?|rot\w* (?:ku(?:e)?hl(?:mittel|wasser)|motortemperatur|temperatur)(?:warn\w*|leucht\w*|kontroll\w*)|rot\w* warn(?:leuchte|lampe|ung) (?:fur |fuer )?(?:ku(?:e)?hlmittel|motortemperatur))\b/;
     const overheats = /\b(?:prehr(?:iva|ejva) se (?:mi )?motor|motor (?:se )?(?:prehriva|prehrejva|prehral|vari)|(?:auto|vuz) (?:se )?(?:prehriva|prehrejva)|prehraty motor|vari (?:mi )?motor|engine (?:is |has )?overheat\w*|overheating engine|motor (?:ist |wird )?(?:uberhitzt|ueberhitzt|(?:viel )?zu heiss))\b/;
     // Coolant boiling or steam in the engine bay is distinct from water
     // vapour at the exhaust or from the climate control vents.
@@ -5566,6 +5572,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
 
   // Spoken Czech: first distinguish uneven running from judder on take-off.
   function unevenRunning(q, make, interactive) {
+    if (czech) q = q.replace(/\b(?:kucka|zakuckava|skube sebou|sebou skube|(?:motor|auto) jede na (?:tri|3)(?: valce)?)\b/g, 'kokta');
     if (!czech || !/\b(?:za)?kokt(?:a|aji|ani|al[ao]?|ava|ne)\b/.test(q)) return;
     if (/\b(?:ne|uz ne|nikdy|nepravda|neni|nekokt\w*|radio|reproduktor\w*|telefon\w*|zvuk|navigac\w*|cena|kolik|objedn\w*|vin|[pbcu] ?[0-3][a-f0-9]{3,}|brzd\w*|stop|cerven\w*|olej\w*|kour\w*|prehriv\w*|smrd\w*|hori|zhasl\w*|nestart\w*)\b/.test(q) || outsideServiceScope(q)) return;
     const cases = [
