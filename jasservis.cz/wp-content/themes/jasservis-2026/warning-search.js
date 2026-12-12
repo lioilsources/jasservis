@@ -5267,21 +5267,30 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const power = has(/predjizd|overtak|uberhol/) &&
       has(/(?:prestal\w*|nechce) tahnout|netahn\w*|ztrat\w* (?:mi )?(?:vykon|tah)|ztrac\w* vykon|los\w* power|power loss|leistungsverlust|verliert leistung|zieht nicht/);
     if (power) {
-      const diesel = has(/\btdi\b/) && !has(/\b(?:tsi|tfsi)\b/);
-      const petrol = has(/\b(?:tsi|tfsi)\b/) && !has(/\btdi\b/);
+      const diesel = has(/\b(?:tdi|diesel|nafta)\b/);
+      const petrol = has(/\b(?:tsi|tfsi|benzin|petrol)\b/);
       const title = shopText('Ztráta výkonu při předjíždění','Power loss when overtaking','Leistungsverlust beim Überholen');
       const first = shopText('Pokud výkon náhle klesl, bezpečně zastavte. Závadu nezkoušejte znovu při předjíždění. ',
         'If power suddenly drops, stop safely. Do not try to reproduce it by overtaking. ',
         'Bei plötzlichem Leistungsverlust sicher anhalten. Nicht durch erneutes Überholen testen. ');
       const loss = shopText(' při předjíždění ztrácí výkon',' loses power when overtaking',' verliert Leistung beim Überholen');
-      if (!diesel && !petrol) return turn('auto-ztraci-vykon/',title,first+
+      if (diesel === petrol) return turn('auto-ztraci-vykon/',title,first+
         shopText('Jaký máte motor?','Which engine do you have?','Welchen Motor haben Sie?'),[
         ['TDI','TDI'+loss,/^(?:mam |je to )?(?:[1-6][ .]\d )?tdi(?: blika zhaveni)?(?: a po restartu zase jede)?$/],
-        ['TSI / TFSI','TSI'+loss,/^(?:mam |je to )?(?:[1-6][ .]\d )?t(?:f)?si$/]
+        ['TSI / TFSI','TSI'+loss,/^(?:mam |je to )?(?:[1-6][ .]\d )?t(?:f)?si$/],
+        ['Diesel','Diesel'+loss,/^(?:mam |je to |je to na |na |a |ein )?(?:diesel|nafta|naftu|naftak)$/],
+        [shopText('Benzín','Petrol','Benzin'),shopText('Benzín','Petrol','Benzin')+loss,/^(?:mam |je to |a |ein )?(?:benzin|petrol|benzinak|benziner)$/]
       ]);
-      const guide = diesel ? 'auto-nahodne-ztraci-vykon/' : 'auto-ztraci-vykon/';
-      const engine = diesel ? 'TDI' : 'TSI';
-      const again = has(/po restartu|after restart|nach neustart/);
+      // Fuel alone does not establish a TDI or TSI engine.
+      const guide = has(/\btdi\b/) ? 'auto-nahodne-ztraci-vykon/' : 'auto-ztraci-vykon/';
+      const engine = q.match(/\b(?:tdi|tsi|tfsi)\b/)?.[0].toUpperCase() ||
+        (diesel ? 'Diesel' : shopText('Benzín','Petrol','Benzin'));
+      if (has(/po restartu (?:porad |stale )?(?:nejede|netahne|bez vykonu|vykon se nevratil)|bez potvrzeneho navratu vykonu|power (?:still low|not restored|recovery unknown)|weiterhin keine leistung|ruckkehr der leistung unklar/))
+        return turn(guide,title,first+shopText(
+          'Pokud výkon stále chybí nebo si nejste jistí, zda můžete bezpečně pokračovat, zavolejte asistenci. Předejte přesné hlášení a popis situace. Restart kvůli zkoušce neopakujte.',
+          'If power is still low or you are unsure whether it is safe to continue, call roadside assistance. Report the exact warning and what happened. Do not restart just to test.',
+          'Wenn die Leistung weiter fehlt oder Sie unsicher sind, rufen Sie den Pannendienst. Nennen Sie die genaue Meldung und den Ablauf. Nicht zum Testen neu starten.'));
+      const again = has(/po restartu (?:zase |opet )?(?:jede|tahne|vykon se vratil)|power back after restart|wieder leistung nach neustart/);
       if (again) return turn(guide,title,first+shopText(
         'Návrat výkonu po restartu nevylučuje závadu. Může jít o nouzový režim. Uložte přesné hlášení a před diagnostikou nemažte paměť závad.',
         'Restored power after a restart does not rule out a fault. Limp mode is possible. Keep the exact warning and do not clear fault codes before diagnosis.',
@@ -5291,7 +5300,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         'Has power previously returned after a restart? Do not restart just to check.',
         'Kam die Leistung schon einmal nach einem Neustart zurück? Nicht zum Testen neu starten.'),[
         [shopText('Ano, vrátil','Yes, it did','Ja, wieder da'),engine+loss+shopText(' po restartu zase jede',' power back after restart',' wieder Leistung nach Neustart'),/^(?:ano|jo|yes|ja|po restartu (?:zase )?jede)$/],
-        [shopText('Ne nebo nevím','No or unsure','Nein oder unklar'),shopText('Auto ztrácí výkon','Engine power loss','Leistungsverlust Motor'),/^(?:ne|nevim|no|unsure|nein|unklar)$/]
+        [shopText('Ne nebo nevím','No or unsure','Nein oder unklar'),engine+loss+shopText(' bez potvrzeného návratu výkonu',' power recovery unknown',' Rückkehr der Leistung unklar'),/^(?:ne|nevim|no|unsure|nein|unklar|(?:ne )?(?:po restartu )?(?:porad |stale )?(?:nejede|netahne|bez vykonu|vykon se nevratil)|still no power|weiterhin keine leistung)$/]
       ]);
     }
     if (has(/\b(?:mocovin\w*|adblue|ad blue)\b/) && has(/dolil|dolit[íi]|doplnil|refill|topped up|nachgefullt/) &&
@@ -5303,6 +5312,16 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         [shopText('Nízká hladina','Low level','Niedriger Füllstand'),shopText('Nízká hladina AdBlue po dolití','Low AdBlue level after refill','AdBlue Füllstand niedrig nach Nachfüllen')],
         [shopText('Závada SCR','SCR fault','SCR-Störung'),shopText('Závada SCR po doplnění AdBlue','SCR fault after AdBlue refill','SCR Störung nach AdBlue Nachfüllung'),/^(?:zavada|porucha|scr)$/]
       ]);
+    if (/^(?:webasto ovladac|webasto remote|webasto fernbedienung) (?:nesviti|blika|sviti|unlit|flashes|lit|aus|blinkt|leuchtet)$/.test(q)) {
+      const off = / (?:nesviti|unlit|aus)$/.test(q);
+      return turn('nezavisle-topeni-nefunguje/#article-section-2',shopText('Kontrolka ovladače topení','Heater remote indicator','Leuchte der Fernbedienung'),off ? shopText(
+        'Pokud se kontrolka vůbec nerozsvítí, podle návodu ovladače ověřte jeho baterii. Pro servis vyfoťte označení ovladače a uveďte, které tlačítko jste stiskli. Samotné zhasnutí neprokazuje závadu topení.',
+        'If the indicator never lights up, check the battery as described in the remote manual. Photograph the remote model and note which button you pressed. This alone does not prove a heater fault.',
+        'Bleibt die Leuchte aus, prüfen Sie die Batterie nach Anleitung der Fernbedienung. Modell fotografieren und gedrückte Taste notieren. Das allein belegt keinen Heizungsdefekt.') : shopText(
+        'Zaznamenejte barvu, počet bliknutí a dobu svícení. Vyfoťte označení ovladače z obou stran. Význam ověřte v jeho návodu. Potvrzení povelu samo o sobě neznamená, že topení běží.',
+        'Record the colour, flash count and duration. Photograph both sides of the remote and check its manual. Confirmation of a command alone does not mean the heater is running.',
+        'Farbe, Blinkanzahl und Leuchtdauer notieren. Beide Seiten der Fernbedienung fotografieren und die Anleitung prüfen. Die Befehlsbestätigung allein belegt keinen Heizbetrieb.'));
+    }
     if (has(/webasto|nezavisl\w* topen|standheizung|parking heater/) &&
         has(/mobil|telefon|aplikac|\bapp\b|phone/) && has(/ovladac|dalkov|remote|fernbedien/) &&
         has(/(?:mobil\w*|telefon\w*|aplikac\w*|app|phone) (?:to )?(?:funguje|jde|hreje|works|funktioniert|geht)|works (?:via|with|from) (?:the )?app|pres aplikaci ano/) &&
@@ -5310,7 +5329,11 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       return turn('nezavisle-topeni-nefunguje/#article-section-1',shopText('Topení funguje přes aplikaci','Heater works via the app','Heizung funktioniert per App'),shopText(
         'Co udělá kontrolka ovladače po stisku? Poznamenejte barvu a počet bliknutí. Význam závisí na provedení ovladače.',
         'What does the remote light do when pressed? Note its colour and flash count. The meaning depends on the remote.',
-        'Wie reagiert die Leuchte der Fernbedienung beim Drücken? Farbe und Blinkanzahl notieren. Die Bedeutung hängt vom Modell ab.'));
+        'Wie reagiert die Leuchte der Fernbedienung beim Drücken? Farbe und Blinkanzahl notieren. Die Bedeutung hängt vom Modell ab.'),[
+        [shopText('Nesvítí','No light','Bleibt aus'),shopText('Webasto ovladač nesvítí','Webasto remote unlit','Webasto Fernbedienung aus'),/^(?:(?:vubec )?nesviti(?: vubec)?|nerozsviti se|nic|no light at all|nothing|leuchtet nicht|gar nichts)$/],
+        [shopText('Bliká','Flashes','Blinkt'),shopText('Webasto ovladač bliká','Webasto remote flashes','Webasto Fernbedienung blinkt'),/^(?:(?:\d+ ?x |dvakrat |trikrat )?blika(?: cervene| zelene| oranzove)?(?: \d+ ?x)?|(?:it )?(?:flashes|blinks)(?: red| green)?|blinkt (?:rot|grun))$/],
+        [shopText('Svítí trvale','Steady light','Leuchtet dauerhaft'),shopText('Webasto ovladač svítí','Webasto remote lit','Webasto Fernbedienung leuchtet'),/^(?:sviti(?: cervene| zelene| oranzove)?|steady|leuchtet)$/]
+      ]);
     if (has(/kufr|viko|tailgate|boot|heckklappe/) && has(/nohou|noha|foot|fuss|fuß/) && has(/tlacitk|button|taste/) &&
         has(/nohou ne|nefunguje nohou|not (?:with |by )?(?:my )?foot|nicht mit dem fuss/))
       return turn(czech?'elektricke-viko-kufru-zlobi/#article-easy-open':'keyless-a-elektricke-viko-prvni-kontrola/','Easy Open',shopText(
