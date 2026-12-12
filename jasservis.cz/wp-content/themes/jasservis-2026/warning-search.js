@@ -1171,10 +1171,10 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         !/\b(?:neblika|nebliká|not flashing|blinkt nicht|kein\w*|nesviti)\b/.test(s))) {
       const result = urgent('steering');
       result.result.message = shopText(
-        'CUPRA Born (návod 11/2021) – při červeném blikání zámku řízení nelze odblokovat sloupek řízení. Pokud jedete, bezpečně zastavte. Dál nejeďte. Zavolejte asistenci. Vůz se nesmí odtahovat na vlastních kolech.',
-        'CUPRA Born (11/2021 manual) – a flashing red steering lock means the column cannot unlock. If moving, stop safely. Do not drive on. Call roadside assistance. Do not tow on its own wheels.',
-        'CUPRA Born (Anleitung 11/2021) – bei rot blinkender Lenksäulenverriegelung lässt sich die Lenksäule nicht entriegeln. Sicher anhalten, nicht weiterfahren, Pannendienst rufen. Nicht auf eigenen Rädern abschleppen.');
-      result.result.items = [{title:'CUPRA Born · 11/2021',href:'../rady-pro-ridice/kontrolky-cupra/#kontrolka-steering-red-cupra',description:ui.guide}];
+        'CUPRA Born (návod 01/2022) – při červeném blikání zámku řízení nelze odblokovat sloupek řízení. Pokud jedete, bezpečně zastavte. Dál nejeďte. Zavolejte asistenci. Vůz se nesmí odtahovat na vlastních kolech.',
+        'CUPRA Born (01/2022 manual) – a flashing red steering lock means the column cannot unlock. If moving, stop safely. Do not drive on. Call roadside assistance. Do not tow on its own wheels.',
+        'CUPRA Born (Anleitung 01/2022) – bei rot blinkender Lenksäulenverriegelung lässt sich die Lenksäule nicht entriegeln. Sicher anhalten, nicht weiterfahren, Pannendienst rufen. Nicht auf eigenen Rädern abschleppen.');
+      result.result.items = [{title:'CUPRA Born · 01/2022',href:'../rady-pro-ridice/kontrolky-cupra/#kontrolka-steering-red-cupra',description:ui.guide}];
       return result;
     }
     if (clauses.some(s => (moving.test(s) || redSteering.test(s)) && lockedSteering.some(re => re.test(s)))) return urgent('steering');
