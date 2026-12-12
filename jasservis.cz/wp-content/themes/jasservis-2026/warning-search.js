@@ -2908,7 +2908,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     };
     // Some drivers describe the car first and the fuel added second.
     const filledVehicle = {
-      cs:/\b(?:do|na|u) (?:(?:meho|mojeho|sveho|sve|me|te) )?(dieselov\w*|naftov\w*|tdi|benzinov\w*)(?: (?:aut\w*|voz\w*|octavi\w*|golf\w*|passat\w*|superb\w*|fabi\w*|tiguan\w*))? (?:jsem |jsme )?(?:omylem )?(?:natankoval[ai]?|nalil[ai]?|nacerpal[ai]?) (?:jsem |jsme )?(?:omylem )?(benzin\w*|natural|naft\w*|diesel)\b/,
+      cs:/\b(?:do|na|u) (?:(?:prazdne )?nadrze )?(?:(?:meho|mojeho|sveho|sve|me|te) )?(dieselov\w*|naftov\w*|tdi|benzinov\w*)(?: (?:aut\w*|voz\w*|octavi\w*|golf\w*|passat\w*|superb\w*|fabi\w*|tiguan\w*))? (?:jsem |jsme )?(?:omylem )?(?:natankoval[ai]?|nalil[ai]?|nacerpal[ai]?|dal[ai]?) (?:jsem |jsme )?(?:omylem )?(benzin\w*|natural|naft\w*|diesel)\b/,
       en:/\b(?:filled(?: up)?|refuelled|refueled|topped up) (?:(?:my|our|the|a) )?(diesel|petrol|gasoline|gas)(?: (?:car|engine|tank|golf|octavia|passat))? (?:with|using) (diesel|petrol|gasoline|gas)\b/,
       de:/\b(?:(?:meinen|den|einen) )?(diesel(?:wagen|fahrzeug|auto)?|benziner) mit (benzin|diesel) (?:betankt|getankt)\b/
     };
@@ -5357,6 +5357,12 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     }
     const priority = drivingPriority(customer, selectedBrand, safety);
     if (priority) return priority;
+    if (czech && /\b(?:v|uprostred|uvnitr) (?:silnicniho |silnicnim )?tunelu\b/.test(customer) &&
+        /\b(?:zastavil[oa]?|uvizl\w*|zustal\w* stat|porouchal\w*|zhasl\w*|nejde nastartovat|nepojizdn\w*)\b/.test(customer) &&
+        !/\b(?:kour\w*|hor[ií]\w*|pozar\w*|plamen\w*|nejsem v tunelu|uz nejsem|vcera|loni)\b/.test(customer))
+      return {...guideTurn(selectedBrand,'porucha-nehoda-pozar-v-tunelu/#article-detail-1','Porucha v tunelu v Česku',
+        'Zapněte výstražná světla a vypněte motor i nezávislé topení. Zastavení ihned ohlaste policii nebo dohledu tunelu. Je-li to bezpečné, použijte SOS hlásku. Držte se mimo vozovku a řiďte se pokyny obsluhy. Při ohrožení volejte 112.'),
+        drivingAdvice:true,emergency:true};
     const dialogue = driverDialogue(raw,selectedBrand);
     if (dialogue) return dialogue;
     const guideResult = await focusedGuide(original,selectedBrand);
@@ -5364,6 +5370,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const normalized = safety.query;
     if (czech && (/\b(?:nalil[ay]?|dolil[ay]?|nalili|dolili)\b/.test(normalized) &&
         /\b(?:ostrikovac\w*|nemrznouc\w*|vodu|chladic\w* kapalin\w*)\b.*\b(?:do|v) (?:brzdov\w* kapalin\w*|brzdov[kc]\w*|nadrzk\w* brzd\w*)\b/.test(normalized) ||
+        /\bdo (?:nadobky |nadrzky )?(?:brzdove kapaliny|brzdovky)\b.{0,50}\b(?:nalil[ayi]?|dolil[ayi]?)\b.{0,40}\b(?:ostrikovac\w*|nemrznouc\w*|vodu|chladici kapalinu)\b/.test(normalized) ||
         /^(?:kapalina do )?ostrikovac\w* (?:v|do) (?:brzdov\w* kapalin\w*|brzdov[kc]\w*)$/.test(normalized))) {
       return {...answer('Pokud se jiná kapalina dostala do nádržky brzdové kapaliny, s autem dál nejezděte. Jestli právě jedete, bezpečně zastavte. Zajistěte odbornou kontrolu a odtah; normální pocit z pedálu nepotvrzuje bezpečné brzdy.',
         {title:'Záměna kapalin pod kapotou: co udělat hned',

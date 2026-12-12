@@ -445,3 +445,6 @@
 /keyless-nereaguje-na-kliku/#article-seal-care|Kde najdu odtokové otvory ve spodní hraně dveří a jak poznat, že se uvnitř dveří drží voda?
 /keyless-nereaguje-na-kliku/#article-seal-care|Jak ošetřit těsnění bezrámových oken (např. u vozů Arteon, Passat CC, Audi A5 nebo TT) před mrazem?
 /keyless-nereaguje-na-kliku/#article-seal-care|Zkontrolujete mi v J&S SERVIS stav dveřních těsnění, odtokových otvorů i seřízení zámků dveří?
+/spatne-natankovane-palivo/~nestartujte|Do prázdné nádrže naftového Passatu jsem dal benzin. Ještě jsem nestartoval.
+/zamena-kapalin-pod-kapotou/#article-now~dál nejezděte|Do nádobky brzdové kapaliny jsem omylem nalil směs do ostřikovačů.
+/porucha-nehoda-pozar-v-tunelu/#article-detail-1~SOS hlásku|Auto se zastavilo uprostřed tunelu a nejde nastartovat. Kam se schovat?

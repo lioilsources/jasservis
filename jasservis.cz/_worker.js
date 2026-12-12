@@ -1,3 +1,4 @@
+import {pilot} from './pilot-100.mjs';
 import {route as vinRoute, vehicle as registryVehicle} from './wp-content/themes/jasservis-2026/topic-search/vehicle-registry.mjs';
 import {production,preview,api,liveOrigins,loadCatalog,rank} from './wp-content/themes/jasservis-2026/topic-search/catalog.mjs';
 import {stateRoute,eventRoute,events,candidates,pilotPreviewOrigin,protectedWords} from './wp-content/themes/jasservis-2026/topic-search/fallback-policy.mjs';
@@ -49,6 +50,7 @@ async function small(request){const rd=request.body?.getReader();if(!rd)throw Er
  for(;;){const {value,done}=await rd.read();if(done)break;n+=value.length;if(n>400){await rd.cancel();throw Error();}s+=d.decode(value,{stream:true});}return JSON.parse(s+d.decode());}
 export default {async fetch(request,env){
  const u=new URL(request.url);
+ if(u.pathname==='/api/test-100')return pilot(request,env,model);
  if (u.pathname===vinRoute) return registryVehicle(request,env,u.origin===production);
  const fallback=[stateRoute,eventRoute,fallbackRoute].includes(u.pathname);
  if(u.pathname!==api&&!fallback)return env.ASSETS.fetch(request);
