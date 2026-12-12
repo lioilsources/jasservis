@@ -5296,7 +5296,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       return show('zadni-brzdove-desticky-rychle-opotrebeni/#article-detail-1','Rychlé opotřebení zadních destiček','Jde o obě zadní kola, nebo jen jednu stranu? Pro posouzení pomůže srovnání vnitřních a vnějších destiček a nájezd od výměny.');
     if (has(/\bdcc\b/) && has(/\b(?:klep\w*|bouch\w*)\b/) && has(/komfort|sport|rezim/) && !has(/bez klep/))
       return show('dcc-klepani-adaptivniho-podvozku/#article-now','Klepání podvozku DCC','Mění se zvuk podle nastaveného režimu, nebo hlavně podle povrchu vozovky? Samotná změna zvuku neurčuje vadný tlumič.');
-    if (has(/prezut|vymene kol/) && has(/kontrolk\w* (?:nizkeho )?tlaku|varovani tlaku|hlasi tlak/) && !has(/olej|motor|paliv|brzd/))
+    if (has(/prezut|vymene kol/) && has(/kontrolk\w* (?:nizkeho )?tlaku|varovani tlaku|hlasi tlak/) && !has(/olej|motor|paliv|brzd|reset|snimac|tlaku v pneu|tpms/))
       return show('tlak-pneumatik/#article-tpms-after-wheel-change','Výstraha tlaku po přezutí','Bezpečně zastavte a zkontrolujte pneumatiky. Předepsané hodnoty hledejte na štítku vozu podle rozměru a zatížení. Výstrahu nemažte před kontrolou.');
     if (has(/topeni na dalku|dalkov\w* topeni|nezavisle topeni|webasto/) && has(/samo (?:se )?vyp|vyp\w* se samo|po chvili (?:se )?(?:vyp|zhas)/))
       return show('nezavisle-topeni-nefunguje/#article-section-3','Topení se po spuštění vypne','Jak dlouho topení běží a co ukazuje ovladač nebo aplikace? Poznamenejte si také stav paliva a případné hlášení.');
