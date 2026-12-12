@@ -1424,7 +1424,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     }
     if ((/\b(hori|plameny|pozar)\b/.test(q) && /\b(auto|auta|vuz|vozu|motor\w*|kapot\w*|plameny)\b/.test(q)) ||
         (/\b(kour|kouri|dymi|dym)\b/.test(q) && /\b(z auta|z vozu|pod kapotou|zpod kapoty|z motoru|v kabine)\b/.test(q) && !/\b(vyfuk\w*|topeni)\b/.test(q))) {
-      return answer('Bezpečně zastavte, opusťte vůz se všemi cestujícími a vzdalte se od něj. V Česku volejte 150 nebo 112. Kapotu nezvedejte.', guide('kour-nebo-pozar-auta'));
+      return {...answer('Bezpečně zastavte, opusťte vůz se všemi cestujícími a vzdalte se od něj. V Česku volejte 150 nebo 112. Kapotu nezvedejte.', guide('kour-nebo-pozar-auta')),drivingAdvice:true,noTopicAI:true,noIntake:true};
     }
     if (/\b(nizky tlak oleje|tlak oleje|tlaku oleje)\b/.test(q) && /\b(nizk\w*|sviti|rozsvit\w*|blik\w*|varov\w*|hlasi|stop|kontrolk\w*)\b/.test(q)) {
       return answer('Při výstraze tlaku oleje bezpečně zastavte a vypněte motor. Nepokračujte v jízdě.', guide('cervena-vystraha-tlaku-oleje'));
@@ -1439,7 +1439,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       return answer('Udržte kontrolu nad vozem a bezpečně zastavte. Pokud to lze bezpečně, zapněte výstražná světla.', guide('motor-za-jizdy-zhasl'));
     }
     if (/\b(nesviti|nefunguji|nejdou)\b/.test(q) && /\b(brzdovky|brzdov\w* svet\w*)\b/.test(q) && !/\b(prives\w*|vozik\w*|nosic\w*)\b/.test(q)) {
-      return answer('S nefunkčními brzdovými světly nevyjíždějte. Za jízdy bezpečně odstavte vůz a domluvte se s asistenční službou.', guide('nesviti-brzdova-svetla-auta'));
+      return {...answer('S nefunkčními brzdovými světly nevyjíždějte. Za jízdy bezpečně odstavte vůz a domluvte se s asistenční službou.', guide('nesviti-brzdova-svetla-auta')),drivingAdvice:true,noTopicAI:true,noIntake:true};
     }
     if (/\b(za jizdy|behem jizdy)\b/.test(q) && /\b(bater\w*|akumulator\w*|dobijeni)\b/.test(q) && /\b(sviti|rozsvit\w*|blika\w*)\b/.test(q)) {
       return answer('Řiďte se přesným hlášením na displeji. Pokud vůz požaduje zastavení, bezpečně zastavte a zajistěte odbornou pomoc.', guide('kontrolka-dobijeni-za-jizdy'));
@@ -3441,7 +3441,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       parked && /\b(?:hlasi|pise|hlasen\w*|chyb\w*|zavad\w*|dejte|prehodte)\b/.test(q) && selectorWord;
     if (warning) {
       const message = 'Polohu P zvolte až po úplném zastavení. Držte nožní brzdu a použijte parkovací brzdu. Pokud vůz nepotvrdí P nebo nejde spolehlivě zajistit, nepokračujte v jízdě a volejte asistenci. Samotné hlášení nedokazuje vadný mikrospínač.';
-      if (/\bzavada dilna (?:vozidlo )?opustte jen v poloze p\b/.test(q))
+      if (/\b(?:zavada dilna (?:vozidlo )?|vozidlo )opustte (?:jen|pouze) v poloze p\b/.test(q))
         return guide('shift-by-wire-volic-dsg-mikrospinac-p','article-detail-2','Výstraha polohy P a mikrospínač',message);
       return guide(selector,'practice-park-warning','Hlášení o poloze P',message);
     }
@@ -3914,7 +3914,9 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         !/\b(?:jde spatne zavrit|drhne|vrze|cenik|kolik stoj[iy])\b/.test(q)) {
       name=roofDrain?'Odtoky panoramatické střechy':'Odtoky pod stěrači';
       message=roofDrain?'Po dešti si všimněte, zda se první mokrá stopa objevila na stropnici, u sloupku nebo až u nohou. Samotná vlhkost nepotvrzuje ucpaný odtok. Odtoky neprofukujte ani nečistěte drátem.':'Po dešti si všimněte, zda stojí voda pod stěrači nebo zda je mokro i vpředu u nohou. Odstraňte jen volné a snadno dostupné listí, bez demontáže krytu. Vlhkost může mít více příčin.';
-      href=guideHref('../rady-pro-ridice/voda-v-interieru-a-elektricke-zavady/'+(roofDrain?'#article-sunroof-drains':'#article-water-from-windscreen-cowl'),make);
+      href=roofDrain && /\bstropnic\w*\b/.test(q)
+        ? guideHref('../rady-pro-ridice/mokra-stropnice-odtoky-panoramatu-a-torpeda/#article-now',make)
+        : guideHref('../rady-pro-ridice/voda-v-interieru-a-elektricke-zavady/'+(roofDrain?'#article-sunroof-drains':'#article-water-from-windscreen-cowl'),make);
     } else if ((/\bclimatronic\b/.test(q) || /\b(?:pod palubk\w*|za palubk\w*|za palubni desk\w*)\b/.test(q) && /\b(?:topen\w*|teplot\w*|klimatizac\w*|recirkulac\w*|klapk\w*)\b/.test(q)) &&
         /\b(?:cvak\w*|klap\w*|lup\w*)\b/.test(q) && !/\b(?:necvaka|nic necvaka|zadn\w* cvak\w*)\b/.test(q)) {
       name='Cvakání Climatronicu pod palubkou';
@@ -5375,6 +5377,11 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         drivingAdvice:true,emergency:true};
     const dialogue = driverDialogue(raw,selectedBrand);
     if (dialogue) return dialogue;
+    if (czech && /\b(?:starter\w*|pri startu|nestartuje)\b/.test(customer) &&
+        /\bcvak\w*\b/.test(customer) && /\b(?:pohasn\w*|pohas\w*|ztmavn\w*) (?:mi )?(?:svetl\w*|kontrolk\w*)\b/.test(customer) &&
+        !/\b(?:za jizdy|necvak\w*|dobijeni|kour\w*|hori|smrd\w*|[pbcu]\d\w*)\b/.test(customer))
+      return {...answer('Při cvaknutí startéru a pohasnutí světel má smysl zkontrolovat 12V baterii pod zátěží a úbytky napětí na přívodu i kostře. Samotné cvaknutí nepotvrzuje závadu baterie ani startéru.',
+        {title:'Slabá 12V baterie',href:guideHref('../rady-pro-ridice/slaba-12v-baterie/#article-now',selectedBrand),description:ui.guide}),noTopicAI:true,noIntake:true};
     const guideResult = await focusedGuide(original,selectedBrand);
     if (guideResult) return guideResult;
     const normalized = safety.query;
@@ -5571,6 +5578,15 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
           'auto-ztraci-vykon','article-smoke-leak-test','Syčení od motoru a netěsnost sání');
       const fanHasIndependentProblem = /\b(?:vybij\w*|vybil\w*|celou noc|studen\w* motoru|nevypina|neprestava|pojistk\w*|odpoj\w*|vynd\w*)\b/.test(normalized);
       const fanSubject = /\b(?:dpf|gpf|opf)\b/.test(normalized) && !fanHasIndependentProblem ? '' : fanWords(normalized);
+      if (has(/\b(?:bez (?:servisni )?historie|neznam (?:servisni )?historii|chybi (?:servisni )?historie)\b/) &&
+          has(/\b(?:servisni (?:plan|interval\w*)|plan udrzby)\b/) &&
+          !has(/\b(?:pred koupi|chci koupit|kupovat|kolik stoji|kontrolk\w*|hlasi|zavad\w*|[pbcu]\d\w*)\b/))
+        return specific('Samotný nájezd k určení servisu nestačí. Připravte VIN, aktuální nájezd, údaje o olejovém servisu a inspekci z displeje a dostupné doklady. Podle nich servis ověří předepsanou údržbu a co je doložené.',
+          'servisni-intervaly','servisni-intervaly','Servisní plán při neúplné historii');
+      if (!fanHasIndependentProblem && has(/\b(?:z vydech\w*|do kabiny)\b/) && has(/\b(?:studeny|vlazny) vzduch\b/) &&
+          has(/\b(?:netopi|topeni|v zime|pri topeni)\b/) && !has(/\b(?:jen na|klimatizac\w*|cenik|kolik|nefouka)\b/))
+        return specific('Vzduch z výdechů proudí. Je studený na obou stranách i po zahřátí, nebo jen na jedné? Uveďte také, zda má vůz spalovací motor, hybridní pohon nebo elektrický pohon.',
+          'auto-netopi-ventilator-fouka','article-action','Ventilátor fouká, ale vůz netopí');
       if (fanSubject === 'ambiguous' && !has(/\b(?:cenik|kolik (?:to )?stoji)\b/))
         return {...answer('Hučení slyšíte pod kapotou, nebo jde o větrák topení a klimatizace, který fouká uvnitř auta?'),noIntake:true,noTopicAI:true,
           clarification:{label:'Kde se větrák ozývá?',choices:fanLocationChoices}};
@@ -6266,6 +6282,10 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         return {query:choice[1]+' po restartu zase jede'};
       return {query:choice[1]};
     }
+    if (czech && (topic.oilRed || topic.oilLevel) &&
+        /^(?:(?:ale|pritom) )?(?:(?:hladina|mnozstvi)(?: oleje)?|olej)(?: je| mam)? (?:spravn[aye]|v poradku|ok|mezi ryskami|mezi min a max|uprostred)$/.test(query)) {
+      return topic.oilRed ? {query:'Svítí červená olejnička'} : {checkedOilLevel:true};
+    }
     const oil = oilContinuation(topic, query);
     if (oil) return {query:oil};
     if (topic.noStart && /^(?:(?:jen |pouze |hlavne )?(?:za studena|za tepla|rano)|po (?:noci|delsim stani))$/.test(query)) return {startTemperature:query};
@@ -6942,6 +6962,10 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         if (priority) {
           clearTopic();
           result = priority;
+        } else if (next?.checkedOilLevel) {
+          result = {...answer('Při správné hladině olej nedolévejte. Pokud žlutá kontrolka svítí dál nebo bliká, ověřte přesné hlášení v návodu a domluvte kontrolu. Při výstraze tlaku oleje nebo pokynu STOP bezpečně zastavte, vypněte motor a dál nejeďte.',
+            {title:'Žlutá olejnička',href:guideHref('../rady-pro-ridice/oleje/#zluta-olejnicka',brand.value),description:ui.guide}),
+            oilLevel:true,noIntake:true,noTopicAI:true};
         } else if (next?.startTemperature) {
           result = {...answer('Rozumím, problém se startem se projevuje ' + (/(?:studena|rano|noci)/.test(next.startTemperature) ? 'za studena' : /tepla/.test(next.startTemperature) ? 'za tepla' : 'po delším stání') +
             (topic.startMode ? '. ' + startQuestions[topic.startMode] : topic.startClick ? '. Samotné cvaknutí nepotvrdí vadnou baterii ani startér. Pohasnou při cvaknutí kontrolky?' :
