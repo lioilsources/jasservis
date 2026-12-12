@@ -323,3 +323,14 @@ body:has(.maintenance-links:not([hidden]))>.footer .top-link{margin-right:78px}
  .sub .choose-symbol nav{grid-template-columns:repeat(2,minmax(0,1fr))}
  .sub .choose-symbol a{padding:10px 5px}
 }
+.advice-promise .advice-situation{display:block;margin-top:.5em}
+#prehled .advice-promise .advice-card-link{
+ display:inline-block;max-width:100%;box-sizing:border-box;margin-top:8px;
+ padding:10px 14px;border:1px solid #ff914e;border-radius:5px;
+ color:#ffad78;background:#211e1c;font-size:1rem;font-weight:700;
+ line-height:1.45;text-decoration:none;overflow-wrap:anywhere
+}
+#prehled .advice-promise .advice-card-link:is(:hover,:focus-visible){
+ color:#181818;background:#ff9959
+}
+#prehled .advice-promise .advice-card-link:focus-visible{outline:2px solid white;outline-offset:3px}
