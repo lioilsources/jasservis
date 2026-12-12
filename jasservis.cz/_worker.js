@@ -72,25 +72,27 @@ const countAdmitted=`INSERT INTO advisor_gpt_month(month,attempts)
 async function reserveGPT(env,ip){
  if(!ip)throw Error('Missing client address');
  const utf8=new TextEncoder();
- const key=await crypto.subtle.importKey('raw',utf8.encode(env.JS_ADVISOR_OPENAI_KEY),
+ const key=await crypto.subtle.importKey('raw',utf8.encode(env.JS_ADVISOR_OPENAI_KEY.trim()),
   {name:'HMAC',hash:'SHA-256'},false,['sign']);
  const tag=await crypto.subtle.sign('HMAC',key,utf8.encode('jasservis:gpt-rate:v1:'+ip));
  const client=Array.from(new Uint8Array(tag),b=>b.toString(16).padStart(2,'0')).join('');
  const db=env.ADVISOR_AI_COUNTS;
  const ticket=crypto.randomUUID(),now=Date.now(),month=new Date(now).toISOString().slice(0,7);
+ // Create schema before preparing dependent statements on a fresh deployment.
+ const setup=await db.batch([db.prepare(budgetTable),db.prepare(attemptsTable)]);
+ if(setup.length!==2||setup.some(r=>!r.success))throw Error('Schema unavailable');
  const batch=await db.batch([
-  db.prepare(budgetTable),db.prepare(attemptsTable),
   db.prepare('DELETE FROM advisor_gpt_window WHERE stamp<=?1').bind(now-86400000),
   db.prepare(admitClient).bind(ticket,client,now,month,gptLimit),
   db.prepare(countAdmitted).bind(month,ticket,gptLimit)
  ]);
- if(batch.length!==5||batch.some(r=>!r.success))throw Error('Quota unavailable');
- if(batch[3].meta?.changes===0&&batch[4].meta?.changes===0)return false;
- if(batch[3].meta?.changes!==1||batch[4].meta?.changes!==1)throw Error('Quota reservation failed');
+ if(batch.length!==3||batch.some(r=>!r.success))throw Error('Quota unavailable');
+ if(batch[1].meta?.changes===0&&batch[2].meta?.changes===0)return false;
+ if(batch[1].meta?.changes!==1||batch[2].meta?.changes!==1)throw Error('Quota reservation failed');
  return true;
 }
 async function gptAvailable(env,origin){
- if(origin!==production||env.JS_ADVISOR_AI_ENABLED!=='1'||!env.JS_ADVISOR_OPENAI_KEY?.startsWith('sk-'))return false;
+ if(origin!==production||env.JS_ADVISOR_AI_ENABLED!=='1'||!env.JS_ADVISOR_OPENAI_KEY?.trim().startsWith('sk-'))return false;
  try{
   const db=env.ADVISOR_AI_COUNTS;
   const init=await db.prepare(budgetTable).run();
@@ -102,19 +104,29 @@ async function gptAvailable(env,origin){
 async function selectWithGPT(env,instructions,input,ip){
  const data=JSON.stringify({model:'gpt-5.4-mini',instructions,input,store:false,
   service_tier:'default',reasoning:{effort:'none'},max_output_tokens:16});
- if(new TextEncoder().encode(data).length>2048)return null;
- if(!await reserveGPT(env,ip))return 'limited';
+ // Only fixed codes leave this worker. Never forward provider messages or keys.
+ if(new TextEncoder().encode(data).length>2048)return {reason:'size'};
+ if(!ip)return {reason:'address'};
+ try{if(!await reserveGPT(env,ip))return 'limited';}
+ catch{return {reason:'counter'};}
+ try{
  const res=await fetch('https://api.openai.com/v1/responses',{
   method:'POST',redirect:'error',signal:AbortSignal.timeout(6000),
-  headers:{Authorization:'Bearer '+env.JS_ADVISOR_OPENAI_KEY,'Content-Type':'application/json'},body:data
+  headers:{Authorization:'Bearer '+env.JS_ADVISOR_OPENAI_KEY.trim(),'Content-Type':'application/json'},body:data
  });
- if(!res.ok)return null;
+ if(!res.ok){
+  const code=await res.json().then(v=>v?.error?.code).catch(()=>null);
+  if(code==='insufficient_quota')return {reason:'quota'};
+  if(code==='invalid_api_key')return {reason:'credential'};
+  return {reason:({400:'format',401:'auth',403:'access',404:'model',429:'busy'})[res.status]||'provider'};
+ }
  const body=await res.json();
  if(body.status!=='completed'||!Array.isArray(body.output))return null;
  const messages=body.output.filter(x=>x.type==='message');
  if(messages.length!==1||messages[0].content?.length!==1)return null;
  const part=messages[0].content[0];
  return part.type==='output_text'&&/^[A-EX]$/.test(part.text?.trim())?part.text.trim():null;
+ }catch{return {reason:'transport'};}
 }
 
 export default {async fetch(request,env){
@@ -143,7 +155,7 @@ export default {async fetch(request,env){
    const gpt=enabled&&await gptAvailable(env,u.origin);
    return send({enabled,dialogue:enabled&&dialogue,gpt});
   }
-  if(paid&&(u.origin!==production||!env.JS_ADVISOR_OPENAI_KEY?.startsWith('sk-')))return send({source:'local'},503);
+  if(paid&&(u.origin!==production||!env.JS_ADVISOR_OPENAI_KEY?.trim().startsWith('sk-')))return send({source:'local'},503);
   if(!enabled)return send({source:'local'},503);
   if(u.pathname===eventRoute){
    if(!b||Object.keys(b).join()!=='event'||!events.includes(b.event))return send({},422);
@@ -178,7 +190,7 @@ export default {async fetch(request,env){
  if(paid){
   const letter=await selectWithGPT(env,system,prompt,request.headers.get('CF-Connecting-IP'));
   if(letter==='limited')return send({source:'local',limited:true},429);
-  if(!letter)return send({source:'local'},503);
+  if(!letter||letter.reason)return send({source:'local',reason:letter?.reason||'selection'},503);
   if(letter==='X')return send({source:'openai',id:null,v:c.version});
   const page=pages[letter.charCodeAt(0)-65];
   if(!page)return send({source:'local'},502);
@@ -201,5 +213,5 @@ export default {async fetch(request,env){
  if(!code)return send({source:'local'},502);
  const id=code==='X'?null:list[code.charCodeAt(0)-65];if(id===undefined)return send({source:'local'},502);
  const result={source:'workers-ai',id,v:c.version,...(full&&id!==null?{title:pages.find(p=>p.id===id).title}:{})};if(!fallback){sweep(recent,512);recent.set(cacheKey,{result,until:Date.now()+3600000});}return send(result);
- }catch{return send({source:'local'},503);}
+ }catch{return send(paid?{source:'local',reason:'catalogue'}:{source:'local'},503);}
 }};

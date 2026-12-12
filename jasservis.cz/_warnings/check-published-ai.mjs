@@ -173,6 +173,16 @@ if(sqlite){
   assert.equal((await (await post({},'stav')).json()).gpt,false);
   assert.equal(await ask(),429);
   assert.equal(paid,13);
+  db.exec('UPDATE advisor_gpt_month SET attempts=0');
+  clientIP='192.0.2.7';
+  env.JS_ADVISOR_OPENAI_KEY='sk-test-only\n';
+  globalThis.fetch=async (url,options)=>{
+   assert.equal(options.headers.Authorization,'Bearer sk-test-only');
+   return Response.json({error:{code:'invalid_api_key',message:'private data'}},{status:401});
+  };
+  assert.deepEqual(await (await post(gptRequest)).json(),{source:'local',reason:'credential'});
+  env.ADVISOR_AI_COUNTS.batch=async()=>{throw Error('private data');};
+  assert.deepEqual(await (await post(gptRequest)).json(),{source:'local',reason:'counter'});
   console.log('PASS: GPT opt-in, rolling limits per IP, concurrent last slots, monthly cap');
  }finally{Date.now=clock;globalThis.fetch=original;db.close();}
 }
