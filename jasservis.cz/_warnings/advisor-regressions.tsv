@@ -671,6 +671,6 @@ en	urgent	1	My coolant reservoir is empty	rady-pro-ridice/ubyva-chladici-kapalin
 de	urgent	1	Der Ausgleichsbehälter ist komplett leer	rady-pro-ridice/ubyva-chladici-kapalina/#article-empty-coolant	nicht erneut starten	""
 cs	text	1	voda nesvítí červeně			Při přehřátí motoru|dál nejeďte
 cs	text	1	červená voda v ostřikovačích			Při přehřátí motoru|dál nejeďte
-cs	text	1	červená chladicí kapalina G12			Při přehřátí motoru|dál nejeďte
+cs	message	1	červená chladicí kapalina G12	rady-pro-ridice/chladici-kapaliny/	Barva kapaliny	Při přehřátí motoru|dál nejeďte
 cs	text	1	expanzka není prázdná			Při přehřátí motoru|dál nejeďte
 cs	text	1	chladicí kapalina nevytekla			Při přehřátí motoru|dál nejeďte

@@ -2987,7 +2987,8 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       }[lang];
       return {...answer(message, booking, serviceLink('specializovana-diagnostika')), noIntake:true};
     }
-    if (!choice || cost) return;
+    const namedCoolant = /\bg ?(?:11|12(?: ?evo)?|13)\b/.test(q);
+    if ((!choice && !namedCoolant) || cost) return;
     const path = '../rady-pro-ridice/chladici-kapaliny/';
     const link = source.querySelector('a[href^="'+path+'"]:not([aria-label])');
     if (!link) return;
