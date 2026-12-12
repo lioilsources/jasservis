@@ -3608,7 +3608,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const guide = (slug,title) => ({title,href:guideHref('../rady-pro-ridice/'+slug,make),description:ui.guide});
     const result = (label,message,link,clarification) => ({label,result:{...answer(message,link),noIntake:true,noTopicAI:true,clarification}});
     const word = new RegExp(sound.source,'g');
-    const rest = q.replace(word,' ').replace(/\b(?:neco|mi|nam|to|v|ve|aute|auto|vuz|obcas|porad|jen|zase)\b/g,' ').replace(/\s+/g,' ').trim();
+    const rest = q.replace(word,' ').replace(/\b(?:neco|mi|nam|to|tam|v|ve|aute|auto|vuz|obcas|porad|jen|zase)\b/g,' ').replace(/\s+/g,' ').trim();
     if (!rest) return {label:'Upřesnit klepání nebo bouchání',query:'Klepe to',result:{
       ...answer('Kdy a odkud se klepání ozývá? Vyberte situaci nebo ji popište vlastními slovy. Samotný zvuk nestačí k určení vadného dílu.'),
       noIntake:true,noTopicAI:true,clarification:{label:'Kdy se zvuk ozývá?',choices:knockChoices}
@@ -3644,7 +3644,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       ...answer(startQuestions[mode],link),noIntake:true,noTopicAI:true,
       clarification:{label:'Auto nestartuje',noStart:true,startMode:mode,quiet:true}
     }};
-    if (/^(?:(?:proc|moje|nase|me) )?(?:(?:auto|vuz|motor|skodovka|octavia|fabia) )?(?:mi |nam |vubec )?(?:nestartuje|nenastartuje|nejde nastartovat|nechyta|nechytne|nenaskoci|nechce (?:nastartovat|chytnout|chytit))(?: a nevim proc)?$/.test(q))
+    if (/^(?:(?:proc|moje|nase|me) )?(?:(?:auto|vuz|motor|skodovka|octavia|fabia) )?(?:mi |nam |vubec )?(?:nestartuje|nenastartuje|nejde (?:mi )?(?:nastartovat|natocit|nahodit)(?: auto| motor)?|nenatocim(?: auto| motor)?|nechyta|nechytne|nenaskoci|nechce (?:nastartovat|chytnout|chytit|naskocit))(?: a nevim proc)?$/.test(q))
       return {label:'Auto nestartuje: upřesnit projev',result:{
         ...answer('Co se při pokusu o start stalo? Je úplné ticho, ozvalo se jen cvaknutí, nebo startér točí, ale motor nenaskočí?',link),
         noIntake:true,noTopicAI:true,clarification:{label:'Auto nestartuje',noStart:true,choices:startChoices}
@@ -5418,6 +5418,72 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         'Prüfen Sie, ob die berührungslose Öffnung vorhanden und aktiviert ist. Die Taste allein bestätigt Easy Open nicht.'));
   }
 
+  // Follow-up patterns must match the entire reply. A new fault or warning
+  // goes back through the normal safety checks, even in an open conversation.
+  function everydayGuide(q, make) {
+    if (!czech || outsideServiceScope(q) || costWords.test(q) ||
+        /\b(?:objedn\w*|servis|vin|start\w*|nestart\w*|nastart\w*|nenastart\w*|nechyta|nejede|nebrzdi|nejde ridit|netahne|zhasl\w*|nejde natocit|[pbcu] ?[0-3][a-f0-9]{3,}|motor\w*|kapot\w*|kapalin\w*|brzd\w*|kontrol\w*|vystrah\w*|stop|kour\w*|zapal\w*|pozar\w*|hori|para|spalin\w*|vyfuk\w*|zapa\w*|smrd\w*|prehr\w*|cerven\w*|olej\w*|benzin\w*|naft\w*|nehod\w*|dite|deti|pes|uz ne|neni|bez problemu|ne)\b/.test(q)) return;
+    const ac = 'klimatizace-prestava-chladit/';
+    const heat = 'auto-netopi-ventilator-fouka/';
+    const fan = 'ventilator-kabiny-nefunguje/';
+    const turn = (...args) => guideTurn(make,...args);
+    if (/^(?:(?:mi|pri jizde|za jizdy) )?(?:(?:volant|rizeni) (?:mi )?(?:kope|vibruje|se trese|se klepe|cuka|hazi)|(?:kope|vibruje|trese se|klepe se) (?:mi )?volant|vibrace (?:do volantu|volantu|ve volantu))$/.test(q))
+      return turn('auto-tahne-ke-strane/#article-vibrations-title','Chvění volantu','Kdy se chvění volantu objevilo? Vyberte, čeho jste si všimli. Závadu znovu nevyvolávejte.',[
+        ['Při brzdění','Při brzdění auto poskakuje',/^(?:jen )?(?:pri brzdeni|kdyz brzdim|pri dobrzdovani)$/],
+        ['Při ustálené rychlosti','Auto poskakuje při ustálené rychlosti',/^(?:na dalnici|pri jizde|ve vyssi rychlosti|na rovine|pri ustalene rychlosti)$/],
+        ['Při přidání plynu','Auto poskakuje při přidání plynu',/^(?:pri zrychleni|pri akceleraci|kdyz pridam|pod plynem)$/],
+        ['Po přezutí','Volant se třese po přezutí kol',/^(?:po vymene kol|po prezuti kol|od prezuti)$/]]);
+    if (q==='volant se trese po prezuti kol')
+      return turn('auto-tahne-ke-strane/#article-after-wheel-change-title','Chvění po přezutí','Začalo chvění bezprostředně po výměně kol? Uveďte, zda se měnila celá kola, nebo pouze pneumatiky.');
+    if (/\b(?:blueto{1,2}th|handsfree|carplay|android auto|pripojeni telefonu)\b/.test(q) &&
+        /\b(?:vypad\w*|prerus\w*|odpoj\w*|seka\w*|neprehrava|nefunguje|zadrhav\w*)\b/.test(q))
+      return turn('infotainment-nefunguje-spravne/#article-now-title','Výpadky spojení s telefonem','Vypadne jen zvuk, odpojí se celý telefon, nebo se restartuje i displej? Uveďte model telefonu a jestli používáte Bluetooth, kabel nebo bezdrátový CarPlay či Android Auto.',[
+        ['Jen zvuk','Z telefonu vypadne jen zvuk',/^(?:jen hudba|jenom zvuk|pouze zvuk|vypadava zvuk)$/],
+        ['Odpojí se telefon','Spojení s telefonem se úplně přeruší',/^(?:cely telefon|telefon|cele spojeni)$/],
+        ['Displej se restartuje','Restartuje se celý infotainment i displej',/^(?:cely displej|restartuje se|i displej|cele radio)$/]]);
+    if (q==='z telefonu vypadne jen zvuk')
+      return turn('infotainment-nefunguje-spravne/#article-now-title','Vypadává jen zvuk','Je při výpadku telefon dál připojený? Důležité je, jestli se zvuk přeruší také u rádia nebo při hovoru.');
+    if (q==='spojeni s telefonem se uplne prerusi')
+      return turn('infotainment-nefunguje-spravne/#article-now-title','Telefon se odpojí','Obnoví se spojení samo? Poznamenejte si, zda problém začal po aktualizaci telefonu a zda se týká i druhého telefonu.');
+    if (q==='restartuje se cely infotainment i displej')
+      return turn('infotainment-nefunguje-spravne/#article-mib3-title','Restart infotainmentu','Objeví se po zhasnutí displeje úvodní logo? Uveďte typ infotainmentu a zda se restartuje i bez připojeného telefonu.');
+    const airOff = ['Nic nefouká','Z výdechů nic nefouká',/^(?:z vydechu )?(?:vubec |uz )?(?:nic nefouka|nefouka(?: vubec| nic)?|nejde vzduch|ani tuk|nic nejde|nic)$/];
+    const airLow = ['Fouká slabě','Z výdechů fouká slabě',/^(?:fouka )?(?:jen |hodne )?(?:slabe|malo|skoro nic|slaby proud(?: vzduchu)?)$/];
+    const side = ['Jen na jedné straně','V kabině je teplo jen na jedné straně',/^(?:(?:jen|pouze|jenom) )?(?:na jedne strane|na strane ridice|na strane spolujezdce|u ridice|u spolujezdce|vlevo|vpravo|nalevo|napravo)$/];
+    const coolingSide = [side[0],'Klimatizace chladí jen na jedné straně',side[2]];
+    const parked = ['V koloně nebo při stání','Klimatizace nechladí při stání',/^(?:jen |hlavne )?(?:v kolone|na miste|pri stani|na volnobeh|na semaforu|kdyz stojim|ve meste|chladi jen za jizdy)$/];
+    const later = ['Přestane po chvíli','Klimatizace po chvíli přestane chladit',/^(?:az |jen )?(?:po (?:chvili|case|par minutach|hodine|chvilce)|chvili (?:to )?chladi|ze zacatku chladi|nejdriv chladi|za chvili)$/];
+    const warm = ['Od začátku teplý vzduch','Od začátku fouká jen teplý vzduch',/^(?:hned |uz )?(?:od zacatku|porad|stale|furt|vubec nechladi|nechladi vubec|(?:fouka )?(?:jen )?teply(?: vzduch)?)$/];
+    const coolingChoices = [warm,later,parked,coolingSide,airLow,airOff];
+    const vents = /\b(?:vydech\w*|fukar\w*|vetrak\w*|ventilac\w*|ventilator kabiny|pruduch\w*|ofuk\w*)\b/.test(q);
+    const cabin = /\b(?:v aute|ve voze|v kabine|v interieru|uvnitr auta|v autaku|v octavii|ve fabii|v kokpitu)\b/.test(q);
+    const climate = /\b(?:klima|klimosk\w*|klimatizac\w*|climatronic|ac|a c)\b/.test(q);
+    if (/^(?:klima|klimoska|klimatizace) (?:mi )?(?:nechladi|fouka teply vzduch)$|^nechladi (?:mi )?(?:klima|klimoska|klimatizace)$/.test(q))
+      return {...answer('Nechladí klimatizace od začátku, nebo až po chvíli? Mění se přitom i proud vzduchu?',
+        {title:'Servis klimatizace',href:'../opravy-diagnostika-plneni-klimatizaci/',description:ui.guide},
+        {title:'Klimatizace přestává chladit',href:guideHref('../rady-pro-ridice/'+ac,make),description:ui.guide}),
+        noIntake:true,noTopicAI:true,clarification:{guideTurn:true,label:'Klimatizace',choices:coolingChoices}};
+    if ((vents || cabin || climate) && /\b(?:nic (?:nejde|nefouka)|nefouka (?:nic|vubec)|vubec nefouka|nejde (?:zadny )?vzduch|ani nefoukne)\b/.test(q))
+      return turn(fan+'#article-now-title','Z výdechů nejde vzduch','Je ventilátor slyšet, i když vzduch neproudí? Funguje některá rychlost? Pokud se skla mlží a nevidíte ven, bezpečně zastavte a pokračujte až po obnovení výhledu.');
+    if (vents && /\b(?:fouka (?:jen )?(?:slabe|malo)|slaby proud|sotva fouka)\b/.test(q))
+      return turn(ac+'#article-cabin-filter-evaporator-title','Slabý proud vzduchu','Je proud slabý i při vyšších otáčkách ventilátoru? Všimněte si, zda zeslábne až po chvíli a zda se to týká všech výdechů.');
+    if (q==='v kabine je teplo jen na jedne strane')
+      return turn(heat+'#article-climatronic-hot-zone-title','Rozdílná teplota vlevo a vpravo','Při stejném nastavení obou zón porovnejte teplotu i sílu proudění. Která strana se liší a děje se to při topení, nebo při chlazení?');
+    if (q==='klimatizace nechladi pri stani')
+      return turn(ac+'#article-ac-only-cools-moving-title','Chlazení při stání','Začne po rozjezdu znovu proudit studený vzduch? Všimněte si, zda se mění i síla proudění.');
+    if (q==='klimatizace po chvili prestane chladit')
+      return turn(ac+'#article-meaning-title','Chlazení po chvíli zeslábne','Když se vzduch oteplí, zůstává proud stejně silný? Poznamenejte si, po kolika minutách se to projevilo a zda vůz stál, nebo jel.',[airLow,airOff,parked]);
+    if (q==='od zacatku fouka jen teply vzduch')
+      return turn(ac+'#article-now-title','Klimatizace nechladí od začátku','Při zapnutém chlazení proudí teplý vzduch z obou stran? Pro servis pomůže venkovní teplota a údaj, zda se projev mění za jízdy.',[coolingSide,parked]);
+    if (cabin && /\b(?:mrznu|mrzneme|zima|kosa|ledarna|jak v lednici|jako v lednici)\b/.test(q))
+      return turn(heat+'#article-now-title','V kabině je zima','Co se děje po zahřátí vozu? Jde z výdechů studený vzduch, nebo vzduch vůbec neproudí?',[
+        ['Fouká studený vzduch','Fouká jen studený vzduch',/^(?:fouka )?(?:jen )?studen[ey](?: vzduch)?$/],airOff,airLow,side]);
+    if (/^(?:z vydechu |z ventilace )?(?:jde|proudi) (?:jen |porad )?(?:teplo|teply vzduch|horky vzduch)$/.test(q) ||
+        (cabin && /\b(?:saun[aeu]|jako? v troube|jako? v peci|vedro|horko|hic|pecu|peceme|parno|skleniku|na padnuti|potim|potime)\b/.test(q)) ||
+        /^(?:sauna|jako? v saune|fouka (?:to )?jako? fen|(?:je )?mi (?:v aute )?vedro|(?:z vydechu )?(?:to )?fouka (?:jen |porad )?(?:tepl[ye]|hork[ye])(?: vzduch)?)$/.test(q))
+      return turn(ac,'V kabině je horko','Co pozorujete po zapnutí klimatizace? Rozhoduje, jestli se mění teplota vzduchu, nebo síla proudění.',coolingChoices);
+  }
+
   // A short description alone does not identify a component. Use the same
   // contexts for the search links, the assistant buttons and typed replies.
   function bouncingGuide(q, make, interactive) {
@@ -5430,7 +5496,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         'Je to jen při rozjezdu, nebo také při couvání? Uveďte, zda máte manuální převodovku nebo DSG a jestli se projev mění po zahřátí.'],
       ['Na nerovnostech', 'Auto poskakuje na nerovnostech', /\b(?:nerovnost\w*|hrbol\w*|vymol\w*|dirach|retarder\w*|kostkach|dlazbe|zadek|naprav\w*|podvoz\w*)\b/, 'auto-se-houpe-nebo-je-nestabilni/#article-now',
         'Odskočí vůz při přejezdu nerovnosti, nebo se pak několikrát zhoupne? Pokud vůz nedrží směr, bezpečně zastavte a dál nejeďte.'],
-      ['Při zrychlování', 'Auto poskakuje při přidání plynu', /\b(?:zrychl\w*|akceler\w*|prid\w* (?:na )?plyn\w*|pod plynem)\b/, 'auto-pri-rozjezdu-cuka/#guide-driveshaft',
+      ['Při zrychlování', 'Auto poskakuje při přidání plynu', /\b(?:kdyz pridam|zrychl\w*|akceler\w*|prid\w* (?:na )?plyn\w*|pod plynem)\b/, 'auto-pri-rozjezdu-cuka/#guide-driveshaft',
         'Vnímáte chvění karoserie, nebo motor přerušovaně zabírá? Uveďte, jestli projev po ubrání plynu zmizel.'],
       ['Při ustálené rychlosti', 'Auto poskakuje při ustálené rychlosti', /\b(?:ustalen\w* rychlost\w*|dalnici|volant\w*|km h|ve vyssi rychlosti|na rovine)\b/, 'auto-tahne-ke-strane/#article-vibrations-title',
         'Při jaké rychlosti to začalo? Je chvění cítit ve volantu, nebo v celé karoserii? Závadu nezkoušejte znovu vyvolat.'],
@@ -5442,7 +5508,9 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const hit = /\bsterac\w*\b/.test(q) ? contexts.find(([label]) => label === 'Stěrače') :
       contexts.find(([, , pattern]) => pattern.test(q));
     if (hit) return guideTurn(make, hit[3], hit[1], hit[4]);
-    if (!q.split(' ').every(word => /^(?:auto|vuz|mi|mne|to|cele|cely|za|pri|jizde|jizdy|porad|obcas|proc|hodne|se|me|motor|skace|skacou|skaci|(?:po|od)?skakuj(?:e|i|ou)|(?:po|od)?skakovani|skakani)$/.test(word))) return;
+    // Strip only model and generation. Other components still disqualify a bare symptom.
+    const symptom = q.replace(/\b(?:(?:skoda|vw|volkswagen|audi|seat|cupra) )?(?:octavi[ae]|oktavka|fabia|fabie|superb|kodiaq|karoq|scala|kamiq|enyaq|golf|passat|polo|tiguan|touran|multivan|transporter|caddy|leon|ibiza|ateca|formentor|[aq][1-8])(?: (?:[1-8]|i{1,3}|iv|vi{0,3}|b[5-9]))?\b/g,' ').trim();
+    if (!symptom.split(/ +/).every(word => /^(?:auto|vuz|mi|mne|to|cele|cely|za|pri|jizde|jizdy|po|ceste|silnici|na|porad|obcas|proc|hodne|se|me|motor|skace|skacou|skaci|(?:po|od)?skakuj(?:e|i|ou)|(?:po|od)?skakovani|skakani)$/.test(word))) return;
     const message = 'Co přesně poskakuje a kdy se to děje?';
     const result = {message,items:[],noIntake:true,noTopicAI:true};
     if (interactive) {
@@ -5482,7 +5550,10 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         !/\b(?:za jizdy|necvak\w*|dobijeni|kour\w*|hori|smrd\w*|[pbcu]\d\w*)\b/.test(customer))
       return {...answer('Při cvaknutí startéru a pohasnutí světel má smysl zkontrolovat 12V baterii pod zátěží a úbytky napětí na přívodu i kostře. Samotné cvaknutí nepotvrzuje závadu baterie ani startéru.',
         {title:'Slabá 12V baterie',href:guideHref('../rady-pro-ridice/slaba-12v-baterie/#article-now',selectedBrand),description:ui.guide}),noTopicAI:true,noIntake:true};
-    const targeted = symptomGuide(raw,selectedBrand) || bouncingGuide(raw,selectedBrand,interactive);
+    if (czech && /^v aute je (?:zima|vedro|horko) a nejde nastartovat$/.test(raw))
+      return startProblem('nejde nastartovat',selectedBrand).result;
+    const movement = raw.replace(/\b(?:hopsa|nadskakuje|poskakue|poskauje|drnca|odskoci|pohupuje se|poskoc[iy])\b/g,'poskakuje');
+    const targeted = symptomGuide(raw,selectedBrand) || everydayGuide(raw,selectedBrand) || bouncingGuide(movement,selectedBrand,interactive);
     if (targeted) return targeted;
     const guideResult = await focusedGuide(original,selectedBrand);
     if (guideResult) return guideResult;
