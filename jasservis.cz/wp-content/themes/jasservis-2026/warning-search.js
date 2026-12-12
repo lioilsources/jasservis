@@ -641,7 +641,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       en:'If you cannot tell the colour, stop safely and read the full message. If the warning is red or says oil pressure is low with the engine running, switch off the engine and do not drive on.',
       de:'Falls Sie die Farbe nicht erkennen, halten Sie sicher an und lesen Sie die Meldung. Bei roter Warnung oder zu niedrigem Öldruck bei laufendem Motor den Motor abstellen und nicht weiterfahren.'
     }[document.documentElement.lang.slice(0,2)];
-    return {items:[pressure, level], message:uncertain ? lubrication.question + ' ' + fallback : lubrication.question, oilQuestion:true};
+    return {items:[pressure, level], message:uncertain || !colours.length ? lubrication.question + ' ' + fallback : lubrication.question, oilQuestion:true};
   }
 
   // A model or gearbox code alone is useful for identification. With a fault
@@ -1080,6 +1080,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const warningInput = input.replace(/\b(?:ol|oel)k(?:a|ae)nnchen\b/g, 'olkanne')
       // Couple the colour to the named lamp or its lighting verb. A nearby
       // yellow level warning or an unrelated red object must not match.
+      .replace(/\b(?:(?:blika|sviti) (?:mi )?(?:olej|mazani) cervene|(?:olej|mazani) (?:mi )?(?:blika|sviti) cervene|cervene (?:mi )?(?:blika|sviti) (?:mi )?mazani)\b/g, 'cervena olejnicka')
       .replace(/\b(?:(?:blika|sviti) (?:mi )?(?:kontrolka (?:mazani|(?:tlaku )?oleje)|olejnicka) cervene|(?:kontrolka (?:mazani|(?:tlaku )?oleje)|olejnicka) (?:(?:mi )?(?:blika|sviti) cervene|je cervena)|cervene (?:mi )?(?:blika|sviti) (?:mi )?(?:kontrolka (?:mazani|(?:tlaku )?oleje)|olejnicka))\b/g, 'cervena olejnicka')
       .replace(/\b(?:engine )?oil (?:pressure )?(?:light|lamp|can|warning) (?:flashes|blinks|glows|is (?:flashing|blinking|glowing)) red\b/g, 'red oil can')
       .replace(/\b(?:oe|o)l(?:druckleuchte|kanne|lampe) (?:blinkt|leuchtet) (?:(?:nach dem warmfahren|bei warmem motor) )?rot\b/g, 'rote olkanne')
@@ -1436,6 +1437,10 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     if (lang === 'cs' && clauses.some(s =>
         /\b(?:(?:motorovy )?olej tlak (?:je )?(?:prilis )?nizky|(?:motorovy )?olej cervene (?:blika|sviti))\b/.test(s) &&
         !/\b(?:neni|nebyl|loni|po oprave|prevodovy)\b/.test(s))) return urgent('oil');
+    // A report of lost engine lubrication is distinct from clearing fault codes.
+    if (lang === 'cs' && clauses.some(s =>
+        /\b(?:(?:motor|auto|vuz) (?:mi )?(?:vubec |uz )?nemaze|nemaze (?:mi )?(?:motor|auto|vuz))\b(?! (?:chyb\w*|zavad\w*|pamet\w*|kod\w*|historii|data|servis\w*))/.test(s) &&
+        !/\b(?:proc by|co kdyz|jak poznat|neni pravda ze)\b/.test(s))) return urgent('oil');
     const redOil = /\b(?:cerven\w* (?:(?:kontrolk\w*|vystrah\w*|symbol) )?(?:(?:tlak\w* )?(?:motorov\w* )?olej\w*|mazani)|olej cerven\w* (?:vystrah\w*|kontrolk\w*)|red (?:engine )?oil (?:pressure|can|light|warning|symbol|lamp)|rote?[nrs]? (?:oel|ol)(?:druck\w*|lampe\w*|kanne\w*|warnung\w*)|(?:olejnick\w*|olejov\w* kontrolk\w*) (?:sviti |blika )?cerven\w*)\b/;
     const pressureWarning = /\b(?:sviti|blika|hlasi|vystraha) (?:mi )?(?:nizk\w* )?tlak\w* (?:motorov\w* )?oleje\b|\b(?:oil pressure (?:warning|light) (?:is )?(?:on|flashing)|(?:oel|ol)druckwarnung (?:ist an|leuchtet|blinkt))\b/;
     const movingOil = /\b(?:cervene (?:mi )?(?:blika|sviti) (?:mi )?(?:olejnicka|olej|kontrolka (?:tlaku )?oleje)|olej (?:v motoru )?nema tlak|motor (?:je |bezi )?bez tlaku oleje|oil (?:pressure light|can|light) (?:is )?(?:flashing|blinking|glowing) red|(?:oe|o)l(?:druckleuchte|kanne|lampe) (?:blinkt|leuchtet) rot)\b/;

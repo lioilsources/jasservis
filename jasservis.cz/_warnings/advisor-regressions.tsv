@@ -641,3 +641,16 @@ de	urgent	1	Nach dem Unfall raucht die Batterie	rady-pro-ridice/kour-nebo-pozar-
 cs	text	1	Baterie nekouří, ale auto nestartuje			150 nebo 112
 en	text	1	The battery is not smoking			150 or 112
 de	text	1	Die Batterie raucht nicht			150 oder 112
+cs	urgent	1	olej svítí červeně	rady-pro-ridice/cervena-vystraha-tlaku-oleje/#article-now	vypněte motor	""
+cs	urgent	1	P0299 a bliká mi olej červeně	rady-pro-ridice/cervena-vystraha-tlaku-oleje/#article-now	vypněte motor	""
+cs	urgent	1	mazání bliká červeně	rady-pro-ridice/cervena-vystraha-tlaku-oleje/#article-now	vypněte motor	""
+cs	urgent	1	motor nemaže	rady-pro-ridice/cervena-vystraha-tlaku-oleje/#article-now	vypněte motor	""
+cs	urgent	1	auto nemaze	rady-pro-ridice/cervena-vystraha-tlaku-oleje/#article-now	vypněte motor	""
+cs	urgent	1	nemaze mi motor	rady-pro-ridice/cervena-vystraha-tlaku-oleje/#article-now	vypněte motor	""
+cs	message	1	bliká mi mazání	rady-pro-ridice/cervena-vystraha-tlaku-oleje/	barvu.*vypněte motor	""
+cs	message	1	za jízdy mi svítí mazání	rady-pro-ridice/cervena-vystraha-tlaku-oleje/	barvu.*vypněte motor	""
+cs	message	1	P0299 a bliká mazání	rady-pro-ridice/cervena-vystraha-tlaku-oleje/	barvu.*vypněte motor	""
+cs	text	1	auto nemaže chyby			Při výstraze tlaku oleje
+cs	text	1	olej nesvítí červeně			Při výstraze tlaku oleje
+cs	message	1	žlutá olejnička	rady-pro-ridice/oleje/#zluta-olejnicka	hladinu oleje	^Při výstraze tlaku oleje
+cs	text	1	červená olejnička před startem a po nastartování zhasne			Při výstraze tlaku oleje
