@@ -296,3 +296,33 @@ document.addEventListener('click',event=>{if(event.target.closest('[data-guide-b
     });
   };
 })();
+
+// Let readers jump to a symptom without moving the first instructions down.
+(() => {
+  const guide = document.querySelector('article.guide-article');
+  if (!guide || guide.querySelector('#prehled-kontrolek')) return;
+  const labels = {cs:'Přejít na část článku', en:'Jump to a section', de:'Zum Abschnitt springen'};
+  const headings = [...guide.querySelectorAll('section > h2')].filter(h =>
+    (h.id || h.parentElement.id) && !h.closest('details,[hidden],[data-advice-brands],[data-brand-only]'));
+  if (headings.length < 3) return;
+  const menu = document.createElement('details');
+  menu.className = 'guide-contents';
+  const summary = document.createElement('summary');
+  summary.textContent = labels[document.documentElement.lang.slice(0,2)] || labels.cs;
+  const list = document.createElement('ul');
+  const used = new Set();
+  for (const heading of headings.slice(1)) {
+    const id = heading.parentElement.id || heading.id;
+    if (used.has(id)) continue;
+    used.add(id);
+    const item = document.createElement('li');
+    const link = document.createElement('a');
+    link.href = '#' + encodeURIComponent(id);
+    link.textContent = heading.textContent.trim();
+    item.append(link);
+    list.append(item);
+  }
+  if (list.children.length < 2) return;
+  menu.append(summary, list);
+  headings[0].parentElement.after(menu);
+})();
