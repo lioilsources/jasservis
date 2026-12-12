@@ -365,12 +365,37 @@ document.addEventListener('click',event=>{if(event.target.closest('[data-guide-b
   const lang = document.documentElement.lang.slice(0,2);
   const t = (cs,en,de) => ({cs,en,de}[lang] || cs);
   const crisis = /^(auto-(nahodne-)?ztraci-vykon|motor-se-prehriva|cervena-vystraha-tlaku-oleje|kontrolka-dobijeni-za-jizdy|brzdovy-pedal-ztvrdl-nebo-se-propada|volant-za-jizdy-ztezkne|motor-za-jizdy-zhasl|elektromobil-omezil-vykon|prevodovka-dsg-nebo-s-tronic-hlasi-zavadu|unik-chladici-kapaliny-vodni-pumpa-termostat)$/.test(slug);
+  // Match the guide itself. A safety message always takes precedence over booking.
+  function serviceTopic() {
+    if (/^(adblue-|cisteni-vyfukovych-plynu$)/.test(slug)) return [
+      t('Svítí kontrolka filtru nebo se objevilo hlášení AdBlue?', 'Particulate filter light or AdBlue message?', 'Partikelfilterleuchte oder AdBlue-Meldung?'),
+      t('Pošlete přesné hlášení a případný odpočet do zákazu startu. U DPF prověříme údaje o zanesení a rozdílu tlaků. U AdBlue se zaměříme na systém SCR a podle záznamů v ODIS zvolíme další měření.', 'Send the exact message and any countdown until restarting is disabled. For a DPF we check load and differential pressure readings. For AdBlue we focus on the SCR system and use ODIS records to select further tests.', 'Nennen Sie die genaue Meldung und gegebenenfalls die Reststrecke bis zur Startsperre. Beim DPF prüfen wir Beladungswerte und Differenzdruck. Bei AdBlue prüfen wir das SCR-System und wählen weitere Messungen anhand der ODIS-Einträge aus.'),
+      t('Objednat diagnostiku DPF / AdBlue','Book DPF / AdBlue diagnostics','DPF- / AdBlue-Diagnose anfragen')];
+    if (/^(dsg-|udrzba-dsg-|jizda-s-manualem-|shift-by-wire-|spojkovy-|dvouhmotovy-|auto-pri-rozjezdu-)/.test(slug)) return [
+      t('Cuká auto při rozjezdu nebo řazení?', 'Does the car judder when pulling away or shifting?', 'Ruckelt das Auto beim Anfahren oder Schalten?'),
+      t('Uveďte typ převodovky, zařazený stupeň a zda se potíže objevují za studena nebo po zahřátí. Podle provedení vozu zkontrolujeme spojku a u DSG také záznamy a provozní hodnoty převodovky v ODIS.', 'Tell us the gearbox type, gear and whether the problem occurs cold or warm. Depending on the vehicle we check the clutch and, for DSG, fault records and operating values in ODIS.', 'Nennen Sie Getriebetyp, Gang und ob das Problem kalt oder warm auftritt. Je nach Fahrzeug prüfen wir die Kupplung und beim DSG zusätzlich Fehlereinträge und Messwerte in ODIS.'),
+      t('Objednat kontrolu převodovky a spojky','Book a gearbox and clutch check','Getriebe und Kupplung prüfen lassen')];
+    if (/^(slaba-12v-|auto-nestartuje$|pomocny-start-|start-stop-)/.test(slug)) return [
+      t('Slábne 12V baterie nebo nefunguje Start-Stop?', 'Weak 12 V battery or Start-Stop unavailable?', 'Schwache 12-V-Batterie oder Start-Stopp ohne Funktion?'),
+      t('Napište, jak dlouho auto stálo a co se děje při startu. Prověříme stav baterie a dobíjení, podle potřeby i klidový odběr. Při výměně ověříme, zda vůz vyžaduje registraci nové baterie.', 'Tell us how long the car was parked and what happens at start-up. We check the battery and charging system and, if needed, the current draw while parked. For a replacement we check whether registration is required.', 'Wie lange stand das Fahrzeug und was passiert beim Starten? Wir prüfen Batterie und Ladesystem sowie bei Bedarf den Ruhestrom. Bei einem Austausch klären wir, ob die neue Batterie angemeldet werden muss.'),
+      t('Objednat test baterie a dobíjení','Book a battery and charging test','Batterie und Ladesystem prüfen lassen')];
+    if (/^(brzdy-|brzdeni-|brzdova-kapalina|parkovaci-brzda-|zadni-brzdove-|zadni-bubnove-|auto-se-houpe-|auto-tahne-|huceni-od-kola-|klepani-napravy-|vrzani-napravy-|dcc-klepani-|koroze-napravnice-|naraz-do-vymolu-|nerovnomerne-opotrebeni-)/.test(slug)) return [
+      t('Pískají brzdy, klepe podvozek nebo vůz táhne ke straně?', 'Brake noise, suspension knocks or pulling to one side?', 'Bremsenquietschen, Poltern oder einseitiges Ziehen?'),
+      t('Popište, kdy se problém objevuje. Podle projevu prověříme brzdy, kola nebo zavěšení náprav. Při zhoršeném brzdění bezpečně zastavte, nepokračujte v jízdě a volejte asistenční službu.', 'Tell us when it happens. Depending on the symptoms we inspect the brakes, wheels or suspension. If braking is impaired, stop safely, do not drive on and call roadside assistance.', 'Wann tritt das Problem auf? Je nach Symptom prüfen wir Bremsen, Räder oder Radaufhängung. Bei nachlassender Bremswirkung sicher anhalten, nicht weiterfahren und den Pannendienst rufen.'),
+      t('Objednat kontrolu brzd a podvozku','Book a brake and suspension check','Bremsen und Fahrwerk prüfen lassen')];
+    if (/^(co-znamena-chybovy-kod|sviti-nebo-blika-kontrolka-motoru|motor-|cng-|porucha-48v-|acc-front-|pohon-4x4-|voda-v-interieru-|elektromobil-nen|cervena-kontrolka-ecall|infotainment-nefunguje)/.test(slug)) return [
+      t('Potřebujete zjistit příčinu závady?', 'Need to identify the cause of a fault?', 'Sie möchten die Fehlerursache klären?'),
+      t('Připravte si přesné hlášení a popis situace, kdy se závada projevila. Záznamy z diagnostiky ODIS porovnáme s naměřenými hodnotami a navrhneme další postup.', 'Have the exact message and the circumstances ready. We compare fault records in ODIS with measured values and suggest the next step.', 'Halten Sie die genaue Meldung und die Umstände bereit. Wir vergleichen die ODIS-Fehlereinträge mit den Messwerten und besprechen die nächsten Schritte.'),
+      t('Objednat diagnostiku ODIS','Book ODIS diagnostics','ODIS-Diagnose anfragen')];
+    return null;
+  }
+  const topic = crisis ? null : serviceTopic();
   const service = article.querySelector('.guide-article__service');
   const box = document.createElement('aside');
   box.className = 'guide-contact'+(crisis?' urgent-contact':'');
   const sheet = document.createElement('link');
   sheet.rel = 'stylesheet';
-  sheet.href = new URL('guide-contact.css?v=1',document.currentScript.src);
+  sheet.href = new URL('guide-contact.css?v=2',document.currentScript.src);
   document.head.append(sheet);
   const head = document.createElement('strong');
   const info = document.createElement('p');
@@ -391,15 +416,9 @@ document.addEventListener('click',event=>{if(event.target.closest('[data-guide-b
     const reason = service?.querySelector('.js-reason');
     if (reason) info.textContent = reason.textContent;
     else info.textContent = t('Připravte si model, rok výroby a popis potíží. Domluvíme s vámi další postup.', 'Have the model, year and symptoms ready so we can discuss the next step.', 'Halten Sie Modell, Baujahr und Symptome bereit. Wir besprechen das weitere Vorgehen.');
-    if (/dsg|spojkovy|adblue|cisteni-vyfukovych|slaba-12v|auto-nestartuje|kontrolka-motoru/.test(slug)) {
-      head.textContent = t('Nejste si jistí příčinou? Objednejte diagnostiku.', 'Unsure of the cause? Book a diagnostic check.', 'Ursache unklar? Diagnose vereinbaren.');
-      const detail = /dsg|spojkovy/.test(slug) ? t('Popište, při kterém řazení a za jaké teploty se závada projeví.', 'Tell us when the shift problem occurs and whether the car is warm.', 'Bei welchem Gangwechsel und welcher Temperatur tritt der Fehler auf?') :
-        /slaba-12v|auto-nestartuje/.test(slug) ? t('Uveďte, co se stane při pokusu o start.', 'Describe what happens when you try to start.', 'Beschreiben Sie, was beim Startversuch passiert.') :
-        t('Připravte si přesné hlášení a případný chybový kód.', 'Have the exact message and any fault code ready.', 'Halten Sie die genaue Meldung und ggf. den Fehlercode bereit.');
-      info.textContent = detail+' '+t('Podle projevu zvolíme diagnostiku ODIS a potřebná měření.', 'We select ODIS checks and measurements based on the symptoms.', 'Je nach Symptomen wählen wir ODIS-Prüfungen und Messungen aus.');
-    }
     next.href = '../../kontakt/#poptavka';
     next.textContent = t('Domluvit termín','Arrange an appointment','Termin vereinbaren');
+    if (topic) [head.textContent, info.textContent, next.textContent] = topic;
     actions.append(next,call);
   }
   hours.textContent = 'J&S SERVIS · Statenice · '+t('Po–Pá','Mon–Fri','Mo–Fr')+' 9:00–18:00';
@@ -442,7 +461,7 @@ document.addEventListener('click',event=>{if(event.target.closest('[data-guide-b
     next.replaceWith(open);
     form.onsubmit = event => {
       event.preventDefault();
-      const subject = t('Žádost o termín','Appointment request','Terminanfrage');
+      const subject = topic?.[2] || t('Žádost o termín','Appointment request','Terminanfrage');
       const body = fields.map(field=>field.parentElement.textContent+' '+field.value.trim()).join('\n');
       location.href = 'mailto:admin@jasservis.cz?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
     };
@@ -459,6 +478,25 @@ document.addEventListener('click',event=>{if(event.target.closest('[data-guide-b
   } else {
     const end = article.querySelector(':scope > .advice-byline,:scope > .driver-notice,:scope > .advice-evidence');
     article.insertBefore(box,end);
+  }
+  if (topic && article.querySelectorAll('section.article-section').length >= 6) {
+    const section = article.querySelector('#article-diagnosis') || article.querySelector('#article-workshop');
+    if (section && !section.closest('details,[hidden],[data-advice-brands]')) {
+      const strip = document.createElement('div');
+      strip.className = 'guide-contact-mini';
+      const jump = document.createElement('button');
+      jump.type = 'button';
+      jump.textContent = topic[2];
+      jump.setAttribute('aria-controls','guide-booking');
+      jump.onclick = () => {
+        const form = box.querySelector('form');
+        if (form.hidden) box.querySelector('[aria-controls="guide-booking"]').click();
+        else form.querySelector('input').focus();
+        box.scrollIntoView({block:'start'});
+      };
+      strip.append(jump,call.cloneNode(true));
+      section.after(strip);
+    }
   }
   if (crisis) {
     const section = article.querySelector('#article-diagnosis') || article.querySelector('#article-workshop') || article.querySelector('#article-action, #article-now');
