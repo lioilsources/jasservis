@@ -113,7 +113,7 @@ const familyRules = [
   ['oil_pressure', /^(?:a|oil-pressure|vwcv-oil-pressure-flashing)$/, /tlak motorového oleje/i],
   ['oil_level', /^(?:toledo-oil-level|leon-oil-level)$/, /hladina (?:motorového )?oleje/i],
   ['battery', /^(?:j|audi-12v-system-red|ev-12v-red|ev-12v-yellow-connection|ev-12v-yellow-replace|enyaq-12v-charge-fault|vwcv-battery-charge-fault)$/, /akumulátor|dobíjení|elektrická soustava|12v/i],
-  ['coolant', /^(?:c|vw-c|enyaq-coolant|toledo-coolant-cold|toledo-coolant-red|ev-coolant)$/, /chlad|chlaz|motor ještě není zahřátý/i],
+  ['coolant', /^(?:c|coolant|vw-c|enyaq-coolant|toledo-coolant-cold|toledo-coolant-red|ev-coolant)$/, /chlad|chlaz|motor ještě není zahřátý/i],
   ['brakes', /^(?:d|e|brake-fault|brake-fluid|pads-worn|parking-applied|brake-servo|caddy-brake-servo-yellow-restricted|mii-foot-brake)$/, /brzd/i],
   ['parking_brake', /^parking-applied$/, /parkovací brzda/i],
   ['engine', /^(?:f|mil-steady)$/, /emisní systém|řízení motoru/i],
@@ -124,7 +124,7 @@ const familyRules = [
   ['epc', /^epc$/, /\bEPC\b/i],
   ['dpf', /^(?:h|vw-h)$/, /filtr pevných částic|\bDPF\b/i],
   ['adblue', /^adblue(?:-|$)/, /\bAdBlue\b/i],
-  ['glow', /^(?:glow-preheat|glow-fault)$/, /žhavení|spirála/i],
+  ['glow', /^(?:glow|glow-preheat|glow-fault)$/, /žhavení|spirála/i],
 ];
 
 function families(card) {
