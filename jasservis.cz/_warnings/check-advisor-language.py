@@ -50,7 +50,7 @@ def check(page, origin, case):
         field.press('Enter')
         cards = dialog.locator('ul li a:visible')
         status = dialog.locator('[role=status]')
-        without_required_card = ('not_brake_failure', 'text', 'medical_dial')
+        without_required_card = ('not_brake_failure', 'text', 'medical_dial', 'clarify_only')
         if kind in without_required_card:
             # A request to clarify may have no links. Wait for the final message
             # and distinguish it from loading or a failed search in this locale.
@@ -89,7 +89,12 @@ def check(page, origin, case):
         forbidden = case.get('forbidden_message')
         if forbidden and re.search(forbidden, text, re.I | re.S):
             raise ValueError(f'forbidden claim: {text}')
-        if kind == 'urgent':
+        if kind == 'clarify_only':
+            assert not paths and text.count('?') == 1, (paths, text)
+        elif kind == 'tunnel_fire':
+            expect(status.locator('a[href="tel:112"]')).to_be_visible()
+            assert not dialog.locator('.advisor-request details:visible').count()
+        elif kind == 'urgent':
             if not re.search(STOP[lang], text, re.I) or dialog.locator('.advisor-request details:visible').count():
                 raise ValueError(f'missing immediate stop instruction or unexpected enquiry: {text}')
         elif kind == 'not_brake_failure':
