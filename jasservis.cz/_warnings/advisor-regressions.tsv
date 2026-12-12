@@ -654,3 +654,23 @@ cs	text	1	auto nemaže chyby			Při výstraze tlaku oleje
 cs	text	1	olej nesvítí červeně			Při výstraze tlaku oleje
 cs	message	1	žlutá olejnička	rady-pro-ridice/oleje/#zluta-olejnicka	hladinu oleje	^Při výstraze tlaku oleje
 cs	text	1	červená olejnička před startem a po nastartování zhasne			Při výstraze tlaku oleje
+cs	urgent	1	voda svítí červeně	rady-pro-ridice/motor-se-prehriva/#article-now	bezpečně zastavte	""
+cs	urgent	1	teplota svítí červeně	rady-pro-ridice/motor-se-prehriva/#article-now	bezpečně zastavte	""
+cs	urgent	1	červená kontrolka vody	rady-pro-ridice/motor-se-prehriva/#article-now	bezpečně zastavte	""
+cs	urgent	1	P0299 a voda bliká červeně	rady-pro-ridice/motor-se-prehriva/#article-now	bezpečně zastavte	""
+cs	urgent	1	teplota vody je v červeným	rady-pro-ridice/motor-se-prehriva/#article-now	bezpečně zastavte	""
+cs	urgent	1	vytekla všechna chladicí kapalina	rady-pro-ridice/ubyva-chladici-kapalina/#article-empty-coolant	nestartujte	""
+cs	urgent	1	vytekla mi všechna voda z chladiče	rady-pro-ridice/ubyva-chladici-kapalina/#article-empty-coolant	nestartujte	""
+cs	urgent	1	nemám v motoru žádnou chladicí kapalinu	rady-pro-ridice/ubyva-chladici-kapalina/#article-empty-coolant	nestartujte	""
+cs	urgent	1	praskla hadice a teče chladicí kapalina	rady-pro-ridice/ubyva-chladici-kapalina/#article-empty-coolant	nestartujte	""
+cs	urgent	1	prázdná expanzka	rady-pro-ridice/ubyva-chladici-kapalina/#article-empty-coolant	nestartujte	""
+cs	urgent	1	auto hlásí málo chladicí kapaliny	rady-pro-ridice/ubyva-chladici-kapalina/	celé hlášení	""
+cs	urgent	1	Enyaq bliká červená chladicí kapalina	rady-pro-ridice/elektromobil-omezil-vykon/#article-ev-hybrid-cooling	jízdní pohotovost	""
+cs	urgent	1	Cupra Born červená chladicí kapalina	rady-pro-ridice/elektromobil-omezil-vykon/#article-ev-hybrid-cooling	jízdní pohotovost	""
+en	urgent	1	My coolant reservoir is empty	rady-pro-ridice/ubyva-chladici-kapalina/#article-empty-coolant	do not restart	""
+de	urgent	1	Der Ausgleichsbehälter ist komplett leer	rady-pro-ridice/ubyva-chladici-kapalina/#article-empty-coolant	nicht erneut starten	""
+cs	text	1	voda nesvítí červeně			Při přehřátí motoru|dál nejeďte
+cs	text	1	červená voda v ostřikovačích			Při přehřátí motoru|dál nejeďte
+cs	text	1	červená chladicí kapalina G12			Při přehřátí motoru|dál nejeďte
+cs	text	1	expanzka není prázdná			Při přehřátí motoru|dál nejeďte
+cs	text	1	chladicí kapalina nevytekla			Při přehřátí motoru|dál nejeďte

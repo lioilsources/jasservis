@@ -1466,13 +1466,35 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     }
     if (lang === 'cs' && clauses.some(s => /\b(?:(?:teplota(?: motoru)?|rucicka teploty|teplomer) (?:je )?na max(?:imu)?|teplomer (?:je )?v cervenem|teplota motoru (?:je )?v cervenem)\b/.test(s) &&
         /\b(?:para|pary)\b/.test(s) && !/\b(?:bez pary|zadna para|para (?:nejde|neni))\b/.test(s))) return urgent('cool');
-    const electricCool = /\b(?:elektromobil\w*|plug in hybrid\w*|phev|enyaq\w*|elroq\w*|cupra born|vw id ?[3457]|(?:trakcni|vysokonapetov\w*) bater\w*)\b/;
+    const electricCool = /\b(?:elektromobil\w*|plug in hybrid\w*|phev|enyaq\w*|elroq\w*|cupra born|(?:vw )?id ?[3457]|(?:trakcni|vysokonapetov\w*) bater\w*)\b/;
+    // Bind the red indication to the cooling system, not a red fluid colour.
+    const redWater = s => lang === 'cs' &&
+      (!/\bcervena chladici kapalina\b/.test(s) || /\b(?:sviti|blika|hlasi|kontrolka|vystraha|stop|displeji)\b/.test(s) ||
+        electricCool.test(q) && !/\b(?:g1[123]|g12evo|smichat|namichat|koupit|cena|dolit|barv\w*)\b/.test(s)) &&
+      /\b(?:(?:voda|teplota(?: vody| motoru)?|chlazeni|chladici kapalina|kontrolka vody) (?:mi )?(?:sviti|blika) cervene|(?:sviti|blika) (?:mi )?(?:voda|teplota|chlazeni) cervene|cervena (?:kontrolka vody|chladici kapalina)|teplota (?:vody|motoru) (?:je )?v cerven(?:em|ym|e zone))\b/.test(s) &&
+      !/\b(?:ostrikovac\w*|paliv\w*|v nafte|barva kapaliny|ma barvu|nemrznouci smes|prevodov\w*|nesviti|neblika)\b/.test(s);
+    const majorLoss = {
+      cs:/\b(?:(?:vytekla|utekla|unikla) (?:mi )?(?:vsechna |veskera |cela )?(?:chladici kapalina|voda z chladice)|(?:nemam|neni) (?:v motoru |v chladici |v nadrzce )?zadn(?:ou|a) chladici kapalin[au]|(?:uplne )?prazdna (?:expanzka|expanzni nadobka|nadobka chladici kapaliny)|(?:expanzka|expanzni nadobka) (?:je )?(?:uplne )?prazdna|praskla hadice a (?:mi )?tece chladici kapalina)\b/,
+      en:/\b(?:(?:lost|leaked out) all (?:the |my )?coolant|(?:coolant (?:reservoir|tank)|expansion tank) (?:is )?(?:completely )?empty|all (?:the )?coolant (?:has )?(?:leaked|drained) out)\b/,
+      de:/\b(?:(?:kuhlmittel(?:ausgleichsbehalter|behalter)|ausgleichsbehalter) (?:ist )?(?:ganz |vollig |komplett )?leer|(?:das )?(?:gesamte|ganze) kuhlmittel (?:ist )?ausgelaufen)\b/
+    }[lang];
+    const lostCoolant = clauses.some(s => majorLoss.test(s) &&
+      !/\b(?:neni prazdna|nevytekla|neunikla|bez uniku|not empty|nicht leer|brzdov\w*|ostrikovac\w*)\b/.test(s));
     if (lang === 'cs' && electricCool.test(q) && clauses.some(s =>
-      (redCool.test(s) || /\b(?:chladic\w*|chlazen\w*)\b/.test(s) && /\b(?:stop|zastavte)\b/.test(s.replace(/\bstart stop\b/g,' '))) &&
+      (redWater(s) || lostCoolant || redCool.test(s) || /\b(?:chladic\w*|chlazen\w*)\b/.test(s) && /\b(?:stop|zastavte)\b/.test(s.replace(/\bstart stop\b/g,' '))) &&
       !/\b(?:prevodov\w*|bez pokynu|bez vystrah\w*)\b/.test(s))) {
       return {query:q,result:{...answer('Bezpečně zastavte, ukončete jízdní pohotovost a dál nejeďte. Zavolejte asistenci. Neotevírejte horký chladicí okruh, nic nedolévejte naslepo a nemanipulujte s vysokonapěťovými díly.',
         {title:'Závada chlazení elektromobilu nebo plug-in hybridu',href:guideHref('../rady-pro-ridice/elektromobil-omezil-vykon/#article-ev-hybrid-cooling',make),description:ui.guide}),noIntake:true,noTopicAI:true,drivingAdvice:true}};
     }
+    if (lostCoolant) {
+      const [message,title] = {
+        cs:['Bezpečně zastavte a dál nejeďte. Při úplné ztrátě chladicí kapaliny motor znovu nestartujte. Horkou nádobku neotvírejte. Při úniku páry neotvírejte ani kapotu. Zavolejte asistenci.','Prázdná expanzní nádobka nebo rychlý únik'],
+        en:['Stop safely and do not drive on. If all coolant has escaped, do not restart the engine. Do not open the hot reservoir or lift the bonnet if steam is escaping. Call roadside assistance.','Empty coolant reservoir or rapid leak'],
+        de:['Sicher anhalten und nicht weiterfahren. Bei vollständigem Kühlmittelverlust den Motor nicht erneut starten. Den heißen Behälter nicht öffnen. Bei Dampfaustritt die Motorhaube geschlossen lassen. Pannenhilfe rufen.','Leerer Kühlmittelbehälter oder schneller Verlust']
+      }[lang];
+      return {query:q,result:{...answer(message,{title,href:guideHref('../rady-pro-ridice/ubyva-chladici-kapalina/#article-empty-coolant',make),description:ui.guide}),noIntake:true,noTopicAI:true,drivingAdvice:true}};
+    }
+    if (clauses.some(redWater)) return urgent('cool');
     if (clauses.some(s=>steamOrBoiling.some(re => re.test(s.replace(/\b(?:kein(?:en)?|ohne) dampf\b/g,' '))) || overheats.test(s) || redCool.test(s) && !/\b(?:transmission|gearbox|prevodov\w*|getriebe\w*|battery|batterie|bater\w*|high voltage|hochvolt\w*|vysokonap\w*)\b/.test(s))) return urgent('cool');
     const roadContext = /\b(?:na (?:dalnici|silnici|ceste|d\d+|parkovisti)|v (?:kolone|kopci|tunelu)|ve meste|pri jizde)\b/g;
     if (lang === 'cs' && clauses.some(s =>
@@ -1481,6 +1503,11 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       const heat = urgent('cool');
       heat.result.message += ' Co ukazuje teploměr a jaké hlášení vidíte na displeji?';
       return heat;
+    }
+    if (lang === 'cs' && clauses.some(s =>
+        /\b(?:hlasi|pise|hlaska|sviti) (?:mi )?(?:malo|nizk[au] hladin[au]|nedostatek) chladici kapaliny\b/.test(s))) {
+      return {query:q,result:{...answer('Bezpečně zastavte a přečtěte celé hlášení. Při červené výstraze, pokynu STOP, přehřívání nebo úniku dál nejeďte. Horkou nádobku neotvírejte. Při nejasném pokynu zavolejte asistenci.',
+        {title:'Nízká hladina chladicí kapaliny',href:guideHref('../rady-pro-ridice/ubyva-chladici-kapalina/',make),description:ui.guide}),noIntake:true,noTopicAI:true,drivingAdvice:true}};
     }
     // A code accompanied only by an unidentified red dashboard warning cannot establish what is wrong.
     const unspecified = /\b(?:cerven\w* (?:kontrolk\w*|vystrah\w*)|red (?:dashboard )?warning(?: light)?|rot(?:e|en|er|es)? warn(?:leuchte|lampe|ung))\b/;
