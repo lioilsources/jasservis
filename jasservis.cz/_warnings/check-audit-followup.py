@@ -113,7 +113,41 @@ try:
                     assert links and href in links[0],(width,q,text,links)
                 if re.search(r'přejezd|kolejích',q) and not forbidden:
                     assert status.locator('a[href="tel:112"]').count()==1,(width,q,text)
+            # Spoken Czech, typed follow-ups, buttons and changes of topic.
+            for phrase in ('v kabině jako sauna','v aute se pecu','v kabine jak v saune','je mi v autě vedro','fouká jen teplý','z výdechů jde jen teplo'):
+                ask(phrase,'po zapnutí klimatizace','/klimatizace-prestava-chladit/')
+                expect(dialog.locator('.advisor-choices button')).to_have_count(6)
+            for phrase, target in [
+                ('od začátku','#article-now-title'),('po chvili','#article-meaning-title'),
+                ('v koloně','#article-ac-only-cools-moving-title'),('u řidiče','/klimatizace-prestava-chladit/'),
+                ('fouka slabe','#article-cabin-filter-evaporator-title'),('nic nefouká','/ventilator-kabiny-nefunguje/'),
+                ('přestaly fungovat brzdy','/brzdovy-pedal-ztvrdl-nebo-se-propada/'),
+                ('motor se přehřívá','/motor-se-prehriva/')]:
+                ask('v kabine jako sauna','po zapnutí klimatizace',None)
+                ask(phrase,'',target,reset=False)
+            ask('klima nechladi','proud vzduchu','/opravy-diagnostika-plneni-klimatizaci/')
+            dialog.get_by_role('button',name='Přestane po chvíli',exact=True).click(timeout=4000)
+            expect(status).to_contain_text('stejně silný')
+            ask('slabě','proud slabý','#article-cabin-filter-evaporator-title',reset=False)
+            ask('v autě mrznu','po zahřátí','/auto-netopi-ventilator-fouka/')
+            ask('nic nejde','ventilátor','/ventilator-kabiny-nefunguje/',reset=False)
+            ask('v kabině je vedro a motor se přehřívá','zastavte','/motor-se-prehriva/')
+            ask('z výdechů nic nejde','ventilátor','/ventilator-kabiny-nefunguje/')
+            ask('nejde mi natočit auto','pokus','/auto-nestartuje/')
+            ask('něco mi tam bouchá','klepání',None)
+            ask('v rejdu','otáčení volantem','#article-front-suspension-noises-title',reset=False)
+            ask('za jízdy','pravidelné cvakání','#article-cv-joint-boot-title',reset=False)
+            ask('volant kope','chvění volantu','/auto-tahne-ke-strane/')
+            ask('po přezutí','výměně kol','#article-after-wheel-change-title',reset=False)
+            ask('rádio bluetooth přerušuje','odpojí','/infotainment-nefunguje-spravne/')
+            ask('jen zvuk','hovoru','/infotainment-nefunguje-spravne/',reset=False)
+            ask('pripojeni telefonu vypadava','zvuk','/infotainment-nefunguje-spravne/')
+            ask('i displej','logo','#article-mib3-title',reset=False)
+            ask('auto hopsá na dírách','nerovnosti','/auto-se-houpe-nebo-je-nestabilni/')
             for wording, reply, guide in [
+                ('Octavia 3 skáče', 'na dírách', 'auto-se-houpe-nebo-je-nestabilni/'),
+                ('golf poskakuje', 'při brzdění', 'brzdy-hluci-nebo-vibruji/'),
+                ('hopsá to po cestě', 'na nerovnostech', 'auto-se-houpe-nebo-je-nestabilni/'),
                 ('skáče', 'při rozjezdu', 'auto-pri-rozjezdu-cuka/'),
                 ('poskakuje', 'na nerovnostech', 'auto-se-houpe-nebo-je-nestabilni/'),
                 ('auto skace', 'pri brzdeni', 'brzdy-hluci-nebo-vibruji/'),
