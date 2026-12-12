@@ -1183,6 +1183,13 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const fireReports = clauses.map(s => s.replace(/\b(?:neni pravda ze|neni to tak ze)\b.*$/, '').replace(/\b(?:motor|auto|vuz) (?:mi )?(?:uz )?(?:nehori|nehorel\w*)\b/g, ' ')
       .replace(/\b(?:no|without|not) (?:visible |any |thick )?smoke\b/g,' ')
       .replace(/\b(?:kein\w*|ohne) (?:sichtbaren |dichten )?rauch\b/g,' '));
+    // Keep the smoke report adjacent to the battery, even with a crash or fault code in the query.
+    const batterySmoke = {
+      cs:/\b(?:(?:kouri|dymi|hori) (?:se )?(?:mi )?(?:(?:z|od) )?(?:trakcni |vysokonapetni |12v )?(?:baterie|baterka|baterky|akumulatoru?)|(?:baterie|baterka|akumulator) (?:mi )?(?:kouri|dymi|hori)(?! (?:z vyfuku|z topeni))|(?:z|od) (?:trakcni |vysokonapetni )?(?:baterie|baterky|akumulatoru) (?:jde|stoupa|unika|se vali) (?:husty )?(?:kour|dym)|(?:kour|dym) (?:z|od) (?:trakcni |vysokonapetni )?(?:baterie|baterky|akumulatoru)(?! (?:uz |mi )?(?:nejde|neunika|nestoupa|neni|ustal|prestal|nevidim)))\b/,
+      en:/\b(?:battery (?:is )?(?:smoking|on fire|burning)|smoke (?:is )?(?:coming )?from (?:the |my )?(?:ev |traction |high voltage )?battery)\b/,
+      de:/\b(?:(?:\w*batterie|\w*akku) (?:raucht|qualmt|brennt)(?! (?:nicht|gar nicht|nicht mehr))|(?:raucht|qualmt|brennt) (?:die |der )?(?:\w*batterie|\w*akku)|rauch (?:kommt )?aus (?:der |dem )?(?:\w*batterie|\w*akku))\b/
+    }[lang];
+    if (fireReports.some(s => batterySmoke.test(s.replace(/\b(?:bez|zadny|nevidim) (?:kour\w*|dym\w*)\b/g, ' ')))) return urgent('fire');
     if (fireReports.some(s=>/\b(?:(?:zacal\w*|zacina) (?:mi )?horet (?:auto|motor|vuz)|(?:auto|motor|vuz) (?:mi )?(?:zacal\w*|zacina) horet|hori (?:mi )?(?:auto|motor|vuz)|(?:auto|motor) (?:mi )?hori|plameny (?:z|pod)|(?:car|engine|vehicle) (?:is )?on fire|flames (?:under|from)|(?:auto|motor|fahrzeug) brennt|flammen (?:unter|aus)|kour (?:zpod kapoty|z motoru|v kabine)|(?:od|z) motoru (?:se vali|vyvali se|stoupa|unika) (?:husty |cerny )?kour|(?:zpod kapoty|z motoru) (?:mi )?(?:jde|unika|stoupa|se vali) (?:husty |cerny )?kour|smoke (?:under the (?:hood|bonnet)|from the engine bay|in the cabin)|rauch (?:unter der motorhaube|aus dem motorraum|im innenraum))\b/.test(s))) return urgent('fire');
     if (lang==='cs' && fireReports.some(s => /\b(?:unika|tece|vyteka) z (?:vozu|auta|motoru|nadrze) (?:benzin|nafta|palivo) a (?:zacina|zacalo) horet\b/.test(s) ||
         /\b(?:od|z) kola (?:se kouri|jde (?:kour|dym))\b/.test(s))) return urgent('fire');
