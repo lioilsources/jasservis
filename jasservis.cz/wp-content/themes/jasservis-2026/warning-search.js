@@ -641,7 +641,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       en:'If you cannot tell the colour, stop safely and read the full message. If the warning is red or says oil pressure is low with the engine running, switch off the engine and do not drive on.',
       de:'Falls Sie die Farbe nicht erkennen, halten Sie sicher an und lesen Sie die Meldung. Bei roter Warnung oder zu niedrigem Öldruck bei laufendem Motor den Motor abstellen und nicht weiterfahren.'
     }[document.documentElement.lang.slice(0,2)];
-    return {items:[pressure, level], message:uncertain || !colours.length ? lubrication.question + ' ' + fallback : lubrication.question, oilQuestion:true};
+    return {items:[pressure, level], message:uncertain ? lubrication.question + ' ' + fallback : lubrication.question, oilQuestion:true};
   }
 
   // A model or gearbox code alone is useful for identification. With a fault
@@ -6401,7 +6401,8 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     // Reuse the localised oil warning vocabulary even with a prefixed engine code.
     const oilTerms = terms.join(' ').replace(/\b(?:ea\d{3}(?: evo\d?)?|\d \d (?:tsi|tdi|tfsi))\b/g, ' ')
       .trim().split(/\s+/);
-    const oil = lubricationResults(oilTerms, requestedColours, selectedBrand);
+    const oil = lubricationResults(oilTerms, requestedColours, selectedBrand,
+      oilTerms.some(word => /^(?:sviti|blika|rozsvitil[ao]|rozblikal[ao]|flashing|blinking|leuchtet|blinkt)$/.test(word)));
     if (oil) return oil;
     const registration = !requestedColours.length && registrationResults(query, selectedBrand);
     if (registration) return registration;
