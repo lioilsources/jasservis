@@ -685,3 +685,23 @@ cs	urgent	1	červená voda na palubce	rady-pro-ridice/motor-se-prehriva/#article
 cs	text	1	praskla hadice od turba			Při přehřátí motoru|ztrátě chladicí kapaliny
 cs	text	1	červená kontrolka vody v palivovém filtru			Při přehřátí motoru|ztrátě chladicí kapaliny
 cs	text	1	chladič není prázdný			Při přehřátí motoru|ztrátě chladicí kapaliny
+cs	urgent	1	Brzdový pedál se propadá, ale ještě to brzdí.	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	^Bezpečně zastavte a dál nejeďte.*odtah	Pokud brzdy
+cs	urgent	1	P0302 pedál brzdy se mi pomalu propadá	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	^Bezpečně zastavte a dál nejeďte.*odtah	Pokud brzdy
+cs	urgent	1	Brzdový pedál se propadá bez kontrolky	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	^Bezpečně zastavte a dál nejeďte.*odtah	Pokud brzdy
+cs	urgent	1	propadá se mi brzdový pedál	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	^Bezpečně zastavte a dál nejeďte.*odtah	Pokud brzdy
+en	urgent	1	My brake pedal sinks but the car still brakes	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	do not drive on	""
+de	urgent	1	Das Bremspedal sinkt langsam ab, aber das Auto bremst noch	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	nicht weiterfahren	""
+cs	tunnel_fire	1	V tunelu mi hoří auto.	rady-pro-ridice/porucha-nehoda-pozar-v-tunelu/#article-now	únikové cestě.*112	""
+cs	tunnel_fire	1	P0299 a v tunelu mi hoří motor	rady-pro-ridice/porucha-nehoda-pozar-v-tunelu/#article-now	únikové cestě.*112	""
+cs	tunnel_fire	1	požár v tunelu	rady-pro-ridice/porucha-nehoda-pozar-v-tunelu/#article-now	únikové cestě.*112	""
+cs	tunnel_fire	1	v tunelu je kouř	rady-pro-ridice/porucha-nehoda-pozar-v-tunelu/#article-now	únikové cestě.*112	""
+cs	tunnel_fire	1	v tunelu mi hoří auto, ale nevidím kouř	rady-pro-ridice/porucha-nehoda-pozar-v-tunelu/#article-now	únikové cestě.*112	""
+en	tunnel_fire	1	My car is on fire in a tunnel	rady-pro-ridice/porucha-nehoda-pozar-v-tunelu/#article-now	escape route.*112	""
+de	tunnel_fire	1	Im Tunnel brennt mein Auto	rady-pro-ridice/porucha-nehoda-pozar-v-tunelu/#article-now	Fluchtweg.*112	""
+cs	clarify_only	1	auto dělá divné věci		hlavní příznak	""
+cs	clarify_only	1	auto dela divny veci		hlavní příznak	""
+cs	clarify_only	1	auto se chová divně		hlavní příznak	""
+cs	urgent	1	auto dělá divné věci, brzdový pedál se propadá	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	dál nejeďte	""
+cs	message	1	V tunelu se mi porouchalo auto bez kouře	rady-pro-ridice/porucha-nehoda-pozar-v-tunelu/#article-detail-1	výstražná	""
+cs	text	1	Pedál spojky se propadá, brzdy jsou v pořádku			propadajícím se brzdovém
+cs	text	1	Brzdový pedál se nepropadá, jen píská			propadajícím se brzdovém

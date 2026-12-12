@@ -45,6 +45,8 @@ try:
             page=ctx.new_page()
             page.goto(home,wait_until='domcontentloaded',timeout=25000)
             expect(page.locator('#offline-save-status')).to_have_text('Základní rady jsou v tomto prohlížeči uložené i bez internetu.',timeout=20000)
+            tunnel=page.locator('#pozar-v-tunelu')
+            expect(tunnel.locator('a[href$="porucha-nehoda-pozar-v-tunelu/#article-now"]')).to_be_visible()
             checks=page.locator('#pred-cestou')
             guide=page.locator('#home-install-guide')
             assert 'Otevřít jako webovou aplikaci' in guide.text_content()
@@ -84,6 +86,9 @@ try:
             if args.base:
                 ctx.set_offline(True)
             response=page.goto(home+'?test=offline#kontrolky-pomoc',wait_until='domcontentloaded',timeout=12000)
+            expect(tunnel.locator('a[href="tel:112"]')).to_be_visible()
+            expect(tunnel).to_contain_text('únikové cestě')
+            expect(tunnel.locator('a.requires-online')).not_to_be_visible()
             assert 'data-help-mode="offline"' in response.text(),(w,'not served from offline cache')
             expect(page.locator('html')).to_have_attribute('data-help-mode','offline')
             expect(page.locator('#offline-copy')).to_be_visible()

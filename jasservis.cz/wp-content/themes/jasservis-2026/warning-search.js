@@ -1357,6 +1357,21 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       return text;
     }
     const brakeClauses = clauses.map(currentBrakeReport);
+    // Residual braking does not make a suddenly sinking service pedal safe.
+    const sinkingServicePedal = {
+      cs:/\b(?:(?:brzdov\w* pedal|pedal brzdy) (?:(?:mi|se|pomalu|najednou|porad|stale|pri brzdeni|pri seslapnuti|za jizdy|po chvili|po chvilce) ){0,5}(?:propad\w*|klesa|pada)|(?:propad\w*|klesa|pada) (?:(?:se|mi|pomalu) ){0,3}(?:brzdov\w* pedal|pedal brzdy))\b/,
+      en:/\bbrake pedal (?:(?:is|keeps|slowly|still|suddenly) ){0,3}(?:sinks|sinking|drops|goes to the floor)\b/,
+      de:/\bbremspedal (?:mir )?(?:sinkt|fallt|faellt)(?: deutlich| immer weiter| ganz| langsam)?(?: durch| ab| bis zum boden)?\b(?! (?:nicht|kein\w*))/
+    }[lang];
+    if (brakeClauses.some(s => sinkingServicePedal.test(s) &&
+        !/\b(?:neni pravda ze|nepropad\w*|uz se nepropad\w*|po oprave uz ne|no longer|does not sink|nicht mehr)\b/.test(s))) {
+      const stop = urgent('brake');
+      stop.result.message = shopText(
+        'Bezpečně zastavte a dál nejeďte. Při propadajícím se brzdovém pedálu to platí i tehdy, když auto ještě brzdí a žádná kontrolka nesvítí. Zavolejte asistenci a zajistěte odtah.',
+        'Stop safely and do not drive on. A sinking brake pedal requires recovery even if the car still brakes and no warning light is on. Call roadside assistance.',
+        'Sicher anhalten und nicht weiterfahren. Bei absinkendem Bremspedal gilt das auch dann, wenn das Auto noch bremst und keine Warnleuchte leuchtet. Pannenhilfe rufen und abschleppen lassen.');
+      return stop;
+    }
     if (lang === 'cs' && brakeClauses.some(s =>
         /\b(?:(?:slapnu|slapl[ao]? jsem|slapu) (?:na brzdu|na brzdovy pedal) a nic|nema (?:to|auto|vuz) (?:vubec )?brzdy|(?:brzdovy pedal|pedal brzdy) (?:je|zustal|lezi) (?:az |uplne )?na zemi)\b/.test(s) &&
         !/\b(?:prives\w*|vozik\w*|simulace|loni|neni pravda|po oprave|brzdov\w* svetl\w*)\b/.test(s))) return urgent('brake');
@@ -3476,6 +3491,20 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const railGuide = () => guide('odtah-nepojizdneho-vozu','article-now',t.titles[1]);
     if ((t.crossing.test(railReport) || explicitRailGates.test(railReport)) && (t.stuck.test(railReport) || trappedAtGates.test(railReport)))
       return urgent(t.rail, railGuide());
+    // A tunnel fire needs the marked escape route before any further reading.
+    const inTunnel = /\b(?:(?:v|ve|uvnitr|uprostred) (?:silnicnim |silnicniho |dalnicnim )?tunel[ue]|in (?:a |the )?(?:road )?tunnel|im (?:autobahn)?tunnel)\b/;
+    const fireReport = q
+      .replace(/\b(?:not on fire|brennt nicht|nekouri se|kour z vyfuku|vyfuk\w* kouri|kour (?:neni|nevidim)|neni to pozar|no longer smoking)\b/g,' ')
+      .replace(/\b(?:bez|zadny|nevidim|neni tu|neni tam|no|without|kein\w*|ohne) (?:kour\w*|dym\w*|pozar\w*|plamen\w*|smoke|fire|rauch|feuer|brand)\b/g,' ');
+    if (inTunnel.test(q) && !/\b(?:nejsem|nejsme|neni|nejsou|not|nicht) (?:uz |mehr )?(?:v tunelu|in (?:a |the )?tunnel|im tunnel)\b/.test(q) &&
+        /\b(?:hori|horet|pozar|plameny|kour|dymi|kouri|dym|fire|burning|smoke|smoking|brennt|feuer|brand|rauch|qualmt)\b/.test(fireReport)) {
+      const message = shopText(
+        'Bezpečně zastavte. Všichni ihned opusťte vůz a vzdalte se od kouře po vyznačené únikové cestě. Z bezpečí volejte 112. Nevracejte se pro věci. Řiďte se pokyny obsluhy tunelu.',
+        'Stop safely. Get everyone out immediately and follow the marked escape route away from smoke. Call 112 from safety. Do not return for belongings. Follow tunnel staff instructions.',
+        'Sicher anhalten. Alle sofort aussteigen und dem markierten Fluchtweg vom Rauch weg folgen. Aus sicherer Entfernung 112 anrufen. Nicht zurückgehen. Anweisungen der Tunnelleitstelle beachten.');
+      return urgent(message,guide('porucha-nehoda-pozar-v-tunelu','article-now',
+        shopText('Kouř nebo požár v tunelu','Smoke or fire in a tunnel','Rauch oder Feuer im Tunnel')));
+    }
     if (t.accident.test(q) && t.injured.test(q.replace(t.denied,' ')))
       return urgent(t.here, guide('dopravni-nehoda-v-cesku','article-now',t.titles[0]));
     // People can be unresponsive even without a crash. Require a human noun:
@@ -5789,6 +5818,8 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     }
     const priority = drivingPriority(customer, selectedBrand, safety);
     if (priority) return priority;
+    if (czech && /^(?:(?:moje|to) )?(?:(?:auto|vuz) (?:mi )?(?:dela (?:divne|divny|zvlastni|podivne) veci|se chova (?:divne|zvlastne|podivne))|(?:dela mi to|dela to|dela) (?:divne|divny|zvlastni) veci)$/.test(customer))
+      return {...answer('Jaký je hlavní příznak – co auto dělá nebo co přesně hlásí na displeji?'),noIntake:true,noTopicAI:true};
     if (czech && /^(?:sviti (?:mi )?)?cervena zelva (?:audi )?q4(?: e ?tron)?$/.test(customer)) {
       const item = {title:'Audi Q4 e-tron · omezené manévrování',href:'../rady-pro-ridice/kontrolky-audi/#kontrolka-audi-q4-manoeuvre-only-audi',description:ui.guide};
       const response = guideTurn('audi','elektromobil-omezil-vykon/#article-now','Omezení výkonu elektromobilu',
@@ -5809,7 +5840,8 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         codePassages.has(faultCodes(customer)[0])) return codeResults(customer, selectedBrand, original);
     if (czech && /\b(?:v|uprostred|uvnitr) (?:silnicniho |silnicnim )?tunelu\b/.test(customer) &&
         /\b(?:zastavil[oa]?|uvizl\w*|zustal\w* stat|porouchal\w*|zhasl\w*|nejde nastartovat|nepojizdn\w*)\b/.test(customer) &&
-        !/\b(?:kour\w*|hor[ií]\w*|pozar\w*|plamen\w*|nejsem v tunelu|uz nejsem|vcera|loni)\b/.test(customer))
+        !/\b(?:kour\w*|hor[ií]\w*|pozar\w*|plamen\w*|nejsem v tunelu|uz nejsem|vcera|loni)\b/.test(
+          customer.replace(/\b(?:bez|zadny|nevidim) (?:kour\w*|dym\w*|pozar\w*|plamen\w*)\b/g,' ')))
       return {...guideTurn(selectedBrand,'porucha-nehoda-pozar-v-tunelu/#article-detail-1','Porucha v tunelu v Česku',
         'Zapněte výstražná světla a vypněte motor i nezávislé topení. Zastavení ihned ohlaste policii nebo dohledu tunelu. Je-li to bezpečné, použijte SOS hlásku. Držte se mimo vozovku a řiďte se pokyny obsluhy. Při ohrožení volejte 112.'),
         drivingAdvice:true,emergency:true};
