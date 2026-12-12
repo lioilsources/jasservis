@@ -28,6 +28,9 @@
   const feedback = get('zpetna-vazba');
   const current = () => get(location.hash.slice(1));
   const links = [...brands.querySelectorAll('[data-index-brand]')];
+  const quick = root.querySelector('.quick-start');
+  const emergency = root.querySelector('.road-help');
+  const directory = root.querySelector('.full-index');
   const requested = new URLSearchParams(location.search).get('znacka');
   const selected = links.find(link => link.dataset.indexBrand === requested);
   const slug = selected?.dataset.indexBrand || '';
@@ -40,8 +43,17 @@
     home.textContent = selected.textContent;
     home.setAttribute('href', '#temata');
     make.value = slug;
+    const omit = (selected.dataset.omit || '').split(' ').filter(Boolean);
+    for (const link of root.querySelectorAll('.sub a[href*="rady-pro-ridice/"]')) {
+      if (omit.includes(link.getAttribute('href').split('rady-pro-ridice/')[1].split('/')[0])) link.hidden = true;
+    }
     const catalogue = get('najit-kontrolku').querySelector('nav a[href*="?znacka=' + slug + '"]');
-    if (catalogue) topics.querySelector('a[href="#najit-kontrolku"]').setAttribute('href', catalogue.getAttribute('href'));
+    if (catalogue) {
+      for (const section of [topics,quick]) {
+        section?.querySelector('a[href="#najit-kontrolku"]')?.setAttribute('href', catalogue.getAttribute('href'));
+      }
+    }
+    if (directory) directory.href += '?znacka=' + slug;
     filter.querySelector('label').hidden = true;
     make.hidden = true;
   }
@@ -60,7 +72,9 @@
   const changeLabel = change.textContent;
   const backLabel = root.querySelector('.sectiontop a').textContent;
   const urgentBack = get('rychla-pomoc').querySelector('.sectiontop a');
-  for (const back of root.querySelectorAll('.sectiontop a')) back.setAttribute('href', '#temata');
+  for (const back of root.querySelectorAll('.sectiontop a')) {
+    back.setAttribute('href', back.closest('.fast-list') && !selected ? '#prehled' : '#temata');
+  }
 
   function render(navigate = false) {
     const target = current();
@@ -84,8 +98,10 @@
       }
     }
     input.placeholder = stkMode ? 'VIN (17 znaků)' : panel === codes ? codes.dataset.placeholder : placeholder;
+    const shortcuts = !panel && !searching && !stkMode && (!showTopics || selected);
+    for (const element of [quick,emergency,directory]) if (element) element.hidden = !shortcuts;
     brands.hidden = !initial;
-    help.hidden = !initial;
+    help.hidden = emergency ? true : !initial;
     all.hidden = !initial;
     if (maintenance) maintenance.hidden = !initial;
     topics.hidden = !showTopics || searching || !!panel || stkMode;
