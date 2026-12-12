@@ -5115,7 +5115,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const topic = (slug, id) => ({slug, id:'article-'+id});
     const has = re => re.test(q);
     // Retain more specific existing answers for equipment, starting and accessory faults.
-    if (has(/\bhud\b|\bj500\b|madl\w* patych dver|vysokotlak\w* vstrikov|starter\w* (?:pomalu|tezko) toci|vynechav\w* valc/)) return;
+    if (has(/\bhud\b|\bj500\b|ostrikovac\w* couvaci kamer|madl\w* patych dver|vysokotlak\w* vstrikov|starter\w* (?:pomalu|tezko) toci|vynechav\w* valc/)) return;
     const start = id => topic('auto-nestartuje',id);
     const glass = id => topic('vymena-celniho-skla-a-kalibrace-kamery',id);
     const van = id => topic('auto-se-houpe-nebo-je-nestabilni',id);
