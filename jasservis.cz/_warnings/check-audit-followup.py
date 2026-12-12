@@ -135,6 +135,8 @@ try:
             ask('z výdechů nic nejde','ventilátor','/ventilator-kabiny-nefunguje/')
             ask('nejde mi natočit auto','pokus','/auto-nestartuje/')
             ask('něco mi tam bouchá','klepání',None)
+            ask('v rejdu','otáčení volantem','#article-front-suspension-noises-title',reset=False)
+            ask('za jízdy','pravidelné cvakání','#article-cv-joint-boot-title',reset=False)
             ask('volant kope','chvění volantu','/auto-tahne-ke-strane/')
             ask('po přezutí','výměně kol','#article-after-wheel-change-title',reset=False)
             ask('rádio bluetooth přerušuje','odpojí','/infotainment-nefunguje-spravne/')

@@ -3615,7 +3615,12 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     }};
     if (/\b(?:ne pri|bez|mimo) (?:brzdeni|zataceni)\b/.test(q)) return;
     if (/\b(?:pri zataceni|v (?:plnem )?rejdu|pri otaceni volantem)\b/.test(q) && !/\b(?:brzdeni|nerovnostech)\b/.test(q)) return result('Klepání při zatáčení',
-      'Ozývá se při otáčení volantem na místě, nebo až při jízdě v zatáčce? Napište, zda se zároveň změnil odpor volantu. Z pouhého zvuku nelze určit, který díl je příčinou.');
+      'Ozývá se při otáčení volantem na místě, nebo až při jízdě v zatáčce? Napište, zda se zároveň změnil odpor volantu. Z pouhého zvuku nelze určit, který díl je příčinou.',
+      guide('klepani-napravy-na-nerovnostech/#article-front-suspension-noises-title','Jak rozlišit zvuky od přední nápravy'),
+      {label:'Klepání v rejdu',guideTurn:true,choices:[
+        ['Na místě','Klepání při otáčení volantem na místě',/^(?:uz |jen )?(?:na miste|kdyz stojim|pri stani)$/],
+        ['Za jízdy','Klepání v zatáčce za jízdy',/^(?:az |jen )?(?:pri jizde|za jizdy|v zatacce|kdyz jedu)$/]
+      ]});
     if (/\b(?:pri brzdeni|kdyz brzdim|od brzd)\b/.test(q) && !/\b(?:nebrzdim|nerovnostech)\b/.test(q)) return result('Klepání při brzdění',
       'Ozve se klepnutí při sešlápnutí brzdy, nebo až při jejím uvolnění? Napište, zda vůz brzdí normálně a zda se chvěje volant nebo pedál.',
       guide('brzdy-hluci-nebo-vibruji/','Brzdy hlučí nebo vibrují'),{label:'Klepání při brzdění',brakeNoise:true,quiet:true});
@@ -5447,6 +5452,10 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       return turn('infotainment-nefunguje-spravne/#article-now-title','Telefon se odpojí','Obnoví se spojení samo? Poznamenejte si, zda problém začal po aktualizaci telefonu a zda se týká i druhého telefonu.');
     if (q==='restartuje se cely infotainment i displej')
       return turn('infotainment-nefunguje-spravne/#article-mib3-title','Restart infotainmentu','Objeví se po zhasnutí displeje úvodní logo? Uveďte typ infotainmentu a zda se restartuje i bez připojeného telefonu.');
+    if (q==='klepani pri otaceni volantem na miste')
+      return turn('klepani-napravy-na-nerovnostech/#article-front-suspension-noises-title','Klepání při otáčení na místě','Je to jedno lupnutí při změně směru otáčení, nebo několik ran za sebou? Pro servis je důležité, jestli je zvuk slyšet u kola, nebo se přenáší do volantu.');
+    if (q==='klepani v zatacce za jizdy')
+      return turn('klepani-napravy-na-nerovnostech/#article-cv-joint-boot-title','Klepání při jízdě v zatáčce','Bylo slyšet pravidelné cvakání při záběru, nebo jedna rána při přejezdu nerovnosti? Uveďte směr zatáčení a stranu, odkud zvuk přicházel.');
     const airOff = ['Nic nefouká','Z výdechů nic nefouká',/^(?:z vydechu )?(?:vubec |uz )?(?:nic nefouka|nefouka(?: vubec| nic)?|nejde vzduch|ani tuk|nic nejde|nic)$/];
     const airLow = ['Fouká slabě','Z výdechů fouká slabě',/^(?:fouka )?(?:jen |hodne )?(?:slabe|malo|skoro nic|slaby proud(?: vzduchu)?)$/];
     const side = ['Jen na jedné straně','V kabině je teplo jen na jedné straně',/^(?:(?:jen|pouze|jenom) )?(?:na jedne strane|na strane ridice|na strane spolujezdce|u ridice|u spolujezdce|vlevo|vpravo|nalevo|napravo)$/];
@@ -5550,7 +5559,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         !/\b(?:za jizdy|necvak\w*|dobijeni|kour\w*|hori|smrd\w*|[pbcu]\d\w*)\b/.test(customer))
       return {...answer('Při cvaknutí startéru a pohasnutí světel má smysl zkontrolovat 12V baterii pod zátěží a úbytky napětí na přívodu i kostře. Samotné cvaknutí nepotvrzuje závadu baterie ani startéru.',
         {title:'Slabá 12V baterie',href:guideHref('../rady-pro-ridice/slaba-12v-baterie/#article-now',selectedBrand),description:ui.guide}),noTopicAI:true,noIntake:true};
-    if (czech && /^v aute je (?:zima|vedro|horko) a nejde nastartovat$/.test(raw))
+    if (czech && /^v (?:aute|kabine) (?:je |mam )?(?:zima|vedro|horko|sauna) (?:a |ale )?(?:nejde nastartovat|nestartuje|nejde natocit)$/.test(raw))
       return startProblem('nejde nastartovat',selectedBrand).result;
     const movement = raw.replace(/\b(?:hopsa|nadskakuje|poskakue|poskauje|drnca|odskoci|pohupuje se|poskoc[iy])\b/g,'poskakuje');
     const targeted = symptomGuide(raw,selectedBrand) || everydayGuide(raw,selectedBrand) || bouncingGuide(movement,selectedBrand,interactive);
