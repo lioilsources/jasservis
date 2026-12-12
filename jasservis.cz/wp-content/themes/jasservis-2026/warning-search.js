@@ -5418,7 +5418,43 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         'Prüfen Sie, ob die berührungslose Öffnung vorhanden und aktiviert ist. Die Taste allein bestätigt Easy Open nicht.'));
   }
 
-  async function lookup(raw, selectedBrand, original = raw) {
+  // A short description alone does not identify a component. Use the same
+  // contexts for the search links, the assistant buttons and typed replies.
+  function bouncingGuide(q, make, interactive) {
+    if (!czech || !/\b(?:skace|skacou|skaci|(?:po|od)?skakuj(?:e|i|ou)|(?:po|od)?skakovani|skakani)\b/.test(q)) return;
+    if (/\b(?:nesk\w*|neposk\w*|uz ne|nikdy|nebo ne|ne|otack\w*|rucick\w*|tachometr\w*|teplot\w*|displej\w*|okno|dvere|radio|obraz\w*|cena|kolik|objedn\w*|kontrolk\w*|poruch\w*|stop|kour\w*|olej\w*|cerven\w*|nehod\w*|[pbcu] ?[0-3][a-f0-9]{3,})\b/.test(q) || outsideServiceScope(q)) return;
+    const contexts = [
+      ['Při brzdění', 'Auto poskakuje při brzdění', /\b(?:brzden\w*|brzdim|dobrzd\w*|brzdov\w* pedal\w*)\b/, 'brzdy-hluci-nebo-vibruji/#article-now-title',
+        'Cítíte pulzování v pedálu, třese se volant, nebo celé auto? Pokud se zhoršil účinek brzd, bezpečně zastavte a dál nejeďte.'],
+      ['Při rozjezdu', 'Auto poskakuje při rozjezdu', /\b(?:rozjezd\w*|rozjizd\w*|couv\w*|poustim spojku)\b/, 'auto-pri-rozjezdu-cuka/#article-now',
+        'Je to jen při rozjezdu, nebo také při couvání? Uveďte, zda máte manuální převodovku nebo DSG a jestli se projev mění po zahřátí.'],
+      ['Na nerovnostech', 'Auto poskakuje na nerovnostech', /\b(?:nerovnost\w*|hrbol\w*|vymol\w*|dirach|retarder\w*|kostkach|dlazbe|zadek|naprav\w*|podvoz\w*)\b/, 'auto-se-houpe-nebo-je-nestabilni/#article-now',
+        'Odskočí vůz při přejezdu nerovnosti, nebo se pak několikrát zhoupne? Pokud vůz nedrží směr, bezpečně zastavte a dál nejeďte.'],
+      ['Při zrychlování', 'Auto poskakuje při přidání plynu', /\b(?:zrychl\w*|akceler\w*|prid\w* (?:na )?plyn\w*|pod plynem)\b/, 'auto-pri-rozjezdu-cuka/#guide-driveshaft',
+        'Vnímáte chvění karoserie, nebo motor přerušovaně zabírá? Uveďte, jestli projev po ubrání plynu zmizel.'],
+      ['Při ustálené rychlosti', 'Auto poskakuje při ustálené rychlosti', /\b(?:ustalen\w* rychlost\w*|dalnici|volant\w*|km h|ve vyssi rychlosti|na rovine)\b/, 'auto-tahne-ke-strane/#article-vibrations-title',
+        'Při jaké rychlosti to začalo? Je chvění cítit ve volantu, nebo v celé karoserii? Závadu nezkoušejte znovu vyvolat.'],
+      ['Motor po startu', 'Motor poskakuje po startu', /\b(?:po startu|po nastartovani|volnobeh\w*|motor na miste)\b/, 'motor-po-startu-vynechava/#article-now',
+        'Třese se motor jen krátce po startu, nebo i po zahřátí na volnoběh? Uveďte, zda bliká kontrolka motoru.'],
+      ['Stěrače', 'Stěrače poskakují', /\bsterac\w*\b/, 'sterace-prestaly-stirat/#article-topic-427',
+        'Poskakují obě lišty, nebo jen jedna? Začalo to po jejich výměně, po mytí, nebo po ošetření skla?'],
+    ];
+    const hit = /\bsterac\w*\b/.test(q) ? contexts.find(([label]) => label === 'Stěrače') :
+      contexts.find(([, , pattern]) => pattern.test(q));
+    if (hit) return guideTurn(make, hit[3], hit[1], hit[4]);
+    if (!q.split(' ').every(word => /^(?:auto|vuz|mi|mne|to|cele|cely|za|pri|jizde|jizdy|porad|obcas|proc|hodne|se|me|motor|skace|skacou|skaci|(?:po|od)?skakuj(?:e|i|ou)|(?:po|od)?skakovani|skakani)$/.test(word))) return;
+    const message = 'Co přesně poskakuje a kdy se to děje?';
+    const result = {message,items:[],noIntake:true,noTopicAI:true};
+    if (interactive) {
+      result.clarification = {label:'Poskakování',guideTurn:true,choices:contexts.map(([label,question,pattern]) =>
+        [label,question,new RegExp('^(?:(?:jen|hlavne|pri|na|po|kdyz|pres|v|ve|mi|to|jsou|se|auto|motor) )*'+pattern.source+'$')])};
+    } else {
+      result.items = contexts.map(([,title,,path]) => ({title,href:guideHref('../rady-pro-ridice/'+path,make),description:ui.guide}));
+    }
+    return result;
+  }
+
+  async function lookup(raw, selectedBrand, original = raw, interactive = false) {
     const base = raw.replace(/\bad blue\b/g, 'adblue');
     const customer = normalizeCustomerQuery(raw);
     const safety = criticalDrivingWarning(customer, selectedBrand);
@@ -5446,7 +5482,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         !/\b(?:za jizdy|necvak\w*|dobijeni|kour\w*|hori|smrd\w*|[pbcu]\d\w*)\b/.test(customer))
       return {...answer('Při cvaknutí startéru a pohasnutí světel má smysl zkontrolovat 12V baterii pod zátěží a úbytky napětí na přívodu i kostře. Samotné cvaknutí nepotvrzuje závadu baterie ani startéru.',
         {title:'Slabá 12V baterie',href:guideHref('../rady-pro-ridice/slaba-12v-baterie/#article-now',selectedBrand),description:ui.guide}),noTopicAI:true,noIntake:true};
-    const targeted = symptomGuide(raw,selectedBrand);
+    const targeted = symptomGuide(raw,selectedBrand) || bouncingGuide(raw,selectedBrand,interactive);
     if (targeted) return targeted;
     const guideResult = await focusedGuide(original,selectedBrand);
     if (guideResult) return guideResult;
@@ -7060,7 +7096,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
           result = answer(next.rate.message, next.rate.item, booking);
         } else {
           clearTopic();
-          result = pickedAnswer || await lookup(query, brand.value, field.value);
+          result = pickedAnswer || await lookup(query, brand.value, field.value, true);
           if (czech && result.items[0]?.href === '../cenik/#polozka-diagnostika-odis' && costWords.test(query)) {
             const price = await publishedPrice('polozka-diagnostika-odis').catch(() => null);
             if (price) result = {...result,message:[result.message,'Cena základní diagnostiky ODIS: '+price.value+' včetně DPH ('+price.unit+').'].filter(Boolean).join(' ')};
@@ -7105,7 +7141,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
           feedback.parentNode.insertBefore(contact,feedback.nextSibling);
           contact.className = 'advisor-contact-miss';
         }
-        suggestions.hidden = !!items.length;
+        suggestions.hidden = !!items.length || !!topic?.choices?.length;
         // Keep the most relevant guide first. Preserve explicit warnings, codes,
         // prices and ambiguous choices instead of turning them into a booking.
         const check = local.checkBookings?.[slug];
@@ -7139,14 +7175,15 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
           field.value = '';
           field.placeholder = {cs:'Napište další dotaz',en:'Type another question',de:'Weitere Frage eingeben'}[language];
         }
-        // A genuine no-result only. Suggestions, clarifications and urgent
+        // Missing or weak matches only. Suggestions, clarifications and urgent
         // answers are entirely owned by the existing assistant.
-        if (aiAllowed && ordinaryMiss && !next && !pickedAnswer && !topic?.choices?.length) {
+        const weakMatch = message === local.related && !result.clarification && !result.noTopicAI;
+        if (aiAllowed && (ordinaryMiss || weakMatch) && !next && !pickedAnswer && !topic?.choices?.length) {
           const base = new URL(panel.dataset.site,hub);
           const selected = brand.value;
           const valid = () => current===turn && dialog.open && field.value===submitted && brand.value===selected;
-          import(new URL('wp-content/themes/jasservis-2026/topic-search/fallback-client.mjs?v=3',base).href)
-            .then(({offer})=>offer({box:aiBox,question:submitted,lang:language,hub,valid,result,ordinaryMiss}))
+          import(new URL('wp-content/themes/jasservis-2026/topic-search/fallback-client.mjs?v=4',base).href)
+            .then(({offer})=>offer({box:aiBox,question:submitted,lang:language,hub,valid,result,ordinaryMiss,weakMatch}))
             .catch(()=>{});
         }
         if (fromButton) feedback.focus({preventScroll:true});

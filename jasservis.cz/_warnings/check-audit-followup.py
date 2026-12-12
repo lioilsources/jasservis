@@ -113,6 +113,21 @@ try:
                     assert links and href in links[0],(width,q,text,links)
                 if re.search(r'přejezd|kolejích',q) and not forbidden:
                     assert status.locator('a[href="tel:112"]').count()==1,(width,q,text)
+            for wording, reply, guide in [
+                ('skáče', 'při rozjezdu', 'auto-pri-rozjezdu-cuka/'),
+                ('poskakuje', 'na nerovnostech', 'auto-se-houpe-nebo-je-nestabilni/'),
+                ('auto skace', 'pri brzdeni', 'brzdy-hluci-nebo-vibruji/'),
+                ('auto poskakuje', 'při přidání plynu', 'auto-pri-rozjezdu-cuka/#guide-driveshaft'),
+                ('poskakuje', 'stěrače', 'sterace-prestaly-stirat/#article-topic-427'),
+                ('skáče', 'přestaly fungovat brzdy', 'brzdovy-pedal-ztvrdl-nebo-se-propada/'),
+            ]:
+                ask(wording, 'Co přesně poskakuje', None)
+                expect(dialog.locator('li a:visible')).to_have_count(0)
+                ask(reply, '', '/' + guide, reset=False)
+            ask('poskakuje', 'Co přesně poskakuje', None)
+            dialog.get_by_role('button', name='Na nerovnostech', exact=True).click(timeout=4000)
+            expect(dialog.locator('li a:visible').first).to_have_attribute('href', re.compile('/auto-se-houpe-nebo-je-nestabilni/'))
+            ask('při brzdění auto poskakuje', 'pedálu', '/brzdy-hluci-nebo-vibruji/')
             ask('Rozsvítila se žlutá olejnička.',r'žlutá','/oleje/#zluta-olejnicka')
             ask('Hladina je správná.',r'nedolévejte','/oleje/#zluta-olejnicka',reset=False)
             ask('Svítí červená olejnička',r'vypněte motor','/cervena-vystraha-tlaku-oleje/')
