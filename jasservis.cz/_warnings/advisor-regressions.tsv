@@ -733,3 +733,7 @@ cs	text	1	brzdový pedál není až na zemi, jen brzdy pískají			propadající
 cs	text	1	Ve filmu je auto v plamenech			V Česku volejte 150 nebo 112
 cs	text	1	Mám TDI a dal jsem tam naftu			Nezapínejte zapalování ani nestartujte
 cs	text	1	Po opravě už volant nejde ztuha za jízdy			Držte volant, plynule zpomalte
+cs	tunnel_fire	1	Moje auto je v plamenech v tunelu	rady-pro-ridice/porucha-nehoda-pozar-v-tunelu/#article-now	vyznačené únikové cestě	""
+cs	text	1	Ve filmu hoří auto v tunelu	rady-pro-ridice/porucha-nehoda-pozar-v-tunelu/#article-now	nejde o skutečnou nouzi	volejte 112|zastavte
+cs	tunnel_fire	1	V tunelu mi hoří auto jako ve filmu	rady-pro-ridice/porucha-nehoda-pozar-v-tunelu/#article-now	vyznačené únikové cestě	""
+cs	tunnel_fire	1	Ve filmu hoří auto v tunelu, ale teď hoří i moje auto v tunelu	rady-pro-ridice/porucha-nehoda-pozar-v-tunelu/#article-now	vyznačené únikové cestě	""

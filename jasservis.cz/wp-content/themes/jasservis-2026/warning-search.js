@@ -3518,10 +3518,16 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     // A tunnel fire needs the marked escape route before any further reading.
     const inTunnel = /\b(?:(?:v|ve|uvnitr|uprostred) (?:silnicnim |silnicniho |dalnicnim )?tunel[ue]|in (?:a |the )?(?:road )?tunnel|im (?:autobahn)?tunnel)\b/;
     const fireReport = q
-      .replace(/\b(?:not on fire|brennt nicht|nekouri se|kour z vyfuku|vyfuk\w* kouri|kour (?:neni|nevidim)|neni to pozar|no longer smoking)\b/g,' ')
+      .replace(/\b(?:not on fire|brennt nicht|nekouri se|kour z vyfuku|vyfuk\w* kouri|kour (?:neni|nevidim)|neni to pozar|(?:neni|nejsme|nejsem) (?:uz )?v plamenech|no longer smoking)\b/g,' ')
       .replace(/\b(?:bez|zadny|nevidim|neni tu|neni tam|no|without|kein\w*|ohne) (?:kour\w*|dym\w*|pozar\w*|plamen\w*|smoke|fire|rauch|feuer|brand)\b/g,' ');
+    const tunnelFireMention = /\b(?:hori|horet|pozar|plameny|v plamenech|kour|dymi|kouri|dym|fire|burning|smoke|smoking|brennt|feuer|brand|rauch|qualmt)\b/;
+    const fictionalTunnelScene = czech && /^\s*(?:ve filmu|v serialu|v pocitacove hre|v herni scene)\b/.test(q) &&
+      !/\b(?:ale (?:ted|tady|u me|u nas|moje|nase|nam|mi)|ve skutecnosti|doopravdy|prave ted|hori (?:i )?(?:moje|nase) auto|(?:moje|nase) auto (?:ted |taky |take )?hori)\b/.test(q);
+    if (fictionalTunnelScene && inTunnel.test(q) && tunnelFireMention.test(fireReport))
+      return {...answer('Pokud popisujete jen scénu z filmu, seriálu nebo hry, nejde o skutečnou nouzi. Obecný postup vysvětluje návod k situacím v tunelu.',
+        guide('porucha-nehoda-pozar-v-tunelu','article-now','Jak postupovat v tunelu')),noIntake:true,noTopicAI:true};
     if (inTunnel.test(q) && !/\b(?:nejsem|nejsme|neni|nejsou|not|nicht) (?:uz |mehr )?(?:v tunelu|in (?:a |the )?tunnel|im tunnel)\b/.test(q) &&
-        /\b(?:hori|horet|pozar|plameny|kour|dymi|kouri|dym|fire|burning|smoke|smoking|brennt|feuer|brand|rauch|qualmt)\b/.test(fireReport)) {
+        tunnelFireMention.test(fireReport)) {
       const message = shopText(
         'Bezpečně zastavte. Všichni ihned opusťte vůz a vzdalte se od kouře po vyznačené únikové cestě. Z bezpečí volejte 112. Nevracejte se pro věci. Řiďte se pokyny obsluhy tunelu.',
         'Stop safely. Get everyone out immediately and follow the marked escape route away from smoke. Call 112 from safety. Do not return for belongings. Follow tunnel staff instructions.',
