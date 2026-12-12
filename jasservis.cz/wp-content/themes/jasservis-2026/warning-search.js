@@ -987,6 +987,10 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     }
     if (codePassages.has(code)) {
       const guide = passageLink(code, selectedBrand);
+      if (czech && /\b(?:co (?:mam |musim |je treba )?vymenit|(?:jaky|ktery) dil (?:mam )?(?:vymenit|koupit|objednat))\b/.test(query)) {
+        return {items:[guideInfo,guide,service,next],noTopicAI:true,message:finish(code +
+          ' – podle samotného kódu nelze určit díl k výměně. V protokolu ověřte název řídicí jednotky a přesný text závady. Před výměnou je potřeba ověřit příčinu na konkrétním voze.')};
+      }
       const note = shopText(
         'Článek uvádí příklad. Ověřte provedení vozu, název řídicí jednotky a přesný text závady. Kód sám neurčuje vadný díl.',
         'The article gives an example. Check the vehicle variant, control module and exact fault text. The code alone cannot identify a failed part.',
