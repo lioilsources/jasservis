@@ -1,0 +1,22 @@
+article.guide-article .guide-contact{background:#202224;color:#f5f6f7;border:1px solid #47494c;border-left:4px solid #ff792b;border-radius:8px;margin:26px 0;padding:clamp(16px,3vw,26px);text-align:left;overflow-wrap:anywhere}
+article.guide-article .urgent-contact{border-left-color:#f45b60;background:#291e20}
+article.guide-article .guide-contact strong{display:block;color:white;font-size:clamp(1.15rem,2vw,1.42rem);line-height:1.28}
+article.guide-article .guide-contact p{color:#efefef;font-size:1rem;line-height:1.5;margin:10px 0 16px}
+.guide-contact>div,.guide-contact-mini{display:flex;flex-wrap:wrap;gap:10px}
+article.guide-article .guide-contact>div a{display:flex;align-items:center;justify-content:center;min-height:48px;color:white;font-weight:700;font-size:1rem;line-height:1.35;text-decoration:none;text-align:center;padding:10px 15px;border:1px solid #858789;border-radius:6px}
+article.guide-article .guide-contact>div a:first-child{background:#ff873e;color:#171717;border-color:transparent}
+article.guide-article .urgent-contact>div a:first-child{background:#b52128;color:white}
+article.guide-article .guide-contact small{display:block;color:#ddd;margin:12px 0 4px;font-size:.9rem}
+article.guide-article .guide-contact-mini{margin:18px 0;padding:4px 12px;border-left:3px solid #ef5656;background:#252326}
+article.guide-article .guide-contact-mini a,article.guide-article .guide-contact>a{display:inline-flex;min-height:44px;align-items:center;color:#ffad7b;text-decoration:underline;text-underline-offset:3px}
+article.guide-article .guide-contact>div a:hover{filter:brightness(1.15);text-decoration:underline}
+@media(max-width:580px){.guide-contact>div,.guide-contact-mini{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}}
+@media print{.guide-contact,.guide-contact-mini{display:none}}
+.guide-contact button{font:inherit;font-weight:700;line-height:1.3;border-radius:6px;border:0;background:#ff873e;color:#161616;padding:12px 16px;cursor:pointer;min-height:48px}
+.guide-contact form[hidden]{display:none!important}
+.guide-contact form{margin:14px 0;padding-top:10px;border-top:1px solid #67696c}
+.guide-contact label{display:block;color:white;margin-bottom:12px}
+.guide-contact :is(input,textarea){display:block;font:inherit;width:100%;max-width:100%;box-sizing:border-box;font-size:16px;background:#fff;color:#161616;padding:10px;border:1px solid #aaa;border-radius:5px}
+.guide-contact form a{display:inline-flex;align-items:center;min-height:44px;margin-inline:10px}
+article.guide-article .guide-contact.urgent-contact>div a:first-child{background:#b52128!important;color:#fff!important;border-color:#da4449!important}
+.guide-contact :is(button,input,textarea,a):focus-visible{outline:3px solid white;outline-offset:3px}

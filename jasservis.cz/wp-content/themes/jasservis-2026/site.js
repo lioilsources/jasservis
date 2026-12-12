@@ -76,6 +76,12 @@ document.addEventListener('click',event=>{if(event.target.closest('[data-guide-b
   css.rel = 'stylesheet';
   css.href = new URL('advisor.css?v=7', assets);
 
+  if (document.querySelector('.quick-start') && matchMedia('(max-width:620px)').matches) {
+    const mobile = document.createElement('div');
+    mobile.className = 'mobile-advisor';
+    mobile.dataset.assistantSlot = '';
+    document.querySelector('#warning-search form').prepend(mobile);
+  }
   const slot = document.querySelector('[data-assistant-slot]');
   const inline = document.querySelector('#warning-search .ask-js');
   const button = inline || document.createElement('button');
@@ -325,4 +331,141 @@ document.addEventListener('click',event=>{if(event.target.closest('[data-guide-b
   if (list.children.length < 2) return;
   menu.append(summary, list);
   headings[0].parentElement.after(menu);
+})();
+
+// Preserve the original contacts if scripting is unavailable.
+(() => {
+  const directory = document.querySelector('.fault-index');
+  const brand = new URLSearchParams(location.search).get('znacka');
+  if (directory && ['audi','volkswagen','skoda','seat','cupra','volkswagen-uzitkove-vozy'].includes(brand)) {
+    const omit = JSON.parse(directory.dataset.filter || '{}')[brand] || [];
+    for (const link of directory.querySelectorAll('a')) {
+      const slug = link.pathname.split('/rady-pro-ridice/')[1]?.split('/')[0];
+      if (omit.includes(slug) || (slug?.startsWith('kontrolky-') && slug !== 'kontrolky-'+brand)) link.hidden = true;
+      if (!link.search) {
+        const [path, anchor] = link.getAttribute('href').split('#');
+        link.setAttribute('href',path+'?znacka='+brand+(anchor ? '#'+anchor : ''));
+      }
+    }
+  }
+  if (directory && directory.querySelector('[hidden]')) {
+    for (const nav of directory.querySelectorAll('nav')) {
+      const h = nav.previousElementSibling;
+      h.textContent = h.textContent.replace(/\(\d+\)$/, '('+nav.querySelectorAll('a:not([hidden])').length+')');
+    }
+    const reset = document.createElement('a');
+    reset.href = './';
+    reset.textContent = ({cs:'Všechny značky',en:'All makes',de:'Alle Marken'})[document.documentElement.lang] || 'All makes';
+    directory.querySelector('h1').after(reset);
+  }
+  const article = document.querySelector('article.guide-article');
+  if (!article || article.classList.contains('card-article')) return;
+  const slug = location.pathname.split('/rady-pro-ridice/')[1]?.split('/')[0];
+  if (!slug || /^(dopravni-nehoda|porucha-nehoda-pozar|odtah-nepojizdneho|karticka-rychle)/.test(slug)) return;
+  const lang = document.documentElement.lang.slice(0,2);
+  const t = (cs,en,de) => ({cs,en,de}[lang] || cs);
+  const crisis = /^(auto-(nahodne-)?ztraci-vykon|motor-se-prehriva|cervena-vystraha-tlaku-oleje|kontrolka-dobijeni-za-jizdy|brzdovy-pedal-ztvrdl-nebo-se-propada|volant-za-jizdy-ztezkne|motor-za-jizdy-zhasl|elektromobil-omezil-vykon|prevodovka-dsg-nebo-s-tronic-hlasi-zavadu|unik-chladici-kapaliny-vodni-pumpa-termostat)$/.test(slug);
+  const service = article.querySelector('.guide-article__service');
+  const box = document.createElement('aside');
+  box.className = 'guide-contact'+(crisis?' urgent-contact':'');
+  const sheet = document.createElement('link');
+  sheet.rel = 'stylesheet';
+  sheet.href = new URL('guide-contact.css?v=1',document.currentScript.src);
+  document.head.append(sheet);
+  const head = document.createElement('strong');
+  const info = document.createElement('p');
+  const hours = document.createElement('small');
+  const actions = document.createElement('div');
+  const call = document.createElement('a');
+  call.href = 'tel:+420608313437';
+  call.textContent = t('Zavolat technikovi','Call the workshop','Werkstatt anrufen')+' · +420 608 313 437';
+  const next = document.createElement('a');
+  if (crisis) {
+    head.textContent = t('Svítí výstraha nebo vůz ztrácí výkon?', 'Warning light or loss of power?', 'Warnleuchte oder Leistungsverlust?');
+    info.textContent = t('Při pokynu STOP bezpečně zastavte a dál nejeďte. Volejte až z bezpečného místa. Pro odtah využijte svou asistenční službu.', 'If instructed to stop, pull over safely and do not drive on. Call from a safe place. Contact your roadside assistance provider for towing.', 'Bei STOP sicher anhalten und nicht weiterfahren. Nur von einem sicheren Ort aus anrufen. Für das Abschleppen den Pannendienst kontaktieren.');
+    next.href = lang==='cs' ? '../../pomoc/' : '../../kontrolky-a-vystrazna-hlaseni/#rychla-pomoc';
+    next.textContent = t('Otevřít Rady do auta','Roadside advice','Hinweise bei einer Panne');
+    actions.append(next,call);
+  } else {
+    head.textContent = t('Potřebujete poradit nebo objednat servis?', 'Need advice or a service appointment?', 'Beratung oder Werkstatttermin?');
+    const reason = service?.querySelector('.js-reason');
+    if (reason) info.textContent = reason.textContent;
+    else info.textContent = t('Připravte si model, rok výroby a popis potíží. Domluvíme s vámi další postup.', 'Have the model, year and symptoms ready so we can discuss the next step.', 'Halten Sie Modell, Baujahr und Symptome bereit. Wir besprechen das weitere Vorgehen.');
+    if (/dsg|spojkovy|adblue|cisteni-vyfukovych|slaba-12v|auto-nestartuje|kontrolka-motoru/.test(slug)) {
+      head.textContent = t('Nejste si jistí příčinou? Objednejte diagnostiku.', 'Unsure of the cause? Book a diagnostic check.', 'Ursache unklar? Diagnose vereinbaren.');
+      const detail = /dsg|spojkovy/.test(slug) ? t('Popište, při kterém řazení a za jaké teploty se závada projeví.', 'Tell us when the shift problem occurs and whether the car is warm.', 'Bei welchem Gangwechsel und welcher Temperatur tritt der Fehler auf?') :
+        /slaba-12v|auto-nestartuje/.test(slug) ? t('Uveďte, co se stane při pokusu o start.', 'Describe what happens when you try to start.', 'Beschreiben Sie, was beim Startversuch passiert.') :
+        t('Připravte si přesné hlášení a případný chybový kód.', 'Have the exact message and any fault code ready.', 'Halten Sie die genaue Meldung und ggf. den Fehlercode bereit.');
+      info.textContent = detail+' '+t('Podle projevu zvolíme diagnostiku ODIS a potřebná měření.', 'We select ODIS checks and measurements based on the symptoms.', 'Je nach Symptomen wählen wir ODIS-Prüfungen und Messungen aus.');
+    }
+    next.href = '../../kontakt/#poptavka';
+    next.textContent = t('Domluvit termín','Arrange an appointment','Termin vereinbaren');
+    actions.append(next,call);
+  }
+  hours.textContent = 'J&S SERVIS · Statenice · '+t('Po–Pá','Mon–Fri','Mo–Fr')+' 9:00–18:00';
+  box.append(head,info,actions,hours);
+  if (!crisis) {
+    // A draft only. No form values leave the page before the email app opens.
+    const form = document.createElement('form');
+    form.hidden = true;
+    form.id = 'guide-booking';
+    const prompt = document.createElement('p');
+    prompt.textContent = t('Připravíte e-mail pro kancelář. Odešlete ho ve své poštovní aplikaci. Termín potvrdíme po domluvě.', 'This creates a draft for our office. Send it in your email app. We will confirm the appointment separately.', 'Sie erstellen einen Entwurf für unser Büro. Senden Sie ihn in Ihrer E-Mail-App. Wir bestätigen den Termin gesondert.');
+    form.append(prompt);
+    const fields = [t('Model vozu a rok výroby','Model and year','Modell und Baujahr'),t('Co potřebujete vyřešit?','What needs attention?','Was sollen wir prüfen?')].map((name,i)=>{
+      const label = document.createElement('label');
+      label.textContent = name;
+      const field = document.createElement(i ? 'textarea' : 'input');
+      field.required = true;
+      field.maxLength = i ? 320 : 80;
+      label.append(field);
+      form.append(label);
+      return field;
+    });
+    const create = document.createElement('button');
+    create.type = 'submit';
+    create.textContent = t('Připravit e-mail','Prepare email','E-Mail vorbereiten');
+    const office = document.createElement('a');
+    office.href = next.getAttribute('href');
+    office.textContent = t('Kontakt na kancelář','Office contact','Kontakt zum Büro');
+    form.append(create,office);
+    const open = document.createElement('button');
+    open.type = 'button';
+    open.textContent = next.textContent;
+    open.setAttribute('aria-controls',form.id);
+    open.setAttribute('aria-expanded','false');
+    open.onclick = () => {
+      form.hidden = !form.hidden;
+      open.setAttribute('aria-expanded',String(!form.hidden));
+      if (!form.hidden) fields[0].focus();
+    };
+    next.replaceWith(open);
+    form.onsubmit = event => {
+      event.preventDefault();
+      const subject = t('Žádost o termín','Appointment request','Terminanfrage');
+      const body = fields.map(field=>field.parentElement.textContent+' '+field.value.trim()).join('\n');
+      location.href = 'mailto:admin@jasservis.cz?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+    };
+    actions.after(form);
+  }
+
+  if (service) {
+    if (service.id) box.id = service.id;
+    const title = service.querySelector('h2[id]');
+    if (title) head.id = title.id;
+    const email = service.querySelector('a[href^="mailto:"]');
+    if (email) {email.removeAttribute('class');box.append(email);}
+    service.replaceWith(box);
+  } else {
+    const end = article.querySelector(':scope > .advice-byline,:scope > .driver-notice,:scope > .advice-evidence');
+    article.insertBefore(box,end);
+  }
+  if (crisis) {
+    const section = article.querySelector('#article-diagnosis') || article.querySelector('#article-workshop') || article.querySelector('#article-action, #article-now');
+    if (section) {
+      const strip = actions.cloneNode(true);
+      strip.className = 'guide-contact-mini';
+      section.after(strip);
+    }
+  }
 })();
