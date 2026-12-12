@@ -119,7 +119,7 @@ if(sqlite){
   globalThis.fetch=async (url,options)=>{
    paid++;
    assert.equal(url,'https://api.openai.com/v1/responses');
-   assert.equal(options.redirect,'error');
+   assert.equal(options.redirect,'manual');
    const data=JSON.parse(options.body);
    assert.equal(data.store,false);
    assert.equal(data.max_output_tokens,16);
@@ -181,6 +181,14 @@ if(sqlite){
    return Response.json({error:{code:'invalid_api_key',message:'private data'}},{status:401});
   };
   assert.deepEqual(await (await post(gptRequest)).json(),{source:'local',reason:'credential'});
+  let redirects=0;
+  globalThis.fetch=async (url,options)=>{
+   redirects++;
+   assert.equal(options.redirect,'manual');
+   return Response.redirect('https://example.org/');
+  };
+  assert.deepEqual(await (await post(gptRequest)).json(),{source:'local',reason:'redirect'});
+  assert.equal(redirects,1);
   env.ADVISOR_AI_COUNTS.batch=async()=>{throw Error('private data');};
   assert.deepEqual(await (await post(gptRequest)).json(),{source:'local',reason:'counter'});
   console.log('PASS: GPT opt-in, rolling limits per IP, concurrent last slots, monthly cap');

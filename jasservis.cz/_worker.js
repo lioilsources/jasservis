@@ -109,24 +109,30 @@ async function selectWithGPT(env,instructions,input,ip){
  if(!ip)return {reason:'address'};
  try{if(!await reserveGPT(env,ip))return 'limited';}
  catch{return {reason:'counter'};}
+ // Workers supports manual redirects. Never forward the bearer token.
+ const controller=new AbortController();
+ const timer=setTimeout(()=>controller.abort(),6000);
  try{
  const res=await fetch('https://api.openai.com/v1/responses',{
-  method:'POST',redirect:'error',signal:AbortSignal.timeout(6000),
+  method:'POST',redirect:'manual',signal:controller.signal,
   headers:{Authorization:'Bearer '+env.JS_ADVISOR_OPENAI_KEY.trim(),'Content-Type':'application/json'},body:data
  });
+ if(res.status>=300&&res.status<400)return {reason:'redirect'};
  if(!res.ok){
   const code=await res.json().then(v=>v?.error?.code).catch(()=>null);
   if(code==='insufficient_quota')return {reason:'quota'};
   if(code==='invalid_api_key')return {reason:'credential'};
   return {reason:({400:'format',401:'auth',403:'access',404:'model',429:'busy'})[res.status]||'provider'};
  }
- const body=await res.json();
+ const body=await res.json().catch(()=>null);
+ if(!body)return {reason:'payload'};
  if(body.status!=='completed'||!Array.isArray(body.output))return null;
  const messages=body.output.filter(x=>x.type==='message');
  if(messages.length!==1||messages[0].content?.length!==1)return null;
  const part=messages[0].content[0];
  return part.type==='output_text'&&/^[A-EX]$/.test(part.text?.trim())?part.text.trim():null;
- }catch{return {reason:'transport'};}
+ }catch{return {reason:controller.signal.aborted?'timeout':'transport'};}
+ finally{clearTimeout(timer);}
 }
 
 export default {async fetch(request,env){
