@@ -568,3 +568,47 @@ cs	not_brake_failure	1	nejde mi brzdit motorem
 cs	not_brake_failure	1	nejde zabrzdit ruční brzdou
 cs	not_brake_failure	1	ACC nejde brzdit automaticky
 cs	nonurgent	1	Nesmrdí mi v autě výfuk, ale zatéká mi do kufru	rady-pro-ridice/voda-v-interieru-a-elektricke-zavady/	Kde je voda	čerstvý vzduch
+cs	urgent	1	P0300 a auto vaří	rady-pro-ridice/motor-se-prehriva/#article-now	přehřátí	""
+cs	urgent	1	P0087 a nejde zabrzdit	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	dál nejeďte	""
+cs	message	1	C111204	rady-pro-ridice/udrzba-pohonu-4x4/#article-section-4	C111204	nemáme ověřené
+cs	message	1	P0087	rady-pro-ridice/auto-nestartuje/#article-tsi-pump	P0087	nemáme ověřené
+cs	message	1	P0088	rady-pro-ridice/auto-ztraci-vykon/#article-diagnosis	P0088	nemáme ověřené
+cs	message	1	P0191	rady-pro-ridice/auto-ztraci-vykon/#article-diagnosis	P0191	nemáme ověřené
+cs	message	1	P0300	rady-pro-ridice/motor-po-startu-vynechava/#article-topic-467	P0300	nemáme ověřené
+cs	message	1	P13D0	rady-pro-ridice/sviti-nebo-blika-kontrolka-motoru/#article-diagnosis	P13D0	nemáme ověřené
+cs	message	1	P173500	rady-pro-ridice/prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/#article-odd-even-gears	P173500	nemáme ověřené
+cs	message	1	P173600	rady-pro-ridice/prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/#article-odd-even-gears	P173600	nemáme ověřené
+cs	message	1	P2279	rady-pro-ridice/odvetrani-klikove-skrine-pcv-tsi-tfsi/#article-detail-1	P2279	nemáme ověřené
+cs	message	1	P2711	rady-pro-ridice/prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/#article-dq250-p2711	P2711	nemáme ověřené
+en	message	1	C111204	rady-pro-ridice/udrzba-pohonu-4x4/#article-section-4	C111204	no verified
+en	message	1	P0087	rady-pro-ridice/auto-ztraci-vykon/#article-diagnosis	P0087	no verified
+en	message	1	P0088	rady-pro-ridice/auto-ztraci-vykon/#article-diagnosis	P0088	no verified
+en	message	1	P0191	rady-pro-ridice/auto-ztraci-vykon/#article-diagnosis	P0191	no verified
+en	message	1	P13D0	rady-pro-ridice/sviti-nebo-blika-kontrolka-motoru/#article-diagnosis	P13D0	no verified
+en	message	1	P173500	rady-pro-ridice/prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/#article-odd-even-gears	P173500	no verified
+en	message	1	P173600	rady-pro-ridice/prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/#article-odd-even-gears	P173600	no verified
+en	message	1	P2711	rady-pro-ridice/prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/#article-dq250-p2711	P2711	no verified
+en	message	1	B116229	rady-pro-ridice/prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/#article-selector-p	B116229	no verified
+en	message	1	P0016	rady-pro-ridice/kdy-menit-rozvody/#article-noise-cold-start	P0016	no verified
+en	message	1	P001600	rady-pro-ridice/kdy-menit-rozvody/#article-chain-phase	P001600	no verified
+en	message	1	P0234	rady-pro-ridice/auto-nahodne-ztraci-vykon/#article-meaning	P0234	no verified
+en	message	1	P023400	rady-pro-ridice/auto-nahodne-ztraci-vykon/#article-meaning	P023400	no verified
+en	message	1	P0401	rady-pro-ridice/auto-ztraci-vykon/#article-diagnosis	P0401	no verified
+en	message	1	P2015	rady-pro-ridice/auto-ztraci-vykon/#article-intake-controls	P2015	no verified
+en	message	1	P20EE	rady-pro-ridice/adblue-scr-p20e8-p20ee-krystalizace-vyhrivani/#article-detail-1	P20EE	no verified
+de	message	1	C111204	rady-pro-ridice/udrzba-pohonu-4x4/#article-section-4	C111204	keine gesicherte
+de	message	1	P0087	rady-pro-ridice/auto-ztraci-vykon/#article-diagnosis	P0087	keine gesicherte
+de	message	1	P0088	rady-pro-ridice/auto-ztraci-vykon/#article-diagnosis	P0088	keine gesicherte
+de	message	1	P0191	rady-pro-ridice/auto-ztraci-vykon/#article-diagnosis	P0191	keine gesicherte
+de	message	1	P13D0	rady-pro-ridice/sviti-nebo-blika-kontrolka-motoru/#article-diagnosis	P13D0	keine gesicherte
+de	message	1	P173500	rady-pro-ridice/prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/#article-odd-even-gears	P173500	keine gesicherte
+de	message	1	P173600	rady-pro-ridice/prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/#article-odd-even-gears	P173600	keine gesicherte
+de	message	1	P2711	rady-pro-ridice/prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/#article-dq250-p2711	P2711	keine gesicherte
+de	message	1	B116229	rady-pro-ridice/prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/#article-selector-p	B116229	keine gesicherte
+de	message	1	P0016	rady-pro-ridice/kdy-menit-rozvody/#article-noise-cold-start	P0016	keine gesicherte
+de	message	1	P001600	rady-pro-ridice/kdy-menit-rozvody/#article-chain-phase	P001600	keine gesicherte
+de	message	1	P0234	rady-pro-ridice/auto-nahodne-ztraci-vykon/#article-meaning	P0234	keine gesicherte
+de	message	1	P023400	rady-pro-ridice/auto-nahodne-ztraci-vykon/#article-meaning	P023400	keine gesicherte
+de	message	1	P0401	rady-pro-ridice/auto-ztraci-vykon/#article-diagnosis	P0401	keine gesicherte
+de	message	1	P2015	rady-pro-ridice/auto-ztraci-vykon/#article-intake-controls	P2015	keine gesicherte
+de	message	1	P20EE	rady-pro-ridice/adblue-scr-p20e8-p20ee-krystalizace-vyhrivani/#article-detail-1	P20EE	keine gesicherte
