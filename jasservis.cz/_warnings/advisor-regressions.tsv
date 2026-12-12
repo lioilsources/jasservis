@@ -705,3 +705,20 @@ cs	urgent	1	auto dělá divné věci, brzdový pedál se propadá	rady-pro-ridic
 cs	message	1	V tunelu se mi porouchalo auto bez kouře	rady-pro-ridice/porucha-nehoda-pozar-v-tunelu/#article-detail-1	výstražná	""
 cs	text	1	Pedál spojky se propadá, brzdy jsou v pořádku			propadajícím se brzdovém
 cs	text	1	Brzdový pedál se nepropadá, jen píská			propadajícím se brzdovém
+cs	urgent	1	brzda mi jde až na podlahu	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	^Bezpečně zastavte a dál nejeďte.*odtah	Pokud brzdy
+cs	urgent	1	brzdový pedál jde k podlaze	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	^Bezpečně zastavte a dál nejeďte.*odtah	Pokud brzdy
+cs	urgent	1	brzda jde k podlaze	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	^Bezpečně zastavte a dál nejeďte.*odtah	Pokud brzdy
+cs	urgent	1	brzdovy pedal mi jde az na podlahu	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	^Bezpečně zastavte a dál nejeďte.*odtah	Pokud brzdy
+cs	urgent	1	P0302 pedál brzdy jde skoro na zem	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	^Bezpečně zastavte a dál nejeďte.*odtah	Pokud brzdy
+cs	urgent	1	jde mi brzdový pedál až k podlaze	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	^Bezpečně zastavte a dál nejeďte.*odtah	Pokud brzdy
+cs	urgent	1	Brzdový pedál jde sešlápnout až na podlahu	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	^Bezpečně zastavte a dál nejeďte.*odtah	Pokud brzdy
+cs	urgent	1	Brzda mi jde až na podlahu, ale auto pořád brzdí	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	^Bezpečně zastavte a dál nejeďte.*odtah	Pokud brzdy
+cs	urgent	1	Brzdový pedál zůstal na podlaze bez kontrolky	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	^Bezpečně zastavte a dál nejeďte.*odtah	Pokud brzdy
+cs	urgent	1	Brzdový pedál zajíždí až do podlahy	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	^Bezpečně zastavte a dál nejeďte.*odtah	Pokud brzdy
+cs	urgent	1	Pedál brzdy jde k podlaze, kontrolka nesvítí	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	^Bezpečně zastavte a dál nejeďte.*odtah	Pokud brzdy
+cs	urgent	1	Jde mi brzda až na podlahu	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	^Bezpečně zastavte a dál nejeďte.*odtah	Pokud brzdy
+cs	text	0	Pedál spojky jde k podlaze	""	""	propadajícím se brzdovém
+cs	text	0	Brzdový pedál nejde až na podlahu, jen píská	""	""	propadajícím se brzdovém
+cs	text	0	Ruční brzda mi jde až na podlahu	""	""	propadajícím se brzdovém
+cs	text	0	Plynový pedál jde k podlaze	""	""	propadajícím se brzdovém
+cs	text	0	Brzda funguje, ale spojkový pedál jde k podlaze	""	""	propadajícím se brzdovém
