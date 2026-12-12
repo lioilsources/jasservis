@@ -46,7 +46,7 @@ class Article(HTMLParser):
             del self.stack[start:]
 
     def handle_data(self, text):
-        if 'main' not in self.stack or 'skip' in self.stack or not text.strip():
+        if ('main' not in self.stack and 'h1' not in self.stack) or 'skip' in self.stack or not text.strip():
             return
         if 'h1' in self.stack:
             self.title.append(text)

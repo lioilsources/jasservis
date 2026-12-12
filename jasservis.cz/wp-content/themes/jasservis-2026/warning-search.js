@@ -5074,6 +5074,77 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       return emergencyLink('Bezpečně zastavte a řiďte se přesným pokynem na displeji. Výstraha dobíjení neurčuje bezpečný dojezd ani vadný díl. Pokud postup není jasný, zavolejte asistenci.','kontrolka-dobijeni-za-jizdy','Výstraha dobíjení: co udělat hned','article-topic-441');
   }
 
+  // Match a whole topic only. Additional warning symptoms must still go through triage.
+  const guideIntents = [
+    ["klimatizace-prestava-chladit","guide-cooling-stack","kondenzator|kondeznator|kondenzatro|hledam kondenzator"],
+    ["adblue-scr-p20e8-p20ee-krystalizace-vyhrivani", "article-detail-1", "adblue scr|krystalizace adblue|vyhrivani adblue|adblue crystals|adblue kristalle"],
+    ["cng-spatne-startuje-nebo-cuka", "article-now", "cng cuka|cng spatne startuje|cng startprobleme|cng hard starting"],
+    ["crafter-transporter-caddy-kontrola-pred-cestou", "article-now", "crafter pred cestou|kontrola dodavky pred cestou|crafter pre trip check|crafter vor der reise"],
+    ["dcc-klepani-adaptivniho-podvozku", "article-now", "dcc klepe|klepani dcc|dcc klopft|dcc knocking"],
+    ["dsg-dq200-cukani-pri-rozjezdu", "article-detail-1", "dq200 cuka pri rozjezdu|cukani dq200|dsg dq200 cuka|dq200 ruckelt beim anfahren|dq200 judder"],
+    ["elektromobil-nenabiji-ac-palubni-nabijecka-12v", "article-now", "wallbox nenabiji|ac nenabiji dc ano|dc works ac does not|ladt nur dc"],
+    ["elektromobil-netopi-ptc-tepelne-cerpadlo-r744", "article-now", "elektromobil netopi|ev heater not working|elektroauto heizt nicht"],
+    ["g13-mit-silikat-topeni-jedna-strana", "article-detail-1", "mit silikat|g13 mit silikat|silikat g13|topeni jen na jedne strane|heat on one side|heizung einseitig kalt"],
+    ["karticka-rychle-pomoci", "article-now", "karticka rychle pomoci|notfallkarte|emergency card"],
+    ["keyless-a-elektricke-viko-prvni-kontrola", "article-now", "virtualni pedal|nefunguje virtualni pedal|virtualni pedal nefunguje|hands free tailgate|heckklappe fussbewegung"],
+    ["matrix-led-oroseni-a-vypadek-svetla", "article-now", "matrix led se mlzi|mlzi se matrix led|matrix led beschlagen|matrix led misting"],
+    ["mokra-stropnice-odtoky-panoramatu-a-torpeda", "article-detail-1", "mokra stropnice|mokra stropnice po desti|odtoky panoramatu|wet headlining|nasser dachhimmel"],
+    ["motor-15-tsi-cvaka-cuka-za-studena", "article-now", "1 5 tsi cuka za studena|1 5 tsi cvaka|1 5 tsi ruckelt kalt|1 5 tsi cold start judder"],
+    ["odvetrani-klikove-skrine-pcv-tsi-tfsi", "article-now", "odlucovac oleje|pcv ventil tsi|pcv ventil tfsi|oil separator tsi|olabscheider tsi"],
+    ["pohon-4x4-nefunguje-haldex-sitko", "article-detail-1", "sitko haldexu|sitko cerpadla haldex|haldex sitko|haldex pump screen|haldex sieb"],
+    ["sfd-sfd2-servisni-ukony-diagnostika", "article-detail-1", "sfd2|sfd sfd2|sfd 2|sfd kodovani|sfd coding|sfd codierung"],
+    ["shift-by-wire-volic-dsg-mikrospinac-p", "article-now", "mikrospinac volice dsg|shift by wire dsg|wahlhebel mikroschalter|dsg selector microswitch"],
+    ["start-stop-vyssi-volnobeh-a-hruby-restart", "article-now", "start stop skube|start stop ruckelt|rough start stop restart"],
+    ["tdi-podfuk-vstrikovace", "article-now", "tdi pufa u vstrikovace|podfuk vstrikovace|podfukujici vstrikovac|injektor undicht tdi|tdi injector chuffing"],
+    ["unik-chladici-kapaliny-vodni-pumpa-termostat", "article-detail-1", "vodni pumpa a termostat|unik u vodni pumpy|wasserpumpe und thermostat|water pump and thermostat"],
+    ["zadni-brzdove-desticky-rychle-opotrebeni", "article-detail-1", "zadni desticky se sjely driv|rychle opotrebeni zadnich desticek|rear pads wear faster|hintere bremsbelage schneller verschlissen"],
+    ["porucha-nehoda-pozar-v-tunelu", "article-now", "porucha v tunelu|nehoda v tunelu|pozar v tunelu|auto hori v tunelu|porouchalo se mi auto v tunelu|tunnel breakdown|breakdown in a tunnel|fire in a tunnel|panne im tunnel|brand im tunnel|unfall im tunnel"],
+    ["defekt-pneumatiky", "article-burst", "praskla pneumatika|praskla pneumatika za jizdy|praskla mi pneumatika|tyre blowout|reifenplatzer"],
+    ["keyless-nereaguje-na-kliku", "article-lost-key", "ztraceny klic|ztratil jsem klic|ukradli mi klic|lost car key|schlussel verloren"],
+    ["poskozene-celni-sklo", "article-hail", "krupobiti|auto po kroupach|hail damage|hagelschaden"],
+    ["jizda-s-privesem-nebo-karavanem", "article-towbar-lock", "vyklopne tazne zarizeni|nezajistene tazne zarizeni"],
+    ["auto-ztraci-vykon", "article-topic-403", "p2015"],
+  ];
+  const byPhrase = new Map();
+  for (const [slug, id, terms] of guideIntents) {
+    for (const term of terms.split('|')) byPhrase.set(fold(term), {slug,id});
+  }
+  async function focusedGuide(raw,make) {
+    const key = fold(raw);
+    for (const [slug,brandInfo] of brandLinks) {
+      const prefix = {cs:'Kontrolky a výstražná hlášení',en:'Warning lights and driver messages',de:'Kontrollleuchten und Warnmeldungen'}[language];
+      if (key === fold(prefix+' '+brandInfo.name)) {
+        return answer(local.found,{title:prefix+' – '+brandInfo.name,href:brandInfo.href,description:ui.guide});
+      }
+    }
+    const route = byPhrase.get(key);
+    if (!route && key.length < 15) return;
+    try {
+      const {advice} = await loadCatalogue();
+      const page = advice.find(x=>route ? x.slug===route.slug : x.name===key && guideIntents.some(([slug])=>slug===x.slug));
+      if (!page) return;
+      const path = '../rady-pro-ridice/'+page.slug+'/';
+      const id = route?.id || 'article-now';
+      const target = !czech && ['guide-cooling-stack','article-topic-403','article-towbar-lock'].includes(id) ? '' : id;
+      const item = {title:page.title,href:guideHref(path+(target ? '#'+target : ''),make),description:ui.guide};
+      if (!target) return answer(page.summary,item);
+      try {
+        if (!practicePages.has(page.slug)) practicePages.set(page.slug,fetch(new URL(path,hub),{signal:AbortSignal.timeout?.(4000)}).then(async response=>{
+          if (!response.ok) throw Error('Guide unavailable');
+          const template=document.createElement('template');
+          template.innerHTML=await response.text();
+          return template.content;
+        }).catch(e=>{practicePages.delete(page.slug);throw e;}));
+        const section=(await practicePages.get(page.slug)).getElementById(id);
+        const heading=section?.querySelector('h2,h3')?.textContent.trim();
+        const body=section?.querySelector('p')?.textContent.trim();
+        if (heading && id!=='article-now') item.title=heading;
+        if (body) return {...answer(page.slug==='porucha-nehoda-pozar-v-tunelu' ? body+' '+section.parentNode.querySelector('#article-detail-1 p').textContent.trim() : body,item),noTopicAI:true,noIntake:true};
+      } catch { /* The guide link remains usable when the excerpt is unavailable. */ }
+      return answer(page.summary,item);
+    } catch { return undefined; }
+  }
+
   async function lookup(raw, selectedBrand, original = raw) {
     const base = raw.replace(/\bad blue\b/g, 'adblue');
     const customer = normalizeCustomerQuery(raw);
@@ -5089,6 +5160,8 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     }
     const priority = drivingPriority(customer, selectedBrand, safety);
     if (priority) return priority;
+    const guideResult = await focusedGuide(original,selectedBrand);
+    if (guideResult) return guideResult;
     const normalized = safety.query;
     if (czech && (/\b(?:nalil[ay]?|dolil[ay]?|nalili|dolili)\b/.test(normalized) &&
         /\b(?:ostrikovac\w*|nemrznouc\w*|vodu|chladic\w* kapalin\w*)\b.*\b(?:do|v) (?:brzdov\w* kapalin\w*|brzdov[kc]\w*|nadrzk\w* brzd\w*)\b/.test(normalized) ||
