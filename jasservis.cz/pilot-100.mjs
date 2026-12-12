@@ -261,7 +261,7 @@ const page=`<!doctype html><html lang="cs"><meta charset="utf-8"><meta name="vie
 const b=document.querySelector('button'),statusLine=document.querySelector('p[role]'),list=document.querySelector('ol');
 b.onclick=async()=>{
  b.disabled=true;list.replaceChildren();
- let ok=0,safe=0,failed=0;
+ let ok=0,safe=0,failed=0,consecutive=0;
  try{
  for(let i=0;i<100;i++){
  const res=await fetch(location.pathname,{method:'POST',headers:{'Content-Type':'application/json'},body:String(i)});
@@ -273,7 +273,8 @@ b.onclick=async()=>{
  row.textContent=question+' — '+actual+(hit?' ✓':' (očekáváno '+expected+')');
  list.append(row);
  statusLine.textContent='Hotovo '+(i+1)+'/100 · Shoda '+ok+' · Bezpečnost '+safe+'/20 · Bez platného výsledku '+failed;
- if(failed>=3)throw Error();
+ consecutive=actual==='?'?consecutive+1:0;
+ if(consecutive>=3)throw Error();
  }
  }catch{statusLine.textContent+=' · Test se zastavil. Zkontrolujte přístup a dostupnost modelu.'}
  finally{b.disabled=false}
