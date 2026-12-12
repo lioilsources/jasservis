@@ -634,3 +634,10 @@ cs	message	1	motor se klepe	rady-pro-ridice/motor-po-startu-vynechava/#article-n
 cs	message	1	píská mi kolo	rady-pro-ridice/brzdy-hluci-nebo-vibruji/	při brzdění	""
 cs	nonurgent	1	Necítím v autě výfuk, ale zatéká mi do kufru	rady-pro-ridice/voda-v-interieru-a-elektricke-zavady/	Kde je voda	""
 cs	nonurgent	1	Do auta neunikají spaliny, ale zatéká mi do kufru	rady-pro-ridice/voda-v-interieru-a-elektricke-zavady/	Kde je voda	""
+cs	urgent	1	po nehodě kouří baterie elektromobilu	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	150 nebo 112	""
+cs	urgent	1	P0302 z baterie jde kouř	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	150 nebo 112	""
+en	urgent	1	After the crash the EV battery is smoking	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	150 or 112	""
+de	urgent	1	Nach dem Unfall raucht die Batterie	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	150 oder 112	""
+cs	text	1	Baterie nekouří, ale auto nestartuje			150 nebo 112
+en	text	1	The battery is not smoking			150 or 112
+de	text	1	Die Batterie raucht nicht			150 oder 112

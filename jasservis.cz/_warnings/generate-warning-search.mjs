@@ -279,6 +279,11 @@ const guideKeywords = {
     de: ['OBD', 'OBD Lesegerät', 'ODIS', 'SVM', 'TPI', 'Unterschied zwischen OBD und ODIS', 'ODIS Diagnose',
       'ODIS oder OBD', 'technische Produktinformationen', 'Software Versionsmanagement', 'SFD', 'SFD2', 'Fahrzeugdiagnose Schutz SFD'],
   },
+  'kontrola-auta-po-nehode': {
+    cs: ['skryté škody po nehodě', 'skryté poškození po nehodě', 'co zkontrolovat po nehodě', 'kontrola auta po bouračce', 'radar po nárazu'],
+    en: ['hidden damage after a crash', 'post accident inspection', 'radar after a collision'],
+    de: ['versteckte Unfallschäden', 'Kontrolle nach einem Unfall', 'Radar nach Aufprall'],
+  },
   'dopravni-nehoda-v-cesku': {
     cs: ['dopravní nehoda', 'autonehoda', 'bouračka', 'naboural jsem', 'kdy volat policii', 'střet se zvěří', 'potvrzení po střetu se zvěří'],
     en: ['road accident in Czechia', 'car accident in the Czech Republic', 'road traffic collision', 'when to call the police',
