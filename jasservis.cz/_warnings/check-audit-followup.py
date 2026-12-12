@@ -113,6 +113,10 @@ try:
                     assert links and href in links[0],(width,q,text,links)
                 if re.search(r'přejezd|kolejích',q) and not forbidden:
                     assert status.locator('a[href="tel:112"]').count()==1,(width,q,text)
+            ask('Rozsvítila se žlutá olejnička.',r'žlutá','/oleje/#zluta-olejnicka')
+            ask('Hladina je správná.',r'nedolévejte','/oleje/#zluta-olejnicka',reset=False)
+            ask('Svítí červená olejnička',r'vypněte motor','/cervena-vystraha-tlaku-oleje/')
+            ask('Hladina je v pořádku',r'dál nejeďte','/cervena-vystraha-tlaku-oleje/',reset=False)
             for q,pattern,href in cases+additional+second_audit:
                 ask(q,pattern,href)
             ask('P0299',r'P0299',None)

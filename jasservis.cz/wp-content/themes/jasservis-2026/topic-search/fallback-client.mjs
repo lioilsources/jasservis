@@ -1,9 +1,9 @@
 import {production,liveOrigins,loadCatalog} from './catalog.mjs?v=2';
 import {stateRoute,eventRoute,eligible,protectedWords,pilotPreviewOrigin} from './fallback-policy.mjs?v=1';
-import {catalogueMode,publishedCatalogue,preparePublished} from './published-guides.mjs?v=1';
+import {catalogueMode,publishedCatalogue,preparePublished,conversationSections,verifiedArticle} from './published-guides.mjs?v=2';
 const searchRoute='/api/asistent-tema-zaloha';
 const copies={
- cs:['Tenhle dotaz je trochu oříšek a v běžných radách jsem přesnou shodu nenašel. Chceš, abych zkusil zapojit našeho AI pomocníka a prohledal celou poradnu J&S podrobněji?','Ano, zkusit najít radu pomocí AI','Po kliknutí předáme Cloudflare jen tyto výrazy z poradny, ne celý dotaz','Hledám vhodnou radu…','Ani náš AI pomocník bohužel v poradně nenašel přesnou odpověď na tuhle situaci. Neradi bychom tě v tom ale nechali – ozvi se nám napřímo a společně to vyřešíme.','AI pomoc teď není dostupná. Ozvi se nám napřímo.','Doporučený článek z poradny J&S','Zavolat do servisu','Napsat zprávu'],
+ cs:['V běžných radách jsem přesnou shodu nenašel. Mám pomocí AI vyhledat vhodný článek v poradně J&S?','Ano, zkusit najít radu pomocí AI','Po kliknutí předáme Cloudflare jen tyto výrazy z poradny, ne celý dotaz','Hledám vhodnou radu…','Přesnou shodu jsem nenašel. Zkuste upřesnit příznaky nebo kontaktujte servis.','AI je teď nedostupná. Běžné hledání funguje dál.','Doporučený článek z poradny J&S','Zavolat do servisu','Napsat zprávu'],
  en:['I couldn’t find an exact match in the standard advice. Want to try searching the J&S guides with AI?','Yes, try AI search','If you click, we send Cloudflare only these guide keywords, not your whole question','Looking for a guide…','AI couldn’t find an exact match either. Please get in touch with the workshop.','AI search is unavailable. Please get in touch with the workshop.','Recommended J&S guide','Call the workshop','Send a message'],
  de:['In unseren Tipps habe ich keinen genauen Treffer gefunden. Soll die KI in den J&S-Ratgebern weitersuchen?','Ja, mit KI weitersuchen','Beim Klick erhält Cloudflare nur diese Begriffe aus den Ratgebern, nicht die ganze Frage','Ich suche nach einem passenden Ratgeber …','Auch die KI hat keinen genauen Treffer gefunden. Melden Sie sich direkt bei unserer Werkstatt.','Die KI-Suche ist gerade nicht verfügbar. Melden Sie sich direkt bei unserer Werkstatt.','Empfohlener J&S-Ratgeber','Werkstatt anrufen','Nachricht schreiben']
 };
@@ -38,14 +38,38 @@ export async function offer({box,question,lang,hub,valid,result,ordinaryMiss}) {
  // No production offer or events unless the operator has explicitly enabled
  // both the model and the aggregate counters for this environment.
  const flag=await request(target,stateRoute,{method:'POST',headers:jsonHeaders,body:'{}',signal:AbortSignal.timeout(3500)}).catch(()=>null);
- if(!flag?.ok||!(await flag.json()).enabled||!valid())return;
+ if(!flag?.ok)return;
+ const state=await flag.json();
+ if(!state.enabled||!valid())return;
  const [intro,action,notice,working,miss,down,title,callLabel,writeLabel]=copies[lang];
  const panel=element('div'),offerText=element('p',intro),label=element('p',notice+' · '+ids.map(i=>c.words[i]).join(', '));
  const b=element('button',action),out=element('p');
  panel.className='topic-search-choice';b.type='button';out.setAttribute('role','status');
  panel.append(offerText,label,b,out);box.append(panel);void event(target,'offer');
  const active=()=>valid()&&panel.isConnected;
+ // Cloudflare only selects an existing page and heading. Render the
+ // published local copy, never arbitrary prose or URLs from a model.
+ async function readGuide(id){
+  const path=c.records[id].path,url=new URL('../'+path,hub);
+  if(url.origin!==location.origin)return;
+  const r=await fetch(url,{redirect:'error',signal:AbortSignal.timeout(3500)});
+  if(!r.ok)return;
+  const html=await r.text(),name=verifiedArticle(html,path,lang);
+  if(!name)return;
+  return {url,name,sections:conversationSections(html,path,lang,ids.map(i=>c.words[i]))};
+ }
+ async function localOptions(){
+  const pages=await Promise.all(list.slice(0,3).map(id=>readGuide(id).catch(()=>null)));
+  if(!active()||!pages.some(Boolean))return;
+  const ul=element('ul');
+  for(const page of pages.filter(Boolean)){
+   const li=element('li'),a=element('a',page.name);
+   a.href=page.url.href;li.append(a);ul.append(li);
+  }
+  panel.append(element('p',{cs:'Podobná témata z místního vyhledávání',en:'Related guides from local search',de:'Ähnliche Ratgeber aus der lokalen Suche'}[lang]),ul);
+ }
  function contact(text) {
+  void localOptions();
   const call=element('a',callLabel),write=element('a',writeLabel);
   call.href='tel:+420608313437';
   write.href=new URL('../kontakt/#kontakt-kancelar',hub).href;
@@ -68,6 +92,28 @@ export async function offer({box,question,lang,hub,valid,result,ordinaryMiss}) {
    a.href=new URL('../'+page.path,hub).href;
    a.addEventListener('click',()=>{void event(target,'article');},{once:true});
    out.replaceChildren(title+' · ',a);
+   if(!state.dialogue||!v.sections?.length)return;
+   const guide=await readGuide(v.id).catch(()=>null);
+   if(!guide||!active()||guide.name!==v.title||!guide.sections.length)return;
+   const excerpt=element('p'),buttons=element('div');
+   buttons.className='advisor-choices examples';
+   excerpt.setAttribute('role','status');
+   function select(section){
+    excerpt.textContent=section.text;
+    a.textContent=section.title;
+    a.hash=section.id;
+    for(const choice of buttons.children)choice.setAttribute('aria-pressed',String(choice.textContent===section.title));
+   }
+   for(const section of guide.sections){
+    const button=element('button',section.title);
+    button.type='button';button.onclick=()=>select(section);buttons.append(button);
+   }
+   const selected=guide.sections.find(section=>section.id===v.sections[v.selected]?.id);
+   if(selected)select(selected);
+   panel.append(excerpt);
+   if(!selected||guide.sections.length>1)panel.append(element('p',{
+    cs:'Co přesně se u vašeho vozu děje?',en:'What exactly is happening with your car?',de:'Was genau passiert bei Ihrem Fahrzeug?'
+   }[lang]),buttons);
   }catch{if(active())contact(down);}
  };
 }

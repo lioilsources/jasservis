@@ -216,3 +216,17 @@ cs	link	1	rok výroby	autoservis/servis-vw/	2010.*Napište model a rok výroby
 cs	link	1	rok výroby 2008	autoservis/servis-vw/	před rokem 2010.*nepřijímáme
 cs	link	1	2008	autoservis/servis-vw/	Pokud jde o rok výroby 2008.*nepřijímáme
 cs	link	1	2010	autoservis/servis-vw/	Pokud jde o rok výroby 2010.*včetně
+cs	message	1	Oktávka při předjíždění přestala táhnout	rady-pro-ridice/auto-ztraci-vykon/	Jaký máte motor
+cs	link	1	Passat dolil jsem močovinu a pořád to píše 800 km	rady-pro-ridice/adblue-a-odpocet-do-zakazu-startu/#practice-scr-after-refill
+cs	link	1	Webasto přes mobil funguje přes ovladač ne	rady-pro-ridice/nezavisle-topeni-nefunguje/#article-section-1
+cs	link	1	Kufr otevřu tlačítkem ale nohou ne	rady-pro-ridice/elektricke-viko-kufru-zlobi/#article-easy-open
+cs	message	1	CUPRA Born bliká červený zámek volantu	rady-pro-ridice/kontrolky-cupra/#kontrolka-steering-red-cupra	11/2021
+cs	message	1	CUPRA Born zámek řízení bliká červeně	rady-pro-ridice/kontrolky-cupra/#kontrolka-steering-red-cupra	vlastních kolech
+cs	link	1	P029900	rady-pro-ridice/auto-ztraci-vykon/#article-p0299-underboost
+cs	message	1	P20E8	rady-pro-ridice/adblue-scr-p20e8-p20ee-krystalizace-vyhrivani/#article-detail-1	Nízký tlak
+en	message	1	P20E800	rady-pro-ridice/adblue-scr-p20e8-p20ee-krystalizace-vyhrivani/#article-detail-1	Low AdBlue pressure
+de	message	1	P20E8	rady-pro-ridice/adblue-scr-p20e8-p20ee-krystalizace-vyhrivani/#article-detail-1	AdBlue-Druck
+en	link	1	Webasto works via the app but not the remote	rady-pro-ridice/nezavisle-topeni-nefunguje/#article-section-1
+de	link	1	Standheizung per App geht mit Fernbedienung nicht	rady-pro-ridice/nezavisle-topeni-nefunguje/#article-section-1
+en	link	1	TDI loses power when overtaking	rady-pro-ridice/auto-nahodne-ztraci-vykon/
+de	link	1	TDI verliert Leistung beim Überholen	rady-pro-ridice/auto-nahodne-ztraci-vykon/
