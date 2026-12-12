@@ -454,3 +454,23 @@
 /dvere-nejdou-bezpecne-zavrit/#article-now~Nepokračujte|Posuvné dveře se po zavření samy odjistí. Smím jet s dětmi?
 /sterace-prestaly-stirat/#article-now~Bezpečně zpomalte|Jedu v lijáku, stěrače se zastavily a skoro nic nevidím.
 /autokoberec-u-pedalu/#article-now~kobereček neupravujte|Gumový kobereček se mi za jízdy posouvá pod brzdu.
+/rady-pro-ridice/auto-ztraci-vykon/|blika mi spirala a auto nejede
+/rady-pro-ridice/sviti-nebo-blika-kontrolka-motoru/|pise to zavada start stop a sviti motor
+/rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/|sviti abs i esp a pedal brzdy se propada
+/rady-pro-ridice/cervena-vystraha-tlaku-oleje/|na dalnici mi blika cervena olejnicka motor klepe
+/rady-pro-ridice/motor-se-prehriva/~zastavte|tece voda z auta a teplota leze do cervenyho
+/rady-pro-ridice/auto-pri-rozjezdu-cuka/|zase mi to skace kdyz se rozjizdim
+/rady-pro-ridice/auto-se-houpe-nebo-je-nestabilni/|moje skodovka poskakuje na dirach
+/rady-pro-ridice/brzdy-hluci-nebo-vibruji/|volant kope jak blazen pri brzdeni
+/rady-pro-ridice/spaliny-v-kabine/|hnusnej smrad z vejfuku v kabine
+/rady-pro-ridice/auto-nestartuje/|nejde nastartovat jenom to cvaka
+/rady-pro-ridice/adblue-a-odpocet-do-zakazu-startu/|napsalo mi to adblu 800km co mam delat
+/rady-pro-ridice/adblue-a-odpocet-do-zakazu-startu/|mam kod p20ee mam hned menit kat
+/rady-pro-ridice/cisteni-vyfukovych-plynu/|sviti mi dpf a blika zhaveni
+/rady-pro-ridice/auto-pri-rozjezdu-cuka/|dsg skube kdyz popojizdim v kolone
+/rady-pro-ridice/keyless-nereaguje-na-kliku/|nejde mi odemknout auto za kliku ale ovladacem jo
+/rady-pro-ridice/aktivace-android-auto-apple-carplay/|nejde mi karplej pres kabel
+/rady-pro-ridice/auto-netopi-ventilator-fouka/|vpravo topi vlevo kosa
+/rady-pro-ridice/elektromobil-nenabiji-ac-palubni-nabijecka-12v/|enjak se nechce nabijet na wallboxu
+/rady-pro-ridice/mokra-stropnice-odtoky-panoramatu-a-torpeda/|mam mokrej strop u panoramy
+/rady-pro-ridice/cervena-kontrolka-ecall/|na palubce zavada sos volejte servis

@@ -1399,6 +1399,8 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     if (lang==='cs' && /\b(?:ostrikovac\w*|sterac\w*)\b/.test(q) && clauses.some(s=>
         /\b(?:nevidim pres (?:celni )?sklo|pres (?:celni )?sklo (?:skoro )?nevidim)\b/.test(s))) return urgent('poorView');
     if (lang==='cs' && !/\b(?:vcera|drive|uz ne|uz je vse v poradku|po oprave uz)\b/.test(q)) {
+      if (/\b(?:teplota(?: motoru| vody| chladici kapaliny)?|rucicka teploty) (?:mi )?(?:leze|stoupa|jde|vylezla|sla) (?:az )?do cerven[ey](?:ho)?\b/.test(q) &&
+          !/\b(?:venkovni|prevodovk\w*|olej\w*|baterie|v kabine|klimatizac\w*)\b/.test(q)) return urgent('cool');
       if (/\b(?:pedal brzdy|brzdovy pedal|stojim na brzde (?:tak )?(?:mi )?pedal)\b.{0,48}\b(?:zajizdi|sjizdi|klesa|pada)\b (?:az )?(?:na podlahu|k podlaze|na zem)\b/.test(q)) return urgent('sinking');
       if (/\b(?:(?:ztuhl|ztuhnul|ztezkl) (?:mi )?volant|(?:ztuhlo|ztezklo) (?:mi )?rizeni)\b/.test(q) && /\b(?:najednou|v zatacce|uprostred zatacky|pri jizde)\b/.test(q)) return urgent('steering');
       if (/\b(?:pachne|smrdi)\b.{0,30}\bkolo\b/.test(q) && /\bsala (?:z nej )?(?:horko|zar)\b/.test(q)) return urgent('wheel');
@@ -5554,6 +5556,31 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       return {...guideTurn(selectedBrand,'porucha-nehoda-pozar-v-tunelu/#article-detail-1','Porucha v tunelu v Česku',
         'Zapněte výstražná světla a vypněte motor i nezávislé topení. Zastavení ihned ohlaste policii nebo dohledu tunelu. Je-li to bezpečné, použijte SOS hlásku. Držte se mimo vozovku a řiďte se pokyny obsluhy. Při ohrožení volejte 112.'),
         drivingAdvice:true,emergency:true};
+    // Resolve paired symptoms only after explicit warnings and the tunnel response.
+    if (czech && !/\b(?:vcera|drive|uz ne|po oprave|cena|kolik stoji|objednat|[pbcu]\d\w*)\b/.test(customer)) {
+      const both = (a,b) => a.test(customer) && b.test(customer);
+      const show = (path,title,question) => guideTurn(selectedBrand,path,title,question);
+      if (both(/\b(?:spiral[au]|zhaveni)\b/, /\b(?:blika|problikava)\b/) &&
+          /\b(?:nejede|netahne|nema (?:tah|vykon)|ztratil\w* (?:tah|vykon))\b/.test(customer) &&
+          !/\b(?:dpf|filtr\w*|neblika|nestartuje)\b/.test(customer))
+        return show('auto-ztraci-vykon/#article-engine-management','Bliká spirála žhavení a motor ztrácí výkon',
+          'Běží motor a ztratil tah, nebo motor vůbec nenastartuje? Opište také hlášení z displeje a další svítící kontrolky.');
+      if (both(/\bstart ?stop\w*\b/, /\b(?:sviti|blika) (?:mi )?(?:zluta |oranzova )?(?:kontrolka )?motoru?\b/))
+        return show('sviti-nebo-blika-kontrolka-motoru/#article-action','Kontrolka motoru a hlášení Start-Stop',
+          'Svítí kontrolka motoru trvale, nebo bliká? Napište, zda motor vynechává nebo ztrácí výkon, a přesné znění hlášení Start-Stop.');
+      if (both(/\bwallbox\w*\b/, /\b(?:nenabij\w*|nechce (?:se )?nabijet|nejde (?:mi )?nabijet|nabijeni (?:nejde|nespusti\w*))\b/) &&
+          !/\b(?:kabel|odpojit|zasek\w*|hork\w*|poskozen\w*|12v|12 v)\b/.test(customer))
+        return show('elektromobil-nenabiji-ac-palubni-nabijecka-12v/#article-now','Nabíjení elektromobilu u wallboxu',
+          'Co hlásí vůz a co ukazuje wallbox? Pokud už víte, zda auto nabíjí na jiném AC místě nebo na DC stanici, doplňte to.');
+      if (both(/\b(?:mokre?j|mokry|mokra) (?:strop|stropnice|stropnici)\b/, /\b(?:panoram\w*|sibr\w*)\b/) &&
+          !/\b(?:bez|nemam|nema) (?:panoram\w*|sibr\w*|stresni\w* okn\w*)\b/.test(customer))
+        return show('mokra-stropnice-odtoky-panoramatu-a-torpeda/#article-now','Mokrá stropnice u panoramatické střechy',
+          'Objeví se mokrá stopa po dešti nebo po mytí? Kde začíná – u rámu střechy, u sloupku, nebo u čelního skla?');
+      if (both(/\bdsg\b/, /\b(?:skub\w*|cuk\w*|trha)\b/) &&
+          /\b(?:popojizd\w*|v kolone)\b/.test(customer) && !/\b(?:hlasi|zavada|blika|nouz\w*|nejede|prehr\w*)\b/.test(customer))
+        return show('auto-pri-rozjezdu-cuka/','Cukání při rozjezdu a popojíždění s DSG',
+          'Cukne vůz při prvním rozjezdu, při každém popojetí, nebo i při couvání? Doplňte model, rok a zda je převodovka studená, nebo zahřátá.');
+    }
     const dialogue = driverDialogue(raw,selectedBrand);
     if (dialogue) return dialogue;
     if (czech && /\b(?:starter\w*|pri startu|nestartuje)\b/.test(customer) &&
