@@ -5564,6 +5564,36 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     return result;
   }
 
+  // Spoken Czech: first distinguish uneven running from judder on take-off.
+  function unevenRunning(q, make, interactive) {
+    if (!czech || !/\b(?:za)?kokt(?:a|aji|ani|al[ao]?|ava|ne)\b/.test(q)) return;
+    if (/\b(?:ne|uz ne|nikdy|nepravda|neni|nekokt\w*|radio|reproduktor\w*|telefon\w*|zvuk|navigac\w*|cena|kolik|objedn\w*|vin|[pbcu] ?[0-3][a-f0-9]{3,}|brzd\w*|stop|cerven\w*|olej\w*|kour\w*|prehriv\w*|smrd\w*|hori|zhasl\w*|nestart\w*)\b/.test(q) || outsideServiceScope(q)) return;
+    const cases = [
+      ['Bliká kontrolka motoru', 'auto kokta a blika kontrolka motoru', /^(?:blika|blika kontrolka(?: motoru)?|blika motor)$/, 'sviti-nebo-blika-kontrolka-motoru/#article-action',
+        'Pokud motor vynechává a bliká kontrolka motoru, bezpečně zastavte, vypněte motor a nepokračujte v jízdě. Zavolejte asistenční službu.'],
+      ['Po startu', 'motor kokta po startu', /^(?:rano|za studena|po (?:studenem )?(?:startu|nastartovani))$/, 'motor-po-startu-vynechava/#article-now',
+        'Jak dlouho po nastartování motor vynechává? Uveďte, jestli se po zahřátí uklidní a zda svítí nebo bliká kontrolka motoru.'],
+      ['Na volnoběh', 'motor kokta na volnobeh', /^(?:na )?volnobeh\w*$/, 'motor-po-startu-vynechava/#article-now',
+        'Kolísají na volnoběh otáčky, nebo se motor třese i při stálých otáčkách? Děje se to i po zahřátí?'],
+      ['Při rozjezdu', 'auto kokta pri rozjezdu', /^(?:pri )?(?:rozjezdu|couvani|pousteni spojky)$/, 'auto-pri-rozjezdu-cuka/#article-now',
+        'Cuká vůz jen při rozjezdu, nebo motor vynechává i na místě? Uveďte, zda máte manuální převodovku nebo DSG.'],
+      ['Při přidání plynu', 'motor kokta pri pridani plynu', /^(?:pri )?(?:pridani plynu|zrychlovani|akceleraci|kdyz pridam(?: plyn)?|do kopce|pod plynem)$/, 'auto-ztraci-vykon/#article-now',
+        'Vynechává motor při přidání plynu a současně ztrácí výkon? Uveďte otáčky a případné hlášení. Závadu v provozu znovu nevyvolávejte.'],
+      ['Za jízdy', 'auto kokta za jizdy', /^(?:za jizdy|pri jizde|pri ustalene rychlosti)$/, 'auto-nahodne-ztraci-vykon/#article-now',
+        'Cuká vůz při ustálené rychlosti, nebo při zrychlování? Napište, zda při tom klesá výkon nebo otáčky a co ukazuje přístrojový panel.']
+    ];
+    const warning = /\b(?:blika\w*|problikava)\b/.test(q) && /\b(?:kontrolka motoru|motorova kontrolka|check engine)\b/.test(q);
+    if (!warning && /\b(?:kontrol\w*|blika\w*|sviti|hlasi|vystrah\w*|epc|zhaveni)\b/.test(q)) return;
+    const phrase = q.replace(/\b(?:auto|motor|vuz|mi|to|se|me|prosim|jen|hlavne|obcas|porad|proc|hodne|nekdy|trochu|jakoby|a|(?:za)?kokt\w*)\b/g,' ').replace(/ +/g,' ').trim();
+    const match = warning ? cases[0] : cases.slice(1).find(([, , pattern]) => pattern.test(phrase));
+    if (match) return guideTurn(make,match[3],match[0],match[4]);
+    const message = 'Kdy motor vynechává nebo auto cuká? Pokud přitom bliká kontrolka motoru nebo se vůz silně třese a ztrácí výkon, bezpečně zastavte a nepokračujte v jízdě.';
+    const result = {message,items:[],noIntake:true,noTopicAI:true};
+    if (interactive) result.clarification = {label:'Nepravidelný chod motoru',guideTurn:true,choices:cases.map(row=>row.slice(0,3))};
+    else result.items = cases.filter((_,i)=>i!==2).map(([label,,,path])=>({title:label==='Po startu'?'Po startu nebo na volnoběh':label,href:guideHref('../rady-pro-ridice/'+path,make),description:ui.guide}));
+    return result;
+  }
+
   async function lookup(raw, selectedBrand, original = raw, interactive = false) {
     const base = raw.replace(/\bad blue\b/g, 'adblue');
     const customer = normalizeCustomerQuery(raw);
@@ -5620,7 +5650,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     if (czech && /^v (?:aute|kabine) (?:je |mam )?(?:zima|vedro|horko|sauna) (?:a |ale )?(?:nejde nastartovat|nestartuje|nejde natocit)$/.test(raw))
       return startProblem('nejde nastartovat',selectedBrand).result;
     const movement = raw.replace(/\b(?:hopsa|nadskakuje|poskakue|poskauje|drnca|odskoci|pohupuje se|poskoc[iy])\b/g,'poskakuje');
-    const targeted = symptomGuide(raw,selectedBrand) || everydayGuide(raw,selectedBrand) || bouncingGuide(movement,selectedBrand,interactive);
+    const targeted = unevenRunning(raw,selectedBrand,interactive) || symptomGuide(raw,selectedBrand) || everydayGuide(raw,selectedBrand) || bouncingGuide(movement,selectedBrand,interactive);
     if (targeted) return targeted;
     const guideResult = await focusedGuide(original,selectedBrand);
     if (guideResult) return guideResult;
