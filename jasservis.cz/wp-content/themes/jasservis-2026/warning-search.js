@@ -5214,7 +5214,11 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     try {
       const {advice} = await loadCatalogue();
       const page = advice.find(x=>route ? x.slug===route.slug : x.name===key && guideIntents.some(([slug])=>slug===x.slug));
-      if (!page) return;
+      if (!page) {
+        const exact = advice.find(x=>x.name===key && x.slug==='co-znamena-chybovy-kod');
+        if (exact) return answer(exact.summary,{title:exact.title,href:guideHref('../rady-pro-ridice/'+exact.slug+'/',make),description:ui.guide});
+        return;
+      }
       const path = '../rady-pro-ridice/'+page.slug+'/';
       const id = route?.id || 'article-now';
       const target = !czech && ['guide-cooling-stack','article-topic-403','article-towbar-lock'].includes(id) ? '' : id;
@@ -5261,6 +5265,65 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const result = {...answer(message,item),noIntake:true,noTopicAI:true};
     if (choices) result.clarification = {label:title,choices,guideTurn:true};
     return result;
+  }
+
+  // Match a combination of subject and symptom. Never use a lone component
+  // name to override warnings, fault codes, service requests or a negation.
+  function symptomGuide(q, make) {
+    const has = re => re.test(q);
+    if (!czech || has(/\b(?:cena|cenik|kolik stoji|objedn\w*|vin|nehod\w*|kour\w*|pozar\w*|hori|plamen\w*|cerven\w*|olejnick\w*|prehriv\w*|para|zapal\w* civk\w*|[pbcu] ?[0-3][a-f0-9]{3,}|neplati|bez problemu|uz ne|neni pravda)\b/) ||
+        /\bstop\b/.test(q.replace(/\bstart stop\b/g,'')) || outsideServiceScope(q)) return;
+    const show = (path,title,text) => guideTurn(make,path,title,text);
+    if (has(/\b1 5 (?:t|tf)si\b/) && has(/studen|za studena|po ranu/) && has(/\b(?:rozskac\w*|poskak\w*|skub\w*|cuk[a-z]*)\b/))
+      return show('motor-15-tsi-cvaka-cuka-za-studena/#article-now','Cukání 1.5 TSI za studena','Projevuje se cukání při rozjezdu, nebo až při přidání plynu? Pomůže údaj, zda po zahřátí úplně zmizí a jakou máte převodovku.');
+    if (has(/\b(?:motor\w*|tsi|benzin\w*)\b/) && has(/studen|po ranu|rano/) && has(/\b(?:vynechava\w*|vynechal\w*|bezi nepravidelne)\b/) && !has(/svick|civk/))
+      return show('motor-po-startu-vynechava/#article-now','Motor po startu vynechává','Jak dlouho po nastartování běží motor nepravidelně? Uveďte, jestli bliká kontrolka motoru a zda jsou uložené kódy závad.');
+    if (has(/\b(?:chybi (?:mi )?(?:tah|vykon)|nema tah|netahne)\b/) && has(/zrychl|akceler|pridani plynu/) && !has(/predjizd|nouzov|nouzak/))
+      return show('auto-ztraci-vykon/#article-now','Ztráta výkonu při zrychlení','Poznamenejte si, kdy tah chyběl, zda byl motor zahřátý a které kontrolky se rozsvítily. Závadu nezkoušejte znovu vyvolat v provozu.');
+    if (has(/\btdi\b/) && has(/\b(?:nouzak\w*|nouzov\w* rezim\w*)\b/) && has(/kopce|zatez|obcas|akceler|restart|zapalovani/))
+      return {...show('auto-nahodne-ztraci-vykon/#article-now','TDI občas ztratí výkon','Návrat výkonu po restartu nevylučuje závadu. Restart kvůli zkoušce neopakujte. Poznamenejte si hlášení a okolnosti výpadku.'),clarification:{tdiLoss:true,quiet:true,label:'Výpadek výkonu TDI'}};
+    if (has(/\b(?:termostat\w*|vodni(?:ho)? (?:pump\w*|cerpadl\w*))\b/) && has(/\b(?:ruzov\w*|zaschl\w*|krystal\w*|usazen\w*)\b/))
+      return show('unik-chladici-kapaliny-vodni-pumpa-termostat/#article-now','Stopy kapaliny u pumpy nebo termostatu','Kde jsou stopy nejvýš a ubývá kapalina v nádržce? Zaschlé stopy samy neurčují netěsný díl. Horkou nádržku neotvírejte.');
+    if (has(/chladici kapal|chladici smes/) && has(/\b(?:zmizel\w*|ztratil\w*|ubyva|mizi)\b/) && has(/sucho|bez louze|zadna louze|nikde nic/))
+      return show('ubyva-chladici-kapalina/','Úbytek chladicí kapaliny bez louže','Jak rychle hladina klesá a jaké hlášení se objevilo? Horkou nádržku neotvírejte. Při přehřátí bezpečně zastavte a dál nejeďte.');
+    if (has(/klimati|klim(?:[ay]|ou)|\bac\b/) && has(/pod (?:autem|vozem)|na zemi/) && has(/louz|kap[eak]|vod[ay]/) && !has(/v kabine|u nohou|chladici|palivo|olej/))
+      return show('louze-pod-autem/#article-now','Louže pod vozem','Objevuje se voda jen po zapnutí klimatizace? Čirá voda bez zápachu může být kondenzát. Samotná poloha louže původ kapaliny nepotvrdí.');
+    if (has(/\bdq200\b/) && has(/\b(?:cuk\w*|skub\w*|trh\w*)\b/) && has(/rozjezd|rozjizd/))
+      return show('dsg-dq200-cukani-pri-rozjezdu/#article-detail-1','Cukání DQ200 při rozjezdu','Základní nastavení není univerzální oprava. Projevuje se cukání za studena, po zahřátí, nebo také při couvání?');
+    if (has(/\b(?:4 ?motion|4x4|haldex\w*)\b/) && has(/hrab|prokluz|protac/) && has(/\b(?:jen|pouze|akorat|zadek nezabira)\b/) && has(/predn\w* kol|predek/))
+      return show('pohon-4x4-nefunguje-haldex-sitko/#article-now','Zabírají jen přední kola','Uveďte model, rok a případná hlášení pohonu 4×4. Prokluz předních kol sám o sobě neurčí vadný díl.');
+    if (has(/zadni|vzadu/) && has(/destick/) && has(/sjet|sjely|opotreb|ubyva/) && has(/driv|rychle|vic nez/))
+      return show('zadni-brzdove-desticky-rychle-opotrebeni/#article-detail-1','Rychlé opotřebení zadních destiček','Jde o obě zadní kola, nebo jen jednu stranu? Pro posouzení pomůže srovnání vnitřních a vnějších destiček a nájezd od výměny.');
+    if (has(/\bdcc\b/) && has(/\b(?:klep\w*|bouch\w*)\b/) && has(/komfort|sport|rezim/) && !has(/bez klep/))
+      return show('dcc-klepani-adaptivniho-podvozku/#article-now','Klepání podvozku DCC','Mění se zvuk podle nastaveného režimu, nebo hlavně podle povrchu vozovky? Samotná změna zvuku neurčuje vadný tlumič.');
+    if (has(/prezut|vymene kol/) && has(/kontrolk\w* (?:nizkeho )?tlaku|varovani tlaku|hlasi tlak/) && !has(/olej|motor|paliv|brzd/))
+      return show('tlak-pneumatik/#article-tpms-after-wheel-change','Výstraha tlaku po přezutí','Bezpečně zastavte a zkontrolujte pneumatiky. Předepsané hodnoty hledejte na štítku vozu podle rozměru a zatížení. Výstrahu nemažte před kontrolou.');
+    if (has(/topeni na dalku|dalkov\w* topeni|nezavisle topeni|webasto/) && has(/samo (?:se )?vyp|vyp\w* se samo|po chvili (?:se )?(?:vyp|zhas)/))
+      return show('nezavisle-topeni-nefunguje/#article-section-3','Topení se po spuštění vypne','Jak dlouho topení běží a co ukazuje ovladač nebo aplikace? Poznamenejte si také stav paliva a případné hlášení.');
+    if (has(/vydech|ventilac/) && has(/zadny vzduch|nejde vzduch|nefouka/) && has(/vubec|nejvyssi|naplno|zadny stupen/) && !has(/jen (?:vlevo|vpravo|na jedne)/))
+      return show('ventilator-kabiny-nefunguje/#article-now','Z výdechů neproudí vzduch','Je ventilátor na nejvyšším stupni slyšet? Pokud přes zamlžená skla nevidíte, dál nejeďte.');
+    if (has(/\b(?:skla|okna|sklo|oken)\b/) && has(/\b(?:mlzi|zamlz\w*|rosi)\b/) && has(/zevnitr|uvnitr|za deste|pri desti/))
+      return show('opakovane-zamlzena-skla/#article-action','Zamlžená skla zevnitř','Pokud nemáte bezpečný výhled, nepokračujte v jízdě. Vracejí se potíže po dešti nebo i za sucha?');
+    if (has(/sedadl|sedack/) && has(/nehreje|netopi|nefunguje vyhrivani/) && has(/vyhriv|vyhrev|kontrolk|tlacitk/) && !has(/zapach|pali|hork|smrd/))
+      return show('vyhrivani-sedadla-nefunguje-nebo-prehriva/#article-now','Sedadlo nehřeje','Zůstává kontrolka zapnutá, nebo po chvíli zhasne? Uveďte, zda nehřeje sedák, opěradlo, nebo celé sedadlo.');
+    if (has(/pisk|svist/) && has(/kolem zrcatk|u zrcatka|od zrcatka/) && has(/stovkou|rychlost|km h|dalnic/))
+      return show('piskani-vetru-kolem-dveri-a-zrcatek/#article-now','Pískání u zrcátka','Při jaké rychlosti zvuk začíná a ze které strany přichází? Uveďte, zda se předtím měnilo sklo nebo zrcátko.');
+    if (has(/bluetooth/) && has(/nespar|nejde spar|nelze spar|nepripoj/) && has(/telefon|mobil|aktualiz/))
+      return show('infotainment-nefunguje-spravne/#article-now','Telefon se nepřipojí přes Bluetooth','Je telefon v seznamu známých zařízení? Uveďte typ telefonu, verzi systému a zda potíže začaly po aktualizaci.');
+    if (has(/svetl\w*|svetel|sviti/) && has(/pred naraznik|prilis nizko|moc nizko|jen kousek pred/) && !has(/mlhov|zadni|nesviti/))
+      return show('svetlomety-sviti-nizko-nebo-oslnuji/#article-now','Světlomety svítí příliš nízko','Svítí nízko oba světlomety, nebo pouze jeden? Uveďte, zda potíže začaly po opravě přední části vozu.');
+    if (has(/nosic\w* kol|nosici jizdnich kol/) && has(/nejdou svetla|nesviti|nefunguji svetla/) && !has(/brzdov|brzdovk/))
+      return show('nesviti-svetla-privesu-nebo-nosice-kol/#article-now','Nesvítí světla nosiče kol','Která světla nosiče nesvítí a fungují stejná světla na autě? S nefunkčním povinným osvětlením nevyjíždějte.');
+    if (has(/\bsfd2?\b/) && has(/kodovani|zapis|adaptac/) && has(/odmita|nejde|nepovoli|blokuje/))
+      return show('sfd-sfd2-servisni-ukony-diagnostika/#article-detail-1','SFD a zamítnutý zápis','Uveďte řídicí jednotku, zamýšlený úkon a přesné chybové hlášení. Rozlišujeme čtení závad a oprávnění ke změně nastavení.');
+    if (has(/\b(?:agm|efb)\b/) && has(/po vymene|vymenil|nova baterie/) && has(/registrov|registrac|prizpusob|zapsat/))
+      return show('slaba-12v-baterie/#article-battery-technology','Registrace vyměněné 12V baterie','Podle VIN a systému správy energie ověříme, zda vůz vyžaduje registraci. Připravte údaje o původní i nové baterii.');
+    if (has(/\bstart ?stop\b/) && has(/nevypina|nevypne|nezhasina|nezhasne/) && !has(/tlacitk|klic|vypnout zapalovani/))
+      return show('start-stop-vyssi-volnobeh-a-hruby-restart/#article-start-stop-inhibited','Start-stop nevypíná motor','Je na displeji uveden důvod, proč se motor automaticky nevypnul? Uveďte, zda se to děje i po delší jízdě.');
+    if (has(/\b(?:r ?744|tepelne\w* cerpadl\w*)\b/) && has(/netopi|nehreje|studeny vzduch/) && has(/elektro|\bid [3457]\b|enyaq|born|r ?744/))
+      return show('elektromobil-netopi-ptc-tepelne-cerpadlo-r744/#article-now','Topení elektromobilu','Uveďte model, venkovní teplotu a zda funguje předehřev. Typ chladiva je třeba ověřit na štítku konkrétního vozu.');
+    if (has(/\bready\b/) && has(/neprejde|nerozsviti|nezobrazi|nenaskoci|chybi|nesviti/) && has(/elektro|hybrid|\bid [3457]\b|enyaq|born/))
+      return show('elektromobil-neni-pripraveny-k-jizde/#article-action','Vůz nepřejde do READY','Co přesně hlásí displej po pokusu o uvedení do jízdní pohotovosti? Uveďte, zda je připojený nabíjecí kabel a zda vůz rozpoznal klíč.');
   }
 
   function driverDialogue(q, make) {
@@ -5323,7 +5386,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         'What is the exact message after refilling? The countdown concerns the next start. With an SCR fault, adding more may not resolve the problem. Do not wait for zero.',
         'Was steht nach dem Nachfüllen im Display? Der Countdown betrifft den nächsten Start. Weiteres Nachfüllen behebt eine SCR-Störung möglicherweise nicht. Nicht bis null warten.'),[
         [shopText('Nízká hladina','Low level','Niedriger Füllstand'),shopText('Nízká hladina AdBlue po dolití','Low AdBlue level after refill','AdBlue Füllstand niedrig nach Nachfüllen')],
-        [shopText('Závada SCR','SCR fault','SCR-Störung'),shopText('Závada SCR po doplnění AdBlue','SCR fault after AdBlue refill','SCR Störung nach AdBlue Nachfüllung'),/^(?:zavada|porucha|scr)$/]
+        [shopText('Závada SCR','SCR fault','SCR-Störung'),shopText('Závada SCR po doplnění AdBlue','SCR fault after AdBlue refill','SCR Störung nach AdBlue Nachfüllung'),/^(?:(?:na displeji |na budicich )?(?:je |hlasi )?(?:zavad[au]|poruch[au])(?: scr)?|scr)$/]
       ]);
     if (/^(?:webasto ovladac|webasto remote|webasto fernbedienung) (?:nesviti|blika|sviti|unlit|flashes|lit|aus|blinkt|leuchtet)$/.test(q)) {
       const off = / (?:nesviti|unlit|aus)$/.test(q);
@@ -5383,6 +5446,8 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         !/\b(?:za jizdy|necvak\w*|dobijeni|kour\w*|hori|smrd\w*|[pbcu]\d\w*)\b/.test(customer))
       return {...answer('Při cvaknutí startéru a pohasnutí světel má smysl zkontrolovat 12V baterii pod zátěží a úbytky napětí na přívodu i kostře. Samotné cvaknutí nepotvrzuje závadu baterie ani startéru.',
         {title:'Slabá 12V baterie',href:guideHref('../rady-pro-ridice/slaba-12v-baterie/#article-now',selectedBrand),description:ui.guide}),noTopicAI:true,noIntake:true};
+    const targeted = symptomGuide(raw,selectedBrand);
+    if (targeted) return targeted;
     const guideResult = await focusedGuide(original,selectedBrand);
     if (guideResult) return guideResult;
     const normalized = safety.query;
@@ -5796,7 +5861,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         {title:'Klimatizace přestává chladit',href:guideHref('../rady-pro-ridice/klimatizace-prestava-chladit/',selectedBrand),description:ui.guide}),noIntake:true,noTopicAI:true};
     if (czech && !scope && normalized === 'jde o topeni ne o klimatizaci')
       return {...answer('Hřeje vzduch, i když je teplota nastavená na minimum, nebo naopak auto netopí, když má? Jsou na tom obě strany stejně?'),noIntake:true,noTopicAI:true};
-    if (czech && !scope && /\b(?:klep\w*|boucha\w*|mlati\w*|tluce)\b/.test(normalized) && /\b(?:na kostkach|(?:pri prejezdu|na|pres) nerovnost\w*|pres dir[uy]|pri prejezdu (?:diry|vymolu))\b/.test(normalized) &&
+    if (czech && !scope && /\b(?:klep\w*|boucha\w*|mlati\w*|tluce)\b/.test(normalized) && /\b(?:na kostkach|na dlazbe|(?:pri prejezdu|na|pres) nerovnost\w*|pres dir[uy]|pri prejezdu (?:diry|vymolu))\b/.test(normalized) &&
         !/\b(?:motor\w*|vyfuk\w*|dvere|dveri|v kufru|brzdy selhaly)\b/.test(normalized))
       return {...answer(/\b(?:zleva|zprava|vlevo|vpravo|z obou stran)\b/.test(normalized)
         ? 'Tohle upřesnění patří ke klepání na nerovnostech. Je zvuk spíš vpředu, nebo vzadu? Samotný zvuk nestačí k určení vadného dílu. Pokud se zároveň změnilo řízení či brzdění, bezpečně zastavte a nepokračujte.'
@@ -6276,6 +6341,8 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
 
   function continuation(topic, query) {
     if (!topic) return;
+    if (topic.tdiLoss && /^(?:po restartu|po vypnuti zapalovani|vypnu zapalovani|po nastartovani)(?: a)? (?:tah je zpet|vykon je zpet|zase jede|zase tahne|vykon se vratil)$/.test(query))
+      return {query:'TDI nouzový režim po restartu'};
     if (topic.guideTurn) {
       const choice = topic.choices.find(([label,,pattern])=>fold(label)===query || pattern?.test(query));
       if (!choice) return;
