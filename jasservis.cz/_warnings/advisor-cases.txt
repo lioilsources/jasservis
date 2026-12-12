@@ -448,3 +448,9 @@
 /spatne-natankovane-palivo/~nestartujte|Do prázdné nádrže naftového Passatu jsem dal benzin. Ještě jsem nestartoval.
 /zamena-kapalin-pod-kapotou/#article-now~dál nejezděte|Do nádobky brzdové kapaliny jsem omylem nalil směs do ostřikovačů.
 /porucha-nehoda-pozar-v-tunelu/#article-detail-1~SOS hlásku|Auto se zastavilo uprostřed tunelu a nejde nastartovat. Kam se schovat?
+/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action~zajistěte odtah|Pedál brzdy mi u semaforu pomalu zajíždí až na podlahu, žádná kontrolka.
+/jedno-kolo-je-nezvykle-horke/#article-action~Horkého kola|Po pár kilometrech páchne pravé zadní kolo a sálá z něj horko.
+/volant-za-jizdy-ztezkne/#article-now~Držte volant|Uprostřed zatáčky najednou ztuhl volant. Teď se to zdá lepší.
+/dvere-nejdou-bezpecne-zavrit/#article-now~Nepokračujte|Posuvné dveře se po zavření samy odjistí. Smím jet s dětmi?
+/sterace-prestaly-stirat/#article-now~Bezpečně zpomalte|Jedu v lijáku, stěrače se zastavily a skoro nic nevidím.
+/autokoberec-u-pedalu/#article-now~kobereček neupravujte|Gumový kobereček se mi za jízdy posouvá pod brzdu.

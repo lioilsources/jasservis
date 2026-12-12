@@ -1059,6 +1059,8 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const q = sections.join(' ').replace(/\s+/g,' ').trim();
     const texts = {
       cs:{
+        sinking:'Bezpečně zastavte a dál nejeďte. Pokud se brzdový pedál propadá k podlaze, zajistěte odtah i bez rozsvícené kontrolky.',
+        mat:'Bezpečně zastavte. Za jízdy kobereček neupravujte. Než se znovu rozjedete, ověřte, že je pevně uchycený a nebrání pohybu žádného pedálu.',
         openedDoor:'Bezpečně zastavte. Nepokračujte v jízdě, dokud dveře spolehlivě nedrží v zámku. Pokud je bezpečně nezajistíte, zavolejte asistenci.',
         poorView:'Bezpečně zpomalte a zastavte, jakmile to jde. Pokud přes čelní sklo dobře nevidíte, dál nejeďte. Stěrače a ostřikování kontrolujte až po zastavení.',
         steering:'Držte volant, plynule zpomalte a jakmile to jde, bezpečně zastavte. Za jízdy nevypínejte zapalování ani pohon. Po zastavení dál nejeďte a volejte asistenci.',
@@ -1092,7 +1094,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         fire:'Sicher anhalten. Alle Personen sollen aussteigen und sich vom Fahrzeug entfernen. In Tschechien 150 oder 112 anrufen. Die Motorhaube nicht öffnen.'
       }
     }[lang];
-    const slugs = {openedDoor:'dvere-nejdou-bezpecne-zavrit/#article-now',poorView:'sterace-prestaly-stirat/#article-now',steering:'volant-za-jizdy-ztezkne/#article-now',fuel:'louze-pod-autem/#article-now',oil:'cervena-vystraha-tlaku-oleje/#article-now',cool:'motor-se-prehriva/#article-now',brake:'brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action',fire:'kour-nebo-pozar-auta/#article-now',chargingFire:'elektromobil-nenabiji/#article-locked-plug',wheel:'jedno-kolo-je-nezvykle-horke/#article-action'};
+    const slugs = {sinking:'brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action',mat:'autokoberec-u-pedalu/#article-now',openedDoor:'dvere-nejdou-bezpecne-zavrit/#article-now',poorView:'sterace-prestaly-stirat/#article-now',steering:'volant-za-jizdy-ztezkne/#article-now',fuel:'louze-pod-autem/#article-now',oil:'cervena-vystraha-tlaku-oleje/#article-now',cool:'motor-se-prehriva/#article-now',brake:'brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action',fire:'kour-nebo-pozar-auta/#article-now',chargingFire:'elektromobil-nenabiji/#article-locked-plug',wheel:'jedno-kolo-je-nezvykle-horke/#article-action'};
     function urgent(kind) {
       const [slug, anchor] = slugs[kind].split('#');
       const path = '../rady-pro-ridice/' + slug;
@@ -1396,6 +1398,14 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         /\b(?:dvere (?:se )?(?:mi )?otevrely|otevrely (?:se )?(?:mi )?(?:posuvne )?dvere)\b/.test(s))) return urgent('openedDoor');
     if (lang==='cs' && /\b(?:ostrikovac\w*|sterac\w*)\b/.test(q) && clauses.some(s=>
         /\b(?:nevidim pres (?:celni )?sklo|pres (?:celni )?sklo (?:skoro )?nevidim)\b/.test(s))) return urgent('poorView');
+    if (lang==='cs' && !/\b(?:vcera|drive|uz ne|uz je vse v poradku|po oprave uz)\b/.test(q)) {
+      if (/\b(?:pedal brzdy|brzdovy pedal)\b.{0,48}\b(?:zajizdi|sjizdi|klesa|pada)\b (?:az )?(?:na podlahu|k podlaze|na zem)\b/.test(q)) return urgent('sinking');
+      if (/\b(?:ztuhl|ztuhnul|ztezkl) (?:mi )?volant\b/.test(q) && /\b(?:najednou|v zatacce|uprostred zatacky|pri jizde)\b/.test(q)) return urgent('steering');
+      if (/\b(?:pachne|smrdi)\b.{0,30}\bkolo\b/.test(q) && /\bsala (?:z nej )?(?:horko|zar)\b/.test(q)) return urgent('wheel');
+      if (/\bdvere (?:se )?(?:po zavreni )?samy (?:odjisti|otevrou|otevrely)\b/.test(q)) return urgent('openedDoor');
+      if (/\bsterace se zastavily\b/.test(q) && /\b(?:skoro nic nevidim|nic nevidim|nevidim na cestu)\b/.test(q)) return urgent('poorView');
+      if (/\b(?:koberec|koberecek|rohoz|rohozka)\b.{0,45}\b(?:posouva|klouze|zajizdi|vjela?) pod (?:brzdu|pedal\w*|plyn)\b/.test(q)) return urgent('mat');
+    }
     return {query:removed ? q : input};
   }
 
