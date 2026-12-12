@@ -668,7 +668,9 @@ const outputs = locales.map(locale => {
     const { brand, id, title, statuses, keywords, image } = card;
     return { brand, id, title, signal: statuses.join(' / '), keywords, image, family: czechFamilies.get(key(card)) };
   });
-  const json = `{"cards":[\n${indexed.map(card => `  ${JSON.stringify(card)}`).join(',\n')}\n],"guides":[\n${guides.map(guide => `  ${JSON.stringify(guide)}`).join(',\n')}\n]}\n`;
+  const controls = cards.filter(card => !czechFamilies.has(key(card))).map(({brand,id,title,statuses,image}) =>
+    ({brand,id,title,signal:statuses.join(' / '),image}));
+  const json = `{"controls":${JSON.stringify(controls)},"cards":[\n${indexed.map(card => `  ${JSON.stringify(card)}`).join(',\n')}\n],"guides":[\n${guides.map(guide => `  ${JSON.stringify(guide)}`).join(',\n')}\n]}\n`;
   return [resolve(site, locale, 'kontrolky-a-vystrazna-hlaseni', 'warning-search.json'), json];
 });
 

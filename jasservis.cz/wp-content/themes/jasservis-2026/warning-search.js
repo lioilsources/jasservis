@@ -95,7 +95,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
           if (!response.ok) throw new Error('Warning cards are unavailable');
           return response.json();
         })
-        .then(({ cards, guides: articles = [] }) => {
+        .then(({ cards, controls = [], guides: articles = [] }) => {
           if (!Array.isArray(cards)) throw new Error('Warning cards are invalid');
           const warningCards = cards
             .filter(card => brandLinks.has(card.brand) && /^[a-z0-9-]+$/i.test(card.id))
@@ -132,7 +132,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
             remember(item.name);
             for (const section of item.sections) section.phrases.forEach(remember);
           }
-          return { warningCards, advice };
+          return { warningCards, controls, advice };
         })
         .catch(error => {
           catalogue = undefined;
@@ -1064,6 +1064,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         openedDoor:'Bezpečně zastavte. Nepokračujte v jízdě, dokud dveře spolehlivě nedrží v zámku. Pokud je bezpečně nezajistíte, zavolejte asistenci.',
         poorView:'Bezpečně zpomalte a zastavte, jakmile to jde. Pokud přes čelní sklo dobře nevidíte, dál nejeďte. Stěrače a ostřikování kontrolujte až po zastavení.',
         steering:'Držte volant, plynule zpomalte a jakmile to jde, bezpečně zastavte. Za jízdy nevypínejte zapalování ani pohon. Po zastavení dál nejeďte a volejte asistenci.',
+        gas:'Bezpečně zastavte na otevřeném místě, vypněte motor a znovu nestartujte. Všichni vystupte a vzdalte se od vozu. Nekuřte, nepoužívejte otevřený oheň a nemanipulujte s plynovým rozvodem. Při podezření na únik plynu volejte z bezpečného místa 112 a uveďte druh paliva.',
         fuel:'Bezpečně zastavte. Po zastavení vypněte motor a znovu ho nestartujte. Nejeďte dál a zavolejte asistenci. Pokud unikající palivo bezprostředně ohrožuje posádku nebo vůz, vzdalte se, pokud je to bezpečné, a v Česku volejte 112.',
         oil:'Při výstraze tlaku oleje bezpečně zastavte a vypněte motor. Dál nejeďte. I při správné hladině může být tlak oleje nízký.',
         cool:'Při přehřátí motoru nebo červené výstraze chlazení bezpečně zastavte a dál nejeďte. Pokud displej výslovně nepožaduje ponechat spalovací motor při stání v chodu, vypněte motor. Horkou expanzní nádobku neotvírejte. Uniká-li zpod kapoty pára nebo horká kapalina, kapotu neotvírejte. Při nejasném hlášení volejte asistenci.',
@@ -1094,13 +1095,13 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         fire:'Sicher anhalten. Alle Personen sollen aussteigen und sich vom Fahrzeug entfernen. In Tschechien 150 oder 112 anrufen. Die Motorhaube nicht öffnen.'
       }
     }[lang];
-    const slugs = {sinking:'brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action',mat:'autokoberec-u-pedalu/#article-now',openedDoor:'dvere-nejdou-bezpecne-zavrit/#article-now',poorView:'sterace-prestaly-stirat/#article-now',steering:'volant-za-jizdy-ztezkne/#article-now',fuel:'louze-pod-autem/#article-now',oil:'cervena-vystraha-tlaku-oleje/#article-now',cool:'motor-se-prehriva/#article-now',brake:'brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action',fire:'kour-nebo-pozar-auta/#article-now',chargingFire:'elektromobil-nenabiji/#article-locked-plug',wheel:'jedno-kolo-je-nezvykle-horke/#article-action'};
+    const slugs = {gas:'cng-spatne-startuje-nebo-cuka/#article-now',sinking:'brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action',mat:'autokoberec-u-pedalu/#article-now',openedDoor:'dvere-nejdou-bezpecne-zavrit/#article-now',poorView:'sterace-prestaly-stirat/#article-now',steering:'volant-za-jizdy-ztezkne/#article-now',fuel:'louze-pod-autem/#article-now',oil:'cervena-vystraha-tlaku-oleje/#article-now',cool:'motor-se-prehriva/#article-now',brake:'brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action',fire:'kour-nebo-pozar-auta/#article-now',chargingFire:'elektromobil-nenabiji/#article-locked-plug',wheel:'jedno-kolo-je-nezvykle-horke/#article-action'};
     function urgent(kind) {
       const [slug, anchor] = slugs[kind].split('#');
       const path = '../rady-pro-ridice/' + slug;
       const link = source.querySelector('a[href^="'+path+'"][href$="#'+anchor+'"]:not([aria-label])') ||
         source.querySelector('a[href^="'+path+'"]:not([aria-label])') || stopHelp;
-      return {query:q,result:{message:texts[kind], noIntake:true, drivingAdvice:true, emergency:kind==='fire' || kind==='chargingFire' || kind==='fuel' || kind==='wheel', items:link ? [{...fromAnchor(link,make), href:guideHref(path+'#'+anchor,make)}] : []}};
+      return {query:q,result:{message:texts[kind], noIntake:true, drivingAdvice:true, emergency:kind==='fire' || kind==='chargingFire' || kind==='fuel' || kind==='gas' || kind==='wheel', items:link ? [{...fromAnchor(link,make), href:guideHref(path+'#'+anchor,make)}] : []}};
     }
     const clauses = sections.map(part => part.replace(/ß/g,'ss')
       .replace(/\bcer ven(\w*)\b/g,'cerven$1').replace(/\b(?:olej nick\w*|olejnik[auy]|olejnika)\b/g,'olejnicka')
@@ -1196,6 +1197,15 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       /\b(?:(?:benzin|diesel|kraftstoff) (?:tropft|spritzt|lauft aus|laeuft aus|tritt aus)|(?:verliert|verliere) (?:benzin|diesel|kraftstoff))\b/
     ];
     const deniedFuel = /\b(?:(?:kein(?:en)?|ohne) (?:benzin|diesel|kraftstoff) (?:tropft|spritzt|tritt aus|lauft aus|laeuft aus)|(?:benzin|diesel|kraftstoff) (?:tropft|spritzt|lauft|laeuft|tritt) nicht(?: mehr)?(?: aus)?|(?:no|without) (?:petrol|gasoline|diesel|fuel) (?:is )?(?:dripping|leaking|spraying)|(?:not|isn t) (?:leaking|dripping|spraying) (?:petrol|gasoline|diesel|fuel)|(?:no longer|has stopped) (?:leaking|dripping) (?:petrol|gasoline|diesel|fuel))\b/g;
+    // Evaluate only current reports, after fire and specific steering-lock warnings.
+    if (lang === 'cs') {
+      const current = clauses.filter(s => !/\b(?:bez|zadny|zadna|nejde o|vyloucen\w*|po oprave|loni|drive|uz ne|neni|nebyl\w*)\b/.test(s));
+      if (current.some(s => /\b(?:(?:smrdi|zapacha|citim|citit|smrad|zapach|unik|unika) (?:to |mi |po |z )*(?:plyn(?:u|em)?|cng|lpg)|(?:plyn|cng|lpg) (?:mi )?(?:unika|smrdi|zapacha))\b/.test(s))) return urgent('gas');
+      if (current.some(s => /\bunik (?:benzinu|nafty|paliva)\b/.test(s))) return urgent('fuel');
+      if (current.some(s => /\b(?:(?:nejde|nefunguje|selhalo) (?:mi )?rizeni(?! (?:motoru|klimatizace|tempomatu|svetel|prevodovky|hlasem))|(?:ztuhl|ztuhnul|ztezkl) (?:mi )?volant|volant (?:mi )?(?:ztuhl|ztuhnul|ztezkl))\b/.test(s) &&
+          !/\b(?:zamek|zamceny|nedrzi smer|zaparkovan\w*|po vypnuti|pred startem|pri startu)\b/.test(s))) return urgent('steering');
+      if (current.some(s => /\b(?:(?:zhave|rozpalene|prehrate) (?:(?:leve|prave|predni|zadni) ){0,2}kolo|kolo (?:je )?(?:zhave|rozpalene|prehrate))\b/.test(s))) return urgent('wheel');
+    }
     if (clauses.some(s => leakingFuel.some(re => re.test(s.replace(deniedFuel,' '))))) return urgent('fuel');
     if (lang==='cs' && clauses.some(s=>/^citim (?:silne )?(?:benzin|naftu|palivo)$/.test(s))) return urgent('fuel');
     if (lang==='cs' && (q==='zapach paliva' || /^(?:puch|smrad|zapach) (?:z )?(?:benzinu|nafty|paliva)$/.test(q))) return urgent('fuel');
@@ -1253,9 +1263,12 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       return text;
     }
     const brakeClauses = clauses.map(currentBrakeReport);
+    if (lang === 'cs' && brakeClauses.some(s =>
+        /\b(?:(?:nefunguji|nefungujou|nejdou) (?:mi )?(?:vubec )?brzdy|selhani brzd|ztrata brzdneho ucinku|(?:brzdovy pedal|pedal brzdy) (?:je |zustal )?(?:az )?na podlaze)\b/.test(s) &&
+        !/\b(?:bez|zadna|nejde o|loni|po oprave|prives\w*|vozik\w*|parkovaci|rucni|simulace)\b/.test(s))) return urgent('brake');
     if (lang === 'cs' && brakeClauses.some(x =>
         (/\b(?:praskl\w*|prasknut\w*) (?:mi )?brzdov\w* (?:hadic\w*|potrub\w*|trubk\w*)\b/.test(x) ||
-         /\b(?:unika|tece|vyteka|vytekla) (?:mi )?brzdov\w* kapalin\w*|\bbrzdov\w* kapalin\w* (?:mi )?(?:unika|tece|vyteka|vytekla)\b/.test(x)) &&
+         /\b(?:unika|tece|vyteka|vytekla|ztraci se|ubyva|unik) (?:mi )?brzdov\w* kapalin\w*|\bbrzdov\w* kapalin\w* (?:mi )?(?:unika|tece|vyteka|vytekla|se ztraci|ubyva)\b/.test(x)) &&
         !/\b(?:loni|pred lety|uz oprav\w*|po oprave|neunika|netece)\b/.test(x))) {
       const stop = urgent('brake');
       stop.result.message = 'Bezpečně zastavte a dál nejeďte. Pokud vozidlo stojí, nerozjíždějte se. Při prasklé brzdové hadici nebo úniku brzdové kapaliny zavolejte asistenci a zajistěte odtah.';
@@ -1311,6 +1324,9 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const sinkingPedal = /\b(?:pedal (?:brzdy )?(?:(?:se )?(?:mi )?)?(?:propad\w*|pada(?: (?:az |skoro )?(?:k podlaze|na podlahu|na zem))?|jde (?:az |skoro )?(?:k podlaze|na podlahu|na zem))|propadne (?:mi )?pedal)\b/;
     if (lang === 'cs' && brakeClauses.some(s=>/\bjde (?:mi )?brzdovy pedal (?:az )?(?:k podlaze|na podlahu)\b/.test(s))) return urgent('brake');
     if (brakeClauses.some((s, i) => serviceBrakes(s, brakeClauses[i - 1] || '') || (redBrake.test(s) && (parkingReleased.test(s) || !/\b(?:parkovac\w*|rucni|parking|handbrake|parkbrems\w*|handbrems\w*|feststellbrems\w*|epb|brzdov\w* svet\w*|brake light bulb|rear brake lights?|brake lights?|bremslicht\w*)\b/.test(s.replace(/red brake light\b/,'red brake lamp')))))) return urgent('brake');
+    if (lang === 'cs' && clauses.some(s =>
+        /\b(?:(?:motorovy )?olej tlak (?:je )?(?:prilis )?nizky|(?:motorovy )?olej cervene (?:blika|sviti))\b/.test(s) &&
+        !/\b(?:neni|nebyl|loni|po oprave|prevodovy)\b/.test(s))) return urgent('oil');
     const redOil = /\b(?:cerven\w* (?:(?:kontrolk\w*|vystrah\w*|symbol) )?(?:(?:tlak\w* )?(?:motorov\w* )?olej\w*|mazani)|olej cerven\w* (?:vystrah\w*|kontrolk\w*)|red (?:engine )?oil (?:pressure|can|light|warning|symbol|lamp)|rote?[nrs]? (?:oel|ol)(?:druck\w*|lampe\w*|kanne\w*|warnung\w*)|(?:olejnick\w*|olejov\w* kontrolk\w*) (?:sviti |blika )?cerven\w*)\b/;
     const pressureWarning = /\b(?:sviti|blika|hlasi|vystraha) (?:mi )?(?:nizk\w* )?tlak\w* (?:motorov\w* )?oleje\b|\b(?:oil pressure (?:warning|light) (?:is )?(?:on|flashing)|(?:oel|ol)druckwarnung (?:ist an|leuchtet|blinkt))\b/;
     const movingOil = /\b(?:cervene (?:mi )?(?:blika|sviti) (?:mi )?(?:olejnicka|kontrolka (?:tlaku )?oleje)|olej (?:v motoru )?nema tlak|motor (?:je |bezi )?bez tlaku oleje|oil (?:pressure light|can|light) (?:is )?(?:flashing|blinking|glowing) red|(?:oe|o)l(?:druckleuchte|kanne|lampe) (?:blinkt|leuchtet) rot)\b/;
@@ -3021,6 +3037,19 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
   // explicit vehicle in the question takes precedence over the current page.
   async function dashboardLampQuestion(q, make) {
     const lang = document.documentElement.lang.slice(0, 2);
+    if (lang === 'cs' && /^(?:sviti (?:mi )?(?:kontrolka brzd|brzdy)|zavada brzd(?:ove soustavy)?)$/.test(q)) {
+      return {...answer('Jakou barvu má kontrolka a co píše displej? Brzdí vůz normálně? Při změně účinku brzd nebo červené výstraze brzd po uvolnění parkovací brzdy bezpečně zastavte, dál nejeďte a volejte asistenci.',
+        {title:'Změna účinku brzd',href:guideHref('../rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action', make),description:ui.guide}),noIntake:true};
+    }
+    if (/\btiguan\b/.test(q) && /\be ?hybrid\b/.test(q) && /\babs\b/.test(q) &&
+        !/\b(?:nesviti|zhasla|bez|neleuchtet|nicht|off|no|not|cena|vymena)\b/.test(q)) {
+      const brand = brandLinks.get('volkswagen');
+      if (brand) return {...answer(shopText(
+        'Při výstraze ABS u Tiguanu eHybrid podle příkladu Volkswagen UK bezpečně zastavte co nejdříve. Respektujte celé hlášení a návod svého vozu.',
+        'For the Tiguan eHybrid ABS warning shown by Volkswagen UK, stop as soon as it is safe. Follow the full message and your vehicle handbook.',
+        'Bei der von Volkswagen UK gezeigten ABS-Warnung des Tiguan eHybrid so bald wie möglich sicher anhalten. Beachten Sie die vollständige Meldung und die Betriebsanleitung.'),
+        {title:'Tiguan eHybrid · ABS',href:brand.href+'#kontrolka-abs',description:brand.name}),noIntake:true,drivingAdvice:true};
+    }
     const abs = lang === 'cs' && /\babs\b/.test(q);
     const airbag = lang === 'de' && /\bairbag(?:kontroll|warn)?(?:leuchte|lampe)\b/.test(q);
     if (!abs && !airbag) return;
@@ -5944,6 +5973,22 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       return {...answer('Hören Sie den Fensterheber, oder reagiert die Scheibe gar nicht? Wenn sie klemmt oder schief läuft, betätigen Sie den Schalter nicht weiter.',
         {title:'Elektrischer Fensterheber',href:guideHref('../rady-pro-ridice/elektricke-okno-se-vraci-nebo-nejde-zavrit/#article-now',selectedBrand),description:ui.guide}),noIntake:true,noTopicAI:true};
     const scope = outsideServiceScope(normalized);
+    // Match labelled controls separately so they never enter warning or colour rankings.
+    const controlKey = value => fold(value).replace(/\ba c\b/g,'ac').replace(/\b(?:audi|cupra|terramar|a4|a8)\b/g,'').trim().replace(/\s+/g,' ');
+    const keyLabel = controlKey(normalized);
+    if (!scope && /^(?:ac(?: (?:max|eco|on|off))?|set rear|rear|sync|clima|tp|auto|max|off|start stop)$/.test(keyLabel) &&
+        !/^(?:auto|off|max|start stop)$/.test(normalized)) {
+      const {controls = []} = await loadCatalogue();
+      const items = controls.filter(card =>
+        (!selectedBrand || selectedBrand === card.brand) && brandLinks.has(card.brand) &&
+        (!/\b(?:audi|a4|a8)\b/.test(normalized) || card.brand === 'audi') &&
+        (!/\b(?:cupra|terramar)\b/.test(normalized) || card.brand === 'cupra') &&
+        (!/\ba[48]\b/.test(normalized) || card.id.includes('-'+normalized.match(/\ba[48]\b/)[0]+'-')) &&
+        controlKey(card.title.split(' – ')[0]) === keyLabel
+      ).map(card => ({title:card.title,href:brandLinks.get(card.brand).href+'#'+encodeURIComponent(card.id),
+        description:brandLinks.get(card.brand).name+' · '+card.signal,image:card.image}));
+      if (items.length) return {noIntake:true,items,message:shopText('Ovládací znaky podle provedení vozu','Controls by vehicle version','Bedienzeichen je nach Ausführung')};
+    }
     const dashboardLamp = !scope && await dashboardLampQuestion(normalized, selectedBrand);
     if (dashboardLamp) return dashboardLamp;
     const namedLamp = individualLamp(normalized, selectedBrand) || voltageWarning(normalized, selectedBrand);
