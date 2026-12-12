@@ -551,3 +551,20 @@ cs	message	1	bliká červený zámek volantu Octavia	rady-pro-ridice/kontrolky-s
 cs	message	1	blikající červený volant Škoda	rady-pro-ridice/kontrolky-skoda/#kontrolka-steering-red-skoda	zámku	""
 cs	message	1	závada zámku řízení Škoda	rady-pro-ridice/kontrolky-skoda/#kontrolka-steering-red-skoda	zámku	""
 cs	message	1	červený volant svítí Škoda	rady-pro-ridice/kontrolky-skoda/#kontrolka-steering-red-skoda	posilovače	""
+cs	urgent	1	nejde zabrzdit	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	dál nejeďte	""
+cs	urgent	1	auto nejde zabrzdit	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	dál nejeďte	""
+cs	urgent	1	nedá se zabrzdit	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	dál nejeďte	""
+cs	urgent	1	nejde mi brzdit	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	dál nejeďte	""
+cs	urgent	1	brzdy jsou pryč	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	dál nejeďte	""
+cs	urgent	1	nejde brzdit	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	dál nejeďte	""
+cs	urgent	1	brzdy jsou uplne pryc	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	dál nejeďte	""
+cs	urgent	1	smrdí mi v autě výfuk	rady-pro-ridice/spaliny-v-kabine/#article-now	čerstvý vzduch	""
+cs	urgent	1	smrdi mi v kabine vejfuk	rady-pro-ridice/spaliny-v-kabine/#article-now	čerstvý vzduch	""
+cs	urgent	1	zapáchá mi to v autě po výfuku	rady-pro-ridice/spaliny-v-kabine/#article-now	čerstvý vzduch	""
+cs	urgent	1	vaří mi to	rady-pro-ridice/motor-se-prehriva/#article-now	přehřátí	""
+cs	urgent	1	auto vaří	rady-pro-ridice/motor-se-prehriva/#article-now	přehřátí	""
+cs	urgent	1	vari mi auto	rady-pro-ridice/motor-se-prehriva/#article-now	přehřátí	""
+cs	not_brake_failure	1	nejde mi brzdit motorem
+cs	not_brake_failure	1	nejde zabrzdit ruční brzdou
+cs	not_brake_failure	1	ACC nejde brzdit automaticky
+cs	nonurgent	1	Nesmrdí mi v autě výfuk, ale zatéká mi do kufru	rady-pro-ridice/voda-v-interieru-a-elektricke-zavady/	Kde je voda	čerstvý vzduch
