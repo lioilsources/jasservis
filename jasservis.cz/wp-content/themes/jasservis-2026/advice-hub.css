@@ -309,3 +309,11 @@ body:has(.maintenance-links:not([hidden]))>.footer .top-link{margin-right:78px}
 }
 .advice-promise strong{color:var(--text);font-weight:600}
 #warning-lights :is([data-warning-search-feedback],#advice-feedback-title){overflow-wrap:anywhere}
+
+.sub .choose-symbol nav{grid-template-columns:repeat(3,minmax(0,1fr))}
+.sub .choose-symbol a{overflow-wrap:anywhere;min-width:0}
+.sub .choose-symbol a:is(:hover,:focus-visible){border-color:var(--orange)}
+@media(max-width:620px){
+ .sub .choose-symbol nav{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .sub .choose-symbol a{padding:10px 5px}
+}
