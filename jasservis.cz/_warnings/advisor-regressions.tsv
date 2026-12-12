@@ -543,3 +543,11 @@ en	message	1	P0303	rady-pro-ridice/motor-po-startu-vynechava/#practice-spark-fau
 en	message	1	P0304	rady-pro-ridice/motor-po-startu-vynechava/#practice-spark-fault	P0304.*cylinder 4	P0301
 de	message	1	P0303	rady-pro-ridice/motor-po-startu-vynechava/#practice-spark-fault	P0303.*Zylinder 3	P0301
 de	message	1	P0304	rady-pro-ridice/motor-po-startu-vynechava/#practice-spark-fault	P0304.*Zylinder 4	P0301
+cs	message	1	červené A/C Audi Q4	rady-pro-ridice/kontrolky-audi/#kontrolka-audi-q4-ac-co2-red-audi	vyvětrejte	""
+cs	message	1	červené AC Q4 e-tron	rady-pro-ridice/kontrolky-audi/#kontrolka-audi-q4-ac-co2-red-audi	vyvětrejte	""
+cs	message	1	únik CO2 klimatizace Audi	rady-pro-ridice/kontrolky-audi/#kontrolka-audi-q4-ac-co2-red-audi	vyvětrejte	""
+cs	message	1	R744 Audi Q4	rady-pro-ridice/kontrolky-audi/#kontrolka-audi-q4-ac-co2-red-audi	vyvětrejte	""
+cs	message	1	bliká červený zámek volantu Octavia	rady-pro-ridice/kontrolky-skoda/#kontrolka-steering-red-skoda	zámku	""
+cs	message	1	blikající červený volant Škoda	rady-pro-ridice/kontrolky-skoda/#kontrolka-steering-red-skoda	zámku	""
+cs	message	1	závada zámku řízení Škoda	rady-pro-ridice/kontrolky-skoda/#kontrolka-steering-red-skoda	zámku	""
+cs	message	1	červený volant svítí Škoda	rady-pro-ridice/kontrolky-skoda/#kontrolka-steering-red-skoda	posilovače	""

@@ -655,6 +655,20 @@ const searchableCzech = czech.filter(({ statuses }) =>
   !statuses.every(status => status.split(' · ').at(-1) === controlLabel),
 );
 const czechFamilies = new Map(searchableCzech.map(card => [key(card), families(card)]));
+const csAliases = {
+  "kontrolka-audi-q4-ac-co2-red-audi": [
+    "červené A/C Audi Q4",
+    "červené AC Q4 e-tron",
+    "únik CO2 klimatizace Audi",
+    "R744 Audi Q4"
+  ],
+  "kontrolka-steering-red-skoda": [
+    "bliká červený zámek volantu Octavia",
+    "blikající červený volant Škoda",
+    "závada zámku řízení Škoda",
+    "červený volant svítí Škoda"
+  ]
+};
 const outputs = locales.map(locale => {
   const cards = locale ? brands.flatMap(brand => readCatalogue(locale, brand)) : czech;
   const guides = locale ? readGuides(locale) : czechGuides;
@@ -666,7 +680,7 @@ const outputs = locales.map(locale => {
   }
   const indexed = cards.filter(card => czechFamilies.has(key(card))).map(card => {
     const { brand, id, title, statuses, keywords, image } = card;
-    return { brand, id, title, signal: statuses.join(' / '), keywords, image, family: czechFamilies.get(key(card)) };
+    return { brand, id, title, signal: statuses.join(' / '), keywords: locale ? keywords : [...keywords, ...(csAliases[id] || [])], image, family: czechFamilies.get(key(card)) };
   });
   const controls = cards.filter(card => !czechFamilies.has(key(card))).map(({brand,id,title,statuses,image}) =>
     ({brand,id,title,signal:statuses.join(' / '),image}));
