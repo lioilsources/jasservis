@@ -1363,7 +1363,26 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       en:/\bbrake pedal (?:(?:is|keeps|slowly|still|suddenly) ){0,3}(?:sinks|sinking|drops|goes to the floor)\b/,
       de:/\bbremspedal (?:mir )?(?:sinkt|fallt|faellt)(?: deutlich| immer weiter| ganz| langsam)?(?: durch| ab| bis zum boden)?\b(?! (?:nicht|kein\w*))/
     }[lang];
-    if (brakeClauses.some(s => sinkingServicePedal.test(s) &&
+    // Check floor travel before a general brake warning can mask it.
+    // Bare "pedál" needs brake context. Never infer it from a clutch report.
+    const floorEnd = /(?:(?:az|skoro|uplne|temer|rovnou) ){0,2}(?:k podlaze|na podlahu|do podlahy|na zem)\b/;
+    const floorTravel = new RegExp(
+      /\b(?:brzda|brzdov\w* pedal|pedal brzdy|pedal) (?:(?:se|mi|nam|najednou|pomalu|po chvilce|po chvili|po nekolika sekundach|pri brzdeni) ){0,4}/.source +
+      /(?:propad\w*|pada|spadl|zajel|zajizdi|sjizdi|jde|sla|sel|jde seslapnout|lze seslapnout|jde proslapnout|lze proslapnout) (?:mi )?/.source + floorEnd.source);
+    const floorInverted = new RegExp(/\b(?:jde|pada|sla|sel) (?:mi )?(?:brzda|brzdov\w* pedal|pedal brzdy) /.source + floorEnd.source);
+    function servicePedalAtFloor(s, i) {
+      if (lang !== 'cs' || /\b(?:simulace|neni pravda)\b/.test(s)) return false;
+      const report = s.replace(/\b(?:rucni|parkovaci|motorova|privesna) brzda\b/g, ' ')
+        .replace(/\b(?:spojkov\w*|plynov\w*) pedal\b/g, ' ');
+      if (floorInverted.test(report) || floorTravel.test(report)) {
+        if (footNamed.test(report) || /\bbrzda\b/.test(report) && !auxiliary.test(s)) return true;
+        const previous = brakeClauses[i - 1] || '';
+        return !/\b(?:spojk\w*|plynov\w*|plyn)\b/.test(s) &&
+          /\b(?:brzdy|brzdim|brzdov\w* pedal)\b/.test(previous) && !auxiliary.test(previous);
+      }
+      return /\b(?:brzdov\w* pedal|pedal brzdy) (?:(?:je|zustal|lezi) )?(?:az |uplne )?na (?:podlaze|zemi)\b/.test(report);
+    }
+    if (brakeClauses.some(servicePedalAtFloor) || brakeClauses.some(s => sinkingServicePedal.test(s) &&
         !/\b(?:neni pravda ze|nepropad\w*|uz se nepropad\w*|po oprave uz ne|no longer|does not sink|nicht mehr)\b/.test(s))) {
       const stop = urgent('brake');
       stop.result.message = shopText(
@@ -1386,7 +1405,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         /\b(?:(?:nejde(?: mi)?|neda se|nelze|nemuzu|nemohu|nedokazu) (?:to |auto |vuz )?(?:vubec )?(?:za)?brzdit|brzdy (?:mi )?(?:jsou |sou )?(?:uplne )?pryc)\b/.test(s) &&
         !auxiliary.test(s) && !/\b(?:rucn\w*|ruck\w*|automaticky|samo|acc|front assist|asistent\w*|tempomat\w*|simulace|loni|neni pravda)\b/.test(s))) return urgent('brake');
     if (lang === 'cs' && brakeClauses.some(s =>
-        /\b(?:(?:prestalo (?:mi )?(?:to |auto |vozidlo )?|vuz prestal (?:mi )?)brzdit(?! (?:motorem|rekuperaci|automaticky|samo))|(?:brzda|brzdovy pedal|pedal brzdy) (?:mi )?(?:jde|pada|propada se) (?:az )?(?:na podlahu|k podlaze)|(?:brzdovy pedal|pedal brzdy) (?:je |zustal )?(?:moc |uplne )?mekky)\b/.test(s) &&
+        /\b(?:(?:prestalo (?:mi )?(?:to |auto |vozidlo )?|vuz prestal (?:mi )?)brzdit(?! (?:motorem|rekuperaci|automaticky|samo))|(?:brzdovy pedal|pedal brzdy) (?:je |zustal )?(?:moc |uplne )?mekky)\b/.test(s) &&
         !/\b(?:prives\w*|vozik\w*|parkovaci|rucni|simulace|loni|po oprave|neni pravda|uz ne)\b/.test(s))) return urgent('brake');
     if (lang === 'cs' && brakeClauses.some(s =>
         /\b(?:(?:nefunguji|nefungujou|nejdou) (?:mi )?(?:vubec )?brzdy|selhani brzd|ztrata brzdneho ucinku|(?:brzdovy pedal|pedal brzdy) (?:je |zustal )?(?:az )?na podlaze)\b/.test(s) &&
@@ -1397,16 +1416,6 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         !/\b(?:loni|pred lety|uz oprav\w*|po oprave|neunika|netece)\b/.test(x))) {
       const stop = urgent('brake');
       stop.result.message = 'Bezpečně zastavte a dál nejeďte. Pokud vozidlo stojí, nerozjíždějte se. Při prasklé brzdové hadici nebo úniku brzdové kapaliny zavolejte asistenci a zajistěte odtah.';
-      return stop;
-    }
-    // Carry explicit brake context across “ale”, without borrowing it from a clutch report.
-    const brakePedalAtFloor = /\bpedal (?:brzdy )?(?:se )?(?:mi )?(?:po chvilce |po chvili |po nekolika sekundach )?(?:propad\w*|pada|spadl|zajel|jde) (?:az |skoro )?(?:k podlaze|na podlahu|do podlahy|na zem)\b/;
-    if (lang === 'cs' && brakeClauses.some((s, i) => brakePedalAtFloor.test(s) &&
-        !/\b(?:spojk\w*|plynov\w*|plyn|neni pravda)\b/.test(s) &&
-        (footNamed.test(s) || /\b(?:brzdy|brzdim|brzdov\w* pedal)\b/.test(brakeClauses[i - 1] || '') &&
-          !auxiliary.test(brakeClauses[i - 1] || '')))) {
-      const stop = urgent('brake');
-      stop.result.message = 'Bezpečně zastavte a dál nejeďte. Brzdový pedál padající k podlaze je důvod k odstavení i tehdy, když brzdy ještě zabírají. Zavolejte asistenci.';
       return stop;
     }
     function serviceBrakes(s, previous) {
@@ -1447,7 +1456,6 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const redBrake = /\b(?:cerven\w* (?:(?:kontrolk\w*|vystrah\w*|symbol) (?:poruch\w* )?)?brzd(?:y|ova|ove|ovou)?\b|red brake (?:system )?(?:light|warning|lamp|symbol)|rot\w* brems(?:warn\w*|leucht\w*|kontroll\w*)\b)/;
     const parkingReleased = /\b(?:(?:rucni|parkovaci) (?:brzda (?:je |uz je )?(?:uvolnena|povolena|odbrzdena|dole)|brzdu (?:mam )?(?:povolenou|uvolnenou|dole))|po (?:uvolneni|odbrzdeni) (?:parkovaci|rucni) brzdy|(?:parking brake|handbrake) (?:is |was |has been )?(?:released|off)|(?:parkbremse|handbremse) (?:ist )?geloest|(?:parkbremse|handbremse) (?:ist )?gelost|(?:bei |trotz )?(?:geloster|geloester) (?:parkbremse|handbremse))\b/;
     const sinkingPedal = /\b(?:pedal (?:brzdy )?(?:(?:se )?(?:mi )?)?(?:propad\w*|pada(?: (?:az |skoro )?(?:k podlaze|na podlahu|na zem))?|jde (?:az |skoro )?(?:k podlaze|na podlahu|na zem))|propadne (?:mi )?pedal)\b/;
-    if (lang === 'cs' && brakeClauses.some(s=>/\bjde (?:mi )?brzdovy pedal (?:az )?(?:k podlaze|na podlahu)\b/.test(s))) return urgent('brake');
     if (brakeClauses.some((s, i) => serviceBrakes(s, brakeClauses[i - 1] || '') || (redBrake.test(s) && (parkingReleased.test(s) || !/\b(?:parkovac\w*|rucni|parking|handbrake|parkbrems\w*|handbrems\w*|feststellbrems\w*|epb|brzdov\w* svet\w*|brake light bulb|rear brake lights?|brake lights?|bremslicht\w*)\b/.test(s.replace(/red brake light\b/,'red brake lamp')))))) return urgent('brake');
     if (lang === 'cs' && clauses.some(s =>
         /\b(?:(?:motorovy )?olej tlak (?:je )?(?:prilis )?nizky|(?:motorovy )?olej cervene (?:blika|sviti))\b/.test(s) &&
