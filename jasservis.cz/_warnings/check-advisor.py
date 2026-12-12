@@ -118,6 +118,13 @@ def check_dialog(page, origin):
         assert request.locator('a,form,input,select,textarea').count() == 0
 
     page.set_viewport_size({'width': 320, 'height': 690})
+    ask('Oktávka při předjíždění přestala táhnout', '/auto-ztraci-vykon/~Jaký máte motor')
+    ask('2.0 TDI', '/auto-nahodne-ztraci-vykon/~restartu')
+    ask('ano', '/auto-nahodne-ztraci-vykon/~nouzový režim')
+    ask('Passat dolil jsem močovinu a pořád to píše 800 km', '#practice-scr-after-refill')
+    choose('Závada SCR', '/adblue-scr-p20e8-p20ee-krystalizace-vyhrivani/#article-detail-1')
+    ask('TDI při předjíždění ztrácí výkon', '/auto-nahodne-ztraci-vykon/')
+    ask('svítí červená olejnička', '/cervena-vystraha-tlaku-oleje/~vypněte motor')
     ask('blbne mi automat dsg', '/prevodovky-dsg-s-tronic/')
     draft('diagnostiku převodovky DSG')
     ask('a kolik to stojí?', '#polozka-diagnostika-dsg')
@@ -205,7 +212,7 @@ def check_dialog(page, origin):
     draft('P0299')
     assert choices.locator('button').count() == 1
     choose('P0299', '/auto-ztraci-vykon/')
-    ask('P20E800', '/co-znamena-chybovy-kod/~název řídicí jednotky a přesný text závady')
+    ask('P20E800', '/adblue-scr-p20e8-p20ee-krystalizace-vyhrivani/#article-detail-1~název řídicí jednotky a přesný text závady')
     ask('cena výměny oleje v motoru PRIVATE', '#kontakt-kancelar~VIN')
     ask('A co s filtry?', '#kontakt-kancelar~VIN')
     draft('motorového oleje a filtrů')

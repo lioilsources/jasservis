@@ -88,3 +88,19 @@ export function verifiedArticle(html,path,lang){
  if(titles.length!==1||!meta.some(a=>a.name?.toLowerCase()==='description'&&a.content?.trim()))return null;
  return caption(titles[0][1])||null;
 }
+
+// Use only complete, short, plain-text sections from a verified guide.
+// Keep procedural lists, tables and warnings in the context of the full page.
+export function conversationSections(html,path,lang,keywords) {
+ if(!verifiedArticle(html,path,lang))return [];
+ const sections=[];
+ for(const [,id,heading,raw] of html.matchAll(/<section class="article-section" id="(article-[a-z0-9-]+)"[^>]*>\s*<h2[^>]*>([^<]+)<\/h2>\s*((?:<p>[^<>]{1,560}<\/p>\s*){1,4})<\/section>/g)){
+  if(/^article-(?:now|action|related|vehicles|sources|service|emergency|safety)/.test(id))continue;
+  const title=caption(heading);
+  const text=raw.replace(/<\/?p>/g,' ').replace(/&nbsp;/g,' ').replace(/&amp;/g,'&').replace(/\s+/g,' ').trim();
+  const tokens=new Set(wordsOf(title+' '+text));
+  const score=keywords.filter(word=>tokens.has(normalize(word))).length;
+  if(score && text.length>=45 && text.length<=560 && title && title.length<=105)sections.push({id,title,text,score});
+ }
+ return sections.sort((a,b)=>b.score-a.score).slice(0,3).map(({id,title,text})=>({id,title,text}));
+}

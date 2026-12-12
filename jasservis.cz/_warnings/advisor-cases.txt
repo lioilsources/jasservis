@@ -94,7 +94,7 @@
 /co-znamena-chybovy-kod/~název řídicí jednotky a přesný text závady|ACC nefunguje C110B F0|C110BF0
 /co-znamena-chybovy-kod/~název řídicí jednotky a přesný text závady|audi q8 c110300
 /co-znamena-chybovy-kod/~název řídicí jednotky a přesný text závady|po vymene skla nefunguje kamera C1106F0
-/co-znamena-chybovy-kod/~název řídicí jednotky a přesný text závady|sviti adblue P20E800|p20e8-00
+/adblue-scr-p20e8-p20ee-krystalizace-vyhrivani/#article-detail-1~název řídicí jednotky a přesný text závady|sviti adblue P20E800|p20e8-00
 /co-znamena-chybovy-kod/~název řídicí jednotky a přesný text závady|hlasi mi to P20EE00
 /co-znamena-chybovy-kod/~nemáme ověřené|C110B|C1106F1|B116200|P173501
 /co-znamena-chybovy-kod/~neověřen|P0201 P12000|P0299 a P12000

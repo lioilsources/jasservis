@@ -36,3 +36,52 @@ assert.equal(verifiedArticle(extraHtml(extras[1]).replace('name="robots"','http-
 const removed=await publishedCatalogue(add,sitemap(lists),'cs');
 assert.equal(preparePublished('foobar',removed,protectedWords).list.length,0);
 console.log('PASS: new published guide appears and disappears without manual catalogue changes; redirect, noindex and foreign URL rejected.');
+
+// Exercise the same Pages worker as production, without contacting Cloudflare.
+const {default:worker}=await import('../_worker.js');
+const {catalogueMode,conversationSections}=await import(new URL('published-guides.mjs',where));
+const {production}=await import(new URL('catalog.mjs',where));
+const fixture='nezavisle-topeni-nefunguje';
+const file=await readFile(new URL('rady-pro-ridice/'+fixture+'/index.html',root),'utf8');
+const candidate=preparePublished('topení ovladač',old,protectedWords);
+const words=candidate.ids.map(id=>old.words[id]);
+const parts=conversationSections(file,'rady-pro-ridice/'+fixture+'/','cs',words);
+assert.ok(parts.length>0);
+assert.deepEqual(conversationSections(file,'rady-pro-ridice/'+fixture+'/','en',words),[]);
+let reply='A1',calls=0;
+const env={
+ JS_ADVISOR_AI_ENABLED:'1',
+ ADVISOR_AI_COUNTS:{prepare(){throw Error('unexpected write');}},
+ ASSETS:{async fetch(req){
+  const path=new URL(req.url).pathname;
+  return new Response(path==='/sitemap.xml'?xml0:await readFile(new URL('.'+path+(path.endsWith('/')?'index.html':''),root)));
+ }},
+ AI:{async run(model,{messages}){
+  calls++;
+  const {keywords,pages}=JSON.parse(messages[1].content);
+  assert.deepEqual(keywords,words);
+  const target=pages.find(row=>row.includes(parts[0].title));
+  if(!target)throw Error('missing section');
+  if(reply==='offline')throw Error('quota');
+  return {response:reply==='A1'?target[0]+'1':reply};
+ }}
+};
+const body={lang:'cs',ids:candidate.ids,v:old.version,mode:catalogueMode};
+const post=(payload=body,path='zaloha')=>worker.fetch(new Request(production+'/api/asistent-tema-'+path,{
+ method:'POST',headers:{origin:'https://jasservis.cz','content-type':'application/json'},body:JSON.stringify(payload)
+}),env);
+assert.equal((await (await post({},'stav')).json()).dialogue,false);
+env.JS_ADVISOR_FREE_CONFIRMED='1';
+assert.equal((await post({...body,query:'not allowed'})).status,422);
+assert.equal(calls,0);
+const selected=await (await post()).json();
+assert.equal(selected.selected,0,JSON.stringify({selected,words,paths:candidate.list.map(i=>old.records[i].path)}));
+assert.equal(selected.sections[0].id,parts[0].id);
+assert.equal(calls,1);
+reply='A1 extra advice';
+assert.equal((await post()).status,502);
+reply='offline';
+assert.equal((await post()).status,503);
+env.JS_ADVISOR_AI_ENABLED='0';
+assert.equal((await post()).status,503);
+assert.equal(calls,3);
