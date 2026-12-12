@@ -20,8 +20,8 @@ function event(origin,name) {
 function element(tag,value) {
  const el=document.createElement(tag);if(value)el.textContent=value;return el;
 }
-export async function offer({box,question,lang,hub,valid,result,ordinaryMiss}) {
- if(!valid()||!eligible({ordinaryMiss,result,query:question})||!Object.hasOwn(copies,lang))return;
+export async function offer({box,question,lang,hub,valid,result,ordinaryMiss,weakMatch=false}) {
+ if(!valid()||!eligible({ordinaryMiss:ordinaryMiss||weakMatch,result,query:question})||!Object.hasOwn(copies,lang))return;
  const origin=location.origin;
  if(!(pilotPreviewOrigin(origin)||liveOrigins.includes(origin)))return;
  const target=pilotPreviewOrigin(origin)?origin:production;
@@ -42,12 +42,19 @@ export async function offer({box,question,lang,hub,valid,result,ordinaryMiss}) {
  const state=await flag.json();
  if(!state.enabled||!valid())return;
  const [intro,action,notice,working,miss,down,title,callLabel,writeLabel]=copies[lang];
- const panel=element('div'),offerText=element('p',intro),label=element('p',notice+' · '+ids.map(i=>c.words[i]).join(', '));
- const b=element('button',action),out=element('p');
+ const gpt=state.gpt===true&&target===production;
+ if(weakMatch&&!gpt)return;
+ const [buttonText,disclosure]=gpt?{
+  cs:['Vybrat článek pomocí GPT‑5.4 mini','Po kliknutí Cloudflare předá OpenAI názvy článků a tyto výrazy z katalogu J&S'],
+  en:['Find a guide with GPT‑5.4 mini','On click, Cloudflare sends OpenAI article titles and these J&S catalogue terms'],
+  de:['Mit GPT‑5.4 mini suchen','Nach dem Klick übermittelt Cloudflare die Artikeltitel und diese Begriffe aus dem J&S-Katalog an OpenAI']
+ }[lang]:[action,notice];
+ const panel=element('div'),offerText=element('p',intro),label=element('p',disclosure+' · '+ids.map(i=>c.words[i]).join(', '));
+ const b=element('button',buttonText),out=element('p');
  panel.className='topic-search-choice';b.type='button';out.setAttribute('role','status');
  panel.append(offerText,label,b,out);box.append(panel);void event(target,'offer');
  const active=()=>valid()&&panel.isConnected;
- // Cloudflare only selects an existing page and heading. Render the
+ // The model only selects an existing page and heading. Render the
  // published local copy, never arbitrary prose or URLs from a model.
  async function readGuide(id){
   const path=c.records[id].path,url=new URL('../'+path,hub);
@@ -81,10 +88,10 @@ export async function offer({box,question,lang,hub,valid,result,ordinaryMiss}) {
   if(!active()||b.disabled)return;
   b.disabled=true;out.textContent=working;void event(target,'start');
   try{
-   const r=await request(target,searchRoute,{method:'POST',headers:jsonHeaders,body:JSON.stringify({lang,ids,v:c.version,mode:catalogueMode}),signal:AbortSignal.timeout(9000)});
+   const r=await request(target,searchRoute,{method:'POST',headers:jsonHeaders,body:JSON.stringify({lang,ids,v:c.version,mode:gpt?'published-gpt-click-v1':catalogueMode}),signal:AbortSignal.timeout(9000)});
    if(!r.ok)throw Error();
    const v=await r.json();if(!active())return;
-   if(v.source!=='workers-ai'||v.v!==c.version){contact(down);return;}
+   if(v.source!==(gpt?'openai':'workers-ai')||v.v!==c.version){contact(down);return;}
    if(v.id===null){contact(miss);return;}
    if(!Number.isInteger(v.id)||!list.includes(v.id)){contact(miss);return;}
    if(typeof v.title!=='string'||!v.title.trim()||v.title.length>180){contact(miss);return;}
@@ -92,7 +99,7 @@ export async function offer({box,question,lang,hub,valid,result,ordinaryMiss}) {
    a.href=new URL('../'+page.path,hub).href;
    a.addEventListener('click',()=>{void event(target,'article');},{once:true});
    out.replaceChildren(title+' · ',a);
-   if(!state.dialogue||!v.sections?.length)return;
+   if(gpt||!state.dialogue||!v.sections?.length)return;
    const guide=await readGuide(v.id).catch(()=>null);
    if(!guide||!active()||guide.name!==v.title||!guide.sections.length)return;
    const excerpt=element('p'),buttons=element('div');

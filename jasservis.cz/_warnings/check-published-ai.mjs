@@ -85,3 +85,58 @@ assert.equal((await post()).status,503);
 env.JS_ADVISOR_AI_ENABLED='0';
 assert.equal((await post()).status,503);
 assert.equal(calls,3);
+
+// No real credentials or paid requests. Exercise the exact production SQL on
+// Node versions with built-in SQLite. Other runners still check the off state.
+env.JS_ADVISOR_AI_ENABLED='1';
+const gptRequest={...body,mode:'published-gpt-click-v1'};
+assert.equal((await post(gptRequest)).status,503);
+assert.equal((await (await post({},'stav')).json()).gpt,false);
+const sqlite=await import('node:sqlite').catch(()=>null);
+if(sqlite){
+ const db=new sqlite.DatabaseSync(':memory:');
+ env.ADVISOR_AI_COUNTS={prepare(sql){
+  const stmt=db.prepare(sql);let params=[];
+  return {
+   bind(...args){params=args;return this;},
+   run(){return {success:true,meta:stmt.run(...params)};},
+   first(){return stmt.get(...params);}
+  };
+ }};
+ env.JS_ADVISOR_OPENAI_KEY='sk-test-only';
+ const original=globalThis.fetch;
+ let paid=0,token='A';
+ try{
+  globalThis.fetch=async (url,options)=>{
+   paid++;
+   assert.equal(url,'https://api.openai.com/v1/responses');
+   assert.equal(options.redirect,'error');
+   const data=JSON.parse(options.body);
+   assert.equal(data.store,false);
+   assert.equal(data.max_output_tokens,16);
+   assert.equal(data.model,'gpt-5.4-mini');
+   assert.deepEqual(JSON.parse(data.input).keywords,words);
+   assert.ok(Buffer.byteLength(options.body)<=2048);
+   return Response.json({status:'completed',output:[{type:'message',content:[{type:'output_text',text:token}]}]});
+  };
+  assert.equal((await (await post({},'stav')).json()).gpt,true);
+  assert.equal((await post({...gptRequest,query:'forbidden'})).status,422);
+  assert.equal(paid,0);
+  const choice=await (await post(gptRequest)).json();
+  assert.equal(choice.source,'openai');
+  assert.equal(choice.id,candidate.list[0]);
+  token='A with extra advice';
+  assert.equal((await post(gptRequest)).status,503);
+  assert.equal(paid,2);
+  db.exec('UPDATE advisor_gpt_month SET attempts=999');
+  token='X';
+  const race=await Promise.all([post(gptRequest),post(gptRequest)]);
+  assert.deepEqual(race.map(r=>r.status).sort(),[200,503]);
+  assert.equal(paid,3);
+  assert.equal(db.prepare('SELECT attempts FROM advisor_gpt_month').get().attempts,1000);
+  assert.equal((await (await post({},'stav')).json()).gpt,false);
+  assert.equal((await post(gptRequest)).status,503);
+  assert.equal(paid,3);
+  console.log('PASS: GPT off by default, strict selection, last monthly slot reserved once');
+ }finally{globalThis.fetch=original;db.close();}
+}
