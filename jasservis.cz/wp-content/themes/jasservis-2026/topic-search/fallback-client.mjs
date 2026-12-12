@@ -89,6 +89,14 @@ export async function offer({box,question,lang,hub,valid,result,ordinaryMiss,wea
   b.disabled=true;out.textContent=working;void event(target,'start');
   try{
    const r=await request(target,searchRoute,{method:'POST',headers:jsonHeaders,body:JSON.stringify({lang,ids,v:c.version,mode:gpt?'published-gpt-click-v1':catalogueMode}),signal:AbortSignal.timeout(9000)});
+   if(gpt&&r.status===429){
+    if(active())contact({
+     cs:'Limit hledání přes GPT je vyčerpaný. Z jedné IP adresy lze hledat nejvýše 3× za minutu a 10× za 24 hodin. Běžné hledání funguje dál.',
+     en:'GPT search limit reached. Up to 3 searches per minute and 10 per 24 hours per IP address. Standard search is still available.',
+     de:'GPT-Suchlimit erreicht. Pro IP-Adresse sind 3 Suchen pro Minute und 10 pro 24 Stunden möglich. Die normale Suche bleibt verfügbar.'
+    }[lang]);
+    return;
+   }
    if(!r.ok)throw Error();
    const v=await r.json();if(!active())return;
    if(v.source!==(gpt?'openai':'workers-ai')||v.v!==c.version){contact(down);return;}

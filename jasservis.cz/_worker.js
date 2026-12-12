@@ -57,8 +57,38 @@ async function small(request){const rd=request.body?.getReader();if(!rd)throw Er
 const gptMode='published-gpt-click-v1';
 const gptLimit=1000;
 const budgetTable='CREATE TABLE IF NOT EXISTS advisor_gpt_month (month TEXT PRIMARY KEY, attempts INTEGER NOT NULL)';
-const reserveSlot=`INSERT INTO advisor_gpt_month(month,attempts) VALUES (?1,1)
- ON CONFLICT(month) DO UPDATE SET attempts=attempts+1 WHERE attempts < ?2`;
+// One database transaction across all Workers. Use rolling windows so that
+// requests just before and after midnight or a minute boundary count together.
+const attemptsTable=`CREATE TABLE IF NOT EXISTS advisor_gpt_window
+ (ticket TEXT PRIMARY KEY, client TEXT NOT NULL, stamp INTEGER NOT NULL)`;
+const admitClient=`INSERT INTO advisor_gpt_window(ticket,client,stamp)
+ SELECT ?1,?2,?3
+ WHERE (SELECT COUNT(*) FROM advisor_gpt_window WHERE client=?2 AND stamp>?3-60000)<3
+ AND (SELECT COUNT(*) FROM advisor_gpt_window WHERE client=?2 AND stamp>?3-86400000)<10
+ AND COALESCE((SELECT attempts FROM advisor_gpt_month WHERE month=?4),0)<?5`;
+const countAdmitted=`INSERT INTO advisor_gpt_month(month,attempts)
+ SELECT ?1,1 WHERE EXISTS(SELECT 1 FROM advisor_gpt_window WHERE ticket=?2)
+ ON CONFLICT(month) DO UPDATE SET attempts=attempts+1 WHERE attempts<?3`;
+async function reserveGPT(env,ip){
+ if(!ip)throw Error('Missing client address');
+ const utf8=new TextEncoder();
+ const key=await crypto.subtle.importKey('raw',utf8.encode(env.JS_ADVISOR_OPENAI_KEY),
+  {name:'HMAC',hash:'SHA-256'},false,['sign']);
+ const tag=await crypto.subtle.sign('HMAC',key,utf8.encode('jasservis:gpt-rate:v1:'+ip));
+ const client=Array.from(new Uint8Array(tag),b=>b.toString(16).padStart(2,'0')).join('');
+ const db=env.ADVISOR_AI_COUNTS;
+ const ticket=crypto.randomUUID(),now=Date.now(),month=new Date(now).toISOString().slice(0,7);
+ const batch=await db.batch([
+  db.prepare(budgetTable),db.prepare(attemptsTable),
+  db.prepare('DELETE FROM advisor_gpt_window WHERE stamp<=?1').bind(now-86400000),
+  db.prepare(admitClient).bind(ticket,client,now,month,gptLimit),
+  db.prepare(countAdmitted).bind(month,ticket,gptLimit)
+ ]);
+ if(batch.length!==5||batch.some(r=>!r.success))throw Error('Quota unavailable');
+ if(batch[3].meta?.changes===0&&batch[4].meta?.changes===0)return false;
+ if(batch[3].meta?.changes!==1||batch[4].meta?.changes!==1)throw Error('Quota reservation failed');
+ return true;
+}
 async function gptAvailable(env,origin){
  if(origin!==production||env.JS_ADVISOR_AI_ENABLED!=='1'||!env.JS_ADVISOR_OPENAI_KEY?.startsWith('sk-'))return false;
  try{
@@ -69,12 +99,11 @@ async function gptAvailable(env,origin){
   return !row || row.attempts<gptLimit;
  }catch{return false;}
 }
-async function selectWithGPT(env,instructions,input){
+async function selectWithGPT(env,instructions,input,ip){
  const data=JSON.stringify({model:'gpt-5.4-mini',instructions,input,store:false,
   service_tier:'default',reasoning:{effort:'none'},max_output_tokens:16});
  if(new TextEncoder().encode(data).length>2048)return null;
- const slot=await env.ADVISOR_AI_COUNTS.prepare(reserveSlot).bind(hours().slice(0,7),gptLimit).run();
- if(!slot.success||slot.meta?.changes!==1)return null;
+ if(!await reserveGPT(env,ip))return 'limited';
  const res=await fetch('https://api.openai.com/v1/responses',{
   method:'POST',redirect:'error',signal:AbortSignal.timeout(6000),
   headers:{Authorization:'Bearer '+env.JS_ADVISOR_OPENAI_KEY,'Content-Type':'application/json'},body:data
@@ -147,7 +176,8 @@ export default {async fetch(request,env){
  // The paid mode is distinct from the original Cloudflare-only button.
  // No paid inference on page load, client retries or legacy requests.
  if(paid){
-  const letter=await selectWithGPT(env,system,prompt);
+  const letter=await selectWithGPT(env,system,prompt,request.headers.get('CF-Connecting-IP'));
+  if(letter==='limited')return send({source:'local',limited:true},429);
   if(!letter)return send({source:'local'},503);
   if(letter==='X')return send({source:'openai',id:null,v:c.version});
   const page=pages[letter.charCodeAt(0)-65];

@@ -67,8 +67,9 @@ const env={
  }}
 };
 const body={lang:'cs',ids:candidate.ids,v:old.version,mode:catalogueMode};
+let clientIP='192.0.2.1';
 const post=(payload=body,path='zaloha')=>worker.fetch(new Request(production+'/api/asistent-tema-'+path,{
- method:'POST',headers:{origin:'https://jasservis.cz','content-type':'application/json'},body:JSON.stringify(payload)
+ method:'POST',headers:{origin:'https://jasservis.cz','content-type':'application/json',...(clientIP?{'CF-Connecting-IP':clientIP}:{})},body:JSON.stringify(payload)
 }),env);
 assert.equal((await (await post({},'stav')).json()).dialogue,false);
 env.JS_ADVISOR_FREE_CONFIRMED='1';
@@ -95,12 +96,20 @@ assert.equal((await (await post({},'stav')).json()).gpt,false);
 const sqlite=await import('node:sqlite').catch(()=>null);
 if(sqlite){
  const db=new sqlite.DatabaseSync(':memory:');
- env.ADVISOR_AI_COUNTS={prepare(sql){
-  const stmt=db.prepare(sql);let params=[];
+ const clock=Date.now;
+ clientIP='192.0.2.10';
+ let now=Date.parse(new Date().toISOString().slice(0,7)+'-10T12:00:00Z');
+ Date.now=()=>now;
+ env.ADVISOR_AI_COUNTS={async batch(queries){
+  db.exec('BEGIN');
+  try{const results=queries.map(q=>q.run());db.exec('COMMIT');return results;}
+  catch(e){db.exec('ROLLBACK');throw e;}
+ },prepare(sql){
+  let params=[];
   return {
    bind(...args){params=args;return this;},
-   run(){return {success:true,meta:stmt.run(...params)};},
-   first(){return stmt.get(...params);}
+   run(){return {success:true,meta:db.prepare(sql).run(...params)};},
+   first(){return db.prepare(sql).get(...params);}
   };
  }};
  env.JS_ADVISOR_OPENAI_KEY='sk-test-only';
@@ -128,15 +137,42 @@ if(sqlite){
   token='A with extra advice';
   assert.equal((await post(gptRequest)).status,503);
   assert.equal(paid,2);
-  db.exec('UPDATE advisor_gpt_month SET attempts=999');
   token='X';
-  const race=await Promise.all([post(gptRequest),post(gptRequest)]);
-  assert.deepEqual(race.map(r=>r.status).sort(),[200,503]);
+  const ask=async()=> (await post(gptRequest)).status;
+  const lastSlot=async()=>assert.deepEqual((await Promise.all([ask(),ask()])).sort(),[200,429]);
+  const start=now;
+  await lastSlot();
   assert.equal(paid,3);
+  now+=59999;
+  assert.equal(await ask(),429);
+  clientIP='192.0.2.2';
+  assert.equal(await ask(),200);
+  clientIP='192.0.2.10';
+  now++;
+  for(let i=0;i<2;i++){
+   for(let j=0;j<3;j++)assert.equal(await ask(),200);
+   now+=60000;
+  }
+  await lastSlot();
+  assert.equal(paid,11);
+  now=start+86400000-1;
+  assert.equal(await ask(),429);
+  assert.equal(db.prepare('SELECT attempts FROM advisor_gpt_month').get().attempts,11);
+  now++;
+  assert.equal(await ask(),200);
+  const rows=db.prepare('SELECT client,stamp FROM advisor_gpt_window').all();
+  assert.equal(rows.length,9);
+  assert.ok(rows.every(r=>/^[a-f0-9]{64}$/.test(r.client)&&r.stamp>start));
+  clientIP='';
+  assert.equal(await ask(),503);
+  assert.equal(paid,12);
+  clientIP='192.0.2.3';
+  db.exec('UPDATE advisor_gpt_month SET attempts=999');
+  await lastSlot();
   assert.equal(db.prepare('SELECT attempts FROM advisor_gpt_month').get().attempts,1000);
   assert.equal((await (await post({},'stav')).json()).gpt,false);
-  assert.equal((await post(gptRequest)).status,503);
-  assert.equal(paid,3);
-  console.log('PASS: GPT off by default, strict selection, last monthly slot reserved once');
- }finally{globalThis.fetch=original;db.close();}
+  assert.equal(await ask(),429);
+  assert.equal(paid,13);
+  console.log('PASS: GPT opt-in, rolling limits per IP, concurrent last slots, monthly cap');
+ }finally{Date.now=clock;globalThis.fetch=original;db.close();}
 }
