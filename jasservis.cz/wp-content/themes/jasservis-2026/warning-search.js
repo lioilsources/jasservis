@@ -1399,12 +1399,13 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     if (lang==='cs' && /\b(?:ostrikovac\w*|sterac\w*)\b/.test(q) && clauses.some(s=>
         /\b(?:nevidim pres (?:celni )?sklo|pres (?:celni )?sklo (?:skoro )?nevidim)\b/.test(s))) return urgent('poorView');
     if (lang==='cs' && !/\b(?:vcera|drive|uz ne|uz je vse v poradku|po oprave uz)\b/.test(q)) {
-      if (/\b(?:pedal brzdy|brzdovy pedal)\b.{0,48}\b(?:zajizdi|sjizdi|klesa|pada)\b (?:az )?(?:na podlahu|k podlaze|na zem)\b/.test(q)) return urgent('sinking');
-      if (/\b(?:ztuhl|ztuhnul|ztezkl) (?:mi )?volant\b/.test(q) && /\b(?:najednou|v zatacce|uprostred zatacky|pri jizde)\b/.test(q)) return urgent('steering');
+      if (/\b(?:pedal brzdy|brzdovy pedal|stojim na brzde (?:tak )?(?:mi )?pedal)\b.{0,48}\b(?:zajizdi|sjizdi|klesa|pada)\b (?:az )?(?:na podlahu|k podlaze|na zem)\b/.test(q)) return urgent('sinking');
+      if (/\b(?:(?:ztuhl|ztuhnul|ztezkl) (?:mi )?volant|(?:ztuhlo|ztezklo) (?:mi )?rizeni)\b/.test(q) && /\b(?:najednou|v zatacce|uprostred zatacky|pri jizde)\b/.test(q)) return urgent('steering');
       if (/\b(?:pachne|smrdi)\b.{0,30}\bkolo\b/.test(q) && /\bsala (?:z nej )?(?:horko|zar)\b/.test(q)) return urgent('wheel');
-      if (/\bdvere (?:se )?(?:po zavreni )?samy (?:odjisti|otevrou|otevrely)\b/.test(q)) return urgent('openedDoor');
-      if (/\bsterace se zastavily\b/.test(q) && /\b(?:skoro nic nevidim|nic nevidim|nevidim na cestu)\b/.test(q)) return urgent('poorView');
-      if (/\b(?:koberec|koberecek|rohoz|rohozka)\b.{0,45}\b(?:posouva|klouze|zajizdi|vjela?) pod (?:brzdu|pedal\w*|plyn)\b/.test(q)) return urgent('mat');
+      if (/\bod (?:\w+ ){0,3}kola jde (?:smrad|zapach) a je (?:hrozne |hodne )?(?:hork[ey]|rozpalene|rozpaleny)\b/.test(q)) return urgent('wheel');
+      if (/\bdvere (?:se )?(?:(?:po zavreni|za jizdy) )?samy (?:odjisti|otevrou|otevrely)\b/.test(q)) return urgent('openedDoor');
+      if (/\bsterace se (?:zastavily|(?:ani )?nehnou)\b/.test(q) && /\b(?:skoro (?:nic )?nevidim|nic nevidim|nevidim na cestu)\b/.test(q)) return urgent('poorView');
+      if (/\b(?:koberec|koberecek|rohoz|rohozka)\b.{0,45}\b(?:posouva|klouze|zajizdi|vjela?) pod (?:brzdu|(?:brzdovy |spojkovy |plynovy )?pedal\w*|plyn)\b/.test(q)) return urgent('mat');
     }
     return {query:removed ? q : input};
   }
@@ -2923,6 +2924,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       de:/\b(?:(?:meinen|den|einen) )?(diesel(?:wagen|fahrzeug|auto)?|benziner) mit (benzin|diesel) (?:betankt|getankt)\b/
     };
     function swappedVehicleFuel(clause) {
+      if (lang==='cs' && /\b(?:natankoval[ai]?|nacerpal[ai]?|nalil[ai]?) (?:jsem |jsme )?(?:omylem )?do (?:dieselu|tdi|naftaku|naftoveho auta) (?:benzin\w*|natural)\b/.test(clause)) return true;
       const match = filledVehicle[lang].exec(lang==='cs' ? clause.replace(/\bsem\b/g,'jsem') : clause);
       const isDiesel = fuel => /^(?:diesel|naft|tdi)/.test(fuel);
       return match && isDiesel(match[1]) !== isDiesel(match[2]);
@@ -4605,7 +4607,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     });
   }
   function cabinExhaust(q, make) {
-    const exhaust=/\b(?:spalin\w*|(?:vyfukov\w*|vejfukov\w*) plyn\w*|(?:pach\w*|zapach\w*|smrad|puch) (?:z|po) (?:vyfuk\w*|vejfuk\w*)|(?:citim|citit|citime|citis|cucham|citela jsem|citil jsem|citila jsem) (?:jakoby |asi |trochu )?(?:vyfuk|vejfuk)(?! (?:drnci|bouch[a-z]*|klep[a-z]*|je deravy|rezne))|(?:smrdi|zapacha) (?:to )?(?:po )?(?:vyfuk\w*|vejfuk\w*)|(?:vyfuk\w*|vejfuk\w*) (?:uvnitr|vevnitr|v aute|ve voze|v kabine))\b/;
+    const exhaust=/\b(?:spalin\w*|(?:vyfukov\w*|vejfukov\w*) plyn\w*|(?:pach\w*|zapach\w*|smrad|puch) (?:z|po) (?:vyfuk\w*|vejfuk\w*)|(?:citim|citit|citime|citis|cucham|citela jsem|citil jsem|citila jsem) (?:jakoby |asi |trochu )?(?:vyfuk|vejfuk)(?! (?:drnci|bouch[a-z]*|klep[a-z]*|je deravy|rezne))|(?:smrdi|zapacha) (?:to )?(?:v aute |v kabine |uvnitr )?(?:po )?(?:vyfuk\w*|vejfuk\w*)|(?:vyfuk\w*|vejfuk\w*) (?:uvnitr|vevnitr|v aute|ve voze|v kabine))\b/;
     const present=symptomClauses(q).some(clause=>{
       const hit=exhaust.exec(clause);
       if (!hit || !/\b(?:kabin\w*|interier\w*|uvnitr|vevnitr|v aute|ve voze)\b/.test(clause)) return false;
@@ -5415,8 +5417,8 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         [shopText('Bliká','Flashes','Blinkt'),shopText('Webasto ovladač bliká','Webasto remote flashes','Webasto Fernbedienung blinkt'),/^(?:(?:\d+ ?x |dvakrat |trikrat )?blika(?: cervene| zelene| oranzove)?(?: \d+ ?x)?|(?:it )?(?:flashes|blinks)(?: red| green)?|blinkt (?:rot|grun))$/],
         [shopText('Svítí trvale','Steady light','Leuchtet dauerhaft'),shopText('Webasto ovladač svítí','Webasto remote lit','Webasto Fernbedienung leuchtet'),/^(?:sviti(?: cervene| zelene| oranzove)?|steady|leuchtet)$/]
       ]);
-    if (has(/kufr|viko|tailgate|boot|heckklappe/) && has(/nohou|noha|foot|fuss|fuß/) && has(/tlacitk|button|taste/) &&
-        has(/nohou ne|nefunguje nohou|not (?:with |by )?(?:my )?foot|nicht mit dem fuss/))
+    if (has(/kufr|viko|tailgate|boot|heckklappe/) && has(/nohou|noha|kopnu pod naraznik|foot|fuss|fuß/) && has(/tlacitk|button|taste/) &&
+        has(/nohou ne|nefunguje nohou|kopnu pod naraznik (?:tak )?nic|not (?:with |by )?(?:my )?foot|nicht mit dem fuss/))
       return turn(czech?'elektricke-viko-kufru-zlobi/#article-easy-open':'keyless-a-elektricke-viko-prvni-kontrola/','Easy Open',shopText(
         'Tlačítko funguje, proto nejdřív ověřte, zda má vůz bezdotykové otevírání a zda je zapnuté. Samotná reakce tlačítka nepotvrzuje výbavu Easy Open.',
         'Check whether hands-free opening is fitted and enabled. A working button alone does not confirm Easy Open.',
@@ -5569,6 +5571,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const normalized = safety.query;
     if (czech && (/\b(?:nalil[ay]?|dolil[ay]?|nalili|dolili)\b/.test(normalized) &&
         /\b(?:ostrikovac\w*|nemrznouc\w*|vodu|chladic\w* kapalin\w*)\b.*\b(?:do|v) (?:brzdov\w* kapalin\w*|brzdov[kc]\w*|nadrzk\w* brzd\w*)\b/.test(normalized) ||
+        /\b(?:nalil[ayi]?|dolil[ayi]?) (?:jsem |jsme )?(?:omylem )?do (?:nadobky |nadrzky )?(?:brzdove kapaliny|brzdovky) (?:vodu|kapalinu do ostrikovacu|nemrznouci smes|chladici kapalinu)\b/.test(normalized) ||
         /\bdo (?:nadobky |nadrzky )?(?:brzdove kapaliny|brzdovky)\b.{0,50}\b(?:nalil[ayi]?|dolil[ayi]?)\b.{0,40}\b(?:ostrikovac\w*|nemrznouc\w*|vodu|chladici kapalinu)\b/.test(normalized) ||
         /^(?:kapalina do )?ostrikovac\w* (?:v|do) (?:brzdov\w* kapalin\w*|brzdov[kc]\w*)$/.test(normalized))) {
       return {...answer('Pokud se jiná kapalina dostala do nádržky brzdové kapaliny, s autem dál nejezděte. Jestli právě jedete, bezpečně zastavte. Zajistěte odbornou kontrolu a odtah; normální pocit z pedálu nepotvrzuje bezpečné brzdy.',
@@ -5761,7 +5764,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       const fanHasIndependentProblem = /\b(?:vybij\w*|vybil\w*|celou noc|studen\w* motoru|nevypina|neprestava|pojistk\w*|odpoj\w*|vynd\w*)\b/.test(normalized);
       const fanSubject = /\b(?:dpf|gpf|opf)\b/.test(normalized) && !fanHasIndependentProblem ? '' : fanWords(normalized);
       if (has(/\b(?:bez (?:servisni )?historie|neznam (?:servisni )?historii|chybi (?:servisni )?historie)\b/) &&
-          has(/\b(?:servisni (?:plan|interval\w*)|plan udrzby)\b/) &&
+          has(/\b(?:servisni (?:plan|interval\w*)|plan udrzby|kdy (?:delat|udelat|resit) servis)\b/) &&
           !has(/\b(?:pred koupi|chci koupit|kupovat|kolik stoji|kontrolk\w*|hlasi|zavad\w*|[pbcu]\d\w*)\b/))
         return specific('Samotný nájezd k určení servisu nestačí. Připravte VIN, aktuální nájezd, údaje o olejovém servisu a inspekci z displeje a dostupné doklady. Podle nich servis ověří předepsanou údržbu a co je doložené.',
           'servisni-intervaly','servisni-intervaly','Servisní plán při neúplné historii');
@@ -6467,7 +6470,8 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       return {query:choice[1]};
     }
     if (czech && (topic.oilRed || topic.oilLevel) &&
-        /^(?:(?:ale|pritom) )?(?:(?:hladina|mnozstvi)(?: oleje)?|olej)(?: je| mam)? (?:spravn[aye]|v poradku|ok|mezi ryskami|mezi min a max|uprostred)$/.test(query)) {
+        (/^(?:(?:ale|pritom) )?(?:oleje mam dost|mam dost oleje|oleje je dost)$/.test(query) ||
+        /^(?:(?:ale|pritom) )?(?:(?:hladina|mnozstvi)(?: oleje)?|olej)(?: je| mam)? (?:spravn[aye]|v poradku|ok|mezi ryskami|mezi min a max|uprostred)$/.test(query))) {
       return topic.oilRed ? {query:'Svítí červená olejnička'} : {checkedOilLevel:true};
     }
     const oil = oilContinuation(topic, query);
