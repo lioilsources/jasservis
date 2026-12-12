@@ -113,7 +113,14 @@ try:
                     assert links and href in links[0],(width,q,text,links)
                 if re.search(r'přejezd|kolejích',q) and not forbidden:
                     assert status.locator('a[href="tel:112"]').count()==1,(width,q,text)
-            for phrase in ('auto kokta', 'auto koktá', 'motor koktá'):
+            for phrase in ('přestalo to brzdit', 'brzda jde na podlahu', 'pedal brzdy je mekky'):
+                ask(phrase, 'zastavte', '/brzdovy-pedal-ztvrdl-nebo-se-propada/')
+            ask('smrdí to benzínem', 'zastavte', '/louze-pod-autem/')
+            ask('svítí červená konvička', 'tlaku oleje', '/cervena-vystraha-tlaku-oleje/')
+            ask('ručička teploty je v červeným', 'přehřátí', '/motor-se-prehriva/')
+            ask('přestalo to brzdit motorem', '!bezpečně zastavte', None)
+            ask('olej smrdí benzínem', '!po zastavení vypněte motor', None)
+            for phrase in ('auto kucká', 'motor jede na tři', 'auto kokta', 'auto koktá', 'motor koktá'):
                 ask(phrase, 'Kdy motor vynechává', None)
                 expect(dialog.locator('.advisor-choices button')).to_have_count(6)
             dialog.get_by_role('button',name='Při rozjezdu',exact=True).click()
