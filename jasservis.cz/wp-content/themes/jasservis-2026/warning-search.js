@@ -80,7 +80,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     return [slug, { anchor, phrases: entries.map(fold) }];
   }));
 
-  let catalogue;
+  let catalogue, loadedCards;
   let timer;
   let revision = 0;
 
@@ -132,6 +132,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
             remember(item.name);
             for (const section of item.sections) section.phrases.forEach(remember);
           }
+          loadedCards = [...warningCards, ...controls];
           return { warningCards, controls, advice };
         })
         .catch(error => {
@@ -1348,6 +1349,15 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       return text;
     }
     const brakeClauses = clauses.map(currentBrakeReport);
+    if (lang === 'cs' && brakeClauses.some(s =>
+        /\b(?:(?:slapnu|slapl[ao]? jsem|slapu) (?:na brzdu|na brzdovy pedal) a nic|nema (?:to|auto|vuz) (?:vubec )?brzdy|(?:brzdovy pedal|pedal brzdy) (?:je|zustal|lezi) (?:az |uplne )?na zemi)\b/.test(s) &&
+        !/\b(?:prives\w*|vozik\w*|simulace|loni|neni pravda|po oprave|brzdov\w* svetl\w*)\b/.test(s))) return urgent('brake');
+    if (lang === 'cs' && brakeClauses.some(s =>
+        /^(?:za jizdy )?(?:(?:auto|vuz) (?:mi )?(?:nejde|nelze|nemuzu|nedokazu) (?:mi )?zastavit|(?:nejde|nelze|nemuzu|nedokazu) (?:mi )?zastavit (?:auto|vuz))(?: co (?:delat|ted|mam delat))?$/.test(s.trim()))) {
+      const stop = urgent('brake');
+      stop.result.message = 'Pokud vůz za jízdy nebrzdí, bezpečně zastavte, dál nejeďte a volejte asistenci. Odpovězte až z bezpečného místa. Je problém s brzděním za jízdy, nebo už vůz stojí a nejde vypnout motor?';
+      return stop;
+    }
     // A standalone loss of braking takes priority over ordinary search results.
     if (lang === 'cs' && brakeClauses.some(s =>
         /\b(?:(?:nejde(?: mi)?|neda se|nelze|nemuzu|nemohu|nedokazu) (?:to |auto |vuz )?(?:vubec )?(?:za)?brzdit|brzdy (?:mi )?(?:jsou |sou )?(?:uplne )?pryc)\b/.test(s) &&
@@ -1421,7 +1431,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         !/\b(?:neni|nebyl|loni|po oprave|prevodovy)\b/.test(s))) return urgent('oil');
     const redOil = /\b(?:cerven\w* (?:(?:kontrolk\w*|vystrah\w*|symbol) )?(?:(?:tlak\w* )?(?:motorov\w* )?olej\w*|mazani)|olej cerven\w* (?:vystrah\w*|kontrolk\w*)|red (?:engine )?oil (?:pressure|can|light|warning|symbol|lamp)|rote?[nrs]? (?:oel|ol)(?:druck\w*|lampe\w*|kanne\w*|warnung\w*)|(?:olejnick\w*|olejov\w* kontrolk\w*) (?:sviti |blika )?cerven\w*)\b/;
     const pressureWarning = /\b(?:sviti|blika|hlasi|vystraha) (?:mi )?(?:nizk\w* )?tlak\w* (?:motorov\w* )?oleje\b|\b(?:oil pressure (?:warning|light) (?:is )?(?:on|flashing)|(?:oel|ol)druckwarnung (?:ist an|leuchtet|blinkt))\b/;
-    const movingOil = /\b(?:cervene (?:mi )?(?:blika|sviti) (?:mi )?(?:olejnicka|kontrolka (?:tlaku )?oleje)|olej (?:v motoru )?nema tlak|motor (?:je |bezi )?bez tlaku oleje|oil (?:pressure light|can|light) (?:is )?(?:flashing|blinking|glowing) red|(?:oe|o)l(?:druckleuchte|kanne|lampe) (?:blinkt|leuchtet) rot)\b/;
+    const movingOil = /\b(?:cervene (?:mi )?(?:blika|sviti) (?:mi )?(?:olejnicka|olej|kontrolka (?:tlaku )?oleje)|olej (?:v motoru )?nema tlak|motor (?:je |bezi )?bez tlaku oleje|oil (?:pressure light|can|light) (?:is )?(?:flashing|blinking|glowing) red|(?:oe|o)l(?:druckleuchte|kanne|lampe) (?:blinkt|leuchtet) rot)\b/;
     const lowPressure = /\b(?:nizk\w* tlak (?:motorov\w* )?oleje|low (?:engine )?oil pressure|(?:engine )?oil pressure (?:too )?low|(?:oel|ol)druck (?:ist )?(?:zu )?niedrig|niedrig\w* (?:oel|ol)druck)\b/;
     const oilStop = /\b(?:stop (?:tlak\w* (?:motorov\w* )?oleje|(?:engine )?oil pressure|(?:oe|o)ldruck)|(?:tlak\w* (?:motorov\w* )?oleje|(?:engine )?oil pressure(?: (?:warning|light))?|(?:oe|o)ldruck(?:warnung)?) (?:(?:hlasi|ukazuje|says|shows|reads|zeigt|meldet) )?stop)\b/;
     if (clauses.some(s=>oilStop.test(s.replace(/\bstart stop\b/g,' ')) || lowPressure.test(s) || movingOil.test(s) || pressureWarning.test(s) || redOil.test(s) && !/\b(?:red oil level|cerven\w* (?:kontrolk\w* )?hladin\w*|rote?[nrs]? (?:oel|ol)stand\w*)\b/.test(s))) return urgent('oil');
@@ -1430,7 +1440,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     // Coolant boiling or steam in the engine bay is distinct from water
     // vapour at the exhaust or from the climate control vents.
     const steamOrBoiling = [
-      /\b(?:voda (?:mi )?vari|(?:zacala se varit|vari se) (?:mi )?voda pod kapotou|vari se (?:mi )?chladici kapalina|chladici kapalina (?:se )?vari|motor se (?:hrozne|silne) prehriva|(?:zpod kapoty|z motoru) (?:mi )?(?:(?:jde|unika|stoupa|se vali) (?:jen |pouze )?|kouri (?:jen|pouze) )?(?:bil[ayeou] )?par[ay]|(?:pod kapotou (?:je |se drzi )?(?:bil[ayeou] )?par[ay]|(?:bil[ayeou] )?par[auy] (?:zpod kapoty|z motoru))|teplota (?:motoru )?je v cervenem)\b/,
+      /\b(?:voda (?:mi )?vari|(?:zacala se varit|vari se) (?:mi )?voda pod kapotou|vari se (?:mi )?chladici kapalina|chladici kapalina (?:se )?vari|motor se (?:hrozne|silne) prehriva|(?:z ?pod kapoty|z motoru) (?:mi )?(?:(?:jde|unika|stoupa|se vali) (?:jen |pouze )?|kouri (?:jen|pouze) )?(?:bil[ayeou] )?par[ay]|(?:pod kapotou (?:je |se drzi )?(?:bil[ayeou] )?par[ay]|(?:bil[ayeou] )?par[auy] (?:zpod kapoty|z motoru))|teplota (?:motoru )?je v cervenem)\b/,
       /\b(?:coolant (?:is )?boiling|(?:engine |coolant )?temperature gauge (?:is )?in the red|steam (?:is )?(?:(?:coming|rising|escaping) )?(?:from )?(?:under (?:the |my )?(?:bonnet|hood)|(?:the )?engine bay))\b/,
       /\b(?:(?:kuhl|kuehl)(?:mittel|wasser) kocht|dampf (?:(?:kommt|tritt|steigt) )?(?:aus dem motorraum|(?:von )?unter der (?:motor)?haube)|(?:unter der (?:motor)?haube|aus dem motorraum) (?:steigt|kommt|tritt) dampf|(?:motortemperatur|temperaturanzeige) (?:ist |steht )?im roten bereich)\b/
     ];
@@ -1452,9 +1462,10 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         {title:'Závada chlazení elektromobilu nebo plug-in hybridu',href:guideHref('../rady-pro-ridice/elektromobil-omezil-vykon/#article-ev-hybrid-cooling',make),description:ui.guide}),noIntake:true,noTopicAI:true,drivingAdvice:true}};
     }
     if (clauses.some(s=>steamOrBoiling.some(re => re.test(s.replace(/\b(?:kein(?:en)?|ohne) dampf\b/g,' '))) || overheats.test(s) || redCool.test(s) && !/\b(?:transmission|gearbox|prevodov\w*|getriebe\w*|battery|batterie|bater\w*|high voltage|hochvolt\w*|vysokonap\w*)\b/.test(s))) return urgent('cool');
+    const roadContext = /\b(?:na (?:dalnici|silnici|ceste|d\d+|parkovisti)|v (?:kolone|kopci|tunelu)|ve meste|pri jizde)\b/g;
     if (lang === 'cs' && clauses.some(s =>
         /^(?:(?:za jizdy|ted) )?(?:(?:auto|vuz) (?:mi )?vari|vari (?:mi )?(?:to|auto|vuz))(?: co (?:delat|ted|mam delat))?$/.test(
-          s.replace(dtcPattern, ' ').trim().replace(/^(?:(?:kod|chyba|dtc) +)?a | +a$/g,'').trim()))) {
+          s.replace(dtcPattern, ' ').replace(roadContext, ' ').replace(/ +/g,' ').trim().replace(/^(?:(?:kod|chyba|dtc) +)?a | +a$/g,'').trim()))) {
       const heat = urgent('cool');
       heat.result.message += ' Co ukazuje teploměr a jaké hlášení vidíte na displeji?';
       return heat;
@@ -4737,10 +4748,11 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     });
   }
   function cabinExhaust(q, make) {
-    const exhaust=/\b(?:spalin\w*|(?:vyfukov\w*|vejfukov\w*) plyn\w*|(?:pach\w*|zapach\w*|smrad|puch) (?:z|po) (?:vyfuk\w*|vejfuk\w*)|(?:citim|citit|citime|citis|cucham|citela jsem|citil jsem|citila jsem) (?:jakoby |asi |trochu )?(?:vyfuk|vejfuk)(?! (?:drnci|bouch[a-z]*|klep[a-z]*|je deravy|rezne))|(?:smrdi|zapacha) (?:mi )?(?:to )?(?:v aute |ve voze |v kabine |v interieru |uvnitr |vevnitr )?(?:po |jako z )?(?:vyfuk\w*|vejfuk\w*)|(?:vyfuk\w*|vejfuk\w*) (?:uvnitr|vevnitr|v aute|ve voze|v kabine))\b/;
+    const exhaust=/\b(?:spalin\w*|(?:vyfukov\w*|vejfukov\w*) plyn\w*|(?:pach\w*|zapach\w*|smrad|puch) (?:z|po) (?:vyfuk\w*|vejfuk\w*)|(?:citim|citit|citime|citis|cucham|citela jsem|citil jsem|citila jsem) (?:jakoby |asi |trochu )?(?:v aute |ve voze |v kabine |uvnitr )?(?:vyfuk|vejfuk)(?! (?:drnci|bouch[a-z]*|klep[a-z]*|je deravy|rezne))|(?:smrdi|zapacha) (?:mi )?(?:to )?(?:v aute |ve voze |v kabine |v interieru |uvnitr |vevnitr )?(?:po |jako z )?(?:vyfuk\w*|vejfuk\w*)|(?:vyfuk\w*|vejfuk\w*) (?:uvnitr|vevnitr|v aute|ve voze|v kabine))\b/;
     const present=symptomClauses(q).some(clause=>{
       const hit=exhaust.exec(clause);
-      if (!hit || !/\b(?:kabin\w*|interier\w*|uvnitr|vevnitr|v aute|ve voze)\b/.test(clause)) return false;
+      if (!hit || !/\b(?:kabin\w*|interier\w*|uvnitr|vevnitr|v aute|ve voze|do auta|do vozu)\b/.test(clause)) return false;
+      if (/\b(?:neunikaj\w*|nejdou|nejde|nepronik\w*|nejde o|nejsou|nedostava\w*) (?:\w+ ){0,3}(?:do auta|do vozu|do kabiny|spaliny|smrad)\b/.test(clause)) return false;
       const before=clause.slice(0,hit.index);
       const after=clause.slice(hit.index+hit[0].length);
       return !/\b(?:neciti\w*|necuch\w*|nesmrd\w*|nezapach\w*|zadn\w*|bez|nejsou|neni) (?:\w+ ){0,5}$/.test(before) &&
@@ -5694,7 +5706,31 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     return result;
   }
 
+  // Keep the immediate advice first. Never wait for the catalogue on an urgent turn.
   async function lookup(raw, selectedBrand, original = raw, interactive = false) {
+    const result = await lookupAdvice(raw, selectedBrand, original, interactive);
+    const brand = brandLinks.get(selectedBrand);
+    if (!brand || !result?.items || result.directory || result.registryVin) return result;
+    const label = fold(original);
+    const brake = shopText('Závada brzdové soustavy','Brake system fault','Störung der Bremsanlage');
+    const oil = shopText('Nízký tlak motorového oleje','Low engine oil pressure','Motoröldruck zu niedrig');
+    const direct = selectedBrand === 'skoda' && label === fold(oil) ? ['oil-pressure',oil]
+      : ['audi','cupra','seat'].includes(selectedBrand) && label === fold(brake) ? ['brake-fault',brake] : null;
+    if (!loadedCards && !direct && !result.drivingAdvice && !result.emergency)
+      await loadCatalogue().catch(() => undefined);
+    const exact = (loadedCards || []).filter(card => card.brand === selectedBrand &&
+      fold(card.title.split(' · ')[0]) === label);
+    if (!exact.length && direct) exact.push({id:'kontrolka-'+direct[0]+'-'+selectedBrand,title:direct[1]});
+    const links = exact.filter(card => !result.items.some(item => item.href?.endsWith('#'+card.id)))
+      .map(card => ({title:card.title,href:brand.href+'#'+encodeURIComponent(card.id),
+        description:[brand.name,card.signal].filter(Boolean).join(' · '),image:card.image}));
+    if (!links.length) return result;
+    const items = result.items.slice();
+    items.splice(result.drivingAdvice || result.emergency ? 1 : 0,0,...links);
+    return {...result,items,noTopicAI:true,message:result.message === ui.zero ? '' : result.message};
+  }
+
+  async function lookupAdvice(raw, selectedBrand, original, interactive) {
     const base = raw.replace(/\bad blue\b/g, 'adblue');
     const customer = normalizeCustomerQuery(raw);
     const safety = criticalDrivingWarning(customer, selectedBrand);
@@ -5709,6 +5745,21 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     }
     const priority = drivingPriority(customer, selectedBrand, safety);
     if (priority) return priority;
+    if (czech && /^(?:sviti (?:mi )?)?cervena zelva (?:audi )?q4(?: e ?tron)?$/.test(customer)) {
+      const item = {title:'Audi Q4 e-tron · omezené manévrování',href:'../rady-pro-ridice/kontrolky-audi/#kontrolka-audi-q4-manoeuvre-only-audi',description:ui.guide};
+      const response = guideTurn('audi','elektromobil-omezil-vykon/#article-now','Omezení výkonu elektromobilu',
+        'Pokud displej dovoluje pouze manévrování, výkon nestačí pro běžnou jízdu. Bezpečně zastavte a dál nejeďte. Řiďte se přesným hlášením vozu. Co je na displeji vedle červené želvy?');
+      return {...response,drivingAdvice:true,items:[item,...response.items]};
+    }
+    if (czech && /^(?:(?:mam |je )?(?:baterka|baterie|akumulator) (?:je )?(?:kaput|vybita|vybity)|mam vybitou baterku)$/.test(customer))
+      return guideTurn(selectedBrand,'slaba-12v-baterie/#article-now','Slabá 12V baterie',
+        'Myslíte 12V baterii vozu, trakční baterii elektromobilu či hybridu, nebo baterii v klíči? Co hlásí displej a co se stane při pokusu o start?');
+    if (czech && /^(?:motor (?:se (?:mi )?|mi )klepe|klepe se (?:mi )?motor)$/.test(customer))
+      return guideTurn(selectedBrand,'motor-po-startu-vynechava/#article-now','Nepravidelný chod motoru',
+        'Třese se motor po startu, na volnoběh, nebo při zrychlení? Jde o vibrace, nebo slyšíte kovové klepání? Svítí nebo bliká kontrolka?');
+    if (czech && /^(?:piska (?:mi )?kolo|kolo (?:mi )?piska)$/.test(customer))
+      return guideTurn(selectedBrand,'brzdy-hluci-nebo-vibruji/','Hluk od kola při brzdění',
+        'Píská kolo jen při brzdění, nebo i za jízdy bez brzdění? Hřeje se některé kolo nebo se mění účinek brzd?');
     // A standalone identifier must not be reinterpreted as a dashboard phrase.
     if (/^(?:(?:kod|chyba|code|dtc|fehlercode) )?[pbcu] ?[0-3][a-f0-9]{3}(?: ?[a-f0-9]{2})?$/.test(customer) &&
         codePassages.has(faultCodes(customer)[0])) return codeResults(customer, selectedBrand, original);
