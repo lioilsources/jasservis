@@ -113,6 +113,21 @@ try:
                     assert links and href in links[0],(width,q,text,links)
                 if re.search(r'přejezd|kolejích',q) and not forbidden:
                     assert status.locator('a[href="tel:112"]').count()==1,(width,q,text)
+            for phrase in ('auto kokta', 'auto koktá', 'motor koktá'):
+                ask(phrase, 'Kdy motor vynechává', None)
+                expect(dialog.locator('.advisor-choices button')).to_have_count(6)
+            dialog.get_by_role('button',name='Při rozjezdu',exact=True).click()
+            expect(status).to_contain_text('manuální převodovku')
+            for reply, target in [
+                ('na volnobeh','/motor-po-startu-vynechava/'),
+                ('pri pridani plynu','/auto-ztraci-vykon/'),
+                ('za jízdy','/auto-nahodne-ztraci-vykon/'),
+                ('bliká kontrolka motoru','/sviti-nebo-blika-kontrolka-motoru/'),
+                ('auto nebrzdí','/brzdovy-pedal-ztvrdl-nebo-se-propada/')]:
+                ask('auto kokta','Kdy motor vynechává',None)
+                ask(reply,'',target,reset=False)
+            ask('auto koktá P0301','P0301','/motor-po-startu-vynechava/')
+            ask('auto kokta a sviti cervena olejnicka','vypněte motor','/cervena-vystraha-tlaku-oleje/')
             # Spoken Czech, typed follow-ups, buttons and changes of topic.
             for phrase in ('v kabině jako sauna','v aute se pecu','v kabine jak v saune','je mi v autě vedro','fouká jen teplý','z výdechů jde jen teplo'):
                 ask(phrase,'po zapnutí klimatizace','/klimatizace-prestava-chladit/')
