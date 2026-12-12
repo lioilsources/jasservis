@@ -20,3 +20,10 @@ article.guide-article .guide-contact>div a:hover{filter:brightness(1.15);text-de
 .guide-contact form a{display:inline-flex;align-items:center;min-height:44px;margin-inline:10px}
 article.guide-article .guide-contact.urgent-contact>div a:first-child{background:#b52128!important;color:#fff!important;border-color:#da4449!important}
 .guide-contact :is(button,input,textarea,a):focus-visible{outline:3px solid white;outline-offset:3px}
+.guide-contact{scroll-margin-top:110px}
+article.guide-article .guide-contact-mini:has(button){border-color:#ff873e;align-items:center}
+.guide-contact-mini button{font:inherit;font-weight:700;color:#ffad7b;text-decoration:underline;text-underline-offset:3px;cursor:pointer;background:transparent;border:0;text-align:left;min-height:44px;padding:5px 0;white-space:normal}
+.guide-contact-mini button:focus-visible{outline:2px solid white;outline-offset:2px}
+@media(max-width:620px){
+ body:has(#guide-booking:not([hidden])) > button.js-assistant{display:none}
+}
