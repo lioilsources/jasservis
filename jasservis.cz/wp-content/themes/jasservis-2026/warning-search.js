@@ -811,6 +811,54 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     return [...unique.values()];
   }
 
+  // The local directory links to examples, not universal definitions. Match only
+  // the complete spelling listed there, without inferring a failure type.
+  const codePassages = new Map();
+  for (const [ids, path, topic] of (document.documentElement.lang.startsWith('cs') ? [
+    ['C111204', 'udrzba-pohonu-4x4/#article-section-4', 'Pohon 4×4 u vybraných Audi s jednotkou J492'],
+    ['P0087', 'auto-nestartuje/#article-tsi-pump', 'Tlak paliva u motorů TSI a TFSI'],
+    ['P0088 P0191', 'auto-ztraci-vykon/#article-diagnosis', 'Kontrola tlaku paliva u vybraných motorů TDI'],
+    ['P0300', 'motor-po-startu-vynechava/#article-topic-467', 'Vynechávání spalování a určení válce'],
+    ['P13D0', 'sviti-nebo-blika-kontrolka-motoru/#article-diagnosis', 'Snímání tlaku ve válci u některých motorů 2.0 TDI'],
+    ['P173500 P173600', 'prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/#article-odd-even-gears', 'Snímání polohy spojek u převodovek 0GC a 0DL'],
+    ['P2279', 'odvetrani-klikove-skrine-pcv-tsi-tfsi/#article-detail-1', 'Netěsnost sání a kontrola odvětrání klikové skříně'],
+    ['P2711', 'prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/#article-dq250-p2711', 'Řazení u vybraných převodovek DSG 02E (DQ250)'],
+  ] : document.documentElement.lang.startsWith('en') ? [
+    ['C111204', 'udrzba-pohonu-4x4/#article-section-4', 'All-wheel drive on selected Audi models with J492'],
+    ['P0087', 'auto-ztraci-vykon/#article-diagnosis', 'Fuel pressure checks on selected TDI engines'],
+    ['P0088 P0191', 'auto-ztraci-vykon/#article-diagnosis', 'Fuel pressure checks on selected TDI engines'],
+    ['P13D0', 'sviti-nebo-blika-kontrolka-motoru/#article-diagnosis', 'Cylinder pressure sensing on selected 2.0 TDI engines'],
+    ['P173500 P173600', 'prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/#article-odd-even-gears', 'Clutch position sensing on 0GC and 0DL transmissions'],
+    ['P2711', 'prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/#article-dq250-p2711', 'Gear selection on selected 02E (DQ250) DSG gearboxes'],
+    ['B116229', 'prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/#article-selector-p', 'Selector park position signal'],
+    ['P0016', 'kdy-menit-rozvody/#article-noise-cold-start', 'Crankshaft and camshaft timing'],
+    ['P001600', 'kdy-menit-rozvody/#article-chain-phase', 'Camshaft timing example on selected Audi 2.0 TFSI engines'],
+    ['P0234 P023400', 'auto-nahodne-ztraci-vykon/#article-meaning', 'Boost control under load'],
+    ['P0401', 'auto-ztraci-vykon/#article-diagnosis', 'EGR flow checks on selected engines'],
+    ['P2015', 'auto-ztraci-vykon/#article-intake-controls', 'Intake runner position on CCTA and CBFA engines'],
+    ['P20EE', 'adblue-scr-p20e8-p20ee-krystalizace-vyhrivani/#article-detail-1', 'SCR efficiency and AdBlue diagnostics'],
+  ] : [
+    ['C111204', 'udrzba-pohonu-4x4/#article-section-4', 'Allradantrieb bei bestimmten Audi mit J492'],
+    ['P0087', 'auto-ztraci-vykon/#article-diagnosis', 'Kraftstoffdruckprüfung bei bestimmten TDI-Motoren'],
+    ['P0088 P0191', 'auto-ztraci-vykon/#article-diagnosis', 'Kraftstoffdruckprüfung bei bestimmten TDI-Motoren'],
+    ['P13D0', 'sviti-nebo-blika-kontrolka-motoru/#article-diagnosis', 'Zylinderdruckmessung bei bestimmten 2.0 TDI'],
+    ['P173500 P173600', 'prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/#article-odd-even-gears', 'Kupplungsposition bei den Getrieben 0GC und 0DL'],
+    ['P2711', 'prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/#article-dq250-p2711', 'Gangwahl bei bestimmten DSG 02E (DQ250)'],
+    ['B116229', 'prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/#article-selector-p', 'Signal der Parkstellung des Wählhebels'],
+    ['P0016', 'kdy-menit-rozvody/#article-noise-cold-start', 'Zuordnung von Kurbel- und Nockenwelle'],
+    ['P001600', 'kdy-menit-rozvody/#article-chain-phase', 'Beispiel zur Steuerzeit bei bestimmten Audi 2.0 TFSI'],
+    ['P0234 P023400', 'auto-nahodne-ztraci-vykon/#article-meaning', 'Ladedruckregelung unter Last'],
+    ['P0401', 'auto-ztraci-vykon/#article-diagnosis', 'Prüfung der Abgasrückführung bei bestimmten Motoren'],
+    ['P2015', 'auto-ztraci-vykon/#article-intake-controls', 'Saugrohrklappenposition bei CCTA und CBFA'],
+    ['P20EE', 'adblue-scr-p20e8-p20ee-krystalizace-vyhrivani/#article-detail-1', 'SCR-Wirkungsgrad und AdBlue-Diagnose'],
+  ])) {
+    for (const id of ids.split(' ')) codePassages.set(id, {path, topic});
+  }
+  function passageLink(code, selectedBrand) {
+    const {path, topic} = codePassages.get(code);
+    return {title:code+' · '+topic, href:guideHref('../rady-pro-ridice/'+path,selectedBrand), description:ui.guide};
+  }
+
   function multipleCodes(codes) {
     const lang = document.documentElement.lang.slice(0, 2);
     const [missing, more, note] = {
@@ -824,7 +872,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       const timing = lang==='cs' && (code==='P0016' || code==='P001600') ? 'nesoulad poloh klikového a vačkového hřídele' : '';
       const flaps = lang==='cs' && (code==='P2015' || code==='P201500') ? 'odchylka signálu polohy klapek sacího potrubí' : '';
       const scr = lang==='cs' && (code==='P20EE' || code==='P20EE00') ? 'účinnost systému SCR pod prahovou hodnotou' : '';
-      const title = entry?.querySelector('summary').textContent.replace(/^\S+\s+/, '') || timing || flaps || scr;
+      const title = entry?.querySelector('summary').textContent.replace(/^\S+\s+/, '') || timing || flaps || scr || codePassages.get(code)?.topic;
       return code + ' – ' + (title || missing) + '.';
     });
     if (codes.length > 4) names.push(more);
@@ -882,8 +930,8 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     if (codes.length > 1) {
       for (const id of codes.slice(0, 4)) {
         const link = codeEntries.get(id)?.querySelector('a');
-        if (!link) continue;
-        const guide = fromAnchor(link, selectedBrand);
+        if (!link && !codePassages.has(id)) continue;
+        const guide = link ? fromAnchor(link, selectedBrand) : passageLink(id, selectedBrand);
         if (!items.some(item => item.href === guide.href)) items.push(guide);
       }
       return {items, multiple:true, message:finish(multipleCodes(codes))};
@@ -936,6 +984,18 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         ? 'příliš vysoký plnicí tlak. Kód sám nepotvrzuje závadu turbodmychadla. Ověřuje se regulace a věrohodnost údaje o tlaku.'
         : 'příliš chudá směs v první řadě válců. Příčinou může být netěsnost sání, dodávka paliva nebo zkreslený údaj snímače. Kód sám neurčuje vadný díl.';
       return {items:[{title,href:guideHref('../rady-pro-ridice/'+slug+'/#article-topic-'+topic,selectedBrand),description:ui.guide},service,next],noTopicAI:true,message:finish(code+' – '+meaning)};
+    }
+    if (codePassages.has(code)) {
+      const guide = passageLink(code, selectedBrand);
+      if (czech && /\b(?:co (?:mam |musim |je treba )?vymenit|(?:jaky|ktery) dil (?:mam )?(?:vymenit|koupit|objednat))\b/.test(query)) {
+        return {items:[guideInfo,guide,service,next],noTopicAI:true,message:finish(code +
+          ' – podle samotného kódu nelze určit díl k výměně. V protokolu ověřte název řídicí jednotky a přesný text závady. Před výměnou je potřeba ověřit příčinu na konkrétním voze.')};
+      }
+      const note = shopText(
+        'Článek uvádí příklad. Ověřte provedení vozu, název řídicí jednotky a přesný text závady. Kód sám neurčuje vadný díl.',
+        'The article gives an example. Check the vehicle variant, control module and exact fault text. The code alone cannot identify a failed part.',
+        'Der Artikel zeigt ein Beispiel. Fahrzeugvariante, Steuergerät und genauen Fehlertext prüfen. Der Code allein belegt keinen Bauteildefekt.');
+      return {items:[guide,service,next],noTopicAI:true,message:finish(guide.title+'. '+note)};
     }
     const example = shortExamples.get(code);
     const entry = codeEntries.get(code) || example;
@@ -1393,7 +1453,8 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     }
     if (clauses.some(s=>steamOrBoiling.some(re => re.test(s.replace(/\b(?:kein(?:en)?|ohne) dampf\b/g,' '))) || overheats.test(s) || redCool.test(s) && !/\b(?:transmission|gearbox|prevodov\w*|getriebe\w*|battery|batterie|bater\w*|high voltage|hochvolt\w*|vysokonap\w*)\b/.test(s))) return urgent('cool');
     if (lang === 'cs' && clauses.some(s =>
-        /^(?:(?:za jizdy|ted) )?(?:(?:auto|vuz) (?:mi )?vari|vari (?:mi )?(?:to|auto|vuz))(?: co (?:delat|ted|mam delat))?$/.test(s.trim()))) {
+        /^(?:(?:za jizdy|ted) )?(?:(?:auto|vuz) (?:mi )?vari|vari (?:mi )?(?:to|auto|vuz))(?: co (?:delat|ted|mam delat))?$/.test(
+          s.replace(dtcPattern, ' ').trim().replace(/^(?:(?:kod|chyba|dtc) +)?a | +a$/g,'').trim()))) {
       const heat = urgent('cool');
       heat.result.message += ' Co ukazuje teploměr a jaké hlášení vidíte na displeji?';
       return heat;
@@ -5648,6 +5709,9 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     }
     const priority = drivingPriority(customer, selectedBrand, safety);
     if (priority) return priority;
+    // A standalone identifier must not be reinterpreted as a dashboard phrase.
+    if (/^(?:(?:kod|chyba|code|dtc|fehlercode) )?[pbcu] ?[0-3][a-f0-9]{3}(?: ?[a-f0-9]{2})?$/.test(customer) &&
+        codePassages.has(faultCodes(customer)[0])) return codeResults(customer, selectedBrand, original);
     if (czech && /\b(?:v|uprostred|uvnitr) (?:silnicniho |silnicnim )?tunelu\b/.test(customer) &&
         /\b(?:zastavil[oa]?|uvizl\w*|zustal\w* stat|porouchal\w*|zhasl\w*|nejde nastartovat|nepojizdn\w*)\b/.test(customer) &&
         !/\b(?:kour\w*|hor[ií]\w*|pozar\w*|plamen\w*|nejsem v tunelu|uz nejsem|vcera|loni)\b/.test(customer))
