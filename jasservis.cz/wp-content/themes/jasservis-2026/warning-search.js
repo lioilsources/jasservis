@@ -1165,6 +1165,28 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       /\b(?:(?:kann|konnte) (?:beim fahren |wahrend der fahrt )?(?:gar )?nicht (?:mehr )?lenken|(?:lenkrad|lenkung) (?:ist |hat sich |war |hat )?(?:wahrend der fahrt |beim fahren )?(?:vollig )?(?:blockiert|verklemmt|gesperrt)|lenkrad (?:lasst|laesst) sich (?:gar )?nicht (?:mehr )?drehen)\b/
     ];
     const redSteering = /\b(?:cerven\w* (?:volant|(?:(?:kontrolk\w*|vystrah\w*|symbol) )?rizeni)|red (?:steering|power steering)(?: wheel| warning| light)?|rot\w* (?:lenkrad\w*|lenkung\w*)|(?:volant|rizeni) (?:mi )?(?:sviti|blika) cerven\w*)\b/;
+    // Limit these card shortcuts to a single symptom. Keep mixed reports in the emergency rules.
+    if (lang === 'cs' && !/\b(?:nesviti|neblika|zhasl\w*|nefunguje|bez|neni|zluta|zluty|zlute)\b/.test(input)) {
+      const phrase = input.replace(/\ba c\b/g,'ac').replace(/co₂/g,'co2');
+      const only = pattern => phrase.split(' ').every(word => pattern.test(word));
+      if (/\b(?:q4|audi)\b/.test(phrase) &&
+          /\b(?:ac|klimatizac\w*|co2|r744)\b/.test(phrase) &&
+          /\b(?:cerven\w*|co2|r744)\b/.test(phrase) &&
+          only(/^(?:audi|q4|e|tron|etron|ac|klimatizac\w*|cerven\w*|kontrolka|vystraha|sviti|mi|na|u|v|kabine|koncentrace|zvysen\w*|unik|chladiva|r744|co2|stale|hlasi|symbol|a)$/)) {
+        const message = 'Audi Q4 e-tron – pokud červené A/C hlásí stále zvýšenou koncentraci CO₂ v kabině, ihned vyvětrejte. Pokud hlášení trvá, dál nejeďte a kontaktujte odborný servis. I po zhasnutí nechte vůz co nejdříve zkontrolovat. Samotný symbol nepotvrzuje únik R744. Jaké je přesné hlášení?';
+        return {query:q,result:{message,items:[{title:'Audi Q4 e-tron · A/C a CO₂ v kabině',href:'../rady-pro-ridice/kontrolky-audi/#kontrolka-audi-q4-ac-co2-red-audi',description:ui.guide}],noIntake:true,noTopicAI:true,drivingAdvice:true}};
+      }
+      if ((make === 'skoda' || /\b(?:skoda|octavi\w*)\b/.test(phrase)) &&
+          /\b(?:volant\w*|rizeni)\b/.test(phrase) && /\b(?:cerven\w*|zamek|zamku)\b/.test(phrase) &&
+          only(/^(?:skoda|octavi\w*|volant\w*|rizeni|zamek|zamku|sloupku|zavada|porucha|cerven\w*|kontrolka|symbol|mi|sviti|trvale|blika\w*|u|na|v|za|jizdy|a|stale|posilovac\w*)$/)) {
+        const result = urgent('steering');
+        const lock = /\b(?:blika\w*|zamek|zamku)\b/.test(phrase);
+        const detail = lock ? 'Červené blikání s hlášením o závadě zámku může znamenat poruchu zámku sloupku řízení.' : 'Trvale svítící červený volant může znamenat výpadek posilovače řízení.';
+        result.result.message = 'Pokud jedete, bezpečně zastavte. Za jízdy nevypínejte zapalování. Při červené výstraze dál nejeďte a volejte asistenci. ' + detail + ' Jakou barvu má symbol, svítí nebo bliká a co přesně píše displej?';
+        result.result.items = [{title:'Škoda · posilovač a zámek řízení',href:'../rady-pro-ridice/kontrolky-skoda/#kontrolka-steering-red-skoda',description:ui.guide}];
+        return result;
+      }
+    }
     if (/\bborn\b/.test(q) && clauses.some(s =>
         /\b(?:zamek (?:rizeni|volantu)|steering (?:wheel )?lock|lenks[aä]ulenverriegelung|lenkradschloss)\b/.test(s) &&
         /\b(?:cerven\w*|red|rot\w*)\b/.test(s) && /\b(?:blik\w*|flash\w*|blink\w*)\b/.test(s) &&
