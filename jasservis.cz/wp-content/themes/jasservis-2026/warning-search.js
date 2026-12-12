@@ -1288,6 +1288,10 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       return text;
     }
     const brakeClauses = clauses.map(currentBrakeReport);
+    // A standalone loss of braking takes priority over ordinary search results.
+    if (lang === 'cs' && brakeClauses.some(s =>
+        /\b(?:(?:nejde(?: mi)?|neda se|nelze|nemuzu|nemohu|nedokazu) (?:to |auto |vuz )?(?:vubec )?(?:za)?brzdit|brzdy (?:mi )?(?:jsou |sou )?(?:uplne )?pryc)\b/.test(s) &&
+        !auxiliary.test(s) && !/\b(?:rucn\w*|ruck\w*|automaticky|samo|acc|front assist|asistent\w*|tempomat\w*|simulace|loni|neni pravda)\b/.test(s))) return urgent('brake');
     if (lang === 'cs' && brakeClauses.some(s =>
         /\b(?:(?:prestalo (?:mi )?(?:to |auto |vozidlo )?|vuz prestal (?:mi )?)brzdit(?! (?:motorem|rekuperaci|automaticky|samo))|(?:brzda|brzdovy pedal|pedal brzdy) (?:mi )?(?:jde|pada|propada se) (?:az )?(?:na podlahu|k podlaze)|(?:brzdovy pedal|pedal brzdy) (?:je |zustal )?(?:moc |uplne )?mekky)\b/.test(s) &&
         !/\b(?:prives\w*|vozik\w*|parkovaci|rucni|simulace|loni|po oprave|neni pravda|uz ne)\b/.test(s))) return urgent('brake');
@@ -1388,6 +1392,12 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         {title:'Závada chlazení elektromobilu nebo plug-in hybridu',href:guideHref('../rady-pro-ridice/elektromobil-omezil-vykon/#article-ev-hybrid-cooling',make),description:ui.guide}),noIntake:true,noTopicAI:true,drivingAdvice:true}};
     }
     if (clauses.some(s=>steamOrBoiling.some(re => re.test(s.replace(/\b(?:kein(?:en)?|ohne) dampf\b/g,' '))) || overheats.test(s) || redCool.test(s) && !/\b(?:transmission|gearbox|prevodov\w*|getriebe\w*|battery|batterie|bater\w*|high voltage|hochvolt\w*|vysokonap\w*)\b/.test(s))) return urgent('cool');
+    if (lang === 'cs' && clauses.some(s =>
+        /^(?:(?:za jizdy|ted) )?(?:(?:auto|vuz) (?:mi )?vari|vari (?:mi )?(?:to|auto|vuz))(?: co (?:delat|ted|mam delat))?$/.test(s.trim()))) {
+      const heat = urgent('cool');
+      heat.result.message += ' Co ukazuje teploměr a jaké hlášení vidíte na displeji?';
+      return heat;
+    }
     // A code accompanied only by an unidentified red dashboard warning cannot establish what is wrong.
     const unspecified = /\b(?:cerven\w* (?:kontrolk\w*|vystrah\w*)|red (?:dashboard )?warning(?: light)?|rot(?:e|en|er|es)? warn(?:leuchte|lampe|ung))\b/;
     const contextOnly = /^(?:[pbcu][a-z0-9]{3,8}|\d{5}|sviti|mi|blika|na|palubce|displeji|jizde|pri|chyba|kod|dtc|a|the|is|on|my|dashboard|flashing|flashes|while|driving|fault|code|blinkt|leuchtet|im|cockpit|fehlercode|und)$/;
@@ -4666,7 +4676,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     });
   }
   function cabinExhaust(q, make) {
-    const exhaust=/\b(?:spalin\w*|(?:vyfukov\w*|vejfukov\w*) plyn\w*|(?:pach\w*|zapach\w*|smrad|puch) (?:z|po) (?:vyfuk\w*|vejfuk\w*)|(?:citim|citit|citime|citis|cucham|citela jsem|citil jsem|citila jsem) (?:jakoby |asi |trochu )?(?:vyfuk|vejfuk)(?! (?:drnci|bouch[a-z]*|klep[a-z]*|je deravy|rezne))|(?:smrdi|zapacha) (?:to )?(?:v aute |v kabine |uvnitr )?(?:po )?(?:vyfuk\w*|vejfuk\w*)|(?:vyfuk\w*|vejfuk\w*) (?:uvnitr|vevnitr|v aute|ve voze|v kabine))\b/;
+    const exhaust=/\b(?:spalin\w*|(?:vyfukov\w*|vejfukov\w*) plyn\w*|(?:pach\w*|zapach\w*|smrad|puch) (?:z|po) (?:vyfuk\w*|vejfuk\w*)|(?:citim|citit|citime|citis|cucham|citela jsem|citil jsem|citila jsem) (?:jakoby |asi |trochu )?(?:vyfuk|vejfuk)(?! (?:drnci|bouch[a-z]*|klep[a-z]*|je deravy|rezne))|(?:smrdi|zapacha) (?:mi )?(?:to )?(?:v aute |ve voze |v kabine |v interieru |uvnitr |vevnitr )?(?:po |jako z )?(?:vyfuk\w*|vejfuk\w*)|(?:vyfuk\w*|vejfuk\w*) (?:uvnitr|vevnitr|v aute|ve voze|v kabine))\b/;
     const present=symptomClauses(q).some(clause=>{
       const hit=exhaust.exec(clause);
       if (!hit || !/\b(?:kabin\w*|interier\w*|uvnitr|vevnitr|v aute|ve voze)\b/.test(clause)) return false;
