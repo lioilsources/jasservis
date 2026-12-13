@@ -741,3 +741,19 @@ cs	tunnel_fire	1	dvojhmotak v tunelu mi hori auto	rady-pro-ridice/porucha-nehoda
 cs	tunnel_fire	1	pečené kuře a v tunelu je kouř	rady-pro-ridice/porucha-nehoda-pozar-v-tunelu/#article-now	únikové cestě.*112	""
 cs	urgent	1	geoška a brzdový pedál se propadá	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	(?:nejeďte|nepokračujte)	""
 cs	urgent	1	brzdofka a pedal se propada az na podlahu	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	Bezpečně zastavte a dál nejeďte.*odtah	""
+cs	text	1	48VS	rady-pro-ridice/svolavaci-akce/#article-steering-bolt	(?=.*svolávací akce)(?=.*VIN)	
+cs	text	1	48LS	rady-pro-ridice/svolavaci-akce/#article-steering-bolt	(?=.*svolávací akce)(?=.*VIN)	
+cs	text	1	48LG	rady-pro-ridice/svolavaci-akce/#article-steering-bolt	(?=.*svolávací akce)(?=.*VIN)	
+cs	text	1	48T7	rady-pro-ridice/svolavaci-akce/#article-steering-bolt	(?=.*svolávací akce)(?=.*VIN)	
+en	text	1	48VS	rady-pro-ridice/svolavaci-akce/#article-steering-bolt	(?=.*recall campaign code)(?=.*VIN)	
+en	text	1	48LS	rady-pro-ridice/svolavaci-akce/#article-steering-bolt	(?=.*recall campaign code)(?=.*VIN)	
+en	text	1	48LG	rady-pro-ridice/svolavaci-akce/#article-steering-bolt	(?=.*recall campaign code)(?=.*VIN)	
+en	text	1	48T7	rady-pro-ridice/svolavaci-akce/#article-steering-bolt	(?=.*recall campaign code)(?=.*VIN)	
+de	text	1	48VS	rady-pro-ridice/svolavaci-akce/#article-steering-bolt	(?=.*Rückrufcode)(?=.*FIN)	
+de	text	1	48LS	rady-pro-ridice/svolavaci-akce/#article-steering-bolt	(?=.*Rückrufcode)(?=.*FIN)	
+de	text	1	48LG	rady-pro-ridice/svolavaci-akce/#article-steering-bolt	(?=.*Rückrufcode)(?=.*FIN)	
+de	text	1	48T7	rady-pro-ridice/svolavaci-akce/#article-steering-bolt	(?=.*Rückrufcode)(?=.*FIN)	
+cs	text	1	Co je akce 48VS u Caddy?	rady-pro-ridice/svolavaci-akce/#article-steering-bolt	(?=.*autorizovaný servis)(?=.*VIN)	
+cs	text	1	Mám 48VS a volant za jízdy náhle ztěžkl	rady-pro-ridice/volant-za-jizdy-ztezkne/#article-now	(?:nejeďte|nepokračujte)	Jde o kód svolávací akce
+cs	text	1	48VX			Jde o kód svolávací akce
+cs	text	1	X48VS9			Jde o kód svolávací akce
