@@ -4375,7 +4375,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const warning = /\b(?:opust\w*|nevystup\w*|mikrospinac\w*)\b/.test(q) && (parked || selectorWord) ||
       parked && /\b(?:hlasi|pise|hlasen\w*|chyb\w*|zavad\w*|dejte|prehodte)\b/.test(q) && selectorWord;
     if (warning) {
-      const message = 'Polohu P zvolte voličem až po úplném zastavení. Držte nožní brzdu a použijte parkovací brzdu. Pokud vůz nepotvrdí P nebo nejde spolehlivě zajistit, nepokračujte v jízdě a volejte asistenci. Samotné hlášení nedokazuje vadný mikrospínač.';
+      const message = 'Polohu P zvolte až po úplném zastavení. Držte nožní brzdu a použijte parkovací brzdu. Pokud vůz nepotvrdí P nebo nejde spolehlivě zajistit, nepokračujte v jízdě a volejte asistenci. Samotné hlášení nedokazuje vadný mikrospínač.' + (selectorWord ? ' Uveďte, zda se poloha voliče shoduje s údajem na displeji.' : '');
       if (/\bzavada dilna (?:vozidlo )?opustte jen v poloze p\b/.test(q) ||
           /\bopustte (?:jen|pouze) v poloze p\b/.test(q) && /\b(?:volic|paka) (?:je |uz je |je uz )?v p\b/.test(q))
         return guide('shift-by-wire-volic-dsg-mikrospinac-p','article-detail-2','Výstraha polohy P a mikrospínač',message);
@@ -8171,7 +8171,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       // Only generic autocomplete is limited to short input. Safety must also
       // cover complete phrases, including a denied symptom plus a real hazard.
       const reports=immediate || focused || menu || recallHints.length || topic?.choices?.length ? [] : reportedSymptoms(value,true);
-      const completion=!immediate && !menu && !topic && !focused && !recallHints.length ? completePhrase(value) : undefined;
+      const completion=!menu && !topic && !focused && !recallHints.length ? completePhrase(value) : undefined;
       if (q.length > 64 && !completion && !reports.length && !focused && !(immediate?.message && immediate.drivingAdvice)) return;
       if (immediate?.message && immediate.drivingAdvice) {
         urgentHint.hidden = false;
@@ -8184,9 +8184,11 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
           : fire ? shopText('Požár auta: co udělat hned','Vehicle fire: what to do now','Fahrzeugbrand: sofortige Maßnahmen')
           : shopText('Co udělat hned','What to do now','Sofortige Maßnahmen');
         const secondary=simultaneous.test(value) ? otherSymptoms(reportedSymptoms(value),immediate.items[0]?.href) : '';
-        const subject=safetySubject(immediate,typed);
-        const title=[label,subject,secondary].filter(Boolean).join(' · ');
-        visibleHints = [{label:title,kind:copy[3],action:{query:brakeQuery || (oilQuery === 'Svítí červená olejnička' && !critical.result ? oilQuery : value)}}];
+        const subject=faultCodes(typed).length ? '' : safetySubject(immediate,typed);
+        // The alert is based on the input. Only an explicit selection adds the visible completion.
+        const choice=completion && !brakeQuery && !oilQuery ? completion : null;
+        const title=[label,choice?.label || subject,secondary].filter(Boolean).join(' · ');
+        visibleHints = [{label:title,kind:copy[3],action:{query:choice?.action.query || brakeQuery || (oilQuery === 'Svítí červená olejnička' && !critical.result ? oilQuery : value)}}];
       } else if (completion) {
         visibleHints=[completion];
       } else if (reports.length && simultaneous.test(value)) {
