@@ -680,7 +680,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
   function oilPressureAction(q) {
     const first = stoppedCar(q) ? 'Zůstaňte stát. Pokud motor běží, ihned ho vypněte. '
       : 'Bezpečně zastavte a ihned vypněte motor. ';
-    return first+'Znovu nestartujte. Zavolejte asistenční službu a zajistěte odtah. Dál nejeďte. V ČR vás linka 1224 spojí s asistencí vaší pojišťovny. I při správné hladině může být tlak oleje příliš nízký. Další chod motoru může vést k jeho zadření.';
+    return first+'Znovu nestartujte. Zavolejte asistenční službu a zajistěte odtah. Dál nejeďte. V ČR vás linka 1224 spojí s asistencí vaší pojišťovny. Výstraha tlaku oleje je závažná i při správné hladině oleje. Při nedostatečném tlaku hrozí zadření motoru.';
   }
   function parkedPuncture(q,make) {
     // Limit this non-emergency response to an isolated report in a car park.
