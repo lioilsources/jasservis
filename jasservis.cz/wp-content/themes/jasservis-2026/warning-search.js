@@ -9383,7 +9383,29 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     }
     let submitVoice;
     const unlock=()=>{submitVoice=setupVoicePreview(dialog,ask,field,feedback,fresh);};
-    if (czech && isSecureContext && (location.origin==='https://codex-aktivace-js.jasservis-vibe.pages.dev' ||
+    // The local demo never calls the customer registration service or unlocks real records.
+    const demoOrigin = location.origin === 'https://codex-aplikace-js.jasservis-vibe.pages.dev';
+    const testPreview = location.hostname === '127.0.0.1' && window.jsCarPreview &&
+      !['?activation-test=1','?voice-test=1'].includes(location.search);
+    if (czech && isSecureContext && (demoOrigin || testPreview)) {
+      let demo = false;
+      try { demo = localStorage.getItem('js-preview-car-demo-v1') === 'demo'; } catch {}
+      if (demo) {
+        unlock();
+        if (!ask.parentNode.querySelector('.js-voice')) {
+          const note = document.createElement('p');
+          note.textContent='Prohlížeč nepodporuje hlasové ovládání. Dotaz můžete napsat.';
+          ask.before(note);
+        }
+      } else if (demoOrigin || location.search === '?app-test=1') {
+        const link = document.createElement('a');
+        link.id = 'preview-activation-link';
+        link.href = new URL('../pomoc/#vyhody-aktivace', hub).href;
+        link.textContent = 'Můj vůz a hlas · Vyzkoušet aktivaci';
+        link.style.cssText = 'display:flex;align-items:center;min-height:44px;text-decoration:underline;font-weight:650;font-size:15px';
+        ask.before(link);
+      }
+    } else if (czech && isSecureContext && (location.origin==='https://codex-aktivace-js.jasservis-vibe.pages.dev' ||
         location.hostname==='127.0.0.1' && location.search==='?activation-test=1')) setupActivation(dialog,ask,unlock);
     else if(location.hostname==='127.0.0.1' && location.search==='?voice-test=1') unlock();
     field.addEventListener('input',e=>typing(e.isComposing));

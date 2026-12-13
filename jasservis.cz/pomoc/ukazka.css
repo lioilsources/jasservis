@@ -1,0 +1,54 @@
+/* Local navigation shared by the advice hub, roadside card and vehicle demo. */
+.app-switch {
+  display:grid;
+  grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);
+  gap:4px;
+  max-width:39rem;
+  padding:4px;
+  margin:0 auto 12px;
+  border:1px solid #47484b;
+  border-radius:14px;
+  background:#242527;
+  font:700 clamp(.87rem,3.8vw,1.02rem)/1.2 system-ui,sans-serif;
+}
+.app-switch a {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  min-height:44px;
+  padding:6px 4px;
+  gap:7px;
+  color:#faf9f7;
+  border-radius:10px;
+  text-align:center;
+  text-decoration:none;
+}
+.app-switch a:hover { background:#38393b }
+.app-switch a[aria-current] { background:#ff7f2d; color:#191a1c }
+.app-switch a:focus-visible { outline:3px solid #ffbc8f; outline-offset:1px }
+.app-switch svg { width:21px; height:21px; flex:none; stroke:currentColor; stroke-width:1.9; stroke-linejoin:round; stroke-linecap:round; fill:none }
+@media(max-width:355px) {
+  .app-switch { font-size:.84rem }
+  .app-switch svg { width:17px; height:17px }
+  .app-switch a { gap:4px }
+}
+#obsah > .app-switch { margin-block:18px 0 }
+#obsah > .app-switch + #main-content #warning-lights { padding-top:20px }
+#demo-access {
+  margin:14px 0;
+  padding:14px;
+  border:1px solid #ae6030;
+  border-radius:10px;
+  background:#302720;
+  color:#f8f2ed;
+}
+#demo-access [hidden],#demo-access[hidden] {display:none}
+#demo-access label { display:block; font-size:.92rem; font-weight:650; margin:9px 0 5px }
+#demo-access .demo-row { display:flex; flex-wrap:wrap; gap:8px }
+#demo-access input { box-sizing:border-box; width:8rem; min-width:0; flex:1 1 7rem; font:600 16px system-ui,sans-serif; text-align:center; letter-spacing:.05em; background:#1b1917; color:white; border:1px solid #a7988a; border-radius:7px; min-height:46px }
+#demo-access button,#demo-access a { display:inline-flex; justify-content:center; align-items:center; min-height:46px; border:0; border-radius:7px; background:#ff8534; color:#1b1715; font:700 .97rem/1.3 system-ui,sans-serif; padding:8px 14px; cursor:pointer; text-decoration:none }
+#demo-access button { flex:2 1 auto }
+#demo-access a { margin-top:10px }
+#demo-access :focus-visible { outline:3px solid white; outline-offset:2px }
+#demo-status:not(:empty) { margin-top:10px; color:#ffd3b8 }
+#demo-access a.demo-back { padding:0; color:#ffc59d; background:transparent; text-decoration:underline; font-size:.9rem; margin-top:4px }

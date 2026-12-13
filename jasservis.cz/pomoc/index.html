@@ -8,7 +8,9 @@
 <link rel="canonical" href="https://jasservis.cz/pomoc/">
 <link rel="manifest" href="rychla-pomoc.webmanifest">
 <link rel="apple-touch-icon" href="ikona-192.png">
-<meta name="apple-mobile-web-app-title" content="Rady do auta">
+<meta name="apple-mobile-web-app-title" content="J&amp;S SERVIS">
+<link rel="stylesheet" href="ukazka.css">
+<script src="ukazka.js" defer></script>
 <meta name="theme-color" content="#191a1c">
 <link rel="icon" href="../wp-content/uploads/logos/badge_dark_favicon.png" type="image/png" sizes="128x128">
 <title>Rady do auta | J&amp;S SERVIS</title>
@@ -302,10 +304,10 @@ a.trip-check:hover,.trip-check summary:hover{background:#313031;border-radius:10
 </g></svg><a class="brand" href="../" aria-label="J&amp;S SERVIS – úvod"><img src="../wp-content/uploads/jasservis-2026/logo.svg?v=3" width="356" height="158" alt="J&amp;S SERVIS"></a>
 <div class="hero-copy"><h1>Rady do auta</h1></div></div></header>
 <main class="wrap">
-<a class="driver-guides" href="../kontrolky-a-vystrazna-hlaseni/">
-<span><strong>Rady pro řidiče</strong>
-  <small>Pro majitele vozů Volkswagen Group</small></span><svg class="guides-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>
-</a>
+<nav class="app-switch requires-online" aria-label="Části aplikace J&amp;S SERVIS">
+  <a href="../kontrolky-a-vystrazna-hlaseni/" aria-current="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1Zm0 0v14"/></svg>Rady pro řidiče</a>
+  <a data-car-link href="../pomoc/#vyhody-aktivace"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 10 2-5h12l2 5 2 2v6H2v-6Zm0 0h16M5 14h2m10 0h2M4 18v2m16-2v2"/></svg>Můj vůz</a>
+</nav>
 <p class="safety">Nejdřív se dostaňte do bezpečí. Telefon použijte až po zastavení.</p>
 <div class="urgent-grid" aria-label="Rychlá telefonická pomoc">
 <aside class="emergency" aria-label="Tísňová pomoc"><p><strong>Zranění, požár nebo bezprostřední ohrožení?</strong>Tísňová linka</p><a href="tel:112" aria-label="Volejte tísňovou linku 112">112</a></aside>
@@ -531,25 +533,42 @@ a.trip-check:hover,.trip-check summary:hover{background:#313031;border-radius:10
 <a href="../rady-pro-ridice/karticka-rychle-pomoci/">Jak funguje kartička Rady do auta</a>
 </nav>
 <div class="home-add" id="pridat-na-plochu">
-<button type="button" class="home-install" id="home-install" hidden>Přidat Rady do auta na plochu</button>
+<button type="button" class="home-install" id="home-install" hidden>Přidat J&amp;S SERVIS na plochu</button>
 <p id="home-install-status" role="status" hidden></p>
 <p id="offline-save-status" role="status"></p>
 <details class="home-shortcut" id="home-install-guide">
-<summary><svg class="expand-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 9 7 7 7-7"/></svg>Jak přidat Rady do auta na plochu</summary>
-<p><strong>V autě používejte telefon až po bezpečném zastavení.</strong> Ikona otevře Rady do auta v telefonu. V Apple CarPlay ani Android Auto se jako samostatná aplikace nezobrazí. Asistenta J&amp;S na webu nelze spustit tlačítkem na volantu.</p>
+<summary><svg class="expand-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 9 7 7 7-7"/></svg>Jak přidat J&amp;S SERVIS na plochu</summary>
+<p><strong>V autě používejte telefon až po bezpečném zastavení.</strong> Ikona J&amp;S SERVIS otevře Rady pro řidiče. Odtud přejdete na Můj vůz nebo na krizové Rady do auta. V Apple CarPlay ani Android Auto se jako samostatná aplikace nezobrazí. Asistenta J&amp;S na webu nelze spustit tlačítkem na volantu.</p>
 <p><strong>Android (telefon a tablet):</strong> V Chromu otevřete nabídku ⋮, zvolte <strong>Přidat na plochu</strong> a postup potvrďte.</p>
-<p><strong>Ikonu už jste přidali?</strong> Na Androidu otevřete seznam aplikací a vyhledejte „Rady do auta“. Starší ikona může být stále pod názvem „Rychlá pomoc J&amp;S“. Ikonu podržte a přetáhněte na plochu.</p>
+<p><strong>Ikonu už jste přidali?</strong> Na Androidu otevřete seznam aplikací a vyhledejte „J&amp;S SERVIS“. Ikonu podržte a přetáhněte na plochu.</p>
 <p><strong>iPhone a iPad:</strong> V Safari otevřete nabídku <strong>Sdílet</strong> a zvolte <strong>Přidat na plochu</strong>. Pokud volbu nevidíte, podívejte se do <strong>Zobrazit další</strong>, je-li v nabídce. Pokud se zobrazí přepínač <strong>Otevřít jako webovou aplikaci</strong>, zapněte ho. Potvrďte <strong>Přidat</strong>.</p>
-<p><strong>Windows:</strong> V Chromu nebo Edgi použijte ikonu instalace v adresním řádku, pokud ji prohlížeč zobrazí. Pro obyčejnou zkratku klikněte pravým tlačítkem na plochu, zvolte <strong>Nový → Zástupce</strong> a zadejte <strong>https://jasservis.cz/pomoc/</strong>.</p>
+<p><strong>Windows:</strong> V Chromu nebo Edgi použijte ikonu instalace v adresním řádku, pokud ji prohlížeč zobrazí. Pro obyčejnou zkratku klikněte pravým tlačítkem na plochu, zvolte <strong>Nový → Zástupce</strong> a zadejte adresu této stránky.</p>
 <p><strong>Mac:</strong> V Safari vyberte <strong>Soubor → Přidat do Docku</strong>.</p>
-<p>Před cestou otevřete stránku s internetem a počkejte na potvrzení uložení pro offline použití. Pokud máte ikonu na ploše, otevřete ji online alespoň jednou také přímo z plochy.</p>
-<p>Offline jsou základní krizové rady a šest kontrolek. Podrobné články, mapy a Asistent potřebují internet. Čísla 112 a 1224 jsou i na kartičce; k volání je potřeba dostupná telefonní síť.</p>
+<p>V tomto neveřejném náhledu potřebujete internet. QR kód na kartičce Rady do auta vede přímo ke krizovým radám bez aktivace.</p>
 </details>
 </div>
 <section class="activation-info" id="vyhody-aktivace" aria-labelledby="hlas-pro-zakazniky">
 <p class="activation-label">Připravujeme pro zákazníky J&amp;S SERVIS</p>
 <h2 id="hlas-pro-zakazniky">Co získáte po aktivaci?</h2>
-<p>Po servisu ve Statenicích si budete moci zdarma aktivovat kartu <strong>Můj vůz</strong> a hlasové ovládání Asistenta J&amp;S. <strong>Aktivace zatím není spuštěná.</strong></p>
+<p>Po servisu ve Statenicích si budete moci zdarma aktivovat kartu <strong>Můj vůz</strong> a hlasové ovládání Asistenta J&amp;S. <strong>Aktivace zatím není spuštěná. Vyzkoušet si můžete pouze ukázku.</strong></p>
+<div id="demo-access" class="requires-online" hidden>
+<div data-start>
+<strong>Vyzkoušejte si Můj vůz</strong>
+<p>Použijte předvyplněný kód pro ukázkovou Škodu Octavia III. Zapnutí ukázky si zapamatuje tento prohlížeč.</p>
+<label for="demo-code">Zkušební kód JS-DEMO</label>
+<div class="demo-row">
+<input id="demo-code" type="text" value="JS-DEMO" maxlength="7" autocomplete="off" autocapitalize="characters" spellcheck="false">
+<button type="button">Aktivovat ukázku</button>
+</div>
+<p id="demo-status" role="status"></p>
+<a class="demo-back" href="../kontrolky-a-vystrazna-hlaseni/">Zpět na Rady pro řidiče</a>
+</div>
+<div data-open hidden>
+<strong>Ukázka je aktivní</strong>
+<p>Prohlédněte si záznamy fiktivního vozu. Hlas můžete vyzkoušet v Asistentovi J&amp;S, pokud ho váš prohlížeč podporuje.</p>
+<a data-car-link href="../muj-vuz/">Otevřít Můj vůz</a>
+</div>
+</div>
 <ul>
 <li><strong>Servisní knížka</strong>U každé návštěvy uvidíte datum, stav tachometru a provedené práce. V digitálním servisním plánu najdete, jaká údržba váš vůz čeká.</li>
 <li><strong>Faktury za opravy</strong>Podle data opravy snadno najdete správnou fakturu. V telefonu ji otevřete nebo stáhnete jako PDF bez hledání ve starých e-mailech.</li>
@@ -617,7 +636,7 @@ a.trip-check:hover,.trip-check summary:hover{background:#313031;border-radius:10
   window.addEventListener('appinstalled', () => {
     promptEvent = null;
     button.hidden = true;
-    showStatus('Rady do auta byly přidány.');
+    showStatus('Aplikace J&S SERVIS byla přidána.');
   });
 })();
 </script>
@@ -755,6 +774,11 @@ a.trip-check:hover,.trip-check summary:hover{background:#313031;border-radius:10
 (() => {
   const status = document.getElementById('offline-save-status');
   const root = document.documentElement;
+  // The protected preview requires Cloudflare Access. Never cache its login redirects.
+  if (location.origin === 'https://codex-aplikace-js.jasservis-vibe.pages.dev') {
+    status.textContent = 'Neveřejný náhled vyžaduje internet.';
+    return;
+  }
   const fromCopy = root.dataset.helpMode === 'offline';
   if (!status || fromCopy || !('serviceWorker' in navigator) || !window.isSecureContext) return;
 
