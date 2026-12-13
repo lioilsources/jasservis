@@ -8055,7 +8055,9 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         showMessage(urgentHint,immediate.message,immediate.emergency);
         const fire = immediate.items[0]?.href?.includes('/kour-nebo-pozar-auta/');
         const clutch = immediate.items[0]?.href?.includes('/spojkovy-pedal-se-nevraci/');
-        const label = clutch ? shopText('Spojkový pedál zůstává dole','Clutch pedal stays down','Kupplungspedal bleibt unten')
+        const lamps = immediate.items[0]?.href?.includes('/nesviti-brzdova-svetla-auta/');
+        const label = lamps ? shopText('Nesvítí brzdová světla – bezpečnostní pokyny','Brake lights out – safety advice','Bremslicht ausgefallen – Sicherheitshinweise')
+          : clutch ? shopText('Spojkový pedál zůstává dole','Clutch pedal stays down','Kupplungspedal bleibt unten')
           : fire ? shopText('Požár auta: co udělat hned','Vehicle fire: what to do now','Fahrzeugbrand: sofortige Maßnahmen')
           : shopText('Co udělat hned','What to do now','Sofortige Maßnahmen');
         visibleHints = [{label,kind:copy[3],action:{query:brakeQuery || (oilQuery === 'Svítí červená olejnička' && !critical.result ? oilQuery : value)}}];
