@@ -660,6 +660,13 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     ['overheat', /\b(?:motor se (?:prave )?prehriva|engine is overheating|motor uberhitzt|z motoru unika para|steam escaping from the engine|dampf aus dem motor(?:raum)?)\b/]
   ];
   const byIncident = new Map((technical.urgent || []).map(row=>[row[4],row]));
+  function observedCzechFireClause(clause) {
+    // Scope a fictional, historical or hypothetical report to its own clause.
+    // Other present hazards in the same question must still be evaluated.
+    if (/\b(?:ve filmu|v serialu|v pocitacove hre|v herni scene|v simulaci|na videu|pri cviceni|v minulosti|loni|vcera|pred tydnem|kdyby|co kdyz|pokud by)\b/.test(clause))
+      return '';
+    return clause.replace(/\b(?:(?:neslehaji|nevyslehuji|nevychazeji|nejdou|nevidime|nevidim|nejsou videt|zadne)(?: (?:mi|nam|tam|ted|zadne|viditelne)){0,3} plameny|plameny (?:nejsou videt|neslehaji|nevyslehuji|nevychazeji|nejdou|nevidime|nevidim))\b/g,' ');
+  }
   function incidentPriority(value,make) {
     const whole=fold(value).replace(/ß/g,'ss');
     if (informational(whole)) return;
@@ -673,6 +680,21 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       .split(/[,.!?;\n]|\b(?:ale|but|aber|now|jetzt)\b|(?:^|\s)te[ďd]\s/iu)
       .map(s=>fold(s).replace(/ß/g,'ss')).filter(s=>s &&
         !/\b(?:vcera|drive jsem|minuly|uz ne|nerikam|netvrdim|kdyby|co kdyz|pokud|proc se|yesterday|last week|what if|no longer|not|never|gestern|fruher|kein\w*|nicht mehr|was wenn)\b/.test(s));
+    // Match a present, affirmative observation, not the word "flames" alone.
+    // The tunnel and railway responses above keep precedence over a vehicle fire.
+    const vesselFlames = /^(?:(?:pomoc|prosim) )?(?:(?:stojim|stojime|jedu|jedeme|uz stojim|uz stojime|za jizdy|pri jizde)(?: a)? )?(?:(?:z|ze) (?:naseho |meho )?(?:auta|vozu|vozidla)|zpod (?:kapoty|auta|vozu|vozidla)|z motoru|z motoroveho prostoru|z kabiny)(?: (?:mi|nam|ted|nyni)){0,2} (?:slehaji|vyslehuji|jdou|vychazeji) plameny\b/;
+    const flameReport = czech && clauses.map(observedCzechFireClause).find(s => vesselFlames.test(s));
+    if (flameReport) {
+      // Keep evacuation as the first action when the driver is already stopped.
+      const moving = /\b(?:jedu|jedeme|za jizdy|pri jizde)\b/.test(flameReport);
+      const stopped = /\b(?:stojim|stojime)\b/.test(flameReport);
+      const lead = stopped ? '' : moving
+        ? 'Jakmile je to bezpečné, zastavte. Po zastavení vypněte motor, pokud to nezdrží únik. '
+        : 'Pokud ještě jedete, bezpečně zastavte. ';
+      return {...guideTurn(make,'kour-nebo-pozar-auta/#article-now','Požár vozidla: co udělat hned',
+        lead+'Všichni ihned bezpečně opusťte vůz a vzdalte se od něj. Z bezpečí volejte 112. Kapotu neotvírejte.'),
+        drivingAdvice:true,emergency:true,noIntake:true,noTopicAI:true};
+    }
     for (const [id,signal,context] of incidentRules) {
       if (!clauses.some(s=>signal.test(s) && (!context || context.test(s)))) continue;
       if (id==='overheat' || id==='oil_pressure' || id==='safety.brake_pedal_floor') {
@@ -1847,7 +1869,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const engineSmoke = /\b(?:z motoru|zpod kapoty) (?:mi )?(?:jde|unika|stoupa|se vali) (?:husty |cerny )?dym\b/;
     if (lang === 'cs' && clauses.some(s => engineSmoke.test(s) && !/\b(?:neni pravda ze|neni to tak ze)\b/.test(s))) return urgent('fire');
     if (lang==='cs' && clauses.some(s=>/^(?:mi )?(?:se )?(?:kouri|dymi)(?: se)? (?:z pod kapoty|zpod kapoty|pod kapotou)$/.test(s))) return urgent('fire');
-    const fireReports = clauses.map(s => s.replace(/\b(?:neni pravda ze|neni to tak ze)\b.*$/, '').replace(/\b(?:motor|auto|vuz) (?:mi )?(?:uz )?(?:nehori|nehorel\w*)\b/g, ' ')
+    const fireReports = (lang==='cs' ? clauses.map(observedCzechFireClause) : clauses).map(s => s.replace(/\b(?:neni pravda ze|neni to tak ze)\b.*$/, '').replace(/\b(?:motor|auto|vuz) (?:mi )?(?:uz )?(?:nehori|nehorel\w*)\b/g, ' ')
       .replace(/\b(?:no|without|not) (?:visible |any |thick )?smoke\b/g,' ')
       .replace(/\b(?:kein\w*|ohne) (?:sichtbaren |dichten )?rauch\b/g,' '));
     // Keep the smoke report adjacent to the battery, even with a crash or fault code in the query.
@@ -2298,8 +2320,9 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       const alternate = source.querySelector('a[href^="' + path + '"]');
       return alternate && fromAnchor(alternate, make);
     }
-    if ((/\b(hori|plameny|pozar)\b/.test(q) && /\b(auto|auta|vuz|vozu|motor\w*|kapot\w*|plameny)\b/.test(q)) ||
-        (/\b(kour|kouri|dymi|dym)\b/.test(q) && /\b(z auta|z vozu|pod kapotou|zpod kapoty|z motoru|v kabine)\b/.test(q) && !/\b(vyfuk\w*|topeni)\b/.test(q))) {
+    const fireParts = q.split(/\b(?:ale|avsak|zato)\b/).map(observedCzechFireClause);
+    if (fireParts.some(part => (/\b(hori|plameny|pozar)\b/.test(part) && /\b(auto|auta|vuz|vozu|motor\w*|kapot\w*|plameny)\b/.test(part)) ||
+        (/\b(kour|kouri|dymi|dym)\b/.test(part) && /\b(z auta|z vozu|pod kapotou|zpod kapoty|z motoru|v kabine)\b/.test(part) && !/\b(vyfuk\w*|topeni)\b/.test(part)))) {
       return {...answer('Bezpečně zastavte, opusťte vůz se všemi cestujícími a vzdalte se od něj. V Česku volejte 150 nebo 112. Kapotu nezvedejte.', guide('kour-nebo-pozar-auta')),drivingAdvice:true,noTopicAI:true,noIntake:true};
     }
     if (/\b(nizky tlak oleje|tlak oleje|tlaku oleje)\b/.test(q) && /\b(nizk\w*|sviti|rozsvit\w*|blik\w*|varov\w*|hlasi|stop|kontrolk\w*)\b/.test(q)) {
