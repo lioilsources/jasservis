@@ -4,6 +4,9 @@ set -euo pipefail
 cd "$(dirname "$0")"
 case "${1:-}" in
   queries)
+    node automotive/compile.mjs --check
+    export PLAYWRIGHT_CORE="$(python3 -c 'from pathlib import Path; import playwright; print(Path(playwright.__file__).parent / "driver/package")')"
+    ADVISOR_WEBROOT="${ADVISOR_WEBROOT:-..}" node automotive/verify.mjs "${RUNNER_TEMP:-/tmp}/automotive-results.json"
     node --test check-vehicle-registry.mjs check-published-ai.mjs
     python3 check-advisor.py
     python3 check-advisor-language.py ;;
