@@ -574,6 +574,14 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       'Pouze pokud brzdovým pedálem nelze zastavit, přitáhněte spínač elektrické parkovací brzdy (P) a držte ho přitažený. Nejde o polohu P převodovky. Brzdná dráha může být výrazně delší.',
       'Only if the foot brake cannot stop the car, pull and hold the electronic parking brake switch (P). Do not select P on the gear selector. Stopping distance may be much longer.',
       'Nur wenn die Fußbremse den Wagen nicht anhalten kann, den Schalter (P) der elektrischen Parkbremse ziehen und gezogen halten. Nicht am Getriebe P einlegen. Der Bremsweg kann deutlich länger sein.');
+    if (profile.action==='skodaPull') if (profile.action==='audiPull') return shopText(
+      'Pouze pokud brzdovým pedálem nelze zastavit, přitáhněte spínač elektrické parkovací brzdy (P) a držte ho přitažený. Nejde o polohu P převodovky. Přidání plynu brzdění přeruší. Hrozí smyk, zejména v zatáčce. Vůz prudce zabrzdí a zazní signál.',
+      'Only if the foot brake cannot stop the car, pull and hold the electronic parking brake switch (P). Do not select P on the gear selector. Accelerating interrupts braking. Risk of skidding, especially on bends. Expect sharp braking and a warning tone.',
+      'Nur wenn die Fußbremse den Wagen nicht anhalten kann, den Schalter (P) der elektrischen Parkbremse ziehen und gezogen halten. Nicht am Getriebe P einlegen. Gasgeben unterbricht die Bremsung. Schleudergefahr, besonders in Kurven. Das Fahrzeug bremst stark und ein Signal ertönt.');
+    if (profile.action==='skodaPull') return shopText(
+      'Pouze pokud brzdovým pedálem nelze zastavit, přitáhněte spínač elektrické parkovací brzdy (P) a držte ho přitažený. Nejde o polohu P převodovky. Puštění spínače nebo sešlápnutí plynu brzdění ukončí. Vůz prudce zabrzdí a zazní signál.',
+      'Only if the foot brake cannot stop the car, pull and hold the electronic parking brake switch (P). Do not select P on the gear selector. Releasing the switch or pressing the accelerator ends braking. Expect sharp braking and a warning tone.',
+      'Nur wenn die Fußbremse den Wagen nicht anhalten kann, den Schalter (P) der elektrischen Parkbremse ziehen und gezogen halten. Nicht am Getriebe P einlegen. Loslassen oder Gasgeben beendet die Bremsung. Das Fahrzeug bremst stark und ein Signal ertönt.');
     return shopText(
       'Pouze pokud brzdovým pedálem nelze zastavit, přitáhněte spínač elektrické parkovací brzdy (P) a držte ho přitažený. Nejde o polohu P převodovky. Puštění spínače nebo sešlápnutí plynu brzdění ukončí. Brzdná dráha může být výrazně delší.',
       'Only if the foot brake cannot stop the car, pull and hold the electronic parking brake switch (P). Do not select P on the gear selector. Releasing the switch or pressing the accelerator ends braking. Stopping distance may be much longer.',
@@ -6419,7 +6427,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       const p=handbook.profile;
       return {...guideTurn(selectedBrand,'brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action',
         shopText('Selhání brzd','Brake failure','Bremsausfall'),
-        p.label+' · '+p.reference+' ('+p.edition+') · '+shopText('obr. ','Fig. ','Abb. ')+p.figure+'. '+brakeAdvice(p)),
+        p.label+' · '+p.reference+' ('+p.edition+') · '+(p.figure?shopText('obr. ','Fig. ','Abb. ')+p.figure+'. ':'')+brakeAdvice(p)),
         noIntake:true,noTopicAI:true};
     }
     const display = displayMessages.get(fold(original).replace(/(in )(?:[0-9][0-9 ]*)( km)$/, '$1x$2'));
