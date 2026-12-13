@@ -8045,6 +8045,152 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     }
   }
 
+  // Czech preview only. Never start a microphone or submit a transcript on load.
+  function setupVoicePreview(dialog,ask,field,feedback,fresh) {
+    const local = location.hostname==='127.0.0.1' && location.search==='?voice-test=1';
+    if (!czech || !isSecureContext || !(local || location.origin==='https://codex-hlas-js.jasservis-vibe.pages.dev')) return;
+    const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const synth = window.SpeechSynthesisUtterance && window.speechSynthesis;
+    if (!Recognition && !synth) return;
+    const bar = document.createElement('div');
+    bar.className='js-voice';
+    const note = document.createElement('p');
+    note.textContent='Telefon používejte až po bezpečném zastavení. Prohlížeč může zpracovat hlas mimo zařízení. J&S SERVIS zvuk neukládá. Nediktujte VIN ani telefonní číslo.';
+    note.style.cssText='font-size:14px;line-height:1.4;margin:6px 0';
+    if (Recognition) bar.append(note);
+    const info=document.createElement('div');
+    info.setAttribute('aria-live','polite');
+    function button(label) {
+      const b=document.createElement('button');
+      b.type='button';
+      b.textContent=label;
+      b.style.cssText='min-height:44px;padding:8px 14px;margin:3px 6px 3px 0;border-radius:8px;background:#163653;color:white;font:inherit;font-weight:600;cursor:pointer;max-width:100%';
+      bar.append(b);
+      return b;
+    }
+    const mic=button('Diktovat'), stop=button('Zastavit'), cancel=button('Zrušit'), read=button('Přečíst nahlas');
+    cancel.style.background='#555';
+    bar.append(info);
+    ask.before(bar);
+    feedback.after(read);
+    let active=null, speech=null, dictated=false, revision=0;
+    function update() {
+      mic.hidden=!Recognition || !!active;
+      stop.hidden=cancel.hidden=!active;
+      field.readOnly=!!active;
+      read.hidden=!synth || !!active || !feedback.innerText.trim() || feedback.textContent===ui.loading;
+      read.textContent=speech?'Zastavit čtení':'Přečíst nahlas';
+      read.setAttribute('aria-pressed',String(!!speech));
+    }
+    function silence() {
+      if (speech) { speech=null; synth.cancel(); }
+      update();
+    }
+    function speak() {
+      if (!synth || active || !dialog.open || document.hidden || !feedback.innerText.trim()) return;
+      silence();
+      const u=new SpeechSynthesisUtterance(feedback.innerText.trim().replace(/\b(112|150|155|1224)\b/g,n=>n.split('').join(' ')));
+      u.lang='cs-CZ';
+      speech=u;
+      update();
+      u.onend=u.onerror=()=>{ if (speech===u) {speech=null;update();} };
+      try {synth.speak(u);} catch {u.onerror();}
+    }
+    read.onclick=()=>speech?silence():speak();
+    new MutationObserver(()=>{if (speech) silence(); update();}).observe(feedback,{subtree:true,childList:true,characterData:true});
+    function finish(r,mode,message) {
+      if (!r || r!==active) return;
+      active=null;
+      clearTimeout(r.timer);
+      if (mode!=='end') {try {r.abort();} catch {}}
+      if (mode==='cancel') field.value=r.original;
+      const changed=field.value!==r.original;
+      field.dispatchEvent(new Event('input',{bubbles:true}));
+      dictated=changed || r.previousVoice;
+      info.textContent=message || (changed?'Zkontrolujte přepis a potvrďte tlačítkem Poradit.':'');
+      if (mode==='error') {
+        const a=document.createElement('a');
+        a.href=new URL('../pomoc/',hub).href;
+        a.textContent='Rady do auta';
+        info.append(' ',a);
+      }
+      update();
+    }
+    function interrupted() {
+      finish(active,'error','Diktování se přerušilo. Zkontrolujte přepis nebo dotaz dopište ručně.');
+    }
+    mic.onclick=()=>{
+      if (active) return;
+      revision++;
+      silence();
+      let r;
+      try {r=new Recognition();} catch {info.textContent='Mikrofon není dostupný. Napište dotaz.';return;}
+      active=r;
+      r.original=field.value;
+      r.previousVoice=dictated;
+      r.lang='cs-CZ';
+      r.interimResults=true;
+      r.continuous=true;
+      update();
+      if (!navigator.onLine) {interrupted();return;}
+      info.textContent='Čekám na mikrofon…';
+      r.onstart=()=>{if (active===r) info.textContent='Poslouchám…';};
+      r.onresult=e=>{
+        if (active!==r || !dialog.open) return;
+        const words=Array.from(e.results,x=>x[0].transcript.trim()).filter(Boolean).join(' ');
+        if (words) field.value=r.original+(r.original && !/\s$/.test(r.original)?' ':'')+words;
+      };
+      r.onerror=e=>{
+        if (active!==r) return;
+        if (['not-allowed','service-not-allowed'].includes(e.error)) finish(r,'error','Přístup k mikrofonu není povolen. Dotaz můžete napsat.');
+        else interrupted();
+      };
+      r.onend=()=>finish(r,'end');
+      r.timer=setTimeout(()=>finish(r,'error','Čas diktování vypršel. Zkontrolujte přepis.'),60000);
+      try { r.start(); } catch {interrupted();}
+    };
+    stop.onclick=()=>{
+      const r=active;
+      if (!r) return;
+      clearTimeout(r.timer);
+      r.timer=setTimeout(()=>finish(r,'error','Zkontrolujte přepis.'),2500);
+      try {r.stop();} catch {interrupted();}
+    };
+    cancel.onclick=()=>finish(active,'cancel');
+    function resetVoice() {
+      revision++;
+      silence();
+      if (active && !dialog.open) active.original='';
+      finish(active,'cancel');
+      dictated=false;
+      info.textContent='';
+    }
+    dialog.addEventListener('click',e=>{
+      if (active && !bar.contains(e.target) && !e.target.closest('.close-advisor') && e.target!==fresh) {
+        e.preventDefault();e.stopImmediatePropagation();
+        info.textContent='Nejdřív diktování zastavte nebo zrušte.';
+      } else if (!bar.contains(e.target) && e.target!==read) silence();
+    },true);
+    fresh.addEventListener('click',resetVoice,true);
+    dialog.addEventListener('close',resetVoice);
+    window.addEventListener('offline',interrupted);
+    window.addEventListener('pagehide',resetVoice);
+    document.addEventListener('visibilitychange',()=>{if(document.hidden){revision++;silence();interrupted();}});
+    field.addEventListener('input',()=>{revision++;silence();info.textContent='';if(!field.value.trim()) dictated=false;});
+    ask.addEventListener('submit',e=>{
+      if(active){e.preventDefault();e.stopImmediatePropagation();return;}
+      silence();
+      info.textContent='';
+    },true);
+    update();
+    return async function submitVoice(respond) {
+      const auto=dictated, id=++revision;
+      dictated=false;
+      await respond();
+      if(auto && id===revision && !read.hidden && !speech) speak();
+    };
+  }
+
   function setupAssistant() {
     const dialog = document.getElementById('advisor');
     const toggle = document.querySelector('.ask-js');
@@ -9141,12 +9287,14 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       extra.hidden = writing;
       if (!composing) drawHints(field.value);
     }
+    const submitVoice=setupVoicePreview(dialog,ask,field,feedback,fresh);
     field.addEventListener('input',e=>typing(e.isComposing));
     field.addEventListener('compositionend',()=>typing(false));
     ask.addEventListener('submit', event => {
       event.preventDefault();
       if (matchMedia('(pointer: coarse)').matches) field.blur();
-      respond();
+      if (submitVoice) submitVoice(respond);
+      else respond();
     });
     for (const button of suggestions.querySelectorAll('button')) {
       button.onclick = () => {
