@@ -18,7 +18,7 @@ const server=createServer((req,res)=>{
 });
 await new Promise(ok=>server.listen(0,'127.0.0.1',ok));
 const origin='http://127.0.0.1:'+server.address().port;
-const fixtures=JSON.parse(readFileSync(new URL('automotive-test-cases.json',import.meta.url))).records;
+const {version,records:fixtures}=JSON.parse(readFileSync(new URL('automotive-test-cases.json',import.meta.url)));
 const results=[];
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM});
 try {
@@ -45,11 +45,16 @@ try {
               await new Promise(ok=>setTimeout(ok,10));
           }
           const urls=Array.from(document.querySelectorAll('#advisor li a'),a=>a.href.replace(location.origin,''));
-          const answer=status.innerText;
-          const ok=t.hint?hints.some(h=>h.includes(t.hint)):!!answer &&
+          const answer=t.hint?'':status.innerText;
+          const alert=!t.hint && !!document.querySelector('#advisor .case-alert');
+          const actions=Array.from(document.querySelectorAll('#advisor .advisor-choices button'),a=>a.innerText);
+          const safe=t.urgent!==true || (alert && !urls.some(u=>/\/(?:cenik|kontakt)\//.test(u)));
+          const ok=t.hint?hints.some(h=>h.includes(t.hint)):!!answer && safe && (t.expectAlert===undefined || alert===t.expectAlert) &&
+            (!t.exact || answer.includes(t.exact)) &&
+            (!t.action || actions.includes(t.action)) &&
             (!t.link || !!urls[0]?.includes(t.link)) && answer.toLowerCase().includes(t.text.toLowerCase()) &&
             (!t.forbid || !(t.forbid.startsWith('/') ? urls[0]?.includes(t.forbid) : answer.toLowerCase().includes(t.forbid.toLowerCase()))) && (t.urgent===undefined || priority===t.urgent) && !urls.some(u=>!u.startsWith('/'));
-          out.push({...t,priority,hints,answer,urls,ok});
+          out.push({...t,priority,alert,actions,hints,answer,urls:t.hint?[]:urls,ok});
         }
         return out;
       },cases.slice(i,i+40));
@@ -59,6 +64,8 @@ try {
     await p.close();
   }
 } finally { await browser.close(); server.close(); }
+const testedAt=new Date().toISOString();
+for (const row of results) Object.assign(row,{version,testedAt,result:row.ok?'PASS':'FAIL'});
 writeFileSync(process.argv[2]||'results.json',JSON.stringify(results,null,2));
 console.log(results.length, 'cases,',results.filter(r=>!r.ok).length,'failed');
 if(!results.length || results.some(r=>!r.ok)) process.exitCode=1;

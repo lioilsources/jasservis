@@ -1,4 +1,4 @@
-{"version":"2026.12.13.2","records":[
+{"version":"2026.12.13.3","records":[
   {"id":"js-1","names":["pečené kuře","pečený kuře","žlutý kuře","svítí pečené kuře","svítí mi pečené kuře","svítí pečený kuře","svítí mi pečený kuře","svítí mi žlutý kuře"]},
   {"id":"js-2","names":["netočí ani ťuk","ani to neškytne a netočí","startér ani ťuk","startér ani necvakne","netočí vůbec","vůbec to netočí","otočím klíčkem a ani ťuk","netočí a jen cvaká"]},
   {"id":"js-3","names":["MAF","MAF senzor","senzor MAF","váha vzduchu","váha vzduchu TDI","váha vzduchu MAF","váhovka vzduchu","měřič hmotnosti vzduchu"]},
@@ -960,5 +960,15 @@
   {"id":"auto-fe0e6f3dd9","names":["Omezené otáčky motoru"]},
   {"id":"auto-9f3f25ac0b","names":["Zvýšené otáčky bez odpovídajícího zrychlení"]},
   {"id":"auto-555c471994","names":["Omezený výkon elektromobilu"]},
-  {"id":"auto-b20af58b39","names":["Omezený výkon hybridu"]}
+  {"id":"auto-b20af58b39","names":["Omezený výkon hybridu"]},
+  {"id":"service.estimate","names":["Co to bude stát","Na kolik to vyjde","Kolik za opravu","Kolik za materiál","Kolik i s prací","Je to konečná cena","Kolik přibližně","Jaká bude faktura","Dá se to opravit levněji"]},
+  {"id":"service.labor","names":["Kolik za práci","Kolik za hodinu"]},
+  {"id":"service.tax","names":["Je cena s daní","Je cena s DPH"]},
+  {"id":"service.parts","names":["Kolik stojí originál","Kolik stojí druhovýroba","Kolik stojí repas"]},
+  {"id":"service.appointment","names":["Máte volno","Kdy mě vezmete","Můžu přijet dnes","Berete bez objednání","Potřebuju termín","Potřebuju opravit auto","Potřebuju servis","Potřebuji servis"]},
+  {"id":"service.duration","names":["Děláte to na počkání","Jak dlouho u vás auto bude"]},
+  {"id":"service.arrival","names":["Můžu auto nechat přes noc","Můžu přivézt auto odtahem"]},
+  {"id":"service.vans","names":["Opravujete dodávky","Servisujete dodávky"]},
+  {"id":"service.gearbox","names":["Děláte DSG","Opravujete DSG"]},
+  {"id":"service.diagnosis","names":["Děláte diagnostiku","Provádíte diagnostiku"]}
 ]}

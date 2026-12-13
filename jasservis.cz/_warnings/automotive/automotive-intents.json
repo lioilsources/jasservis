@@ -1,4 +1,4 @@
-{"version":"2026.12.13.2","records":[
+{"version":"2026.12.13.3","records":[
   {"id":"auto-4863048ccb","category":"39 Kontext","label":"Servo – upřesnění","message":"Jde o posilovač řízení, posilovač brzd, nebo servomotorek?","ask":true},
   {"id":"auto-38e4b2c0d9","category":"39 Kontext","label":"Pumpa – upřesnění","message":"Který okruh řešíte – chlazení, palivo, olej, podtlak, nebo hydrauliku?","ask":true},
   {"id":"auto-7014d9b0d4","category":"39 Kontext","label":"Čidlo – upřesnění","message":"Jakou veličinu snímač sleduje a ve kterém systému? Máte kód a přesné znění závady?","ask":true},
@@ -295,5 +295,15 @@
   {"id":"auto-fe0e6f3dd9","category":"136 Rozlišení projevu","label":"Omezené otáčky motoru","message":"Při náhlé ztrátě výkonu bezpečně zastavte. Jaké kontrolky nebo hlášení se při tom objeví?","topic":"pow"},
   {"id":"auto-9f3f25ac0b","category":"136 Rozlišení projevu","label":"Zvýšené otáčky bez odpovídajícího zrychlení","message":"Při ztrátě záběru bezpečně zastavte. Jaký stupeň nebo režim je při tom zvolený?","topic":"gear"},
   {"id":"auto-555c471994","category":"136 Rozlišení projevu","label":"Omezený výkon elektromobilu","message":"Při náhlé ztrátě výkonu bezpečně zastavte. Jaké kontrolky nebo hlášení se při tom objeví?","topic":"turtle"},
-  {"id":"auto-b20af58b39","category":"136 Rozlišení projevu","label":"Omezený výkon hybridu","message":"Při náhlé ztrátě výkonu bezpečně zastavte. Jaké kontrolky nebo hlášení se při tom objeví?","topic":"hyb"}
+  {"id":"auto-b20af58b39","category":"136 Rozlišení projevu","label":"Omezený výkon hybridu","message":"Při náhlé ztrátě výkonu bezpečně zastavte. Jaké kontrolky nebo hlášení se při tom objeví?","topic":"hyb"},
+  {"id":"service.estimate","label":"Kalkulace opravy","topic":"@price","category":"137 Cena","message":"Ceník uvádí sazby a rozsah jednotlivých služeb. Konečnou cenu bez znalosti vozu a rozsahu opravy nelze potvrdit. Jakou práci potřebujete?","serviceIntent":true},
+  {"id":"service.labor","label":"Cena práce","topic":"@price","category":"137 Cena","message":"Hodinová sazba závisí na druhu práce a vozidle. Aktuální sazby najdete v ceníku. O jaký vůz jde?","serviceIntent":true},
+  {"id":"service.tax","label":"Ceny včetně DPH","topic":"@price","category":"137 Cena","message":"Veřejný ceník uvádí ceny včetně DPH. U konkrétní položky zkontrolujte, co cena zahrnuje.","serviceIntent":true},
+  {"id":"service.parts","label":"Cena náhradního dílu","topic":"@price","category":"137 Cena","message":"Cena dílu závisí na konkrétním provedení. Jaký díl a pro který vůz potřebujete?","serviceIntent":true},
+  {"id":"service.appointment","label":"Dostupnost termínu","topic":"@contact","category":"138 Příjem servisu","message":"Termín a možnost příjmu vám potvrdí kancelář servisu. Rezervace zatím není potvrzena. Jaký vůz a jaký problém řešíte?","serviceIntent":true},
+  {"id":"service.duration","label":"Doba opravy","topic":"@contact","category":"138 Příjem servisu","message":"Délka opravy závisí na rozsahu práce a dostupnosti dílů. Možnost čekání musí předem potvrdit servis. Jakou práci potřebujete?","serviceIntent":true},
+  {"id":"service.arrival","label":"Předání vozidla","topic":"@contact","category":"138 Příjem servisu","message":"Předání vozu odtahové službě nebo ponechání vozu přes noc domluvte předem s kanceláří. Termín zatím není potvrzen.","serviceIntent":true},
+  {"id":"service.vans","label":"Servis užitkových vozů Volkswagen","topic":"@van","category":"138 Příjem servisu","message":"Servisujeme užitkové vozy Volkswagen od roku výroby 2010. Jakou značku, model a rok výroby má vaše dodávka?","serviceIntent":true},
+  {"id":"service.gearbox","label":"Servis DSG a S tronic","topic":"@gearbox","category":"138 Příjem servisu","message":"Provádíme diagnostiku, údržbu a mechanické opravy převodovek DSG a S tronic. Potřebujete údržbu, nebo řešíte závadu?","serviceIntent":true},
+  {"id":"service.diagnosis","label":"Diagnostika vozidla","topic":"@diagnosis","category":"138 Příjem servisu","message":"Provádíme diagnostiku vozů Volkswagen, Audi, Škoda, SEAT, CUPRA a užitkových vozů Volkswagen. Jak se problém projevuje?","serviceIntent":true}
 ]}

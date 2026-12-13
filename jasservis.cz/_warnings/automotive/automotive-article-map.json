@@ -1,4 +1,4 @@
-{"version":"2026.12.13.2","records":[
+{"version":"2026.12.13.3","records":[
   {"id":"roz","target":"rady-pro-ridice/kdy-menit-rozvody/","gap":false},
   {"id":"loss","target":"rady-pro-ridice/ubyva-chladici-kapalina/","gap":false},
   {"id":"leak","target":"rady-pro-ridice/louze-pod-autem/","gap":false},
@@ -123,5 +123,7 @@
   {"id":"fire","target":"rady-pro-ridice/kour-nebo-pozar-auta/","gap":false},
   {"id":"impact","target":"rady-pro-ridice/naraz-do-vymolu-nebo-obrubniku/","gap":false},
   {"id":"tow","target":"rady-pro-ridice/odtah-nepojizdneho-vozu/","gap":false},
-  {"id":"gasped","target":"rady-pro-ridice/autokoberec-u-pedalu/","gap":false}
+  {"id":"gasped","target":"rady-pro-ridice/autokoberec-u-pedalu/","gap":false},
+  {"id":"@gearbox","target":"prevodovky-dsg-s-tronic/","gap":false},
+  {"id":"@diagnosis","target":"kompletni-diagnostika-vaseho-vozu/","gap":false}
 ]}

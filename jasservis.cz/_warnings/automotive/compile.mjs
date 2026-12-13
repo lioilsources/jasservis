@@ -26,6 +26,12 @@ assert(dtc.every(r=>/^[PCBU][0-3][0-9A-F]{3}$/.test(r.id)));
 assert(address.every(r=>/^[0-9A-F]{2}$/.test(r.id)));
 for (const row of [...dtc,...address,...tr,...urgent])
   assert(row.cs && row.de && row.en && (!row.topic || paths.has(row.topic)),row.id);
+const comparisons=table('comparisons');
+for(const r of comparisons) {
+  assert(['distinct','subtype','component'].includes(r.relation) && r.entities.length===2 &&
+    r.entities.every(id=>used.has(id)) && r.left.length && r.right.length && r.cs && r.en && r.de && paths.has(r.topic),r.id);
+}
+for (const row of entries) assert((row.related_entities||[]).every(k=>used.has(k)),row.id);
 const variants=['cs','en','de'];
 for (const lang of variants) {
   const root='../../'+(lang==='cs'?'':lang+'/');
@@ -40,7 +46,8 @@ for (const lang of variants) {
   const rows=lang==='cs'?entries.map(r=>({...r,names:names.get(r.id),target:r.topic?local(r.topic):undefined})):[];
   const localized=list=>Object.fromEntries(list.map(r=>[r.id,r[lang]]));
   const flows=table('flows').map(r=>[r.topic,r[lang],r.prompt[lang],local(r.topic),lang==='cs'?r.choices:[]]);
-  const glossary={flows,version,dtc:localized(dtc),address:localized(address),
+  const glossary={flows,version,
+    comparisons:comparisons.map(r=>[r.left,r.right,r.label,r[lang],local(r.topic)]),dtc:localized(dtc),address:localized(address),
     tr:tr.map(r=>[r.id,r[lang],[r.cs,r.en,r.de],local(r.topic)]),
     urgent:urgent.flatMap(r=>r[lang].split(',').map(term=>[term,r.text[variants.indexOf(lang)],local(r.topic)]))};
   for (const [, , ,path] of glossary.tr) assert(valid(path),path);
@@ -49,7 +56,7 @@ for (const lang of variants) {
   const before=read(page,'utf8');
   const after=before.replace(/<script id="automotive-(?:terms|lookup)" type="application\/json">[\s\S]*?<\/script>\s*/g,'')
     .replace('<script id="advisor-data"',()=>script('automotive-terms',rows)+'\n'+script('automotive-lookup',glossary)+'\n<script id="advisor-data"')
-    .replace(/warning-search\.js\?v=\d+/g,'warning-search.js?v=179');
+    .replace(/warning-search\.js\?v=\d+/g,'warning-search.js?v=180');
   assert(after.includes('id="automotive-lookup"') && !/drive\.google|docs\.google|\.pdf\b/i.test(JSON.stringify([rows,glossary])));
   if (process.argv.includes('--check')) assert(before===after,page); else write(page,after);
   console.log(lang,version,rows.length,tr.length,dtc.length,address.length);
