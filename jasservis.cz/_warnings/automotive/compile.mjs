@@ -32,12 +32,17 @@ for (const r of epb) {
   const url = new URL(r.source);
   if (r.action==='audiPull') assert(r.brand==='audi' && r.section && r.source==='https://ownersmanual.audi.com/home/cs_CZ',r.id);
   else if (r.action==='skodaPull') assert(r.brand==='skoda' && r.section && r.source==='https://sk-api.skoda-auto.com/content/dam/owner-manuals/models/'+r.reference.slice(0,3).toLowerCase()+'/en_gb/'+r.reference+'.pdf',r.id);
+  else if (['vwPull','vwPress'].includes(r.action)) {
+    const pattern=/^VW (Multivan|ID\. Buzz)/.test(r.label)?'WV1':'WVW';
+    assert(r.brand==='volkswagen' && r.section && r.figure===1 && /^[A-Z0-9]{11}$/.test(r.reference) &&
+      r.source==='https://www.volkswagen.at/digital-manual?part-number='+r.reference+'&brand-pattern='+pattern+'&prev-schema-version=v1&schema-version=v1',r.id);
+  }
   else assert(url.protocol==='https:' && ['www.seat.de','www.seat.at','www.seat.com','www.cupraofficial.de','www.cupraofficial.co.uk','www.volkswagen.co.in'].includes(url.hostname) &&
     url.pathname.endsWith('.pdf') && /^#page=\d+$/.test(url.hash),r.id);
   assert(r.reference && !references.has(r.reference.toLowerCase()) && r.models.length && r.models.every(m=>m===m.toLowerCase()),r.id);
   references.add(r.reference.toLowerCase());
   if(r.reference.endsWith('.pdf')) assert(url.pathname.endsWith('/'+r.reference),r.id);
-  assert((['audiPull','skodaPull'].includes(r.action) ? r.figure===null : ['pull','press','pullOnly'].includes(r.action) && Number.isInteger(r.figure)) && r.edition && r.label && r.brand,r.id);
+  assert((['audiPull','skodaPull'].includes(r.action) ? r.figure===null : ['pull','press','pullOnly','vwPress','vwPull'].includes(r.action) && Number.isInteger(r.figure)) && r.edition && r.label && r.brand,r.id);
 }
 const comparisons=table('comparisons');
 for(const r of comparisons) {
@@ -86,7 +91,7 @@ for (const lang of variants) {
   const before=read(page,'utf8');
   const after=before.replace(/<script id="automotive-(?:terms|lookup)" type="application\/json">[\s\S]*?<\/script>\s*/g,'')
     .replace('<script id="advisor-data"',()=>script('automotive-terms',rows)+'\n'+script('automotive-lookup',glossary)+'\n<script id="advisor-data"')
-    .replace(/warning-search\.js\?v=\d+/g,'warning-search.js?v=191');
+    .replace(/warning-search\.js\?v=\d+/g,'warning-search.js?v=192');
   assert(after.includes('id="automotive-lookup"') && !/drive\.google|docs\.google|\.pdf\b/i.test(JSON.stringify([rows,glossary])));
   if (process.argv.includes('--check')) assert(before===after,page); else write(page,after);
   console.log(lang,version,rows.length,tr.length,dtc.length,address.length);

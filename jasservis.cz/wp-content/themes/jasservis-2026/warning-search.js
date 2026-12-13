@@ -566,6 +566,14 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     }
   }
   function brakeAdvice(profile) {
+    if (profile.action==='vwPress') return shopText(
+      'Jen pokud brzdovým pedálem nelze zastavit, stiskněte a držte tlačítko parkovací brzdy (P) na voliči jízdy. Vůz prudce zabrzdí, zazní signál. Brzdná dráha se prodlouží.',
+      'Only if the foot brake cannot stop the vehicle, press and hold the parking brake button (P) on the drive selector. Expect strong braking, a warning tone and a longer stopping distance.',
+      'Nur wenn die Fußbremse das Fahrzeug nicht anhalten kann, die Parkbremstaste (P) am Fahrstufenschalter drücken und gedrückt halten. Starke Bremsung, Warnton und längerer Bremsweg.');
+    if (profile.action==='vwPull') return shopText(
+      'Jen pokud brzdovým pedálem nelze zastavit, přitáhněte spínač parkovací brzdy (P) na středové konzole a držte ho přitažený. Neřaďte P. Vůz prudce zabrzdí, zazní signál. Brzdná dráha se prodlouží.',
+      'Only if the foot brake cannot stop the vehicle, pull and hold the parking brake switch (P) on the centre console. Do not select P on the transmission. Expect strong braking, a warning tone and a longer stopping distance.',
+      'Nur wenn die Fußbremse das Fahrzeug nicht anhalten kann, die Parkbremstaste (P) in der Mittelkonsole ziehen und gezogen halten. Nicht am Getriebe P einlegen. Starke Bremsung, Warnton und längerer Bremsweg.');
     if (profile.action==='press') return shopText(
       'Pouze pokud brzdovým pedálem nelze zastavit, stiskněte a držte tlačítko elektrické parkovací brzdy (P) na voliči jízdy. Brzdná dráha může být výrazně delší.',
       'Only if the foot brake cannot stop the car, press and hold the electronic parking brake button (P) on the drive selector. Stopping distance may be much longer.',
