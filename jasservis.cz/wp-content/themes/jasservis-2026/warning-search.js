@@ -715,7 +715,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
   const symptomRows=(technical.symptoms || []).map(([label,path,patterns,id])=>({
     id,label,path,patterns:patterns.map(p=>p.split('+').map(group=>group.split(',')))
   }));
-  const simultaneous=/\s+(?:(?:a |ale )?(?:z[aá]rove[nň]|sou[cč]asn[eě]|nav[ií]c)|k tomu(?: je[sš]t[eě])?|plus|a taky|a tak[eé])\s+/i;
+  const simultaneous=/\s+(?:(?:a |ale )?(?:z[aá]rove[nň]|sou[cč]asn[eě])|a nav[ií]c|k tomu(?: je[sš]t[eě])?|plus|a taky|a tak[eé])\s+/i;
   function symptomParts(value) {
     return value.split(simultaneous).map(p=>p.trim()).filter(Boolean);
   }
@@ -6546,7 +6546,10 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       const towQuestion=/\b(?:musim|mam|potrebuji|potrebuju|je nutny)(?: si)?(?: objednat| zavolat| zajistit)? odtah\b/.test(fold(original));
       if (!towQuestion && parts.length===1 && rows.length===1 && !costWords.test(raw) &&
           !/\b(?:cena|kolik|cenik|objedna\w*|kontakt|reklamac\w*|odtah|servis|jet|dojet|zastavit|pokracovat|bezpecn\w*|nebezpecn\w*|nehod\w*|pohon|hor[i]|za jizdy|jedu|sluzb\w*)\b/.test(raw) &&
-          !result.intake && !result.drivingAdvice && !result.noTopicAI) {
+          !result.intake && !result.drivingAdvice && !result.noTopicAI &&
+          !/\b(?:dpf\w*|filtr\w*|epc|nebrzd\w*|netahn\w*|vykon\w*|nouz\w*|abs|stop)\b/.test(raw) &&
+          (!result.items?.length || result.items[0]?.href?.includes('/auto-ztraci-vykon/') ||
+           result.items[0]?.href?.includes('#kontrolka-parking-applied-'))) {
         const response=specificSymptom(rows[0],selectedBrand);
         if (response) return response;
       }
@@ -8010,7 +8013,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       const brakeQuery = brakeFollowup(topic,customer);
       const immediate = incidentPriority(value,brand.value) || drivingPriority(customer,brand.value,critical) || separateWarning(value,brand.value) ||
         (czech && /\bbrzdov\w* svet\w*/.test(typed) && /\b(?:nesviti|nefunguji|nejdou)\b/.test(typed) &&
-          !/\b(?:nerikam|netvrdim|neni pravda|uz zase|loni|vcera|prives\w*|vozik\w*|nosic\w*)\b/.test(typed) ?
+          !/\b(?:nerikam|netvrdim|neni pravda|uz zase|auto brzdi|loni|vcera|prives\w*|vozik\w*|nosic\w*)\b/.test(typed) ?
           driverQuestion(typed,brand.value) : undefined) ||
         (locked && typed!=='cena' && serviceRequest(typed) ? locked : undefined) ||
         (brakeQuery ? criticalDrivingWarning(fold(brakeQuery),brand.value).result : undefined) ||
