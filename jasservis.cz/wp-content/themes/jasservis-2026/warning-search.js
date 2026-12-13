@@ -8173,42 +8173,6 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         else if (dialog.open) dialog.close();
         return;
       }
-      // Clarify a broad article title while keeping its original click target.
-      if (czech && !immediate && visibleHints.length===1 && typed.length>=4) {
-        const topics=[
-          ['Mechatronika DSG','mechatronika','mechatronik'],
-          ['Rameno nápravy','rameno napravy'],
-          ['Ložisko kola','lozisko kola'],
-          ['Poloosa','poloosa','poloosy'],
-          ['Startér cvaká','starter cvaka','starter cvakne'],
-          ['Řemen','remen','remen rozvodu'],
-          ['Intercooler','intercooler','interkuler'],
-          ['SmartLink','smartlink'],
-          ['Bluetooth','bluetooth','blutut'],
-          ['Lane Assist','lane assist','laneasist'],
-          ['Travel Assist','travel assist','travelasist']
-        ];
-        const match=topics.find(([, ...aliases])=>aliases.some(a=>a.startsWith(typed)));
-        const item=visibleHints[0];
-        if (match && !fold(item.label).includes(fold(match[0])))
-          visibleHints=[{...item,label:match[0]+' – '+item.label}];
-      }
-      if (!visibleHints.length && czech) {
-        const common=[
-          [/^(?:posli|potrebuji|hledam) pdf(?: nav\w*)?$/,'Návod v dokumentu PDF','pošli PDF návod'],
-          [/^zhaveni bl(?:i(?:k(?:a)?)?)?$/,'Bliká kontrolka žhavení','Bliká kontrolka žhavení'],
-          [/^diferak\w*$/,'Diferenciál','diferenciál']
-        ].find(([re])=>re.test(typed));
-        if (common) visibleHints=[{label:common[1],kind:ui.guide,action:{query:common[2]}}];
-      }
-      if (!visibleHints.length) {
-        const codes=faultCodes(fold(value));
-        const address=moduleInfo(fold(value));
-        if (codes.length && codes.every(code=>technical.dtc?.[code] || codeEntries.has(code)))
-          visibleHints=[{label:codes.slice(0,4).join(' + ')+' – '+shopText('Význam kódů','Code meanings','Fehlercode-Bedeutung'),kind:ui.guide,action:{query:value}}];
-        else if (address && !codes.length)
-          visibleHints=[{label:address.message.split('.')[0],kind:ui.guide,action:{query:value}}];
-      }
       if (!visibleHints.length) return;
       if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
         e.preventDefault();
