@@ -687,7 +687,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       if (id==='oil_pressure' && czech) return criticalDrivingWarning('cervena olejnicka',make).result || safetyReply(byIncident.get(id),make);
       // Preserve the existing localized emergency numbers when the full
       // report already matches the dedicated vehicle fire response.
-      if (id==='fire_smoke' || id==='ev_smoke') {
+      if (id==='fire_smoke') {
         const fire=criticalDrivingWarning(whole,make).result;
         if (fire?.drivingAdvice && fire.items?.[0]?.href?.includes('/kour-nebo-pozar-auta/'))
           return {...fire,noIntake:true,noTopicAI:true,emergency:true};
@@ -696,7 +696,12 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       const section=id==='safety.brake_pedal_floor' ? '#article-action'
         : id==='fire_smoke' || id==='ev_smoke' ? '#article-now'
         : id==='overheat' && displayMessages.get(whole)?.[1]==='display-heat' ? '#practice-display-heat' : '';
-      return safetyReply(byIncident.get(id),make,section);
+      const response=safetyReply(byIncident.get(id),make,section);
+      if (id==='ev_smoke' && response) {
+        const numbers=shopText('v Česku 150 nebo 112','150 or 112 in Czechia','in Tschechien 150 oder 112');
+        response.message=response.message.replace('112',numbers);
+      }
+      return response;
     }
   }
   function safetyReply(row,make,section='') {
