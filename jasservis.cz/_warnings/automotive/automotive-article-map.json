@@ -1,4 +1,4 @@
-{"version":"2026.12.13.14","records":[
+{"version":"2026.12.13.15","records":[
   {"id":"roz","target":"rady-pro-ridice/kdy-menit-rozvody/","gap":false},
   {"id":"loss","target":"rady-pro-ridice/ubyva-chladici-kapalina/","gap":false},
   {"id":"leak","target":"rady-pro-ridice/louze-pod-autem/","gap":false},
@@ -125,5 +125,15 @@
   {"id":"tow","target":"rady-pro-ridice/odtah-nepojizdneho-vozu/","gap":false},
   {"id":"gasped","target":"rady-pro-ridice/autokoberec-u-pedalu/","gap":false},
   {"id":"@gearbox","target":"prevodovky-dsg-s-tronic/","gap":false},
-  {"id":"@diagnosis","target":"kompletni-diagnostika-vaseho-vozu/","gap":false}
+  {"id":"@diagnosis","target":"kompletni-diagnostika-vaseho-vozu/","gap":false},
+  {"id":"guide.tdi-podfuk-vstrikovace","target":"rady-pro-ridice/tdi-podfuk-vstrikovace/","gap":false},
+  {"id":"guide.vrzani-napravy-pri-zhoupnuti","target":"rady-pro-ridice/vrzani-napravy-pri-zhoupnuti/","gap":false},
+  {"id":"guide.shift-by-wire-volic-dsg-mikrospinac-p","target":"rady-pro-ridice/shift-by-wire-volic-dsg-mikrospinac-p/","gap":false},
+  {"id":"guide.jizda-s-manualem-a-dsg","target":"rady-pro-ridice/jizda-s-manualem-a-dsg/","gap":false},
+  {"id":"guide.pohon-4x4-nefunguje-haldex-sitko","target":"rady-pro-ridice/pohon-4x4-nefunguje-haldex-sitko/","gap":false},
+  {"id":"guide.zatekani-vody-do-interieru-odtokove-kanalky","target":"rady-pro-ridice/zatekani-vody-do-interieru-odtokove-kanalky/","gap":false},
+  {"id":"guide.piskani-vetru-kolem-dveri-a-zrcatek","target":"rady-pro-ridice/piskani-vetru-kolem-dveri-a-zrcatek/","gap":false},
+  {"id":"guide.svetlomety-sviti-nizko-nebo-oslnuji","target":"rady-pro-ridice/svetlomety-sviti-nizko-nebo-oslnuji/","gap":false},
+  {"id":"guide.nesviti-brzdova-svetla-auta","target":"rady-pro-ridice/nesviti-brzdova-svetla-auta/","gap":false},
+  {"id":"guide.nesviti-svetla-privesu-nebo-nosice-kol","target":"rady-pro-ridice/nesviti-svetla-privesu-nebo-nosice-kol/","gap":false}
 ]}

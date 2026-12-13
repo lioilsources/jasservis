@@ -1,4 +1,4 @@
-{"version":"2026.12.13.14","records":[
+{"version":"2026.12.13.15","records":[
   {"id":"tr-d066645009","cs":"Paměť závad","en":"fault memory","de":"Fehlerspeicher","topic":"dtc"},
   {"id":"tr-a2996b6c53","cs":"Řídicí jednotka","en":"control unit","de":"Steuergerät","topic":"dtc"},
   {"id":"tr-56b378bf75","cs":"Základní nastavení","en":"basic settings","de":"Grundeinstellung","topic":"basic"},

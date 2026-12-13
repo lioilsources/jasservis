@@ -86,7 +86,12 @@ for (const lang of variants) {
   const rows=lang==='cs'?entries.map(r=>({...r,names:names.get(r.id),target:r.topic?local(r.topic):undefined})):[];
   const localized=list=>Object.fromEntries(list.map(r=>[r.id,r[lang]]));
   const flows=table('flows').map(r=>[r.topic,r[lang],r.prompt[lang],local(r.topic),lang==='cs'?r.choices:(r.localized?.[lang] || [])]);
-  const glossary={flows,version,
+  const symptoms=lang!=='cs' ? [] : table('symptoms').map(r=>{
+    assert(r.label && (!r.topic || paths.has(r.topic)) && r.patterns.length,r.id);
+    for(const p of r.patterns) assert(/^[a-z0-9]+(?:[+,][a-z0-9]+)+$/.test(p),r.id);
+    return [r.label,r.topic ? local(r.topic) : null,r.patterns,r.id];
+  });
+  const glossary={flows,version,symptoms,
     mechanical:mechanical.map(({models,label,brand,reference,edition})=>({models,label,brand,reference,edition})),
     epb:epb.map(({models,label,brand,reference,figure,action,edition})=>({
       models,label,brand,figure,action,edition,filename:reference.endsWith('.pdf'),reference:reference.replace(/\.pdf$/,'')
@@ -100,7 +105,7 @@ for (const lang of variants) {
   const before=read(page,'utf8');
   const after=before.replace(/<script id="automotive-(?:terms|lookup)" type="application\/json">[\s\S]*?<\/script>\s*/g,'')
     .replace('<script id="advisor-data"',()=>script('automotive-terms',rows)+'\n'+script('automotive-lookup',glossary)+'\n<script id="advisor-data"')
-    .replace(/warning-search\.js\?v=\d+/g,'warning-search.js?v=196');
+    .replace(/warning-search\.js\?v=\d+/g,'warning-search.js?v=197');
   assert(after.includes('id="automotive-lookup"') && !/drive\.google|docs\.google|\.pdf\b/i.test(JSON.stringify([rows,glossary])));
   if (process.argv.includes('--check')) assert(before===after,page); else write(page,after);
   console.log(lang,version,rows.length,tr.length,dtc.length,address.length);

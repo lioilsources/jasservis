@@ -710,6 +710,71 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       href:guideHref('../'+row[2]+section,make),description:ui.guide}),noTopicAI:true,noIntake:true,
       drivingAdvice:true,emergency:true};
   }
+  // Match groups of word stems within one report, never across symptom boundaries.
+  // Entries identify topics only. They are not evidence of component failure.
+  const symptomRows=(technical.symptoms || []).map(([label,path,patterns,id])=>({
+    id,label,path,patterns:patterns.map(p=>p.split('+').map(group=>group.split(',')))
+  }));
+  const simultaneous=/\s+(?:(?:a |ale )?(?:z[aá]rove[nň]|sou[cč]asn[eě]|nav[ií]c)|k tomu(?: je[sš]t[eě])?|plus|a taky|a tak[eé])\s+/i;
+  function symptomParts(value) {
+    return value.split(simultaneous).map(p=>p.trim()).filter(Boolean);
+  }
+  function reportedSymptoms(value) {
+    if (!czech || value.length<9 || value.length>640 || faultCodes(fold(value)).length) return [];
+    const matches=new Set();
+    for(const part of symptomParts(value)) {
+      for (const sentence of part.split(/[?!;]|\.(?:\s|$)|\s+–\s+/)) {
+        const q=fold(sentence);
+        if (!q || /\b(?:nerikam|netvrdim|bez problemu|v poradku|funguje dobre|nikdy se to nestalo|uz ne|nikoli|bez potizi|kdyby|neni pravda|netyka|neplati)\b/.test(q)) continue;
+        const tokens=q.split(' ');
+        for (const row of symptomRows) {
+          if (row.patterns.some(pattern=>pattern.every(group=>group.some(stem=>
+             tokens.some(token=>stem.length<3 ? token===stem : token.startsWith(stem)))))) matches.add(row);
+        }
+      }
+    }
+    return [...matches].slice(0,4);
+  }
+  function symptomLinks(rows,make) {
+    const seen=new Set();
+    return rows.filter(r=>r.path && !seen.has(r.path) && seen.add(r.path))
+      .map(r=>({title:r.label,href:guideHref('../'+r.path,make),description:ui.guide}));
+  }
+  function specificSymptom(row,make) {
+    const prompts={
+      'symptom.air':['Váha vzduchu sama neurčuje vadný díl. Za jakých otáček a zatížení se naměřená hodnota liší od požadované?','#article-air-mass-sensor'],
+      'symptom.glow':['Blikající spirála za chodu může upozorňovat na problém s řízením motoru. Sama nepotvrzuje závadu svíček. Při výrazném škubání nebo nebezpečné ztrátě výkonu bezpečně zastavte a volejte asistenci. Po zastavení upřesněte hlášení na displeji.','#article-engine-management'],
+      'symptom.blueSmoke':['Modrý kouř z výfuku sám o sobě neurčuje příčinu. Pozorujete i úbytek motorového oleje?',''],
+      'symptom.parking':['Parkovací brzda nejde uvolnit. Při zablokovaném kole se nerozjíždějte silou. Jaké hlášení vidíte na displeji?','']
+    };
+    const detail=prompts[row.id];
+    if (!detail) return;
+    const [message,anchor]=detail;
+    return {...answer(message,...symptomLinks([{...row,path:row.path && row.path+anchor}],make)),noTopicAI:true,noIntake:true};
+  }
+  function combinedReport(rows,make) {
+    const labels=rows.map(r=>r.label).join(' • ');
+    return {...answer(labels+'. Společnou příčinu zatím nelze potvrdit. Objevily se potíže ve stejnou chvíli, nebo některá začala dřív?',
+      ...symptomLinks(rows,make)),noTopicAI:true,noIntake:true};
+  }
+  function separateWarning(value,make) {
+    if (!czech || !simultaneous.test(value)) return;
+    const reports=symptomParts(value);
+    if (reports.length>5) return;
+    let caution;
+    for (const part of reports) {
+      const q=normalizeCustomerQuery(fold(part.split(/[.?](?:\s|$)/)[0]));
+      if (!q || informational(q)) continue;
+      const result=drivingPriority(q,make,criticalDrivingWarning(q,make));
+      if (result?.emergency) return result;
+      if (result?.drivingAdvice) caution ||= result;
+      if (/\bbrzdov\w* (?:svet|lamp)/.test(q) && !/\b(?:nerikam|netvrdim|neni pravda)\b/.test(q)) {
+        const lamps=driverQuestion(q,make);
+        if (lamps?.drivingAdvice) caution ||= lamps;
+      }
+    }
+    return caution;
+  }
   const flows=new Map((technical.flows || []).map(row=>[row[0],row]));
   function guided(row) {
     if (!row) return;
@@ -6470,22 +6535,44 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       'The overheating has stopped. The cause may still be present. Have the vehicle checked before driving again. What does the display show now?',
       'Die Überhitzung ist abgeklungen. Die Ursache kann weiterhin bestehen. Lassen Sie das Fahrzeug vor der Weiterfahrt prüfen. Was zeigt das Display jetzt an?'
     )),noIntake:true,noTopicAI:true};
-    const emergency=incidentPriority(original,selectedBrand);
+    const emergency=incidentPriority(original,selectedBrand) || separateWarning(original,selectedBrand);
     if (emergency) return emergency;
     let result = await lookupAdvice(raw, selectedBrand, original, interactive);
     // Resolve two independent reports without assuming a common cause.
     if (czech && !result.drivingAdvice && !result.emergency && !result.registryVin &&
         !faultCodes(raw).length && !result.directory && !result.scopeOnly) {
-      const parts=original.split(/\s+(?:a z[aá]rove[nň]|a sou[cč]asn[eě]|k tomu je[sš]t[eě])\s+/i);
-      if (parts.length===2 && parts.every(p=>p.length>4)) {
+      const parts=symptomParts(original);
+      const rows=reportedSymptoms(original);
+      const towQuestion=/\b(?:musim|mam|potrebuji|potrebuju|je nutny)(?: si)?(?: objednat| zavolat| zajistit)? odtah\b/.test(fold(original));
+      if (!towQuestion && parts.length===1 && rows.length===1 && !costWords.test(raw) &&
+          !/\b(?:cena|kolik|cenik|objedna\w*|kontakt|reklamac\w*|odtah|servis|jet|dojet|zastavit|pokracovat|bezpecn\w*|nebezpecn\w*|nehod\w*|pohon|hor[i]|za jizdy|jedu|sluzb\w*)\b/.test(raw) &&
+          !result.intake && !result.drivingAdvice && !result.noTopicAI) {
+        const response=specificSymptom(rows[0],selectedBrand);
+        if (response) return response;
+      }
+      if (!towQuestion && parts.length===1 && rows.length===1 && !result.clarification &&
+          (result.message===local.related || result.message===ui.zero) &&
+          !serviceRequest(raw) && !costWords.test(raw) && !/\b(?:objednat|cenik|reklamac\w*|kontakt|servis|odtah|jet|dojet)\b/.test(raw)) {
+        return {...answer(rows[0].label+'. Samotný projev neurčuje příčinu. Kdy se potíž objevila poprvé?',
+          ...symptomLinks(rows,selectedBrand)),
+          noTopicAI:true,noIntake:true};
+      }
+      if (parts.length>=2 && parts.length<=5 && parts.every(p=>p.length>4)) {
         const symptoms=parts.map(p=>p.split(/[.?](?:\s|$)/)[0].trim());
         const answers=await Promise.all(symptoms.map(p=>lookupAdvice(fold(p),selectedBrand,p,false)));
         const warning=answers.find(r=>r.emergency) || answers.find(r=>r.drivingAdvice);
         if (warning) return warning;
+        if (!towQuestion && parts.length>=2 && rows.length>=2 && !costWords.test(raw) && !serviceRequest(raw))
+          return combinedReport(rows,selectedBrand);
         const guides=answers.map(r=>r.items?.find(i=>i.href?.includes('/rady-pro-ridice/')));
-        if (result.items?.length < 3 && guides.every(Boolean) && guides[0].href!==guides[1].href &&
+        if (!towQuestion && parts.length===2 && result.items?.length < 3 && guides.every(Boolean) && guides[0].href!==guides[1].href &&
             (result.message===local.related || result.message===ui.zero || !result.items?.length))
           return {...answer('Oba projevy mohou mít různé příčiny. Který se objevil jako první?',...guides),noTopicAI:true,noIntake:true};
+      }
+      if (towQuestion) {
+        const detail=rows.length ? rows.map(r=>r.label).join(' • ')+'. ' : '';
+        return {...answer(detail+'Nutnost odtahu z popisu nelze bezpečně určit. Při pochybnostech nevyjíždějte a kontaktujte asistenční službu. Odpovězte až po bezpečném zastavení. Jaké přesné hlášení vidíte na displeji?',
+          ...symptomLinks(rows,selectedBrand)),noTopicAI:true,noIntake:true};
       }
     }
     const key=fold(original);
@@ -7921,7 +8008,10 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       const roadSound = startProblem(customer,brand.value) || drivingProblem(customer,brand.value) || jerkProblem(customer,brand.value) || hornOrNoise(customer,brand.value);
       const oilQuery = oilContinuation(topic,customer);
       const brakeQuery = brakeFollowup(topic,customer);
-      const immediate = incidentPriority(value,brand.value) || drivingPriority(customer,brand.value,critical) ||
+      const immediate = incidentPriority(value,brand.value) || drivingPriority(customer,brand.value,critical) || separateWarning(value,brand.value) ||
+        (czech && /\bbrzdov\w* svet\w*/.test(typed) && /\b(?:nesviti|nefunguji|nejdou)\b/.test(typed) &&
+          !/\b(?:nerikam|netvrdim|neni pravda|uz zase|loni|vcera|prives\w*|vozik\w*|nosic\w*)\b/.test(typed) ?
+          driverQuestion(typed,brand.value) : undefined) ||
         (locked && typed!=='cena' && serviceRequest(typed) ? locked : undefined) ||
         (brakeQuery ? criticalDrivingWarning(fold(brakeQuery),brand.value).result : undefined) ||
         (oilQuery === 'Svítí červená olejnička' ? criticalDrivingWarning(fold(oilQuery),brand.value).result : undefined);
@@ -7932,7 +8022,8 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       const recallHints = steeringRecallCodes(typed);
       // Only generic autocomplete is limited to short input. Safety must also
       // cover complete phrases, including a denied symptom plus a real hazard.
-      if (q.length > 64 && !focused && !(immediate?.message && immediate.drivingAdvice)) return;
+      const reports=immediate || focused || menu || recallHints.length || topic?.choices?.length ? [] : reportedSymptoms(value);
+      if (q.length > 64 && !reports.length && !focused && !(immediate?.message && immediate.drivingAdvice)) return;
       if (immediate?.message && immediate.drivingAdvice) {
         urgentHint.hidden = false;
         showMessage(urgentHint,immediate.message,immediate.emergency);
@@ -7942,6 +8033,9 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
           : fire ? shopText('Požár auta: co udělat hned','Vehicle fire: what to do now','Fahrzeugbrand: sofortige Maßnahmen')
           : shopText('Co udělat hned','What to do now','Sofortige Maßnahmen');
         visibleHints = [{label,kind:copy[3],action:{query:brakeQuery || (oilQuery === 'Svítí červená olejnička' && !critical.result ? oilQuery : value)}}];
+      } else if (reports.length && simultaneous.test(value)) {
+        // Keep all symptoms, conditions and identifiers on click, including partial reports.
+        visibleHints=[{label:reports.map(r=>r.label).join(' • ')+(reports.length===1 && simultaneous.test(value)?' a další potíž':''),kind:ui.guide,action:{query:value}}];
       } else if (focused) {
         visibleHints = [{label:focused[2],kind:copy[3],action:{query:value}}];
       } else if (recallHints.length && !faultCodes(typed).length) {
@@ -8100,6 +8194,8 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
           if (labels.size===5) break;
         }
       }
+      if (!visibleHints.length && reports.length)
+        visibleHints=[{label:reports.map(r=>r.label).join(' • ')+(reports.length===1 && simultaneous.test(value)?' a další potíž':''),kind:ui.guide,action:{query:value}}];
       // Clarify a broad article title while keeping its original click target.
       if (czech && !immediate && visibleHints.length===1 && typed.length>=4) {
         const topics=[
@@ -8526,7 +8622,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         if (query.includes('couvani') && query.includes('za tepla')) facts.add('při couvání za tepla');
       }
       const brakeQuery = brakeFollowup(topic,customer);
-      const priority = incidentPriority(field.value,brand.value) || (topic || pickedAnswer || locked ?
+      const priority = incidentPriority(field.value,brand.value) || separateWarning(field.value,brand.value) || (topic || pickedAnswer || locked ?
         drivingPriority(customer, brand.value, criticalDrivingWarning(customer, brand.value)) ||
           (brakeQuery ? criticalDrivingWarning(fold(brakeQuery),brand.value).result : undefined) : undefined);
       const follow=priority ? undefined : caseReply(query);
