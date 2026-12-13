@@ -757,3 +757,7 @@ cs	text	1	Co je akce 48VS u Caddy?	rady-pro-ridice/svolavaci-akce/#article-steer
 cs	text	1	Mám 48VS a volant za jízdy náhle ztěžkl	rady-pro-ridice/volant-za-jizdy-ztezkne/#article-now	(?:nejeďte|nepokračujte)	Jde o kód svolávací akce
 cs	text	1	48VX			Jde o kód svolávací akce
 cs	text	1	X48VS9			Jde o kód svolávací akce
+en	text	1	I have 48VS and I cannot steer while driving	rady-pro-ridice/volant-za-jizdy-ztezkne/#article-now	do not drive on	This is a recall campaign code
+de	text	1	Ich habe 48VS und kann während der Fahrt nicht lenken	rady-pro-ridice/volant-za-jizdy-ztezkne/#article-now	nicht weiter	Das ist ein Rückrufcode
+en	text	1	I have 48VS and my steering suddenly became heavy while driving			This is a recall campaign code
+de	text	1	Ich habe 48VS und die Lenkung wurde während der Fahrt plötzlich schwergängig			Das ist ein Rückrufcode
