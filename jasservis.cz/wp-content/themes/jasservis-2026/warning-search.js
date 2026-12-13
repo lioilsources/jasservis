@@ -740,6 +740,8 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
   function safetySubject(result,q) {
     const href=result.items[0]?.href || '';
     const slug=href.match(/\/rady-pro-ridice\/([^/]+)\//)?.[1];
+    if (slug==='autokoberec-u-pedalu' && /motor dreht|revving|vytaci/.test(q))
+      return shopText('Otáčky motoru','Engine speed','Motordrehzahl');
     if (!slug || slug==='karticka-rychle-pomoci') {
       if (/elektrick\w* proud|electric shock|stromschlag/.test(q))
         return shopText('Úraz elektrickým proudem','Electric shock','Stromschlag');
@@ -755,6 +757,10 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     if (slug==='kour-nebo-pozar-auta' && /od kola|from a wheel|am rad/.test(q))
       return shopText('Kouř od kola','Smoke from wheel','Rauch am Rad');
     const topics={
+      'motor-za-jizdy-zhasl':['Zhasnutí motoru','Engine stalled','Motor aus'],
+      'sviti-nebo-blika-kontrolka-motoru':['Kontrolka motoru','Check engine light','Motorkontrollleuchte'],
+      'sterace-prestaly-stirat':['Stěrače','Wipers','Scheibenwischer'],
+      'nesviti-svetla-privesu-nebo-nosice-kol':['Světla přívěsu nebo nosiče','Trailer or carrier lights','Anhänger- oder Trägerbeleuchtung'],
       'brzdovy-pedal-ztvrdl-nebo-se-propada':['Brzdy','Brakes','Bremsen'],
       'porucha-nehoda-pozar-v-tunelu':['Nebezpečí v tunelu','Tunnel emergency','Notfall im Tunnel'],
       'kour-nebo-pozar-auta':['Kouř nebo požár','Smoke or fire','Rauch oder Brand'],
@@ -6613,6 +6619,18 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         !faultCodes(raw).length && !result.directory && !result.scopeOnly) {
       const parts=symptomParts(original);
       const rows=reportedSymptoms(original);
+      if (rows.length===1 && parts.length===1 && rows[0].id==='symptom.click' &&
+          result.items[0]?.href?.includes('#article-start-request')) {
+        const [start]=symptomLinks(rows,selectedBrand);
+        if (/\bsvolavac\w* akc/.test(raw))
+          return {...answer('Cvakání startéru nepotvrzuje svolávací akci. Její platnost ověřte podle VIN u výrobce nebo autorizovaného servisu.',
+            {title:'Ověření svolávací akce podle VIN',href:guideHref('../rady-pro-ridice/svolavaci-akce/',selectedBrand),description:ui.guide},start),noTopicAI:true,noIntake:true};
+        if (/\bpo aktualizaci (?:softwaru|sw)\b/.test(raw))
+          return {...answer('Cvakání startéru po aktualizaci samo o sobě neprokazuje příčinu. Který systém se aktualizoval?',start),noTopicAI:true,noIntake:true};
+      }
+      if (rows.length===1 && rows[0].id==='symptom.glow' && /\bblik\w*/.test(raw) &&
+          /\b(?:nebezpecn\w*|bezpecn\w*|muzu jet)\b/.test(raw) && result.items[0]?.href?.includes('#kontrolka-glow-'))
+        return specificSymptom(rows[0],selectedBrand);
       if (rows.length && /\bsvolavac\w* akc/.test(raw) && result.items[0]?.href?.includes('/svolavaci-akce/') && !result.noTopicAI) {
         const description=rows.map(r=>r.label).join(' • ');
         return {...result,message:'Platnost svolávací akce si nechte potvrdit podle VIN u výrobce nebo autorizovaného servisu. Samotné příznaky účast vozu v akci nepotvrzují.\nK samostatnému prověření – '+description+'.',
@@ -8331,6 +8349,11 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
           visibleHints.push({label,kind:copy[3],action:{query:alias}});
           if (labels.size===5) break;
         }
+      }
+      if (czech && !visibleHints.length && !immediate && !faultCodes(typed).length && !topic) {
+        const label=/\b(?:dvoj|dvou)hmot\w*/.test(typed) ? 'Dvouhmotový setrvačník a jeho příznaky' :
+          /\b(?:auto ?hold|autoholt)\b/.test(typed) ? 'Funkce Auto Hold' : '';
+        if (label) visibleHints=[{label,kind:ui.guide,action:{query:value}}];
       }
       if (!visibleHints.length && reports.length)
         visibleHints=[{label:reports.map(r=>r.label).join(' • ')+(reports.length===1 && simultaneous.test(value)?' a další potíž':''),kind:ui.guide,action:{query:value}}];
