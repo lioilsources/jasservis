@@ -548,18 +548,32 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
 
   // Distinguish active loss of braking from a stationary report or a question.
   // Do not assume a particular parking brake or transmission design.
-  // SEAT Leon 5D / Sportstourer, 5FA012720BP (06/21), Fig. 196.
-  // https://www.seat.com/datamanual-manual/leon/my22_w25/en-uk/LEON_06_21_EN.pdf#page=275
-  // Only an explicit, current, single-vehicle statement. Never infer the
-  // applicable handbook from a year, a prior turn, fuzzy search or a brand.
-  function leonHandbook(q,make) {
-    if (make && make!=='seat') return;
-    if (!q.includes('5fa012720bp')) return;
+  // Compare the literal manual reference before any accent removal or
+  // tokenisation. Never infer applicability from model year or an old turn.
+  function brakeHandbook(q,make) {
+    if (!q.includes(' epb ')) return;
     const sourceText=document.querySelector('#ask-text')?.value || '';
-    if (!/(?:^|\s)5FA012720BP(?=\s|[,.:;]?\s)/i.test(sourceText) || fold(sourceText)!==q) return;
-    return /^seat leon (?:5d|sportstourer|sport tourer) (?:s epb|mit epb|with epb|epb) (?:muj navod|navod k vozu|my manual|mein bordbuch) 5fa012720bp (.+)$/.exec(q)?.[1];
+    if (fold(sourceText)!==q) return;
+    const parts=/^(.+?) (?:s |mit |with )?epb (?:muj navod|navod k vozu|my manual|mein bordbuch) (.+)$/.exec(q);
+    if (!parts) return;
+    for (const profile of technical.epb || []) {
+      if ((make && make!==profile.brand) || !profile.models.includes(parts[1])) continue;
+      const reference=profile.reference+(profile.filename?'.pdf':'');
+      const key=fold(reference)+' ';
+      if (!parts[2].startsWith(key)) continue;
+      const literal=sourceText.trim().split(/\s+/).some(t=>t.replace(/[,.:;]$/,'').toLowerCase()===reference.toLowerCase());
+      if (literal) return {profile,question:parts[2].slice(key.length)};
+    }
   }
-  function leonBrakeAdvice() {
+  function brakeAdvice(profile) {
+    if (profile.action==='press') return shopText(
+      'Pouze pokud brzdovým pedálem nelze zastavit, stiskněte a držte tlačítko elektrické parkovací brzdy (P) na voliči jízdy. Brzdná dráha může být výrazně delší.',
+      'Only if the foot brake cannot stop the car, press and hold the electronic parking brake button (P) on the drive selector. Stopping distance may be much longer.',
+      'Nur wenn die Fußbremse den Wagen nicht anhalten kann, die Taste (P) der elektrischen Parkbremse am Fahrstufenschalter drücken und gedrückt halten. Der Bremsweg kann deutlich länger sein.');
+    if (profile.action==='pullOnly') return shopText(
+      'Pouze pokud brzdovým pedálem nelze zastavit, přitáhněte spínač elektrické parkovací brzdy (P) a držte ho přitažený. Nejde o polohu P převodovky. Brzdná dráha může být výrazně delší.',
+      'Only if the foot brake cannot stop the car, pull and hold the electronic parking brake switch (P). Do not select P on the gear selector. Stopping distance may be much longer.',
+      'Nur wenn die Fußbremse den Wagen nicht anhalten kann, den Schalter (P) der elektrischen Parkbremse ziehen und gezogen halten. Nicht am Getriebe P einlegen. Der Bremsweg kann deutlich länger sein.');
     return shopText(
       'Pouze pokud brzdovým pedálem nelze zastavit, přitáhněte spínač elektrické parkovací brzdy (P) a držte ho přitažený. Nejde o polohu P převodovky. Puštění spínače nebo sešlápnutí plynu brzdění ukončí. Brzdná dráha může být výrazně delší.',
       'Only if the foot brake cannot stop the car, pull and hold the electronic parking brake switch (P). Do not select P on the gear selector. Releasing the switch or pressing the accelerator ends braking. Stopping distance may be much longer.',
@@ -573,9 +587,10 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const noResponse=/\b(?:(?:brzdim|pedal (?:je )?na (?:zemi|podlaze)) (?:a |ale )?(?:auto |vuz )?(?:vubec )?nezpomaluje|brake pedal (?:on (?:the )?floor|down) (?:and )?(?:the )?car (?:is )?not slowing down|bremspedal am boden (?:und )?(?:das )?auto wird nicht langsamer)\b/;
     if (/\b(?:uz stojim|stojim na parkovisti|bezpecne stojim|stojim bezpecne|zaparkova\w*|safely parked|sicher geparkt)\b/.test(q) || !(rolling.test(q) && loss.test(q) || noResponse.test(q))) return;
     const emergency=/^(?:jedu (?:a )?auto (?:vubec )?nebrzdi|jedu bez brzd|za jizdy mi selhaly brzdy|brzdim ale auto (?:vubec )?nezpomaluje|my brakes failed while driving|i am driving and have no brakes|ich fahre ohne bremsen|meine bremsen versagen wahrend der fahrt)$/;
-    const message=emergency.test(leonHandbook(q,make) || '') ?
+    const handbook=brakeHandbook(q,make);
+    const message=handbook && emergency.test(handbook.question) ?
       shopText('Za jízdy nepište. Uvolněte plynový pedál. ','Do not type while driving. Release the accelerator. ','Während der Fahrt nicht tippen. Vom Gas gehen. ') +
-      leonBrakeAdvice() + shopText(' Bezpečně zastavte a dál nejeďte. Při ohrožení volejte 112, jakmile je to bezpečné. Zajistěte odtah.',
+      brakeAdvice(handbook.profile) + shopText(' Bezpečně zastavte a dál nejeďte. Při ohrožení volejte 112, jakmile je to bezpečné. Zajistěte odtah.',
         ' Stop safely and do not drive on. In danger call 112 when safe. Arrange recovery.',
         ' Sicher anhalten und nicht weiterfahren. Bei Gefahr 112 rufen, sobald es sicher ist. Abschleppen lassen.') :
       shopText(
@@ -6399,10 +6414,12 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
           'Das Verfahren hängt vom Fahrzeug ab. Vor der Fahrt im Bordbuch die elektrische Parkbremse nachschlagen. Welches Modell, welche Karosserie und welche Bordbuchnummer haben Sie?')),
         noIntake:true,noTopicAI:true};
     }
-    if (/^(?:nouzove brzdeni|emergency braking|notbremsung)$/.test(leonHandbook(customer,selectedBrand) || '')) {
+    const handbook=brakeHandbook(customer,selectedBrand);
+    if (handbook && /^(?:nouzove brzdeni|emergency braking|notbremsung)$/.test(handbook.question)) {
+      const p=handbook.profile;
       return {...guideTurn(selectedBrand,'brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action',
         shopText('Selhání brzd','Brake failure','Bremsausfall'),
-        'SEAT Leon · 5FA012720BP (06/2021) · ' + shopText('obr. 196. ','Fig. 196. ','Abb. 196. ') + leonBrakeAdvice()),
+        p.label+' · '+p.reference+' ('+p.edition+') · '+shopText('obr. ','Fig. ','Abb. ')+p.figure+'. '+brakeAdvice(p)),
         noIntake:true,noTopicAI:true};
     }
     const display = displayMessages.get(fold(original).replace(/(in )(?:[0-9][0-9 ]*)( km)$/, '$1x$2'));

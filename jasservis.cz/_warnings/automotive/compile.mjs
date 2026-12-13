@@ -26,6 +26,17 @@ assert(dtc.every(r=>/^[PCBU][0-3][0-9A-F]{3}$/.test(r.id)));
 assert(address.every(r=>/^[0-9A-F]{2}$/.test(r.id)));
 for (const row of [...dtc,...address,...tr,...urgent])
   assert(row.cs && row.de && row.en && (!row.topic || paths.has(row.topic)),row.id);
+const epb=table('epb');
+const references=new Set();
+for (const r of epb) {
+  const url = new URL(r.source);
+  assert(url.protocol==='https:' && ['www.seat.com','www.cupraofficial.de','www.cupraofficial.co.uk','www.volkswagen.co.in'].includes(url.hostname) &&
+    url.pathname.endsWith('.pdf') && /^#page=\d+$/.test(url.hash),r.id);
+  assert(r.reference && !references.has(r.reference.toLowerCase()) && r.models.length && r.models.every(m=>m===m.toLowerCase()),r.id);
+  references.add(r.reference.toLowerCase());
+  if(r.reference.endsWith('.pdf')) assert(url.pathname.endsWith('/'+r.reference),r.id);
+  assert(['pull','press','pullOnly'].includes(r.action) && Number.isInteger(r.figure) && r.edition && r.label && r.brand,r.id);
+}
 const comparisons=table('comparisons');
 for(const r of comparisons) {
   assert(['distinct','subtype','component'].includes(r.relation) && r.entities.length===2 &&
@@ -61,6 +72,9 @@ for (const lang of variants) {
   const localized=list=>Object.fromEntries(list.map(r=>[r.id,r[lang]]));
   const flows=table('flows').map(r=>[r.topic,r[lang],r.prompt[lang],local(r.topic),lang==='cs'?r.choices:(r.localized?.[lang] || [])]);
   const glossary={flows,version,
+    epb:epb.map(({models,label,brand,reference,figure,action,edition})=>({
+      models,label,brand,figure,action,edition,filename:reference.endsWith('.pdf'),reference:reference.replace(/\.pdf$/,'')
+    })),
     comparisons:comparisons.map(r=>[r.left,r.right,r.label,r[lang],local(r.topic)]),dtc:localized(dtc),address:localized(address),
     tr:tr.map(r=>[r.id,r[lang],[r.cs,r.en,r.de],local(r.topic)]),
     urgent:urgent.map(r=>[variants.flatMap(k=>r[k].split(',')),r.text[variants.indexOf(lang)],local(r.topic),!!r.specific])};
@@ -70,7 +84,7 @@ for (const lang of variants) {
   const before=read(page,'utf8');
   const after=before.replace(/<script id="automotive-(?:terms|lookup)" type="application\/json">[\s\S]*?<\/script>\s*/g,'')
     .replace('<script id="advisor-data"',()=>script('automotive-terms',rows)+'\n'+script('automotive-lookup',glossary)+'\n<script id="advisor-data"')
-    .replace(/warning-search\.js\?v=\d+/g,'warning-search.js?v=188');
+    .replace(/warning-search\.js\?v=\d+/g,'warning-search.js?v=189');
   assert(after.includes('id="automotive-lookup"') && !/drive\.google|docs\.google|\.pdf\b/i.test(JSON.stringify([rows,glossary])));
   if (process.argv.includes('--check')) assert(before===after,page); else write(page,after);
   console.log(lang,version,rows.length,tr.length,dtc.length,address.length);
