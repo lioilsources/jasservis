@@ -160,6 +160,19 @@ def run(origin, engine):
                     expect(status).to_contain_text('asistenci')
                     expect(d.locator('li a').first).to_have_attribute('href',re.compile('brzdovy-pedal-ztvrdl-nebo-se-propada'))
                     d.locator('.advisor-new').tap()
+                for typed,first in (
+                    ('Auto najednou táhne ke straně.', 'Pevně držte volant'),
+                    ('Za jízdy mi auto náhle táhne doleva.', 'Pevně držte volant'),
+                    ('Auto mi najednou tahne doprava', 'Pevně držte volant'),
+                    ('Už stojím, auto najednou táhne doprava.', 'Zůstaňte stát'),
+                ):
+                    f.fill(typed)
+                    expect(d.locator('.advisor-hints [aria-live]')).to_contain_text(first)
+                    f.press('Enter')
+                    expect(status).to_contain_text(re.compile('^'+first+'.*Dál nejeďte.*1224'))
+                    expect(d.locator('li a').first).to_have_attribute('href',re.compile('auto-tahne-ke-strane/.*#article-sudden-pull'))
+                    expect(d.locator('a[href*="pomoc/"]').first).to_be_visible()
+                    d.locator('.advisor-new').tap()
                 f.fill('Z auta se nekouří, jen mi svítí žlutá kontrolka.')
                 f.press('Enter')
                 expect(status).to_have_text(re.compile(r'^Pokud jedete, nejprve bezpečně zastavte\..*přesné hlášení'))
