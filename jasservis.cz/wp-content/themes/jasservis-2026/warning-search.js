@@ -5568,8 +5568,12 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const clause=riskClause(customer);
     if(informational(clause)) return;
     const parked=/^(?:(?:uz )?(?:bezpecne stojim|stojim bezpecne|stojim na parkovisti|jsem zaparkovany)|safely parked|sicher geparkt) (?:a |and |und )?/;
+    // A code is part of the diagnostic context, including explicit denials.
+    // Only consult exact safety aliases on a copy without the code.
+    const withoutCode=clause.replace(/^(?:dtc )?[pbcu] ?[0-3][a-f0-9]{3}(?: ?[a-f0-9]{2})? (?:a |and |und )?/,'');
+    if(withoutCode!==clause) return localizedSafety(withoutCode,make);
     const stripped=clause.replace(parked,'')
-      .replace(/^(?:help|hilfe|please|bitte|pomoc|dtc [pbcu] ?[0-3][a-f0-9]{3}(?:[a-f0-9]{2})?|[pbcu][0-3][a-f0-9]{3}(?:[a-f0-9]{2})?) (?:a |and |und )?/,'')
+      .replace(/^(?:help|hilfe|please|bitte|pomoc) (?:a |and |und )?/,'')
       .replace(/^(?:jedu a |za jizdy |pri jizde |nefunguje auto ?hol[dt] (?:ale |a )|sviti abs a )/,'')
       .replace(/ (?:a |ale )(?:nefunguje auto ?hol[dt]|sviti abs)$/,'');
     if(parked.test(clause) && (safetyAliases.get(stripped)?.[2].includes('brzdovy-pedal-') || /^(?:brzda podlaha|pedal brzdy dole|auto nebrzdi|propad(?:l|a|ava) se (?:mi )?brzdovy pedal|brzdovy pedal (?:se propada|jde na podlahu)|brakes failed|brake pedal (?:to the |on the )?floor|bremsen versagen|bremspedal am boden)$/.test(stripped))) {

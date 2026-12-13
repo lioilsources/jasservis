@@ -2681,5 +2681,10 @@
   {"id":"flow4-en-21","language":"en","query":"Air conditioning blows warm air","group":"flow4","flow":"Air conditioning not cooling","choice":"Warm air","text":"Does air flow n"},
   {"id":"flow4-de-21","language":"de","query":"Klimaanlage bläst warm","group":"flow4","flow":"Klimaanlage kühlt nicht","choice":"Warme Luft","text":"Strömt aus alle"},
   {"id":"flow4-en-22","language":"en","query":"Air conditioning cools one side","group":"flow4","flow":"Air conditioning not cooling","choice":"One side","text":"Which side stay"},
-  {"id":"flow4-de-22","language":"de","query":"Klimaanlage kühlt einseitig","group":"flow4","flow":"Klimaanlage kühlt nicht","choice":"Eine Seite","text":"Welche Seite bl"}
+  {"id":"flow4-de-22","language":"de","query":"Klimaanlage kühlt einseitig","group":"flow4","flow":"Klimaanlage kühlt nicht","choice":"Eine Seite","text":"Welche Seite bl"},
+  {"id":"nonurgent4-107","language":"cs","query":"P0301 tlak oleje je v normě","group":"normal-pressure","link":"rady-pro-ridice/motor-po-startu-vynechava/","text":"P0301","urgent":false,"expectAlert":false},
+  {"id":"nonurgent4-108","language":"en","query":"P0301 oil pressure is normal","group":"normal-pressure","link":"rady-pro-ridice/motor-po-startu-vynechava/","text":"P0301","urgent":false,"expectAlert":false},
+  {"id":"nonurgent4-109","language":"de","query":"P0301 Öldruck ist in Ordnung","group":"normal-pressure","link":"rady-pro-ridice/motor-po-startu-vynechava/","text":"P0301","urgent":false,"expectAlert":false},
+  {"id":"nonurgent4-167","language":"cs","query":"P0301, motor se nepřehřívá a tlak oleje je v normě.","group":"normal-pressure","link":"rady-pro-ridice/motor-po-startu-vynechava/","text":"P0301","urgent":false,"expectAlert":false},
+  {"id":"nonurgent4-168","language":"cs","query":"P0301, červená kontrolka oleje zhasla po nastartování.","group":"normal-pressure","link":"rady-pro-ridice/motor-po-startu-vynechava/","text":"P0301","urgent":false,"expectAlert":false}
 ]}
