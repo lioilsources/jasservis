@@ -19,6 +19,12 @@ const server=createServer((req,res)=>{
 await new Promise(ok=>server.listen(0,'127.0.0.1',ok));
 const origin='http://127.0.0.1:'+server.address().port;
 const {version,records:fixtures}=JSON.parse(readFileSync(new URL('automotive-test-cases.json',import.meta.url)));
+// A selected completion must retain the full warning, even if the partial
+// input already triggered a more general alert.
+const completions=JSON.parse(readFileSync(new URL('automotive-completions.json',import.meta.url))).records;
+for(const {id,completion} of completions) for(const [language,query] of Object.entries(completion))
+  fixtures.push({id:'pick-'+id+'-'+language,group:'pick16',query:query.slice(0,-2),language,
+    pickOf:'v16-'+id+'-'+language,expectAlert:true,text:''});
 const results=[];
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM});
 try {
@@ -55,7 +61,8 @@ try {
           const hints=Array.from(document.querySelectorAll('#advisor [role=option]'),a=>a.innerText).slice(0,3);
           const priority=!!document.querySelector('#advisor .advisor-hint-label[aria-live]:not([hidden])');
           if (!t.hint && !t.flow) {
-            field.form.requestSubmit();
+            if (t.pickOf) document.querySelector('#advisor [role=option]')?.click();
+            else field.form.requestSubmit();
             for(let j=0;j<300 && (!status.innerText || /^(Hledám kontrolky|Searching|Kontrollleuchten und Fahrertipps werden gesucht|Suche nach)/.test(status.innerText));j++)
               await new Promise(ok=>setTimeout(ok,10));
           }
@@ -75,6 +82,10 @@ try {
         }
         return out;
       },cases.slice(i,i+40));
+      for(const row of batch) if(row.pickOf) {
+        const direct=results.concat(batch).find(item=>item.id===row.pickOf);
+        row.ok=!!(row.ok && direct?.ok && direct.answer===row.answer && direct.urls[0]===row.urls[0]);
+      }
       results.push(...batch);
       for(const row of batch) if(!row.ok) console.error(row.query,row.priority,row.answer.slice(0,50),row.urls[0]);
     }
