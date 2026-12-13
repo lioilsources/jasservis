@@ -75,6 +75,36 @@ def run(origin, engine):
             expect(status.locator('a[href="tel:150"]')).to_be_visible()
             expect(status.locator('a[href="tel:112"]')).to_be_visible()
             d.locator('.advisor-new').tap()
+            if lang=='cs' and path=='kontrolky-a-vystrazna-hlaseni/':
+                for typed,first_step,article in [
+                    ('Stojíme a z auta šlehají plameny.', 'Všichni ihned bezpečně opusťte', 'kour-nebo-pozar-auta'),
+                    ('Jedeme a zpod kapoty šlehají plameny.', 'Jakmile je to bezpečné, zastavte.', 'kour-nebo-pozar-auta'),
+                    ('Jsme v tunelu a zpod kapoty šlehají plameny.', 'Bezpečně zastavte.', 'porucha-nehoda-pozar-v-tunelu'),
+                    ('Na videu hoří auto, ale teď z našeho auta šlehají plameny.', 'Pokud ještě jedete, bezpečně zastavte.', 'kour-nebo-pozar-auta'),
+                ]:
+                    f.fill(typed)
+                    alert=d.locator('.advisor-hints [aria-live]')
+                    expect(alert).to_be_visible()
+                    expect(alert).to_have_text(re.compile('^'+re.escape(first_step)))
+                    f.press('Enter')
+                    expect(status).to_have_text(re.compile('^'+re.escape(first_step)))
+                    expect(status.locator('a[href="tel:112"]')).to_be_visible()
+                    expect(d.locator('a[href*="'+article+'/#article-now"]').first).to_be_visible()
+                    d.locator('.advisor-new').tap()
+                for typed in (
+                    'Ve filmu z auta šlehají plameny.',
+                    'V počítačové hře stojíme a z auta šlehají plameny.',
+                    'Včera z auta šlehaly plameny.',
+                    'Zpod kapoty nešlehají plameny.',
+                    'Co kdyby z auta šlehaly plameny?',
+                ):
+                    f.fill(typed)
+                    expect(d.locator('.advisor-hints [aria-live]')).to_be_hidden()
+                    f.press('Enter')
+                    expect(status).not_to_have_text(re.compile(r'^Hledám'))
+                    expect(status).not_to_contain_text(re.compile(r'(?:volejte|volat) (?:150|112)|opusťte vůz',re.I))
+                    expect(d.locator('a[href="tel:112"],a[href="tel:150"]')).to_have_count(0)
+                    d.locator('.advisor-new').tap()
             if lang=='cs':
                 for typed,target,wording in [
                     ('Prázdná přední pneumatika, můžu s ní jet?','defekt-pneumatiky','Na prázdné pneumatice dál nejeďte'),
