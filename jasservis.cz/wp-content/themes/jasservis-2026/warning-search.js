@@ -2113,10 +2113,14 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       /\b(?:brzda|brzdov\w* pedal|pedal brzdy|pedal) (?:(?:se|mi|nam|najednou|pomalu|po chvilce|po chvili|po nekolika sekundach|pri brzdeni) ){0,4}/.source +
       /(?:propad\w*|pada|spadl|zajel|zajizdi|sjizdi|jde|sla|sel|jde seslapnout|lze seslapnout|jde proslapnout|lze proslapnout) (?:mi )?/.source + floorEnd.source);
     const floorInverted = new RegExp(/\b(?:jde|pada|sla|sel) (?:mi )?(?:brzda|brzdov\w* pedal|pedal brzdy) /.source + floorEnd.source);
+    const pressedToFloor = new RegExp(
+      /\b(?:(?:brzdu|brzdovy pedal|pedal brzdy) (?:proslapnu|proslapl[ao]? jsem)|(?:proslapnu|proslapl[ao]? jsem) (?:brzdu|brzdovy pedal|pedal brzdy)) /.source + floorEnd.source);
     function servicePedalAtFloor(s, i) {
       if (lang !== 'cs' || /\b(?:simulace|neni pravda)\b/.test(s)) return false;
       const report = s.replace(/\b(?:rucni|parkovaci|motorova|privesna) brzda\b/g, ' ')
         .replace(/\b(?:spojkov\w*|plynov\w*) pedal\b/g, ' ');
+      if (!/\b(?:rucni|parkovaci|motorovou|privesnou|kdyby|ve hre|vcera|drive|uz ne)\b/.test(report) &&
+          (pressedToFloor.test(report) || /\bbrzdim (?:az|teprve) (?:uplne )?na podlaze\b/.test(report))) return true;
       if (floorInverted.test(report) || floorTravel.test(report)) {
         if (footNamed.test(report) || /\bbrzda\b/.test(report) && !auxiliary.test(s)) return true;
         const previous = brakeClauses[i - 1] || '';
@@ -2126,6 +2130,14 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
           /\b(?:brzdy|brzdim|brzdov\w* pedal)\b/.test(previous) && !auxiliary.test(previous);
       }
       return /\b(?:brzdov\w* pedal|pedal brzdy) (?:(?:je|zustal|lezi) )?(?:az |uplne )?na (?:podlaze|zemi)\b/.test(report);
+    }
+    // A long pedal stroke and a loss of braking can also be described without "podlaha".
+    if (lang === 'cs' && brakeClauses.some(s =>
+        /\b(?:musim (?:brzdu|brzdy|brzdovy pedal) (?:nekolikrat|opakovane|dvakrat|trikrat) naslapat|brzda jde (?:az )?na doraz a (?:skoro|temer|vubec) nebrzdim|za jizdy (?:mi )?ztvrdl (?:brzdovy pedal|pedal brzdy))\b/.test(s) &&
+        !/\b(?:simulace|neni pravda|kdyby|ve hre|loni|vcera|drive|rucni|parkovaci|motorova|privesna)\b/.test(s))) {
+      const stop = urgent('brake');
+      stop.result.message = 'Bezpečně zastavte a dál nejeďte. Zavolejte asistenci a zajistěte odtah.';
+      return stop;
     }
     const shortFloorReport = /\b(?:brzdov\w* pedal|pedal brzdy) (?:(?:mi|nam|se|nahle|najednou) ){0,3}(?:(?:spadl|padl|pada|zapadl) (?:mi |nam )?(?:az |uplne )?(?:dolu|na zem)|(?:az|skoro|uplne) (?:na zem|na podlaze|na podlahu))\b/;
     const czechFloorReport = lang === 'cs' && brakeClauses.some(s => shortFloorReport.test(s) &&
@@ -7693,7 +7705,9 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     }
     ranked.sort((a, b) => b.score - a.score);
     if (direct) ranked.unshift({href:guideHref(direct.href, selectedBrand), title:direct.title, description:ui.guide});
-    const emptyStatus = requestedColours.length ? (ui.no_colour_match ?? ui.zero) : ui.zero;
+    let emptyStatus = requestedColours.length ? (ui.no_colour_match ?? ui.zero) : ui.zero;
+    if (czech && requestedColours.length === 1 && requestedColours[0] === 'amber' && !ranked.length && /\bzlut\w*\b/.test(query))
+      emptyStatus = 'Pokud jedete, nejprve bezpečně zastavte. Až na bezpečném místě popište symbol žluté kontrolky, zda svítí nebo bliká, a opište přesné hlášení z displeje.';
     let message = ranked[0]?.service && ranked.length > 1 ? local.services.choose : '';
     if (ranked[0]?.section && ranked.length > 1) message = local.choose;
     if (ranked[0]?.quote) message = help.quote;
