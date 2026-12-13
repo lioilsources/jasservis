@@ -1361,7 +1361,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         terms.some(word => lubrication.pressure.split(' ').includes(word))) return {items:[pressure]};
     if (czech) return {items:[pressure,level],oilQuestion:true,
       message:'Kontrolku zkontrolujte až po bezpečném zastavení. '+lubrication.question+
-        (uncertain ? ' Pokud barvu nepoznáte, dál nejeďte a ověřte hlášení v návodu vozu.' : '')};
+        (uncertain ? ' Pokud za chodu motoru svítí červená výstraha nebo se zobrazí hlášení nízkého tlaku oleje, ihned vypněte motor. Znovu nestartujte a zavolejte asistenční službu. Pokud barvu nepoznáte, dál nejeďte a ověřte hlášení v návodu vozu.' : '')};
     const fallback = {
       en:'If you cannot tell the colour, stop safely and read the full message. If the warning is red or says oil pressure is low with the engine running, switch off the engine and do not drive on.',
       de:'Falls Sie die Farbe nicht erkennen, halten Sie sicher an und lesen Sie die Meldung. Bei roter Warnung oder zu niedrigem Öldruck bei laufendem Motor den Motor abstellen und nicht weiterfahren.'
