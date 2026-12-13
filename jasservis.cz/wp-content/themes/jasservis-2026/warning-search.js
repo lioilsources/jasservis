@@ -685,6 +685,13 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         if (/\b(?:stojim|parked|geparkt)\b/.test(whole)) return combinedWarning('bezpecne stojim brzda podlaha',make);
       }
       if (id==='oil_pressure' && czech) return criticalDrivingWarning('cervena olejnicka',make).result || safetyReply(byIncident.get(id),make);
+      // Preserve the existing localized emergency numbers when the full
+      // report already matches the dedicated vehicle fire response.
+      if (id==='fire_smoke' || id==='ev_smoke') {
+        const fire=criticalDrivingWarning(whole,make).result;
+        if (fire?.drivingAdvice && fire.items?.[0]?.href?.includes('/kour-nebo-pozar-auta/'))
+          return {...fire,noIntake:true,noTopicAI:true,emergency:true};
+      }
       // Link directly to the action section even for compound alerts.
       const section=id==='safety.brake_pedal_floor' ? '#article-action'
         : id==='fire_smoke' || id==='ev_smoke' ? '#article-now'
