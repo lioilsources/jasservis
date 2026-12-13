@@ -685,13 +685,17 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         if (/\b(?:stojim|parked|geparkt)\b/.test(whole)) return combinedWarning('bezpecne stojim brzda podlaha',make);
       }
       if (id==='oil_pressure' && czech) return criticalDrivingWarning('cervena olejnicka',make).result || safetyReply(byIncident.get(id),make);
-      return safetyReply(byIncident.get(id),make);
+      // Link directly to the action section even for compound alerts.
+      const section=id==='safety.brake_pedal_floor' ? '#article-action'
+        : id==='fire_smoke' || id==='ev_smoke' ? '#article-now'
+        : id==='overheat' && displayMessages.get(whole)?.[1]==='display-heat' ? '#practice-display-heat' : '';
+      return safetyReply(byIncident.get(id),make,section);
     }
   }
-  function safetyReply(row,make) {
+  function safetyReply(row,make,section='') {
     if (!row) return;
     return {...answer(row[1],{title:shopText('Bezpečnost','Safety','Sicherheit'),
-      href:guideHref('../'+row[2],make),description:ui.guide}),noTopicAI:true,noIntake:true,
+      href:guideHref('../'+row[2]+section,make),description:ui.guide}),noTopicAI:true,noIntake:true,
       drivingAdvice:true,emergency:true};
   }
   const flows=new Map((technical.flows || []).map(row=>[row[0],row]));
