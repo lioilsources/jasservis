@@ -1,4 +1,4 @@
-{"version":"2026.12.13.13","records":[
+{"version":"2026.12.13.14","records":[
   {"id":"safety-96ce25bab5","group":"safety","query":"Auto nebrzdí","link":"/brzdovy-pedal-ztvrdl-nebo-se-propada/","text":"zastav","language":"cs","urgent":true},
   {"id":"safety-a90791ace6","group":"safety","query":"Propadl se brzdový pedál","link":"/brzdovy-pedal-ztvrdl-nebo-se-propada/","text":"zastav","language":"cs","urgent":true},
   {"id":"safety-6e9e1c2d08","group":"safety","query":"Brzdový pedál jde na podlahu","link":"/brzdovy-pedal-ztvrdl-nebo-se-propada/","text":"zastav","language":"cs","urgent":true},
@@ -3568,5 +3568,27 @@
   {"id":"epb13-63","group":"epb13","language":"de","query":"VW Golf EPB? mein Bordbuch 5H0012716AB Notbremsung","text":"Ausstattung","urgent":false,"forbid":"(P)","link":"brzdovy-pedal"},
   {"id":"epb13-64","group":"epb13","language":"de","query":"VW Golf EPB mein Bordbuch 5H0012716AB? Notbremsung","text":"Ausstattung","urgent":false,"forbid":"(P)","link":"brzdovy-pedal"},
   {"id":"epb13-65","group":"epb13","language":"de","query":"VW Golf EPB mein Bordbuch 10B012736AE Notbremsung","text":"Ausstattung","urgent":false,"forbid":"(P)","link":"brzdovy-pedal"},
-  {"id":"epb13-66","group":"epb13","language":"de","query":"VW Golf EPB mein Bordbuch 5H0012716AB 10B012736AE Notbremsung","text":"Ausstattung","urgent":false,"forbid":"(P)","link":"brzdovy-pedal"}
+  {"id":"epb13-66","group":"epb13","language":"de","query":"VW Golf EPB mein Bordbuch 5H0012716AB 10B012736AE Notbremsung","text":"Ausstattung","urgent":false,"forbid":"(P)","link":"brzdovy-pedal"},
+  {"id":"incident14-0","group":"incident14","language":"cs","query":"Kolik za opravu? Trakční baterie syčí a kouří","text":"112","urgent":true},
+  {"id":"incident14-1","group":"incident14","language":"de","query":"Hochvoltbatterie zischt und raucht, brauche einen Termin","text":"112","urgent":true},
+  {"id":"incident14-2","group":"incident14","language":"en","query":"Car caught fire while charging, can I book a repair?","text":"112","urgent":true},
+  {"id":"incident14-3","group":"incident14","language":"cs","query":"Auto hoří v podzemní garáži, kde máte servis?","text":"výtah","urgent":true},
+  {"id":"incident14-4","group":"incident14","language":"cs","query":"Včera svítilo ABS, teď se mi za jízdy zablokovalo řízení","text":"volant","urgent":true},
+  {"id":"incident14-5","group":"incident14","language":"cs","query":"Kouří se od kola, je volný termín?","text":"112","urgent":true},
+  {"id":"incident14-6","group":"incident14","language":"cs","query":"Kolik to stojí? Motor se právě přehřívá","text":"zastav","urgent":true},
+  {"id":"incident14-7","group":"incident14","language":"cs","query":"Auto se potápí ve vodě, pomoc","text":"okn","urgent":true},
+  {"id":"incident14-8","group":"incident14","language":"cs","query":"Cena odtahu? Za jízdy se uvolnilo kolo","text":"volant","urgent":true},
+  {"id":"incident14-9","group":"incident14","language":"cs","query":"Řidič dostal zásah elektrickým proudem, jak máte otevřeno?","text":"112","urgent":true},
+  {"id":"incident14-10","group":"incident14","language":"cs","query":"Neříkám, že auto samo zrychluje","text":"","urgent":false},
+  {"id":"incident14-11","group":"incident14","language":"cs","query":"Motor se nepřehřívá, jen netopí","text":"","urgent":false},
+  {"id":"incident14-12","group":"incident14","language":"cs","query":"Pára z výfuku za studena","text":"","urgent":false},
+  {"id":"incident14-13","group":"incident14","language":"cs","query":"Baterie nesyčí a nekouří","text":"","urgent":false},
+  {"id":"incident14-14","group":"incident14","language":"cs","query":"Co kdyby auto samo zrychlovalo?","text":"","urgent":false},
+  {"id":"incident14-15","group":"incident14","language":"en","query":"Engine is not overheating","text":"","urgent":false},
+  {"id":"incident14-16","group":"incident14","language":"de","query":"Motor überhitzt nicht mehr","text":"","urgent":false},
+  {"id":"incident14-17","group":"incident14","language":"cs","query":"VAG adresa 5F, kde najdu SW?","text":"5F","urgent":false},
+  {"id":"incident14-18","group":"incident14","language":"cs","query":"P2681 motor se prehriva","text":"vypněte motor","urgent":true},
+  {"id":"scene14-0","group":"incident14","language":"cs","query":"Auto hoří v tunelu a kouří se od kola","text":"únikov","urgent":true},
+  {"id":"scene14-1","group":"incident14","language":"cs","query":"Stojím na kolejích a motor se přehřívá","text":"kolej","urgent":true},
+  {"id":"scene14-2","group":"incident14","language":"cs","query":"Auto nebrzdí a motor se přehřívá","text":"odtah","urgent":true}
 ]}
