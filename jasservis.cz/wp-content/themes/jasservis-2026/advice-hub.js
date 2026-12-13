@@ -49,7 +49,7 @@
     }
     const catalogue = get('najit-kontrolku').querySelector('nav a[href*="?znacka=' + slug + '"]');
     if (catalogue) {
-      for (const section of [topics,quick]) {
+      for (const section of [topics,quick,get("advice-problems-title")]) {
         section?.querySelector('a[href="#najit-kontrolku"]')?.setAttribute('href', catalogue.getAttribute('href'));
       }
     }
@@ -99,7 +99,8 @@
     }
     input.placeholder = stkMode ? 'VIN (17 znaků)' : panel === codes ? codes.dataset.placeholder : placeholder;
     const shortcuts = !panel && !searching && !stkMode && (!showTopics || selected);
-    for (const element of [quick,emergency,directory]) if (element) element.hidden = !shortcuts;
+    if (quick) quick.hidden = !shortcuts || showTopics;
+    for (const element of [emergency,directory]) if (element) element.hidden = !shortcuts;
     brands.hidden = !initial;
     help.hidden = emergency ? true : !initial;
     all.hidden = !initial;
