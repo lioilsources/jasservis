@@ -1,4 +1,4 @@
-{"version":"2026.12.13.15","records":[
+{"version":"2026.12.13.16","records":[
   {"id":"auto-4863048ccb","category":"39 Kontext","label":"Servo – upřesnění","message":"Jde o posilovač řízení, posilovač brzd, nebo servomotorek?","ask":true},
   {"id":"auto-38e4b2c0d9","category":"39 Kontext","label":"Pumpa – upřesnění","message":"Který okruh řešíte – chlazení, palivo, olej, podtlak, nebo hydrauliku?","ask":true},
   {"id":"auto-7014d9b0d4","category":"39 Kontext","label":"Čidlo – upřesnění","message":"Jakou veličinu snímač sleduje a ve kterém systému? Máte kód a přesné znění závady?","ask":true},

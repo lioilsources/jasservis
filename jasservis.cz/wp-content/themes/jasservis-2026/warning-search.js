@@ -653,11 +653,11 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     ['steering_loss', /\b(?:zablokovalo (?:se )?(?:mi )?rizeni|nejde (?:mi )?(?:o)?tocit volantem|steering (?:is )?locked|(?:cannot|can t) turn the (?:steering )?wheel|lenkung blockiert|kann beim fahren nicht lenken)\b/, /\b(?:jedu|za jizdy|pri jizde|while driving|on the road|wahrend der fahrt|beim fahren)\b/],
     ['wheel_loss', /\b(?:uvolnilo (?:se )?(?:mi )?kolo|wheel (?:came|is|has come) loose|rad hat sich (?:wahrend der fahrt )?gelost)\b/],
     ['tyre', /\b(?:praskla (?:mi )?(?:pneumatika|guma)|t[iy]re (?:has )?burst|reifen (?:auf der autobahn )?geplatzt)\b/, /\b(?:dalnici|motorway|highway|autobahn)\b/],
-    ['runaway', /\b(?:zasek\w* (?:se )?(?:mi )?plynovy pedal|motor se nekontrolovane vytaci|auto samo zrychluje|accelerator (?:pedal )?is stuck|engine (?:is )?revving out of control|car (?:is )?accelerating on its own|gaspedal klemmt|motor dreht unkontrolliert hoch|auto beschleunigt von selbst)\b/],
+    ['runaway', /\b(?:zasek\w* (?:se )?(?:mi )?plynovy pedal|motor se nekontrolovane vytaci|auto samo zrychluje|accelerator (?:pedal )?is stuck|engine (?:is )?revving out of control|car (?:accelerates|(?:is )?accelerating) on its own|gaspedal klemmt|motor dreht unkontrolliert hoch|auto beschleunigt von selbst)\b/],
     ['safety.brake_pedal_floor', /\b(?:brzdov\w* pedal (?:mi )?(?:pada|jde|propada) (?:az )?na podlahu|brake pedal (?:goes )?to (?:the )?floor|bremspedal fallt bis zum boden)\b/],
     ['brake_hydraulics', /\b(?:cervena kontrolka brzd sviti (?:i )?po odbrzdeni|red brake warning stays on after releasing (?:the )?parking brake|rote bremswarnleuchte trotz geloster parkbremse)\b/],
     ['oil_pressure', /\b(?:sviti (?:mi )?cervena olejnicka|red oil pressure light is on|oldruck rot)\b/],
-    ['overheat', /\b(?:motor se (?:prave )?prehriva|engine is overheating|motor uberhitzt|z motoru unika para|steam escaping from the engine|dampf aus dem motorraum)\b/]
+    ['overheat', /\b(?:motor se (?:prave )?prehriva|engine is overheating|motor uberhitzt|z motoru unika para|steam escaping from the engine|dampf aus dem motor(?:raum)?)\b/]
   ];
   const byIncident = new Map((technical.urgent || []).map(row=>[row[4],row]));
   function incidentPriority(value,make) {
@@ -719,7 +719,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
   function symptomParts(value) {
     return value.split(simultaneous).map(p=>p.trim()).filter(Boolean);
   }
-  function reportedSymptoms(value) {
+  function reportedSymptoms(value,typing=false) {
     if (!czech || value.length<9 || value.length>640 || faultCodes(fold(value)).length) return [];
     const matches=new Set();
     for(const part of symptomParts(value)) {
@@ -729,11 +729,73 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         const tokens=q.split(' ');
         for (const row of symptomRows) {
           if (row.patterns.some(pattern=>pattern.every(group=>group.some(stem=>
-             tokens.some(token=>stem.length<3 ? token===stem : token.startsWith(stem)))))) matches.add(row);
+             tokens.some((token,i)=>stem.length<3 ? token===stem : token.startsWith(stem) ||
+               (typing && i===tokens.length-1 && token.length>=2 && pattern.length>1 && stem.startsWith(token) && fold(value).endsWith(token))))))) matches.add(row);
         }
       }
     }
     return [...matches].slice(0,4);
+  }
+  // The link is selected by the safety layer. Labels never decide what action to take.
+  function safetySubject(result,q) {
+    const href=result.items[0]?.href || '';
+    const slug=href.match(/\/rady-pro-ridice\/([^/]+)\//)?.[1];
+    if (!slug || slug==='karticka-rychle-pomoci') {
+      if (/elektrick\w* proud|electric shock|stromschlag/.test(q))
+        return shopText('Úraz elektrickým proudem','Electric shock','Stromschlag');
+      if (/bezvedom|unconscious|bewusstlos/.test(q))
+        return shopText('Bezvědomí','Unconsciousness and breathing','Bewusstlosigkeit');
+      if (/\b(?:dite|deti|child|kind)\b/.test(q))
+        return shopText('Dítě ve vozidle','Child in the car','Kind im Fahrzeug');
+    }
+    if (slug==='motor-se-prehriva' && /\b(?:para|steam|dampf)\b/.test(q))
+      return shopText('Pára z motoru','Steam from engine','Dampf aus dem Motor');
+    if (slug==='louze-pod-autem' && /\b(?:lpg|autogas|plyn|gas)\b/.test(q))
+      return shopText('Únik plynu','Gas leak','Gasaustritt');
+    if (slug==='kour-nebo-pozar-auta' && /od kola|from a wheel|am rad/.test(q))
+      return shopText('Kouř od kola','Smoke from wheel','Rauch am Rad');
+    const topics={
+      'brzdovy-pedal-ztvrdl-nebo-se-propada':['Brzdy','Brakes','Bremsen'],
+      'porucha-nehoda-pozar-v-tunelu':['Nebezpečí v tunelu','Tunnel emergency','Notfall im Tunnel'],
+      'kour-nebo-pozar-auta':['Kouř nebo požár','Smoke or fire','Rauch oder Brand'],
+      'auto-v-hluboke-vode':['Auto ve vodě','Car in water','Auto im Wasser'],
+      'volant-za-jizdy-ztezkne':['Řízení','Steering','Lenkung'],
+      'motor-se-prehriva':['Přehřívání motoru','Engine overheating','Motor überhitzt'],
+      'autokoberec-u-pedalu':['Plyn a otáčky motoru','Accelerator and engine speed','Gaspedal und Beschleunigung'],
+      'defekt-pneumatiky':['Kolo a pneumatika','Wheel and tyre','Rad und Reifen'],
+      'spaliny-v-kabine':['Spaliny v kabině','Exhaust fumes','Abgase im Innenraum'],
+      'cervena-vystraha-tlaku-oleje':['Tlak oleje','Oil pressure','Öldruck']
+    };
+    if (slug==='louze-pod-autem' && /benzin|naft|paliv|lpg|fuel|petrol|diesel|kraftstoff/.test(q))
+      return shopText('Únik paliva','Fuel leak','Kraftstoffaustritt');
+    if (/kolejich|prejezdu|tracks|crossing|gleisen|bahnubergang/.test(q) && slug==='odtah-nepojizdneho-vozu')
+      return shopText('Železniční přejezd','Railway crossing','Bahnübergang');
+    return topics[slug] ? shopText(...topics[slug]) : '';
+  }
+  const incidentCompletions=(technical.completions || []).map(label=>[fold(label),label]);
+  function completePhrase(value) {
+    // Match only the final unfinished clause. Never rewrite a number or an identifier.
+    if (!/\p{L}$/u.test(value) || value.length>320) return;
+    const tail=fold(value.split(/[?!.;,\n]/).pop()).replace(/^(?:ted|now|jetzt) /,'');
+    if (/\b(?:nerikam|netvrdim|neni pravda|kdyby|never|not saying|nicht dass)\b/.test(fold(value))) return;
+    if (tail.length<7 || /\d/.test(tail)) return;
+    const matches=incidentCompletions.filter(([key])=>key.length>tail.length && key.startsWith(tail));
+    if (matches.length!==1) return;
+    const [key,label]=matches[0];
+    const query=value+label.slice(tail.length);
+    if (!fold(query).endsWith(key)) return;
+    return {label,kind:ui.guide,action:{query}};
+  }
+  function otherSymptoms(rows,href) {
+    const main=href?.includes('/nesviti-svetla-privesu-nebo-nosice-kol/') ? 'trailer' :
+      href?.includes('/sterace-prestaly-stirat/') ? 'wiper' :
+      href?.includes('/motor-za-jizdy-zhasl/') ? 'stall' :
+      href?.includes('/sviti-nebo-blika-kontrolka-motoru/') ? 'mil' :
+      href?.includes('/nesviti-brzdova-svetla-auta/') ? 'stopLamp' :
+      href?.includes('/spojkovy-pedal-se-nevraci/') ? 'clutch' :
+      href?.includes('/defekt-pneumatiky/') ? 'slowLeak' : '';
+    if (!main || !rows.some(r=>r.id==='symptom.'+main)) return '';
+    return rows.filter(r=>r.id!=='symptom.'+main).map(r=>r.label).join(' • ');
   }
   function symptomLinks(rows,make) {
     const seen=new Set();
@@ -4307,7 +4369,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const warning = /\b(?:opust\w*|nevystup\w*|mikrospinac\w*)\b/.test(q) && (parked || selectorWord) ||
       parked && /\b(?:hlasi|pise|hlasen\w*|chyb\w*|zavad\w*|dejte|prehodte)\b/.test(q) && selectorWord;
     if (warning) {
-      const message = 'Polohu P zvolte až po úplném zastavení. Držte nožní brzdu a použijte parkovací brzdu. Pokud vůz nepotvrdí P nebo nejde spolehlivě zajistit, nepokračujte v jízdě a volejte asistenci. Samotné hlášení nedokazuje vadný mikrospínač.';
+      const message = 'Polohu P zvolte voličem až po úplném zastavení. Držte nožní brzdu a použijte parkovací brzdu. Pokud vůz nepotvrdí P nebo nejde spolehlivě zajistit, nepokračujte v jízdě a volejte asistenci. Samotné hlášení nedokazuje vadný mikrospínač.';
       if (/\bzavada dilna (?:vozidlo )?opustte jen v poloze p\b/.test(q) ||
           /\bopustte (?:jen|pouze) v poloze p\b/.test(q) && /\b(?:volic|paka) (?:je |uz je |je uz )?v p\b/.test(q))
         return guide('shift-by-wire-volic-dsg-mikrospinac-p','article-detail-2','Výstraha polohy P a mikrospínač',message);
@@ -6551,8 +6613,39 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         !faultCodes(raw).length && !result.directory && !result.scopeOnly) {
       const parts=symptomParts(original);
       const rows=reportedSymptoms(original);
+      if (rows.length && /\bsvolavac\w* akc/.test(raw) && result.items[0]?.href?.includes('/svolavaci-akce/') && !result.noTopicAI) {
+        const description=rows.map(r=>r.label).join(' • ');
+        return {...result,message:'Platnost svolávací akce si nechte potvrdit podle VIN u výrobce nebo autorizovaného servisu. Samotné příznaky účast vozu v akci nepotvrzují.\nK samostatnému prověření – '+description+'.',
+          items:[...result.items,...symptomLinks(rows,selectedBrand)],noTopicAI:true};
+      }
+      if (rows.length===1 && parts.length===1 && /\bpo aktualizaci (?:softwaru|sw)\b/.test(raw) &&
+          !costWords.test(raw) && !/\b(?:jet|dojet|odtah|kontakt|objednat|cenik)\b/.test(raw) &&
+          (result.message===local.found || result.message===local.related || result.items[0]?.href?.includes('#polozka-software'))) {
+        return {...answer(rows[0].label+'. Samotné načasování neprokazuje, že potíž způsobila aktualizace. Který systém se aktualizoval?',
+          ...symptomLinks(rows,selectedBrand)),noTopicAI:true,noIntake:true};
+      }
       const towQuestion=/\b(?:musim|mam|potrebuji|potrebuju|je nutny)(?: si)?(?: objednat| zavolat| zajistit)? odtah\b/.test(fold(original));
       const driveQuestion=/\b(?:mu[sz]u|mohu|smim|da se)(?: s tim| jeste| dal| bezpecne)* (?:jet|dojet|pokracovat)\b/.test(fold(original));
+      if (!towQuestion && parts.length===1 && rows.length===1 && !result.noTopicAI) {
+        const [row]=rows;
+        const weak=!result.items?.length || result.items[0]?.href?.includes('/auto-ztraci-vykon/') ||
+          result.items[0]?.href?.includes('#kontrolka-parking-applied-');
+        const detail=weak && specificSymptom(row,selectedBrand);
+        if (detail && !/\b(?:dpf\w*|filtr\w*|epc|nebrzd\w*|netahn\w*|vykon\w*|nouz\w*|abs|stop)\b/.test(raw)) {
+          if (driveQuestion || /\b(?:nebezpecn\w*|bezpecne jet|po (?:drobne )?nehode)\b/.test(raw))
+            return {...detail,message:'Bez ověření stavu vozu nelze doporučit další jízdu. Pokud řídíte, nepište. Při pochybnostech bezpečně zastavte a kontaktujte asistenci. '+detail.message};
+          if (/\b(?:kolik stoji diagnostika|jak se k vam objednam)\b/.test(raw)) {
+            const request=costWords.test(raw)?'kolik stoji diagnostika':'jak se k vam objednam';
+            const service=await lookupAdvice(request,selectedBrand,request,false);
+            return {...service,message:service.message+'\nPro příjem vozu – '+row.label+'. '+detail.message,
+              items:[...service.items,...detail.items],noTopicAI:true};
+          }
+        }
+        if (!result.items?.length && (row.id==='symptom.mil' || row.id==='symptom.sos') &&
+            /^Pro zadanou barvu/.test(result.message))
+          return {...answer(row.label+'. Po bezpečném zastavení upřesněte, zda kontrolka bliká, nebo svítí trvale, a opište hlášení displeje.',
+            ...symptomLinks(rows,selectedBrand)),noTopicAI:true,noIntake:true};
+      }
       if (!towQuestion && !driveQuestion && parts.length===1 && rows.length===1 && !costWords.test(raw) &&
           !/\b(?:cena|kolik|cenik|objedna\w*|kontakt|reklamac\w*|odtah|servis|jet|dojet|zastavit|pokracovat|bezpecn\w*|nebezpecn\w*|nehod\w*|pohon|hor[i]|za jizdy|jedu|sluzb\w*)\b/.test(raw) &&
           !result.intake && !result.drivingAdvice && !result.noTopicAI &&
@@ -6587,11 +6680,22 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         return {...answer(detail+'Bez dalších údajů nelze bezpečně doporučit další jízdu. Pokud řídíte, nepište. Při pochybnostech bezpečně zastavte a kontaktujte asistenci. Až budete bezpečně stát, popište, jak se změnilo chování auta.',
           ...symptomLinks(rows,selectedBrand)),noTopicAI:true,noIntake:true};
       }
+      if (!driveQuestion && !towQuestion && rows.length && !result.clarification) {
+        const first=result.items?.[0]?.href || '';
+        const issues=rows.map(r=>r.label).join(' • ');
+        if (first.includes('/kontrola-ojetiny-pred-koupi/'))
+          return {...result,message:result.message+'\nPři prohlídce upozorněte technika na tento projev – '+issues+'. Požádejte o ověření příčiny před koupí.'};
+        if (first.includes('#practice-battery') && rows.some(r=>r.id==='symptom.acc'))
+          return {...answer('Adaptivní tempomat se vypíná. Souvislost s výměnou baterie zatím není potvrzená. Jaké hlášení se při výpadku zobrazí?',...symptomLinks(rows,selectedBrand),...result.items),noTopicAI:true};
+        if (first.includes('/autoservis/') && /\b(?:delate|opravujete|resite)\b/.test(raw))
+          return {...result,message:result.message+'\nPro ověření rozsahu opravy uveďte model, rok a popis potíží – '+issues+'. Samotný příznak neurčuje vadný díl.'};
+      }
       if (!driveQuestion && !towQuestion && rows.length && !result.clarification &&
-          /^(?:Volný termín vám potvrdí kancelář|Níže je cena základní diagnostiky ODIS)/.test(result.message) &&
+          /^(?:Volný termín vám potvrdí kancelář|Níže je cena základní diagnostiky ODIS|K určení rozsahu diagnostiky|Cena závisí na konkrétním provedení)/.test(result.message) &&
           result.items?.some(i=>/\/(?:kontakt|cenik)\//.test(i.href))) {
         const labels=rows.map(r=>r.label).join(' • ');
-        const prep=result.message.startsWith('Níže') ? 'Cena odstranění potíží se určí až podle výsledku kontroly.' :
+        const prep=rows.some(r=>r.id==='symptom.parking') ? 'Při zablokovaném kole se nerozjíždějte silou.' :
+          result.message.startsWith('Níže') ? 'Cena odstranění potíží se určí až podle výsledku kontroly.' :
           'Doplňte, kdy se to projevuje a jak často.';
         return {...result,message:result.message+'\nPro příjem vozu můžete použít tento popis potíží – '+labels+'. '+prep};
       }
@@ -8048,8 +8152,9 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       const recallHints = steeringRecallCodes(typed);
       // Only generic autocomplete is limited to short input. Safety must also
       // cover complete phrases, including a denied symptom plus a real hazard.
-      const reports=immediate || focused || menu || recallHints.length || topic?.choices?.length ? [] : reportedSymptoms(value);
-      if (q.length > 64 && !reports.length && !focused && !(immediate?.message && immediate.drivingAdvice)) return;
+      const reports=immediate || focused || menu || recallHints.length || topic?.choices?.length ? [] : reportedSymptoms(value,true);
+      const completion=!immediate && !menu && !topic && !focused && !recallHints.length ? completePhrase(value) : undefined;
+      if (q.length > 64 && !completion && !reports.length && !focused && !(immediate?.message && immediate.drivingAdvice)) return;
       if (immediate?.message && immediate.drivingAdvice) {
         urgentHint.hidden = false;
         showMessage(urgentHint,immediate.message,immediate.emergency);
@@ -8060,7 +8165,12 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
           : clutch ? shopText('Spojkový pedál zůstává dole','Clutch pedal stays down','Kupplungspedal bleibt unten')
           : fire ? shopText('Požár auta: co udělat hned','Vehicle fire: what to do now','Fahrzeugbrand: sofortige Maßnahmen')
           : shopText('Co udělat hned','What to do now','Sofortige Maßnahmen');
-        visibleHints = [{label,kind:copy[3],action:{query:brakeQuery || (oilQuery === 'Svítí červená olejnička' && !critical.result ? oilQuery : value)}}];
+        const secondary=simultaneous.test(value) ? otherSymptoms(reportedSymptoms(value),immediate.items[0]?.href) : '';
+        const subject=safetySubject(immediate,typed);
+        const title=[label,subject,secondary].filter(Boolean).join(' · ');
+        visibleHints = [{label:title,kind:copy[3],action:{query:brakeQuery || (oilQuery === 'Svítí červená olejnička' && !critical.result ? oilQuery : value)}}];
+      } else if (completion) {
+        visibleHints=[completion];
       } else if (reports.length && simultaneous.test(value)) {
         // Keep all symptoms, conditions and identifiers on click, including partial reports.
         visibleHints=[{label:reports.map(r=>r.label).join(' • ')+(reports.length===1 && simultaneous.test(value)?' a další potíž':''),kind:ui.guide,action:{query:value}}];
@@ -8715,6 +8825,11 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         }
         let {items,message} = result;
         if (current !== turn) return;
+        // Never alter the stored warning or propagate secondary symptoms to a later turn.
+        if (czech && result.drivingAdvice && simultaneous.test(submitted)) {
+          const second=otherSymptoms(reportedSymptoms(submitted),items[0]?.href);
+          if (second) message+='\nDalší hlášená potíž – '+second+'. Souvislost zatím není potvrzená.';
+        }
         if (result.drivingAdvice || result.emergency) locked=result;
         else if (items.length && message!==ui.zero && message!==local.related) locked=undefined;
         if (result.directory) {
