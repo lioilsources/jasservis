@@ -585,7 +585,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     if (/^(?:chci )?(?:vypnout|vyradit|odstranit) (?:ad ?blu[e]?|dpf|egr|gpf|opf)$/.test(q))
       return guideTurn(make,'cisteni-vyfukovych-plynu/','Emisní systém','Návod k vyřazení emisního systému neposkytujeme. Můžeme pomoci zjistit příčinu závady. Jaké hlášení vidíte?');
     if (/^(?:auto je nejaky divny|auto blbne|auto zlobi|auto stavkuje|auto nejede jak ma|auto se hada|neco mi tam (?:vyskocilo|zhaslo|preskocilo))$/.test(q)) return flow('-');
-    if (/^(?:auto (?:se )?(?:hazi|skube|skace|sebou hazi|trese jako ratlik|dusi))$/.test(q)) return flow('ride');
+    if (/^(?:auto (?:se )?(?:hazi|skube|sebou hazi|trese jako ratlik|dusi))$/.test(q)) return flow('ride');
     if (/^(?:auto (?:je liny|nema silu|nejde do otacek|se nechce rozjet))$/.test(q)) return flow('pow');
     if (/^(?:auto se nechce nastartovat|auto stavkuje pri startu)$/.test(q)) return flow('start');
     if (/^(?:neco mi tam porad sviti|neco jako (?:motor|zarovka|pruzina|konvicka))$/.test(q)) return flow('warn');
@@ -6224,6 +6224,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     }
     const priority = drivingPriority(customer, selectedBrand, safety);
     if (priority) return priority;
+    if (czech && fold(original)==="auto nejede") return drivingProblem("auto nejede",selectedBrand).result;
     const plain=plainAdvice(fold(original),selectedBrand);
     if (plain) return plain;
     const moduleAnswer=moduleInfo(fold(original));
