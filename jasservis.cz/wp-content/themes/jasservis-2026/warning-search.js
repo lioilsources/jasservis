@@ -8052,26 +8052,24 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const box=document.createElement('details');
     box.id='voice-activation-box';
     box.style.cssText='background:#f0f6fa;color:#153450;border:1px solid #bacfdd;border-radius:12px;padding:12px;margin:6px 0;font-size:15px;line-height:1.45';
-    box.innerHTML=`<summary style="cursor:pointer;font-weight:700">Asistent J&amp;S · hlas, fotka kontrolky a aktivace</summary>
-      <p><strong>Zkušební náhled. Servis zatím kódy nevydává.</strong></p>
-      <p><strong>Hlasový Asistent J&amp;S bude bezplatný bonus pro zákazníky našeho servisu ve Statenicích.</strong> Používejte ho až po bezpečném zastavení.</p>
-<ul>
-<li><strong>Méně psaní.</strong> Nadiktujete, co se stalo nebo co hlásí displej. Přepis můžete opravit, než ho odešlete.</li>
-<li><strong>Poslech odpovědi.</strong> Postup si necháte přečíst nahlas. Podle připojení a nastavení zvuku ho můžete slyšet i z reproduktorů auta.</li>
-<li><strong>Stejné rady jako při psaní.</strong> Asistent používá stejné postupy J&amp;S pro vozy Volkswagen, Škoda, Audi, SEAT a CUPRA.</li>
-<li><strong>Pomoc s orientací i večer nebo na dovolené.</strong> Zjistíte, co může znamenat kontrolka a kdy volat asistenci. Bezpečný dojezd nelze na dálku zaručit.</li>
-</ul>
-<p><strong>Připravujeme pro aktivované zákazníky – rozpoznání kontrolky z fotky</strong></p>
-<p>Po bezpečném zastavení vyfotíte svítící kontrolku. Asistent vám nabídne odpovídající symbol z katalogu J&amp;S. Zkontrolujete, zda souhlasí tvar a barva, a upřesníte, jestli kontrolka bliká, nebo svítí trvale. Podle toho se zobrazí karta s obrázkem, vysvětlením a doporučeným postupem. Pokud je snímek nejasný, asistent požádá o upřesnění.</p>
-<p><strong>Jak získat přístup?</strong> Po spuštění služby dostanete při převzetí vozu po servisu ve Statenicích zdarma jednorázový QR kód nebo odkaz. Otevřete ho v telefonu, který budete používat. Aktivace platí pro jeden prohlížeč na jednom zařízení.</p>
-<p>Hlas vyžaduje internet a podporovaný prohlížeč. Články, přehled kontrolek, textové hledání a krizové rady zůstávají zdarma i bez aktivace.</p>
-      <p><a>Rady do auta bez aktivace</a></p>
+    box.innerHTML=`<summary style="cursor:pointer;font-weight:700">Co získáte po aktivaci? · Připravujeme</summary>
+      <p><strong>Pro zákazníky J&amp;S SERVIS zdarma po servisu ve Statenicích.</strong> Aktivace zatím není spuštěná. Kódy dosud nevydáváme.</p>
+      <ul>
+        <li><strong>Servisní knížka</strong> s historií návštěv, nájezdem a plánem údržby.</li>
+        <li><strong>Faktury za opravy</strong> k zobrazení a stažení v PDF.</li>
+        <li><strong>Fotka vozu</strong> podle vašeho výběru nebo dostupný obrázek podle VIN.</li>
+        <li><strong>Hlasový Asistent J&amp;S.</strong> Po bezpečném zastavení nadiktujete dotaz, zkontrolujete přepis a odpověď si necháte přečíst.</li>
+      </ul>
+      <p>Do budoucna plánujeme také připomínky STK a rozpoznání kontrolky z fotky.</p>
+      <p>Po spuštění získáte jednorázový QR kód nebo odkaz pro jeden prohlížeč na jednom zařízení. Textové hledání a krizové rady zůstanou zdarma bez kódu.</p>
+      <p><a class="activation-benefits">Všechny výhody a postup aktivace</a> · <a class="activation-help">Rady do auta bez aktivace</a></p>
       <label for="activation-code-input">Máte kód z dílny?</label>
       <input id="activation-code-input" maxlength="16" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="16 znaků" style="box-sizing:border-box;width:100%;min-height:44px;font-size:16px">
       <button type="button" style="margin-top:8px;min-height:44px;padding:8px 14px;background:#163653;color:white;border-radius:8px">Aktivovat</button>
       <p aria-live="polite"></p>`;
     ask.before(box);
-    box.querySelector('a').href=new URL('../pomoc/',hub).href;
+    box.querySelector('.activation-benefits').href=new URL('../pomoc/#vyhody-aktivace',hub).href;
+    box.querySelector('.activation-help').href=new URL('../pomoc/',hub).href;
     const entry=box.querySelector('input'), btn=box.querySelector('button'), msg=box.lastElementChild;
     const enc=new TextEncoder();
     const hex=buf=>Array.from(new Uint8Array(buf),n=>n.toString(16).padStart(2,'0')).join('');

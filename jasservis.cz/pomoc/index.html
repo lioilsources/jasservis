@@ -211,6 +211,19 @@ body.help-page > .js-assistant.near-call {visibility:hidden;pointer-events:none}
 .home-shortcut summary{min-height:44px;display:flex;align-items:center;gap:8px;padding:6px 12px;font-weight:760;cursor:pointer}
 .home-shortcut p{margin:0;padding:0 12px 10px;color:var(--muted);font-size:.86rem}
 .home-shortcut strong{color:var(--ink)}
+.activation-info{scroll-margin-top:12px;margin:16px 0 0;padding:clamp(14px,4vw,22px);border:1px solid var(--line);border-radius:12px;background:#232426;color:var(--muted);font-size:.95rem;line-height:1.5}
+.activation-info h2,.activation-info strong{color:var(--ink)}
+.activation-info h2{margin:4px 0 8px;font-size:1.35rem}
+.activation-info p{margin:0}
+.activation-info .activation-label{font-size:.84rem;font-weight:750;color:#ffab75}
+.activation-info ul{list-style:none;padding:0;margin:14px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:14px 20px}
+.activation-info li{padding-top:10px;border-top:1px solid var(--line)}
+.activation-info li strong{display:block;margin-bottom:3px}
+.activation-info p+p{margin-top:10px}
+.activation-info a{display:inline-flex;align-items:center;min-height:44px;color:#ffab75;text-underline-offset:3px}
+.activation-info details{margin-top:12px}
+.activation-info summary{padding:5px 0;display:flex;align-items:center;gap:8px;min-height:44px;color:var(--ink);font-weight:700;cursor:pointer}
+.activation-info summary:focus-visible{outline:2px solid #ffc598;outline-offset:3px}
 .home-install{display:block;width:100%;margin:0 0 8px;padding:8px 12px;min-height:48px;text-align:center;border:1px solid var(--brand-orange);border-radius:8px;color:#181818;background:var(--brand-orange);font:inherit;font-weight:760;cursor:pointer}
 .home-install[hidden],.home-add [hidden]{display:none}
 .home-add [role="status"]{margin:0 0 8px;text-align:center;font-size:.86rem;color:var(--muted)}
@@ -532,23 +545,32 @@ a.trip-check:hover,.trip-check summary:hover{background:#313031;border-radius:10
 <p>Před cestou otevřete stránku s internetem a počkejte na potvrzení uložení pro offline použití. Pokud máte ikonu na ploše, otevřete ji online alespoň jednou také přímo z plochy.</p>
 <p>Offline jsou základní krizové rady a šest kontrolek. Podrobné články, mapy a Asistent potřebují internet. Čísla 112 a 1224 jsou i na kartičce; k volání je potřeba dostupná telefonní síť.</p>
 </details>
-<details class="home-shortcut" id="hlas-pro-zakazniky">
-<summary>Rozšířený Asistent J&amp;S pro zákazníky našeho servisu</summary>
-<p><strong>Připravujeme pro zákazníky. Aktivace zatím není spuštěná.</strong></p>
-<p><strong>Hlasový Asistent J&amp;S bude bezplatný bonus pro zákazníky našeho servisu ve Statenicích.</strong> Používejte ho až po bezpečném zastavení.</p>
-<ul>
-<li><strong>Méně psaní.</strong> Nadiktujete, co se stalo nebo co hlásí displej. Přepis můžete opravit, než ho odešlete.</li>
-<li><strong>Poslech odpovědi.</strong> Postup si necháte přečíst nahlas. Podle připojení a nastavení zvuku ho můžete slyšet i z reproduktorů auta.</li>
-<li><strong>Stejné rady jako při psaní.</strong> Asistent používá stejné postupy J&amp;S pro vozy Volkswagen, Škoda, Audi, SEAT a CUPRA.</li>
-<li><strong>Pomoc s orientací i večer nebo na dovolené.</strong> Zjistíte, co může znamenat kontrolka a kdy volat asistenci. Bezpečný dojezd nelze na dálku zaručit.</li>
-</ul>
-<p><strong>Připravujeme pro aktivované zákazníky – rozpoznání kontrolky z fotky</strong></p>
-<p>Po bezpečném zastavení vyfotíte svítící kontrolku. Asistent vám nabídne odpovídající symbol z katalogu J&amp;S. Zkontrolujete, zda souhlasí tvar a barva, a upřesníte, jestli kontrolka bliká, nebo svítí trvale. Podle toho se zobrazí karta s obrázkem, vysvětlením a doporučeným postupem. Pokud je snímek nejasný, asistent požádá o upřesnění.</p>
-<p><strong>Jak získat přístup?</strong> Po spuštění služby dostanete při převzetí vozu po servisu ve Statenicích zdarma jednorázový QR kód nebo odkaz. Otevřete ho v telefonu, který budete používat. Aktivace platí pro jeden prohlížeč na jednom zařízení.</p>
-<p>Hlas vyžaduje internet a podporovaný prohlížeč. Články, přehled kontrolek, textové hledání a krizové rady zůstávají zdarma i bez aktivace.</p>
-<p>Polohu můžete s povolením telefonu zjistit i bez aktivace. Přesnost závisí na podmínkách. Ikona na ploše telefonu se v Apple CarPlay ani Android Auto nezobrazí jako aplikace.</p>
-</details>
 </div>
+<section class="activation-info" id="vyhody-aktivace" aria-labelledby="hlas-pro-zakazniky">
+<p class="activation-label">Připravujeme pro zákazníky J&amp;S SERVIS</p>
+<h2 id="hlas-pro-zakazniky">Co získáte po aktivaci?</h2>
+<p>Po servisu ve Statenicích si budete moci zdarma aktivovat kartu <strong>Můj vůz</strong> a hlasové ovládání Asistenta J&amp;S. <strong>Aktivace zatím není spuštěná.</strong></p>
+<ul>
+<li><strong>Servisní knížka</strong>U každé návštěvy uvidíte datum, stav tachometru a provedené práce. V digitálním servisním plánu najdete, jaká údržba váš vůz čeká.</li>
+<li><strong>Faktury za opravy</strong>Podle data opravy snadno najdete správnou fakturu. V telefonu ji otevřete nebo stáhnete jako PDF bez hledání ve starých e-mailech.</li>
+<li><strong>Obrázek vašeho vozu</strong>Podle VIN se zobrazí obrázek vašeho modelu, pokud bude k dispozici. Kdykoli si můžete nahrát vlastní fotku z telefonu. Ta bude mít přednost.</li>
+<li><strong>Hlasový Asistent J&amp;S</strong>Po bezpečném zastavení nadiktujete hlášení z displeje, zkontrolujete přepis a odešlete dotaz. Odpověď si necháte přečíst nahlas i večer nebo o víkendu.</li>
+</ul>
+<p><strong>Jak získáte přístup?</strong> Po spuštění služby vám při převzetí vozu předáme jednorázový QR kód nebo odkaz. Otevřete ho v telefonu, který budete používat. Aktivace bude platit pro jeden prohlížeč na jednom zařízení.</p>
+<p><strong>Hlídání STK plánujeme.</strong> Po ověření termínu si budete moci zapnout připomínky do telefonu. Budou vyžadovat vaše svolení k oznámením. Zatím se upozornění neposílají.</p>
+<a class="requires-online" href="../kontrolky-a-vystrazna-hlaseni/#overit-stk">Ověřit platnost STK podle VIN bez aktivace</a>
+<p><strong>Bez aktivace zůstávají zdarma</strong> články, textové hledání, přehled kontrolek, krizové Rady do auta i zjištění polohy s vaším svolením.</p>
+<details>
+<summary><svg class="expand-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 9 7 7 7-7"/></svg>Jak si uložíte doklady a použijete hlas?</summary>
+<p>Uložení dokumentů ke svému vozu potvrdíte při předání v servisu nebo přes odkaz v e-mailu. V kartě Můj vůz pak najdete dvě dlaždice <strong>Servisní knížka</strong> a <strong>Faktury za opravy</strong>.</p>
+<p>Hlas bude vyžadovat internet a podporovaný prohlížeč. Asistent použije stejné postupy J&amp;S jako při psaní. Podle připojení a nastavení můžete odpověď slyšet i z reproduktorů auta.</p>
+<p>Telefon používejte až po bezpečném zastavení. Bezpečný dojezd nelze na dálku zaručit. Ikona na ploše telefonu se v Apple CarPlay ani Android Auto nezobrazí jako aplikace.</p>
+</details>
+<details>
+<summary><svg class="expand-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 9 7 7 7-7"/></svg>Později plánujeme i rozpoznání kontrolky z fotky</summary>
+<p>Po bezpečném zastavení vyfotíte svítící kontrolku. Asistent vám nabídne symbol z katalogu J&amp;S. Zkontrolujete tvar a barvu a upřesníte, jestli kontrolka bliká, nebo svítí trvale. Poté se zobrazí obrázek, vysvětlení a doporučený postup. Při nejasném snímku vás asistent požádá o upřesnění.</p>
+</details>
+</section>
 </main>
 <footer class="site-footer"><div class="wrap">
 <div><strong>J&amp;S SERVIS © 2026</strong> · Jaroslav Matějů · IČO 62555821</div>

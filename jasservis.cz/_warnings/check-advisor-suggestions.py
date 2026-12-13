@@ -451,7 +451,10 @@ def check_activation(browser,origin):
     expect(page.locator('.js-voice')).to_have_count(0)
     box.locator('summary').click()
     expect(box.locator('li')).to_have_count(4)
-    expect(box).to_contain_text('Připravujeme pro aktivované zákazníky')
+    expect(box).to_contain_text('Aktivace zatím není spuštěná')
+    expect(box.locator('li strong')).to_have_text(['Servisní knížka','Faktury za opravy','Fotka vozu','Hlasový Asistent J&S.'])
+    expect(box.locator('.activation-benefits')).to_have_attribute('href',origin+'pomoc/#vyhody-aktivace')
+    expect(box.locator('.activation-help')).to_have_attribute('href',origin+'pomoc/')
     expect(box.locator('input[type=file]')).to_have_count(0)
     box.locator('input').fill('BAD')
     box.locator('button').click()
@@ -470,12 +473,31 @@ def check_activation(browser,origin):
     page.locator('.js-assistant').first.click()
     expect(page.locator('.js-voice')).to_be_visible()
     assert calls[-2:]==['challenge','verify']
-    page.goto(origin+'pomoc/')
-    section=page.locator('#hlas-pro-zakazniky')
-    section.locator('summary').click()
-    expect(section).to_contain_text('rozpoznání kontrolky z fotky')
-    expect(section.locator('li')).to_have_count(4)
     page.close()
+
+    for width in (320,390,1280):
+        page=browser.new_page(viewport={'width':width,'height':844},is_mobile=width<500,has_touch=width<500)
+        page.goto(origin,wait_until='domcontentloaded')
+        entry=page.locator('.activation-note a')
+        expect(entry).to_have_text('Co získáte po aktivaci?')
+        entry.click()
+        expect(page).to_have_url(origin+'pomoc/#vyhody-aktivace')
+        section=page.locator('#vyhody-aktivace')
+        expect(section.locator('h2')).to_be_in_viewport()
+        expect(section.locator('li strong')).to_have_text([
+            'Servisní knížka','Faktury za opravy','Obrázek vašeho vozu','Hlasový Asistent J&S'])
+        for phrase in ('Aktivace zatím není spuštěná','vlastní fotku','Podle VIN',
+                       'Zatím se upozornění neposílají','Bez aktivace zůstávají zdarma',
+                       'rozpoznání kontrolky z fotky'):
+            expect(section).to_contain_text(phrase)
+        for summary in section.locator('summary').all():
+            summary.click()
+        expect(section.locator('details').first.locator('p').first).to_be_visible()
+        assert section.evaluate('s=>s.scrollWidth<=s.clientWidth+1')
+        expect(section.locator('input,button')).to_have_count(0)
+        expect(section.locator('a')).to_have_attribute('href','../kontrolky-a-vystrazna-hlaseni/#overit-stk')
+        print(f'Výhody aktivace – odkaz z úvodu, přehled a podrobnosti OK, {width}px',flush=True)
+        page.close()
 
 def check_preview_voice(browser,origin,engine):
     page=browser.new_page(viewport={'width':390,'height':844},has_touch=True)
