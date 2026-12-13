@@ -6467,7 +6467,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         const warning=answers.find(r=>r.emergency) || answers.find(r=>r.drivingAdvice);
         if (warning) return warning;
         const guides=answers.map(r=>r.items?.find(i=>i.href?.includes('/rady-pro-ridice/')));
-        if (guides.every(Boolean) && guides[0].href!==guides[1].href &&
+        if (result.items?.length < 3 && guides.every(Boolean) && guides[0].href!==guides[1].href &&
             (result.message===local.related || result.message===ui.zero || !result.items?.length))
           return {...answer('Oba projevy mohou mít různé příčiny. Který se objevil jako první?',...guides),noTopicAI:true,noIntake:true};
       }
@@ -8084,6 +8084,26 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
           if (labels.size===5) break;
         }
       }
+      // Clarify a broad article title while keeping its original click target.
+      if (czech && !immediate && visibleHints.length===1 && typed.length>=4) {
+        const topics=[
+          ['Mechatronika DSG','mechatronika','mechatronik'],
+          ['Rameno nápravy','rameno napravy'],
+          ['Ložisko kola','lozisko kola'],
+          ['Poloosa','poloosa','poloosy'],
+          ['Startér cvaká','starter cvaka','starter cvakne'],
+          ['Řemen','remen','remen rozvodu'],
+          ['Intercooler','intercooler','interkuler'],
+          ['SmartLink','smartlink'],
+          ['Bluetooth','bluetooth','blutut'],
+          ['Lane Assist','lane assist','laneasist'],
+          ['Travel Assist','travel assist','travelasist']
+        ];
+        const match=topics.find(([, ...aliases])=>aliases.some(a=>a.startsWith(typed)));
+        const item=visibleHints[0];
+        if (match && !fold(item.label).includes(fold(match[0])))
+          visibleHints=[{...item,label:match[0]+' – '+item.label}];
+      }
       if (!visibleHints.length && czech) {
         const common=[
           [/^(?:posli|potrebuji|hledam) pdf(?: nav\w*)?$/,'Návod v dokumentu PDF','pošli PDF návod'],
@@ -8152,6 +8172,26 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         if (visibleHints.length) closeHints();
         else if (dialog.open) dialog.close();
         return;
+      }
+      // Clarify a broad article title while keeping its original click target.
+      if (czech && !immediate && visibleHints.length===1 && typed.length>=4) {
+        const topics=[
+          ['Mechatronika DSG','mechatronika','mechatronik'],
+          ['Rameno nápravy','rameno napravy'],
+          ['Ložisko kola','lozisko kola'],
+          ['Poloosa','poloosa','poloosy'],
+          ['Startér cvaká','starter cvaka','starter cvakne'],
+          ['Řemen','remen','remen rozvodu'],
+          ['Intercooler','intercooler','interkuler'],
+          ['SmartLink','smartlink'],
+          ['Bluetooth','bluetooth','blutut'],
+          ['Lane Assist','lane assist','laneasist'],
+          ['Travel Assist','travel assist','travelasist']
+        ];
+        const match=topics.find(([, ...aliases])=>aliases.some(a=>a.startsWith(typed)));
+        const item=visibleHints[0];
+        if (match && !fold(item.label).includes(fold(match[0])))
+          visibleHints=[{...item,label:match[0]+' – '+item.label}];
       }
       if (!visibleHints.length && czech) {
         const common=[
