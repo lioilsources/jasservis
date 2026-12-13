@@ -2440,6 +2440,8 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
   const shopText = (cs, en, de) => ({cs, en, de})[language];
   const steeringRecallBrands = { '48VS':'Volkswagen', '48LS':'Škoda', '48LG':'Audi', '48T7':'SEAT' };
   function steeringRecallCodes(text) {
+    // A code must not turn a reported issue while driving into a recall-only reply.
+    if (/\b(?:za jizdy|pri jizde|behem jizdy|(?:while|whilst) (?:i (?:am |was )?)?driving|(?:car|vehicle) (?:is|was) moving|wahrend der fahrt|bei der fahrt|beim fahren|unterwegs)\b/.test(text)) return [];
     return [...new Set([...text.matchAll(/\b48(?:vs|ls|lg|t7)\b/g)].map(match=>match[0].toUpperCase()))];
   }
   function steeringRecallTitle(codes) {
