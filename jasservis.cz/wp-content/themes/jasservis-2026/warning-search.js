@@ -2438,6 +2438,17 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
   // Match a commercial intent only after driving warnings, DTCs and reported symptoms.
   // Linked sections are in the visitor's language; rates are read from the published table.
   const shopText = (cs, en, de) => ({cs, en, de})[language];
+  const steeringRecallBrands = { '48VS':'Volkswagen', '48LS':'Škoda', '48LG':'Audi', '48T7':'SEAT' };
+  function steeringRecallCodes(text) {
+    // A code must not turn a reported issue while driving into a recall-only reply.
+    if (/\b(?:za jizdy|pri jizde|behem jizdy|(?:while|whilst) (?:i (?:am |was )?)?driving|(?:car|vehicle) (?:is|was) moving|wahrend der fahrt|bei der fahrt|beim fahren|unterwegs)\b/.test(text)) return [];
+    return [...new Set([...text.matchAll(/\b48(?:vs|ls|lg|t7)\b/g)].map(match=>match[0].toUpperCase()))];
+  }
+  function steeringRecallTitle(codes) {
+    const title = shopText('Svolávací akce šroubu řízení','Steering gear bolt recall','Rückruf: Schraube am Lenkgetriebe');
+    return title+' · '+codes.map(code=>steeringRecallBrands[code]+' '+code).join(', ');
+  }
+
   async function commercialQuestion(q, scope, original) {
     const s = q.replace(/ß/g,'ss');
     const has = re => re.test(s);
@@ -6476,6 +6487,15 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     }
     const priority = drivingPriority(customer, selectedBrand, safety);
     if (priority) return priority;
+    const recallQuery = fold(original);
+    const recallCodes = steeringRecallCodes(recallQuery);
+    if (recallCodes.length && !faultCodes(recallQuery).length) {
+      return {...guideTurn(selectedBrand,'svolavaci-akce/#article-steering-bolt',steeringRecallTitle(recallCodes),
+        shopText('Jde o kód svolávací akce, nikoli kód závady z diagnostiky. Autorizovaný servis příslušné značky podle VIN ověří, zda se akce týká vašeho vozu, zda je ještě otevřená a jak postupovat.',
+          'This is a recall campaign code, not a diagnostic fault code. An authorised service partner can check the VIN to confirm whether the recall applies, whether it is still outstanding and what to do next.',
+          'Das ist ein Rückrufcode, kein Diagnosefehlercode. Ein autorisierter Servicepartner prüft anhand der FIN, ob Ihr Fahrzeug betroffen ist, ob der Rückruf noch offen ist und wie Sie vorgehen sollten.')),
+        noTopicAI:true,noIntake:true};
+    }
     if (czech && fold(original)==="auto nejede") return drivingProblem("auto nejede",selectedBrand).result;
     const plain=exactReference(original) || comparison(original) || plainAdvice(fold(original),selectedBrand);
     if (plain) return plain;
@@ -7811,6 +7831,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       const menu = termMenus.get(typed);
       const vocabulary = automotiveTerm(typed);
       const focused = releaseTopic(critical.query);
+      const recallHints = steeringRecallCodes(typed);
       // Only generic autocomplete is limited to short input. Safety must also
       // cover complete phrases, including a denied symptom plus a real hazard.
       if (q.length > 64 && !focused && !(immediate?.message && immediate.drivingAdvice)) return;
@@ -7825,6 +7846,8 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         visibleHints = [{label,kind:copy[3],action:{query:brakeQuery || (oilQuery === 'Svítí červená olejnička' && !critical.result ? oilQuery : value)}}];
       } else if (focused) {
         visibleHints = [{label:focused[2],kind:copy[3],action:{query:value}}];
+      } else if (recallHints.length && !faultCodes(typed).length) {
+        visibleHints = [{label:steeringRecallTitle(recallHints),kind:copy[3],action:{query:value}}];
       } else if (menu) {
         visibleHints=menu.slice(0,matchMedia('(max-width: 380px)').matches ? 5 : 8)
           .map(([label,query])=>({label,kind:copy[3],action:{query}}));
