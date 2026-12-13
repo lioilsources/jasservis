@@ -3606,5 +3606,8 @@
   {"id":"multi15-3604","language":"cs","group":"multi15","query":"P0301 kontrolka motoru za jízdy bliká a zároveň auto nebrzdí","text":"","urgent":true,"link":"/brzdovy-pedal-ztvrdl-nebo-se-propada/"},
   {"id":"multi15-3605","language":"cs","group":"multi15","query":"auto nebrzdí a zároveň P0301 kontrolka motoru za jízdy bliká","text":"","urgent":true,"link":"/brzdovy-pedal-ztvrdl-nebo-se-propada/"},
   {"id":"multi15-3606","language":"cs","group":"multi15","query":"Nefunguje Auto Hold a zároveň auto nebrzdí","text":"","urgent":true,"link":"/brzdovy-pedal-ztvrdl-nebo-se-propada/"},
-  {"id":"multi15-3607","language":"cs","group":"multi15","query":"auto nebrzdí a zároveň Nefunguje Auto Hold","text":"","urgent":true,"link":"/brzdovy-pedal-ztvrdl-nebo-se-propada/"}
+  {"id":"multi15-3607","language":"cs","group":"multi15","query":"auto nebrzdí a zároveň Nefunguje Auto Hold","text":"","urgent":true,"link":"/brzdovy-pedal-ztvrdl-nebo-se-propada/"},
+  {"id":"multi15-3608","language":"cs","group":"multi15","query":"Po startu motor hned chcípne. Můžu s tím jet dál?","text":"nelze bezpečně doporučit"},
+  {"id":"multi15-3609","language":"cs","group":"multi15","query":"Jak se k vám objednám? Motor se za studena dlouho protáčí","text":"Obtížný studený start"},
+  {"id":"multi15-3610","language":"cs","group":"multi15","query":"Kolik stojí diagnostika? Motor se za studena dlouho protáčí","text":"Cena odstranění potíží"}
 ]}

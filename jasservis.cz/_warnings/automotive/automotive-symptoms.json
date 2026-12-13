@@ -1,6 +1,6 @@
 {"version":"2026.12.13.15","records":[
   {"id":"symptom.coldStart","label":"Obtížný studený start","topic":"start","patterns":["studen,mraz,rano+nechyt,nestart,nenaskoc","studen,mraz,rano+start,protaci+spat,dlou,tez,obtiz"]},
-  {"id":"symptom.stall","label":"Zhasnutí motoru po startu","topic":"off","patterns":["start,nastart+chcip,zhas,zdech"]},
+  {"id":"symptom.stall","label":"Zhasnutí motoru po startu","topic":"start","patterns":["start,nastart+chcip,zhas,zdech"]},
   {"id":"symptom.click","label":"Cvakání startéru","topic":"start","patterns":["starter,startovani+cvak,cvakne"]},
   {"id":"symptom.misfire","label":"Vynechávání motoru","topic":"miss","patterns":["motor,valec+vynech"]},
   {"id":"symptom.idle","label":"Kolísání otáček na volnoběh","topic":"miss","patterns":["otack,volnob+kolis,litaji,houp"]},

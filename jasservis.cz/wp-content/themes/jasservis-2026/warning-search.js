@@ -6552,7 +6552,8 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       const parts=symptomParts(original);
       const rows=reportedSymptoms(original);
       const towQuestion=/\b(?:musim|mam|potrebuji|potrebuju|je nutny)(?: si)?(?: objednat| zavolat| zajistit)? odtah\b/.test(fold(original));
-      if (!towQuestion && parts.length===1 && rows.length===1 && !costWords.test(raw) &&
+      const driveQuestion=/\b(?:mu[sz]u|mohu|smim|da se)(?: s tim| jeste| dal| bezpecne)* (?:jet|dojet|pokracovat)\b/.test(fold(original));
+      if (!towQuestion && !driveQuestion && parts.length===1 && rows.length===1 && !costWords.test(raw) &&
           !/\b(?:cena|kolik|cenik|objedna\w*|kontakt|reklamac\w*|odtah|servis|jet|dojet|zastavit|pokracovat|bezpecn\w*|nebezpecn\w*|nehod\w*|pohon|hor[i]|za jizdy|jedu|sluzb\w*)\b/.test(raw) &&
           !result.intake && !result.drivingAdvice && !result.noTopicAI &&
           !/\b(?:dpf\w*|filtr\w*|epc|nebrzd\w*|netahn\w*|vykon\w*|nouz\w*|abs|stop)\b/.test(raw) &&
@@ -6561,7 +6562,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         const response=specificSymptom(rows[0],selectedBrand);
         if (response) return response;
       }
-      if (!towQuestion && parts.length===1 && rows.length===1 && !result.clarification &&
+      if (!towQuestion && !driveQuestion && parts.length===1 && rows.length===1 && !result.clarification &&
           (result.message===local.related || result.message===ui.zero) &&
           !serviceRequest(raw) && !costWords.test(raw) && !/\b(?:objednat|cenik|reklamac\w*|kontakt|servis|odtah|jet|dojet)\b/.test(raw)) {
         return {...answer(rows[0].label+'. Samotný projev neurčuje příčinu. Kdy se potíž objevila poprvé?',
@@ -6573,12 +6574,26 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         const answers=await Promise.all(symptoms.map(p=>lookupAdvice(fold(p),selectedBrand,p,false)));
         const warning=answers.find(r=>r.emergency) || answers.find(r=>r.drivingAdvice);
         if (warning) return warning;
-        if (!towQuestion && parts.length>=2 && rows.length>=2 && !costWords.test(raw) && !serviceRequest(raw))
+        if (!towQuestion && !driveQuestion && parts.length>=2 && rows.length>=2 && !costWords.test(raw) && !serviceRequest(raw))
           return combinedReport(rows,selectedBrand);
         const guides=answers.map(r=>r.items?.find(i=>i.href?.includes('/rady-pro-ridice/')));
-        if (!towQuestion && parts.length===2 && result.items?.length < 3 && guides.every(Boolean) && guides[0].href!==guides[1].href &&
+        if (!towQuestion && !driveQuestion && parts.length===2 && result.items?.length < 3 && guides.every(Boolean) && guides[0].href!==guides[1].href &&
             (result.message===local.related || result.message===ui.zero || !result.items?.length))
           return {...answer('Oba projevy mohou mít různé příčiny. Který se objevil jako první?',...guides),noTopicAI:true,noIntake:true};
+      }
+      if (driveQuestion && (result.message===local.related || result.message===ui.zero ||
+          /^(?:Mohlo by vás zajímat|Podívejte se na související)/.test(result.message))) {
+        const detail=rows.length ? rows.map(r=>r.label).join(' • ')+'. ' : '';
+        return {...answer(detail+'Bez dalších údajů nelze bezpečně doporučit další jízdu. Pokud řídíte, nepište. Při pochybnostech bezpečně zastavte a kontaktujte asistenci. Až budete bezpečně stát, popište, jak se změnilo chování auta.',
+          ...symptomLinks(rows,selectedBrand)),noTopicAI:true,noIntake:true};
+      }
+      if (!driveQuestion && !towQuestion && rows.length && !result.clarification &&
+          /^(?:Volný termín vám potvrdí kancelář|Níže je cena základní diagnostiky ODIS)/.test(result.message) &&
+          result.items?.some(i=>/\/(?:kontakt|cenik)\//.test(i.href))) {
+        const labels=rows.map(r=>r.label).join(' • ');
+        const prep=result.message.startsWith('Níže') ? 'Cena odstranění potíží se určí až podle výsledku kontroly.' :
+          'Doplňte, kdy se to projevuje a jak často.';
+        return {...result,message:result.message+'\nPro příjem vozu můžete použít tento popis potíží – '+labels+'. '+prep};
       }
       if (towQuestion) {
         const detail=rows.length ? rows.map(r=>r.label).join(' • ')+'. ' : '';
