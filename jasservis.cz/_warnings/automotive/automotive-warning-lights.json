@@ -1,0 +1,23 @@
+{"version":"2026.12.13.2","records":[
+  {"id":"auto-45504c6096","category":"28 Výstražné symboly","label":"Kontrolka mazání","topic":"press"},
+  {"id":"auto-9a7e1997bf","category":"28 Výstražné symboly","label":"Kontrolka chladicí kapaliny","topic":"hot"},
+  {"id":"auto-30929b76b6","category":"28 Výstražné symboly","label":"Kontrolka dobíjení","topic":"charge"},
+  {"id":"auto-e95e323c91","category":"28 Výstražné symboly","label":"Symbol motoru a hlášení závady","topic":"mil"},
+  {"id":"auto-18cd6511b6","category":"28 Výstražné symboly","label":"Elektronické řízení motoru","topic":"pow"},
+  {"id":"auto-4984143733","category":"28 Výstražné symboly","label":"Symbol filtru částic","topic":"ex"},
+  {"id":"auto-7dc275a835","category":"28 Výstražné symboly","label":"Kontrolka pneumatik","topic":"tpms"},
+  {"id":"auto-c3821c99ec","category":"28 Výstražné symboly","label":"Určení symbolu na přístrojovém panelu","topic":"warn"},
+  {"id":"auto-a98ff63a18","category":"28 Výstražné symboly","label":"Výstraha AdBlue","topic":"ad"},
+  {"id":"auto-19962f8690","category":"28 Výstražné symboly","label":"Start-Stop","topic":"ss"},
+  {"id":"auto-c0900491e6","category":"28 Výstražné symboly","label":"Kontrola brzdového obložení","topic":"pad"},
+  {"id":"auto-6a4ef2ac10","category":"28 Výstražné symboly","label":"Výzva ke kontrole tlaku pneumatik","topic":"tpms"},
+  {"id":"auto-b1dc1f27f7","category":"28 Výstražné symboly","label":"Klíč nebyl rozpoznán","topic":"key"},
+  {"id":"auto-090677184b","category":"28 Výstražné symboly","label":"Ochrana komponent aktivní","topic":"cp"},
+  {"id":"auto-682a48f82d","category":"28 Výstražné symboly","label":"Omezená funkce nouzového volání","topic":"sos"},
+  {"id":"auto-f73187ba2e","category":"28 Výstražné symboly","label":"Nouzový režim převodovky","topic":"gear"},
+  {"id":"auto-8397342836","category":"28 Výstražné symboly","label":"Zařaďte polohu P","topic":"gear"},
+  {"id":"auto-30f1133a41","category":"28 Výstražné symboly","label":"Sešlápněte brzdový pedál","topic":"warn"},
+  {"id":"auto-186d2d125a","category":"28 Výstražné symboly","label":"ACC nedostupné","topic":"acc"},
+  {"id":"auto-55b4fa5e1e","category":"28 Výstražné symboly","label":"Travel Assist nedostupný","topic":"acc"},
+  {"id":"auto-a60f7620b1","category":"131 Vzhled výstrahy","label":"Neznámý symbol na displeji","topic":"warn"}
+]}

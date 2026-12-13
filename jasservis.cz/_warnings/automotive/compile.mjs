@@ -1,0 +1,56 @@
+// Run with node compile.mjs [--check]. Only reviewed fields enter the public pages.
+import {readFileSync as read, writeFileSync as write,existsSync} from 'node:fs';
+import {fileURLToPath} from 'node:url';
+import assert from 'node:assert/strict';
+process.chdir(fileURLToPath(new URL('.',import.meta.url)));
+let version;
+function table(name) {
+  const {version:v,records}=JSON.parse(read('automotive-'+name+'.json'));
+  assert(v && v===(version??=v) && Array.isArray(records),name);
+  assert(records.every(r=>r.id && typeof r.id==='string') && records.length===new Set(records.map(r=>r.id)).size,name);
+  return records;
+}
+table('test-cases').forEach(t=>assert(t.query && ['cs','en','de'].includes(t.language) && (t.hint || typeof t.text==='string'),t.id));
+const names=new Map(table('synonyms').map(r=>[r.id,r.names]));
+const paths=new Map(table('article-map').map(r=>[r.id,r.target]));
+const entries=['entities','vehicles','intents','warning-lights','autocomplete'].flatMap(table);
+assert.equal(entries.length,names.size);
+const used=new Set();
+for (const r of entries) {
+  assert(!used.has(r.id) && r.label && r.category && names.get(r.id)?.every(s=>typeof s==='string' && s.trim()),r.id);
+  used.add(r.id);
+  assert(r.ask || r.menu || paths.has(r.topic) || r.id.startsWith('js-'),r.id);
+}
+const dtc=table('dtc'),address=table('components'),tr=table('multilingual'),urgent=table('safety-rules');
+assert(dtc.every(r=>/^[PCBU][0-3][0-9A-F]{3}$/.test(r.id)));
+assert(address.every(r=>/^[0-9A-F]{2}$/.test(r.id)));
+for (const row of [...dtc,...address,...tr,...urgent])
+  assert(row.cs && row.de && row.en && (!row.topic || paths.has(row.topic)),row.id);
+const variants=['cs','en','de'];
+for (const lang of variants) {
+  const root='../../'+(lang==='cs'?'':lang+'/');
+  const page=root+'kontrolky-a-vystrazna-hlaseni/index.html';
+  function valid(path) {
+    assert(/^[a-z0-9-]+(?:\/[a-z0-9-]+)*\/(?:#[a-z0-9-]+)?$/.test(path),path);
+    const [url,id]=path.split('#'), f=root+url+'index.html';
+    return existsSync(f) && (!id || read(f,'utf8').includes('id="'+id+'"'));
+  }
+  for(const path of paths.values()) if(lang==='cs') assert(valid(path),path);
+  const local=key=>valid(paths.get(key)) ? paths.get(key) : paths.get('-');
+  const rows=lang==='cs'?entries.map(r=>({...r,names:names.get(r.id),target:r.topic?local(r.topic):undefined})):[];
+  const localized=list=>Object.fromEntries(list.map(r=>[r.id,r[lang]]));
+  const flows=table('flows').map(r=>[r.topic,r[lang],r.prompt[lang],local(r.topic),lang==='cs'?r.choices:[]]);
+  const glossary={flows,version,dtc:localized(dtc),address:localized(address),
+    tr:tr.map(r=>[r.id,r[lang],[r.cs,r.en,r.de],local(r.topic)]),
+    urgent:urgent.flatMap(r=>r[lang].split(',').map(term=>[term,r.text[variants.indexOf(lang)],local(r.topic)]))};
+  for (const [, , ,path] of glossary.tr) assert(valid(path),path);
+  for (const [, ,path] of glossary.urgent) assert(valid(path) && path!==paths.get('-'),path);
+  const script=(id,data)=>'<script id="'+id+'" type="application/json">'+JSON.stringify(data).replaceAll('<','\\u003c')+'</script>';
+  const before=read(page,'utf8');
+  const after=before.replace(/<script id="automotive-(?:terms|lookup)" type="application\/json">[\s\S]*?<\/script>\s*/g,'')
+    .replace('<script id="advisor-data"',()=>script('automotive-terms',rows)+'\n'+script('automotive-lookup',glossary)+'\n<script id="advisor-data"')
+    .replace(/warning-search\.js\?v=\d+/g,'warning-search.js?v=178');
+  assert(after.includes('id="automotive-lookup"') && !/drive\.google|docs\.google|\.pdf\b/i.test(JSON.stringify([rows,glossary])));
+  if (process.argv.includes('--check')) assert(before===after,page); else write(page,after);
+  console.log(lang,version,rows.length,tr.length,dtc.length,address.length);
+}
