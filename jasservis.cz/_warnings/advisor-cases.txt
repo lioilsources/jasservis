@@ -490,3 +490,7 @@ klepani-napravy-na-nerovnostech/|kosti stabilizátoru
 kompletni-diagnostika-vaseho-vozu/~ODIS|odiska
 cervena-vystraha-tlaku-oleje/|MAF a červená kontrolka tlaku oleje
 sviti-nebo-blika-kontrolka-motoru/~Pokud kontrolka motoru|bliká mi pečené kuře|blika peceny kure
+dvouhmotovy-setrvacnik-priznaky/|dvojhmota|dvojhmoták|dual-mass flywheel|dvouhmota|DMF
+auto-nestartuje/#article-start-stop-no-restart~Zajistěte vůz|start stop vypnul motor a nenaskočí|po zastavení na křižovatce se motor znovu nerozběhl|stat stop motor znova nenastartuje|Co dělat, když Start-Stop motor znovu nenastartuje?
+start-stop-vyssi-volnobeh-a-hruby-restart/#article-start-stop-inhibited|Start-Stop nevypíná motor
+cervena-vystraha-tlaku-oleje/|stat stop motor znova nenastartuje STOP tlak oleje

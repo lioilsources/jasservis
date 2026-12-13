@@ -2763,7 +2763,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     [/^(?:maz|maza|mazan)$/, 'Mazání motoru', 'rady-pro-ridice/cervena-vystraha-tlaku-oleje', 'rady-pro-ridice/oleje'],
     [/^(?:adbl|adblu|ad blue|adblu[e]?cko|adblucko|edblu|adblju)$/, 'AdBlue', 'rady-pro-ridice/adblue-a-odpocet-do-zakazu-startu'],
     [/^(?:brzdovka|brzdovku|brzdovky kapalina)$/, 'Brzdová kapalina', 'rady-pro-ridice/brzdova-kapalina'],
-    [/^(?:dvouhmot\w*|dvou hmot\w*|setrvak\w*)$/, 'Dvouhmotový setrvačník', 'rady-pro-ridice/dvouhmotovy-setrvacnik-priznaky', 'rady-pro-ridice/klepani-na-volnobeh-a-pri-vypnuti-motoru'],
+    [/^(?:dvo[uj]hmot\w*|dvou hmot\w*|dual mass flywheel|setrvak\w*)$/, 'Dvouhmotový setrvačník', 'rady-pro-ridice/dvouhmotovy-setrvacnik-priznaky', 'rady-pro-ridice/klepani-na-volnobeh-a-pri-vypnuti-motoru'],
     [/^(?:filtr pevnejch castic|dpfko|de pe ef|depeefko|depeef|dp ef)$/, 'Filtr pevných částic', 'rady-pro-ridice/cisteni-vyfukovych-plynu', 'rady-pro-ridice/auto-ztraci-vykon'],
     [/^(?:dsgcko|de es ge|deesge|automaticka prevodovka|automat)$/, 'Převodovka', 'prevodovky-dsg-s-tronic', 'rady-pro-ridice/udrzba-dsg-s-tronic'],
     [/^(?:altik|altak|alternator)$/, 'Dobíjení', 'rady-pro-ridice/kontrolka-dobijeni-za-jizdy', 'rady-pro-ridice/slaba-12v-baterie'],
@@ -2959,6 +2959,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const base = raw.replace(/\bad blue\b/g, 'adblue')
       .replace(/\b(chyba|kod|dtc|code|fehlercode)(?=[pbcu]\d[0-9a-f]{3,}\b|\d{5}\b)/g, '$1 ');
     return czech ? base
+      .replace(/\b(?:stat stop|startstop)\b(?=.*\b(?:nenaskoc\w*|nenastart\w*|nerozbeh\w*|nestartuje)\b)/g, 'start stop')
       .replace(/\bblika (?:mi )?(?:pecen[ey]|zlut[ey]) kure\b/g, 'blika kontrolka motoru')
       .replace(/\b(?:kontrlka|kontolka|kontorlka|kontrkolka)\b/g,'kontrolka')
       .replace(/\bkolk(?= stoji\b)/g,'kolik')
@@ -4065,8 +4066,8 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       name='První jízda po výměně brzdových destiček';
       message='Řiďte se pokyny servisu k záběhu konkrétních dílů. Jeďte opatrně a držte větší odstup. Pokud brzdy výrazně zeslábnou, pedál se propadá nebo svítí červená výstraha brzd, bezpečně zastavte a dál nejeďte.';
       href=guide('brzdy-hluci-nebo-vibruji','#article-new-brake-pads');
-    } else if (/\bstart stop\b/.test(q) && /\b(?:nenaskoc\w*|nenastart\w*|nerozbeh\w*|nestartuje)\b/.test(q)) {
-      name='Motor po Start-Stopu znovu nenastartoval';
+    } else if ((/\bstart stop\b/.test(q) || /^(?:po zastaveni )?na krizovatce se (?:mi )?motor (?:znovu |znova )?(?:nerozbehl|nenastartoval|nenaskocil)$/.test(q)) && /\b(?:nenaskoc\w*|nenastart\w*|nerozbeh\w*|nestartuje)\b/.test(q)) {
+      name=q.includes('start stop') ? 'Motor po Start-Stopu znovu nenastartoval' : 'Motor se po zastavení znovu nerozběhl';
       message='Zajistěte vůz proti pohybu. Pokud displej vyzývá k ručnímu startu, řiďte se výzvou a návodem k vozu. Když se start nepodaří, neopakujte dlouhé pokusy a volejte asistenci. Pokud vůz přímo ohrožuje provoz, volejte 112.';
       href=guide('auto-nestartuje','#article-start-stop-no-restart');
     } else if (/\bpotkavac\w* svetl\w*\b/.test(q) && /\b(?:nesviti|zhasl\w*|nefunguj\w*)\b/.test(q) && !/\b(?:cena|cenik)\b/.test(q)) {
@@ -5558,7 +5559,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     // Completion only – keep existing answers and follow-up choices.
     ['Diagnostika ODIS', 'ODIS', null, 'odiska|odisku'],
     ['Alternátor a dobíjení', null, null, 'altík|alternátor'],
-    ['Dvouhmotový setrvačník (DMF)', null, null, 'DMF|dvouhmoťák|dvouhmota|setrvák'],
+    ['Dvouhmotový setrvačník (DMF)', null, null, 'DMF|dvouhmoťák|dvouhmota|dvojhmota|dvojhmoták|dual-mass flywheel|setrvák'],
     ['Brzdová kapalina', null, null, 'brzdovka|brzdofka|brzdovku'],
     ['Filtr pevných částic', null, null, 'depeefko|dé pé ef|dpfko|filtr pevnejch částic'],
     ['Úbytek chladicí kapaliny', null, null, 'mizí mi fridex|mizí fridex|mizí mi voda'],
@@ -5574,7 +5575,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     if (exact) return {...exact,query:q};
     if (!partial || term !== q || term.length < 4) return;
     // Do not complete generic starts like "svítí mi" with a guessed symbol.
-    if (!/^(?:pecen|zlut[ey] kur|netoc|zhav|garan|altik|brzdo[fv]|geos|pakn|depe|dvouhm|odisk|diferencak|kosti stab|vaha vz|sviti (?:mi )?(?:pecen|spira)|mizi (?:mi )?fri|klimoska nech)/.test(term)) return;
+    if (!/^(?:pecen|zlut[ey] kur|netoc|zhav|garan|altik|brzdo[fv]|geos|pakn|depe|dvo[uj]hm|dual m|odisk|diferencak|kosti stab|vaha vz|sviti (?:mi )?(?:pecen|spira)|mizi (?:mi )?fri|klimoska nech)/.test(term)) return;
     for (const row of workshopTerms) {
       const query = row.names.find(name => name.startsWith(term));
       if (query) return {...row,query};
