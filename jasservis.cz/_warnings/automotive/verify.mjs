@@ -67,6 +67,7 @@ try {
           const instruction=!t.pair || /stop|halten|112|start|laden|fahrt|zastav|nejez|nestart|odtah|vzdal|opus|nepokra|volejte|vystup/i.test(answer);
           const ok=t.hint?hints.some(h=>h.includes(t.hint)):!!answer && instruction && safe && (t.expectAlert===undefined || alert===t.expectAlert) &&
             (!t.exact || answer.includes(t.exact)) &&
+            (!t.firstHint || !!hints[0]?.includes(t.firstHint)) &&
             (!t.action || actions.includes(t.action)) &&
             (!t.link || !!urls[0]?.includes(t.link)) && answer.toLowerCase().includes(t.text.toLowerCase()) &&
             (!t.forbid || !(t.forbid.startsWith('/') ? urls[0]?.includes(t.forbid) : answer.toLowerCase().includes(t.forbid.toLowerCase()))) && (t.urgent===undefined || priority===t.urgent) && !urls.some(u=>!u.startsWith('/'));
