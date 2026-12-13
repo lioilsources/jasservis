@@ -2361,6 +2361,19 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       if (/\bsterace se (?:zastavily|(?:ani )?nehnou)\b/.test(q) && /\b(?:skoro (?:nic )?nevidim|nic nevidim|nevidim na cestu)\b/.test(q)) return urgent('poorView');
       if (/\b(?:koberec|koberecek|rohoz|rohozka)\b.{0,45}\b(?:posouva|klouze|zajizdi|vjela?) pod (?:brzdu|(?:brzdovy |spojkovy |plynovy )?pedal\w*|plyn)\b/.test(q)) return urgent('mat');
     }
+    // Keep sudden steering changes separate from routine alignment enquiries.
+    if (lang === 'cs' && clauses.some(s =>
+        /\b(?:najednou|nahle|znicehonic|z niceho nic|prudce|silne)\b/.test(s) &&
+        /\b(?:tahne|tahlo|tahnout|uhyba|strhava)\b(?: (?:mi|me|auto|vuz|volant|najednou|nahle|prudce|silne)){0,4} (?:doleva|doprava|vlevo|vpravo|(?:ke? |na )(?:jedne |jednu |leve |prave )?stran[eu])\b/.test(s) &&
+        !/\b(?:neni pravda|kdyby|ve hre|simulace|prives|lano|odtahuje)\b/.test(s))) {
+      const first = stoppedCar(input) ? 'Zůstaňte stát. ' :
+        'Pevně držte volant, plynule zpomalte a jakmile je to bezpečné, zastavte mimo provoz. ';
+      return {query:q,result:{message:first+'Dál nejeďte. Zavolejte asistenční službu a domluvte odtah. V ČR vás linka 1224 spojí s asistencí vaší pojišťovny. Na horké kolo nesahejte.',
+        noIntake:true, noTopicAI:true, drivingAdvice:true, items:[
+          {title:'Auto najednou táhne ke straně',href:guideHref('../rady-pro-ridice/auto-tahne-ke-strane/#article-sudden-pull',make),description:ui.guide},
+          roadsideHelp()
+        ]}};
+    }
     return {query:removed ? q : input};
   }
 
