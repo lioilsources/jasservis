@@ -761,17 +761,25 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     if (!czech || !simultaneous.test(value)) return;
     const reports=symptomParts(value);
     if (reports.length>5) return;
-    let caution;
+    let caution,rank=0;
+    function consider(result) {
+      if (!result?.drivingAdvice && !result?.emergency) return;
+      const link=result.items?.[0]?.href || '';
+      const score=/kour-nebo-pozar|zeleznicni-prejezd|pozar-|v-tunelu/.test(link) ? 5 :
+        link.includes('/brzdovy-pedal-ztvrdl-nebo-se-propada/') ? 4 :
+        result.emergency ? 3 : link.includes('/nesviti-brzdova-svetla-auta/') ? 1 : 2;
+      if (score>rank) {
+        rank=score;
+        caution=score===4 ? movingBrakeLoss(fold(value),make) || result : result;
+      }
+    }
+    const whole=normalizeCustomerQuery(fold(value));
+    consider(drivingPriority(whole,make,criticalDrivingWarning(whole,make)));
     for (const part of reports) {
       const q=normalizeCustomerQuery(fold(part.split(/[.?](?:\s|$)/)[0]));
-      if (!q || informational(q)) continue;
-      const result=drivingPriority(q,make,criticalDrivingWarning(q,make));
-      if (result?.emergency) return result;
-      if (result?.drivingAdvice) caution ||= result;
-      if (/\bbrzdov\w* (?:svet|lamp)/.test(q) && !/\b(?:nerikam|netvrdim|neni pravda)\b/.test(q)) {
-        const lamps=driverQuestion(q,make);
-        if (lamps?.drivingAdvice) caution ||= lamps;
-      }
+      if (!q || informational(q) || /\b(?:nerikam|netvrdim|neni pravda|kdyby|vcera|loni)\b/.test(q)) continue;
+      consider(drivingPriority(q,make,criticalDrivingWarning(q,make)));
+      if (/\bbrzdov\w* (?:svet|lamp)/.test(q)) consider(driverQuestion(q,make));
     }
     return caution;
   }
@@ -8011,7 +8019,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       const roadSound = startProblem(customer,brand.value) || drivingProblem(customer,brand.value) || jerkProblem(customer,brand.value) || hornOrNoise(customer,brand.value);
       const oilQuery = oilContinuation(topic,customer);
       const brakeQuery = brakeFollowup(topic,customer);
-      const immediate = incidentPriority(value,brand.value) || drivingPriority(customer,brand.value,critical) || separateWarning(value,brand.value) ||
+      const immediate = incidentPriority(value,brand.value) || separateWarning(value,brand.value) || drivingPriority(customer,brand.value,critical) ||
         (czech && /\bbrzdov\w* svet\w*/.test(typed) && /\b(?:nesviti|nefunguji|nejdou)\b/.test(typed) &&
           !/\b(?:nerikam|netvrdim|neni pravda|uz zase|auto brzdi|loni|vcera|prives\w*|vozik\w*|nosic\w*)\b/.test(typed) ?
           driverQuestion(typed,brand.value) : undefined) ||

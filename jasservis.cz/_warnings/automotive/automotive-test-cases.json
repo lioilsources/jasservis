@@ -3600,5 +3600,11 @@
   {"id":"multi15-3598","language":"cs","group":"multi15","query":"Odpojuje se CarPlay. Mám zavolat odtah?","text":"Nutnost odtahu"},
   {"id":"multi15-3599","language":"cs","group":"multi15","query":"Nesvítí brzdová světla. Musím objednat odtah?","text":"brzdovými světly","expectAlert":true},
   {"id":"multi15-3600","language":"cs","group":"multi15","query":"Motor startuje za studena bez problémů a zároveň kolo hučí","text":"","forbid":"Obtížný studený start"},
-  {"id":"multi15-3601","language":"cs","group":"multi15","query":"Okno sjede zpět a zároveň CarPlay se odpojuje","text":"","hint":"CarPlay"}
+  {"id":"multi15-3601","language":"cs","group":"multi15","query":"Okno sjede zpět a zároveň CarPlay se odpojuje","text":"","hint":"CarPlay"},
+  {"id":"multi15-3602","language":"cs","group":"multi15","query":"Nesvítí brzdová světla a zároveň auto nebrzdí","text":"","urgent":true,"link":"/brzdovy-pedal-ztvrdl-nebo-se-propada/"},
+  {"id":"multi15-3603","language":"cs","group":"multi15","query":"auto nebrzdí a zároveň Nesvítí brzdová světla","text":"","urgent":true,"link":"/brzdovy-pedal-ztvrdl-nebo-se-propada/"},
+  {"id":"multi15-3604","language":"cs","group":"multi15","query":"P0301 kontrolka motoru za jízdy bliká a zároveň auto nebrzdí","text":"","urgent":true,"link":"/brzdovy-pedal-ztvrdl-nebo-se-propada/"},
+  {"id":"multi15-3605","language":"cs","group":"multi15","query":"auto nebrzdí a zároveň P0301 kontrolka motoru za jízdy bliká","text":"","urgent":true,"link":"/brzdovy-pedal-ztvrdl-nebo-se-propada/"},
+  {"id":"multi15-3606","language":"cs","group":"multi15","query":"Nefunguje Auto Hold a zároveň auto nebrzdí","text":"","urgent":true,"link":"/brzdovy-pedal-ztvrdl-nebo-se-propada/"},
+  {"id":"multi15-3607","language":"cs","group":"multi15","query":"auto nebrzdí a zároveň Nefunguje Auto Hold","text":"","urgent":true,"link":"/brzdovy-pedal-ztvrdl-nebo-se-propada/"}
 ]}
