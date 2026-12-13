@@ -661,6 +661,8 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
   ];
   const byIncident = new Map((technical.urgent || []).map(row=>[row[4],row]));
   function observedCzechFireClause(clause) {
+    // A comparison describes the real event. Preserve any separate fiction marker.
+    clause=clause.replace(/\bjako (?:ve filmu|v serialu|v pocitacove hre|v herni scene)\b/g,' ').replace(/\s+/g,' ').trim();
     // Scope a fictional, historical or hypothetical report to its own clause.
     // Other present hazards in the same question must still be evaluated.
     if (/\b(?:ve filmu|v serialu|v pocitacove hre|v herni scene|v simulaci|na videu|pri cviceni|v minulosti|loni|vcera|pred tydnem|kdyby|co kdyz|pokud by)\b/.test(clause))
@@ -675,7 +677,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
   function oilPressureAction(q) {
     const first = stoppedCar(q) ? 'Zůstaňte stát. Pokud motor běží, ihned ho vypněte. '
       : 'Bezpečně zastavte a ihned vypněte motor. ';
-    return first+'Znovu nestartujte. Zavolejte asistenční službu a zajistěte odtah. Dál nejeďte. I při správné hladině může být tlak oleje nízký.';
+    return first+'Znovu nestartujte. Zavolejte asistenční službu a zajistěte odtah. Dál nejeďte. Výstraha tlaku oleje je závažná i při správné hladině oleje.';
   }
   function parkedPuncture(q,make) {
     // Limit this non-emergency response to an isolated report in a car park.
@@ -689,6 +691,18 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
   function incidentPriority(value,make) {
     const whole=fold(value).replace(/ß/g,'ss');
     if (informational(whole)) return;
+    // Keep an unrelated past repair or warning out of the present fire report.
+    // Split before folding so a comma or sentence boundary survives.
+    if (czech && /\b(?:vcera|pred tydnem|loni|minuly tyden)\b/.test(whole) && /\b(?:hori|plameny)\b/.test(whole)) {
+      const current=value.split(/[,.!?;\n]|\b(?:ale|avsak)\b|(?:^|\s)te[ďd]\s/iu)
+        .map(fold).filter(s=>!/\b(?:vcera|pred tydnem|loni|minuly tyden)\b/.test(s)).join(' ');
+      if (/\b(?:hori|plameny)\b/.test(current) && !/\b(?:ve filmu|v serialu|v pocitacove hre|v herni scene|na videu|kdyby|co kdyz|pokud by|nerikam|neni pravda)\b/.test(whole.replace(/\bjako ve filmu\b/g,''))) {
+        const scene=roadsideEmergency(current,make);
+        if (scene?.emergency) return scene;
+        const hazard=criticalDrivingWarning(current,make).result;
+        if (hazard?.emergency) return hazard;
+      }
+    }
     if (/\b(?:tunel\w*|tunnel|kolejich|kolejisti|prejezdu|crossing|tracks|bahnubergang|gleisen)\b/.test(whole)) {
       const scene=roadsideEmergency(whole,make);
       if (scene?.emergency) return scene;

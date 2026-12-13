@@ -79,6 +79,8 @@ def run(origin, engine):
                 for typed,first_step,article in [
                     ('Stojíme a z auta šlehají plameny.', 'Všichni ihned bezpečně opusťte', 'kour-nebo-pozar-auta'),
                     ('Jedeme a zpod kapoty šlehají plameny.', 'Jakmile je to bezpečné, zastavte.', 'kour-nebo-pozar-auta'),
+                    ('V tunelu mi hoří auto jako ve filmu', 'Bezpečně zastavte.', 'porucha-nehoda-pozar-v-tunelu'),
+                    ('Hoří mi auto v tunelu, včera svítilo ABS', 'Bezpečně zastavte.', 'porucha-nehoda-pozar-v-tunelu'),
                     ('Jsme v tunelu a zpod kapoty šlehají plameny.', 'Bezpečně zastavte.', 'porucha-nehoda-pozar-v-tunelu'),
                     ('V tunelu zpod kapoty nešlehají plameny, ale hoří zadní kolo.', 'Bezpečně zastavte.', 'porucha-nehoda-pozar-v-tunelu'),
                     ('V tunelu zpod kapoty nešlehají plameny, hoří zadní kolo.', 'Bezpečně zastavte.', 'porucha-nehoda-pozar-v-tunelu'),
@@ -94,6 +96,9 @@ def run(origin, engine):
                     expect(d.locator('a[href*="'+article+'/#article-now"]').first).to_be_visible()
                     d.locator('.advisor-new').tap()
                 for typed in (
+                    'Ve filmu hoří auto',
+                    'Ve filmu hoří auto v tunelu',
+                    'Ve filmu mi hoří auto jako ve filmu',
                     'Ve filmu z auta šlehají plameny.',
                     'V počítačové hře stojíme a z auta šlehají plameny.',
                     'Včera z auta šlehaly plameny.',
@@ -107,6 +112,14 @@ def run(origin, engine):
                     expect(status).not_to_have_text(re.compile(r'^Hledám'))
                     expect(status).not_to_contain_text(re.compile(r'(?:volejte|volat) (?:150|112)|opusťte vůz',re.I))
                     expect(d.locator('a[href="tel:112"],a[href="tel:150"]')).to_have_count(0)
+                    d.locator('.advisor-new').tap()
+                for typed in ('Mi hoří auto jako ve filmu', 'Včera svítilo ABS, teď hoří mi motor'):
+                    f.fill(typed)
+                    expect(d.locator('.advisor-hints [aria-live]')).to_contain_text('opusťte vůz')
+                    f.press('Enter')
+                    expect(status).to_contain_text('opusťte vůz')
+                    expect(status.locator('a[href="tel:112"]')).to_be_visible()
+                    expect(d.locator('li a').first).to_have_attribute('href',re.compile('kour-nebo-pozar-auta'))
                     d.locator('.advisor-new').tap()
                 for typed,pattern in (
                     ('Stojím a svítí mi červená olejnička.', r'^Zůstaňte stát\..*vypněte\. Znovu nestartujte\. Zavolejte asistenční službu'),
