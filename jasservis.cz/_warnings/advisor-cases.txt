@@ -474,3 +474,19 @@
 /rady-pro-ridice/elektromobil-nenabiji-ac-palubni-nabijecka-12v/|enjak se nechce nabijet na wallboxu
 /rady-pro-ridice/mokra-stropnice-odtoky-panoramatu-a-torpeda/|mam mokrej strop u panoramy
 /rady-pro-ridice/cervena-kontrolka-ecall/|na palubce zavada sos volejte servis
+sviti-nebo-blika-kontrolka-motoru/~ve tvaru motoru|pečené kuře|sviti mi peceny kure
+auto-nestartuje/~úplné ticho|netoci ani tuk|startér ani necvakne
+auto-ztraci-vykon/#article-air-mass-sensor~MAF|MAF|co je MAF|váha vzduchu MAF
+cisteni-vyfukovych-plynu/#article-dpf-differential-pressure|G450|diferenčák DPF
+auto-nestartuje/#article-psg-glow-plug|PSG|žhavička s čidlem
+motor-po-startu-vynechava/#article-tdi-glow-plug|žhavičky TDI
+auto-ztraci-vykon/#article-engine-management|svítí mi spirála
+geometrie-vozidla-tahnuti-ke-strane/|geoška
+brzdy-hluci-nebo-vibruji/#article-rear-drums~čelisti|pakny
+servisni-intervaly/|garancka
+pohon-4x4-nefunguje-haldex-sitko/#article-detail-1|haldex sito
+odvetrani-klikove-skrine-pcv-tsi-tfsi/|PCV
+klepani-napravy-na-nerovnostech/|kosti stabilizátoru
+kompletni-diagnostika-vaseho-vozu/~ODIS|odiska
+cervena-vystraha-tlaku-oleje/|MAF a červená kontrolka tlaku oleje
+sviti-nebo-blika-kontrolka-motoru/~Pokud kontrolka motoru|bliká mi pečené kuře|blika peceny kure

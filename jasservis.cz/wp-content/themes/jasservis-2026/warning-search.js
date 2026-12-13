@@ -2959,6 +2959,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const base = raw.replace(/\bad blue\b/g, 'adblue')
       .replace(/\b(chyba|kod|dtc|code|fehlercode)(?=[pbcu]\d[0-9a-f]{3,}\b|\d{5}\b)/g, '$1 ');
     return czech ? base
+      .replace(/\bblika (?:mi )?(?:pecen[ey]|zlut[ey]) kure\b/g, 'blika kontrolka motoru')
       .replace(/\b(?:kontrlka|kontolka|kontorlka|kontrkolka)\b/g,'kontrolka')
       .replace(/\bkolk(?= stoji\b)/g,'kolik')
       .replace(/\bradru\b/g,'radaru')
@@ -5512,6 +5513,74 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
 
   // Answers are drawn from the published guides. Keep only the pending
   // choice in memory, never combine a free-form follow-up with an old query.
+  // Match whole Czech queries only. A prefix can offer a completion, but
+  // must never replace a longer report, a negation or a fault code.
+  const workshopTerms = czech ? [
+    ['Kontrolka motoru', 'sviti-nebo-blika-kontrolka-motoru/',
+      'Myslíte žlutou kontrolku ve tvaru motoru? Svítí trvale, nebo bliká? Jak se motor chová?',
+      'pečené kuře|pečený kuře|žlutý kuře|svítí pečené kuře|svítí mi pečené kuře|svítí pečený kuře|svítí mi pečený kuře|svítí mi žlutý kuře'],
+    ['Startér se neotáčí', 'auto-nestartuje/',
+      'Je při pokusu o start úplné ticho, nebo slyšíte cvaknutí? Pohasnou kontrolky? Pokud startér motorem otáčí, napište „točí, ale nechytne“.',
+      'netočí ani ťuk|ani to neškytne a netočí|startér ani ťuk|startér ani necvakne|netočí vůbec|vůbec to netočí|otočím klíčkem a ani ťuk|netočí a jen cvaká'],
+    ['Váha vzduchu (MAF)', 'auto-ztraci-vykon/#article-air-mass-sensor',
+      'MAF označuje snímač hmotnosti nasávaného vzduchu. Samotný zápis v paměti závad nepotvrzuje vadný snímač. Jaký je přesný kód a text závady?',
+      'MAF|MAF senzor|senzor MAF|váha vzduchu|váha vzduchu TDI|váha vzduchu MAF|váhovka vzduchu|měřič hmotnosti vzduchu'],
+    ['Snímač diferenčního tlaku DPF (G450)', 'cisteni-vyfukovych-plynu/#article-dpf-differential-pressure',
+      'Řešíte snímač G450, jeho tlakové vedení, nebo naměřené hodnoty? Uveďte kód motoru a přesné znění závady.',
+      'G450|G 450|čidlo G450|diferenčák DPF|čidlo diferenčního tlaku DPF|snímač rozdílu tlaků DPF'],
+    ['Kontrolka žhavení u dieselu', 'auto-ztraci-vykon/#article-engine-management',
+      'Svítí spirála jen před startem, zůstává svítit po nastartování, nebo bliká za jízdy? Samotná kontrolka nepotvrzuje závadu žhavicích svíček.',
+      'svítí mi spirála|svítí spirálka|svítí mi spirálka|svítí mi žhavení|žlutá spirálka'],
+    ['Tyčky stabilizátoru', 'klepani-napravy-na-nerovnostech/',
+      'Kostmi se obvykle myslí spojovací tyčky stabilizátoru. Ozývá se klepání vpředu, nebo vzadu? Na jakých nerovnostech?',
+      'kosti stabilizátoru|kost stabilizátoru|tyčky stabilizátoru|kosti na nápravě|tyčky stabíku'],
+    ['Žhavicí svíčky TDI', 'motor-po-startu-vynechava/#article-tdi-glow-plug',
+      'Jde o špatné starty za studena, nebo máte uloženou závadu žhavení? Uveďte kód motoru a přesné hlášení.',
+      'žhavičky|žhavičky TDI|žhavky|žhavící svíčky TDI|žhaviče TDI'],
+    ['Žhavicí svíčka se snímačem tlaku (PSG)', 'auto-nestartuje/#article-psg-glow-plug',
+      'U některých TDI má žhavicí svíčka integrovaný snímač tlaku. Pro ověření provedení potřebujeme kód motoru a VIN.',
+      'PSG|žhavička s čidlem|žhavička s tlakem|žhavička PSG|PSG svíčka'],
+    ['Geometrie náprav', 'geometrie-vozidla-tahnuti-ke-strane/',
+      'Chcete zkontrolovat geometrii náprav, nebo vůz táhne ke straně či nerovnoměrně sjíždí pneumatiky?',
+      'geoška|geošku|geometrija|geometrka|seřízení geošky|geoška náprav'],
+    ['Bubnové brzdy a brzdové čelisti', 'brzdy-hluci-nebo-vibruji/#article-rear-drums',
+      'Pakny jsou brzdové čelisti bubnové brzdy. Jaký máte vůz a co se při brzdění projevuje?',
+      'pakny|pakničky|brzdové pakny|zadní pakny|brzdový pakny|pakny do bubnů'],
+    ['Pravidelná servisní prohlídka', 'servisni-intervaly/',
+      'Hlásí vůz výměnu oleje, inspekci, nebo obojí? Pro určení rozsahu prohlídky uveďte VIN a aktuální nájezd.',
+      'garančka|garančku|garanční prohlídka|garanční servis|garanční servisní prohlídka'],
+    ['Spojka Haldex a sítko čerpadla', 'pohon-4x4-nefunguje-haldex-sitko/#article-detail-1',
+      'Jde o údržbu spojky, nebo se nepřipojuje zadní náprava? Samotný příznak nepotvrzuje zanesené sítko.',
+      'haldex síto|haldex sítko|sítko haldexu|sítko čerpadla haldex|sítko haldex|sítko u haldexu'],
+    ['Odvětrání klikové skříně (PCV)', 'odvetrani-klikove-skrine-pcv-tsi-tfsi/',
+      'Řešíte odvětrání klikové skříně u TSI nebo TFSI? Uveďte kód motoru a popište projev.',
+      'PCV|PCV ventil|ventil PCV|odvětrání klikovky|odvětrání klikové skříně'],
+    // Completion only – keep existing answers and follow-up choices.
+    ['Diagnostika ODIS', 'ODIS', null, 'odiska|odisku'],
+    ['Alternátor a dobíjení', null, null, 'altík|alternátor'],
+    ['Dvouhmotový setrvačník (DMF)', null, null, 'DMF|dvouhmoťák|dvouhmota|setrvák'],
+    ['Brzdová kapalina', null, null, 'brzdovka|brzdofka|brzdovku'],
+    ['Filtr pevných částic', null, null, 'depeefko|dé pé ef|dpfko|filtr pevnejch částic'],
+    ['Úbytek chladicí kapaliny', null, null, 'mizí mi fridex|mizí fridex|mizí mi voda'],
+    ['Spotřeba motorového oleje', null, null, 'žere mi to volej|žere olej|žere mi to olej'],
+    ['Klimatizace nechladí', null, null, 'klimoška nechladí|nechladí klimoška'],
+    ['AdBlue', null, null, 'edblue|edblu|adblučko']
+  ].map(([label,path,message,names]) => ({label,path,message,names:names.split('|').map(fold)})) : [];
+
+  function workshopTerm(q, partial = false) {
+    if (!czech) return;
+    const term = withoutVehicle(q).replace(/^(?:co je to|co je|co znamena|hledam|resim) /, '');
+    const exact = workshopTerms.find(row => row.names.includes(term));
+    if (exact) return {...exact,query:q};
+    if (!partial || term !== q || term.length < 4) return;
+    // Do not complete generic starts like "svítí mi" with a guessed symbol.
+    if (!/^(?:pecen|zlut[ey] kur|netoc|zhav|garan|altik|brzdo[fv]|geos|pakn|depe|dvouhm|odisk|diferencak|kosti stab|vaha vz|sviti (?:mi )?(?:pecen|spira)|mizi (?:mi )?fri|klimoska nech)/.test(term)) return;
+    for (const row of workshopTerms) {
+      const query = row.names.find(name => name.startsWith(term));
+      if (query) return {...row,query};
+    }
+  }
+
   function guideTurn(make, path, title, message, choices) {
     const item = {title,href:guideHref('../rady-pro-ridice/'+path,make),description:ui.guide};
     const result = {...answer(message,item),noIntake:true,noTopicAI:true};
@@ -5848,6 +5917,9 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     }
     const priority = drivingPriority(customer, selectedBrand, safety);
     if (priority) return priority;
+    const workshop = workshopTerm(fold(original));
+    if (workshop?.path === 'ODIS') return answer('Potřebujete diagnostiku ODIS? Uveďte model vozu, popis závady a případný chybový kód.', diagnosticService);
+    if (workshop?.path) return guideTurn(selectedBrand,workshop.path,workshop.label,workshop.message);
     if (czech && /^(?:(?:moje|to) )?(?:(?:auto|vuz) (?:mi )?(?:dela (?:divne|divny|zvlastni|podivne) veci|se chova (?:divne|zvlastne|podivne))|(?:dela mi to|dela to|dela) (?:divne|divny|zvlastni) veci)$/.test(customer))
       return {...answer('Jaký je hlavní příznak – co auto dělá nebo co přesně hlásí na displeji?'),noIntake:true,noTopicAI:true};
     if (czech && /^(?:sviti (?:mi )?)?cervena zelva (?:audi )?q4(?: e ?tron)?$/.test(customer)) {
@@ -7141,6 +7213,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       const immediate = drivingPriority(customer,brand.value,critical) ||
         (brakeQuery ? criticalDrivingWarning(fold(brakeQuery),brand.value).result : undefined) ||
         (oilQuery === 'Svítí červená olejnička' ? criticalDrivingWarning(fold(oilQuery),brand.value).result : undefined);
+      const workshop = workshopTerm(typed, true);
       const focused = releaseTopic(critical.query);
       // Only generic autocomplete is limited to short input. Safety must also
       // cover complete phrases, including a denied symptom plus a real hazard.
@@ -7154,6 +7227,8 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         visibleHints = [{label,kind:copy[3],action:{query:brakeQuery || (oilQuery === 'Svítí červená olejnička' && !critical.result ? oilQuery : value)}}];
       } else if (focused) {
         visibleHints = [{label:focused[2],kind:copy[3],action:{query:value}}];
+      } else if (workshop) {
+        visibleHints = [{label:workshop.label,kind:copy[3],action:{query:workshop.query}}];
       } else if (czech && /^(?:(?:chyba|kod) )?p(?:0234|0171)(?: ?00)?$/.test(q)) {
         visibleHints = [{label:q.includes('0234') ? 'P0234 · Příliš vysoký plnicí tlak' : 'P0171 · Příliš chudá směs',kind:copy[10],action:{query:value}}];
       } else if (czech && /^(?:(?:auto|motor|vuz) )?(?:prd(?:i|a)?|poprdav\w*)$/.test(customer)) {
