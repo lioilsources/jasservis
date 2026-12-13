@@ -391,6 +391,7 @@ document.addEventListener('click',event=>{if(event.target.closest('[data-guide-b
   }
   const topic = crisis ? null : serviceTopic();
   const service = article.querySelector('.guide-article__service');
+  const localBooking = service?.hasAttribute('data-local-booking');
   const box = document.createElement('aside');
   box.className = 'guide-contact'+(crisis?' urgent-contact':'');
   const sheet = document.createElement('link');
@@ -419,6 +420,13 @@ document.addEventListener('click',event=>{if(event.target.closest('[data-guide-b
     next.href = '../../kontakt/#poptavka';
     next.textContent = t('Domluvit termín','Arrange an appointment','Termin vereinbaren');
     if (topic) [head.textContent, info.textContent, next.textContent] = topic;
+    if (localBooking) {
+      head.textContent = service.querySelector('h2').textContent;
+      info.textContent = service.querySelector('.js-reason').textContent;
+      const phone = service.querySelector('a[href^="tel:"]');
+      call.href = phone.getAttribute('href');
+      call.textContent = phone.textContent;
+    }
     actions.append(next,call);
   }
   hours.textContent = 'J&S SERVIS · Statenice · '+t('Po–Pá','Mon–Fri','Mo–Fr')+' 9:00–18:00';
@@ -473,13 +481,18 @@ document.addEventListener('click',event=>{if(event.target.closest('[data-guide-b
     const title = service.querySelector('h2[id]');
     if (title) head.id = title.id;
     const email = service.querySelector('a[href^="mailto:"]');
+    if (localBooking && crisis) {
+      const booking = document.createElement('p');
+      booking.textContent = service.querySelector('.js-reason').textContent;
+      box.append(booking);
+    }
     if (email) {email.removeAttribute('class');box.append(email);}
     service.replaceWith(box);
   } else {
     const end = article.querySelector(':scope > .advice-byline,:scope > .driver-notice,:scope > .advice-evidence');
     article.insertBefore(box,end);
   }
-  if (topic && article.querySelectorAll('section.article-section').length >= 6) {
+  if (topic && !localBooking && article.querySelectorAll('section.article-section').length >= 6) {
     const section = article.querySelector('#article-diagnosis') || article.querySelector('#article-workshop');
     if (section && !section.closest('details,[hidden],[data-advice-brands]')) {
       const strip = document.createElement('div');
