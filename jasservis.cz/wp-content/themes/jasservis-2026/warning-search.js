@@ -8046,9 +8046,103 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
   }
 
   // Czech preview only. Never start a microphone or submit a transcript on load.
+  function setupActivation(dialog,ask,unlock) {
+    const localTest=location.hostname==='127.0.0.1';
+    const serviceReady=false; // Enable only after the same-origin Worker is provisioned.
+    const box=document.createElement('details');
+    box.id='voice-activation-box';
+    box.style.cssText='background:#f0f6fa;color:#153450;border:1px solid #bacfdd;border-radius:12px;padding:12px;margin:6px 0;font-size:15px;line-height:1.45';
+    box.innerHTML=`<summary style="cursor:pointer;font-weight:700">Hlasový Asistent J&amp;S · výhody a aktivace</summary>
+      <p><strong>Zkušební náhled. Servis zatím kódy nevydává.</strong></p>
+      <p><strong>Hlasový Asistent J&amp;S je bezplatný bonus pro zákazníky našeho servisu ve Statenicích.</strong> Používejte ho až po bezpečném zastavení.</p>
+<ul>
+<li><strong>Méně psaní.</strong> Nadiktujete, co se stalo nebo co hlásí displej. Přepis můžete opravit, než ho odešlete.</li>
+<li><strong>Poslech odpovědi.</strong> Postup si necháte přečíst nahlas. Podle připojení a nastavení zvuku ho můžete slyšet i z reproduktorů auta.</li>
+<li><strong>Stejné rady jako při psaní.</strong> Asistent používá stejné postupy J&amp;S pro vozy Volkswagen, Škoda, Audi, SEAT a CUPRA.</li>
+<li><strong>Pomoc s orientací i večer nebo na dovolené.</strong> Zjistíte, co může znamenat kontrolka a kdy volat asistenci. Bezpečný dojezd nelze na dálku zaručit.</li>
+</ul>
+<p><strong>Jak získat přístup?</strong> Po servisu ve Statenicích dostanete zdarma jednorázový QR kód nebo odkaz. Otevřete ho v telefonu, který budete používat. Aktivace platí pro jeden prohlížeč na jednom zařízení.</p>
+<p>Hlas vyžaduje internet a podporovaný prohlížeč. Články, přehled kontrolek, textové hledání a krizové rady zůstávají zdarma i bez aktivace.</p>
+      <p><a>Rady do auta bez aktivace</a></p>
+      <label for="activation-code-input">Máte kód z dílny?</label>
+      <input id="activation-code-input" maxlength="16" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="16 znaků" style="box-sizing:border-box;width:100%;min-height:44px;font-size:16px">
+      <button type="button" style="margin-top:8px;min-height:44px;padding:8px 14px;background:#163653;color:white;border-radius:8px">Aktivovat</button>
+      <p aria-live="polite"></p>`;
+    ask.before(box);
+    box.querySelector('a').href=new URL('../pomoc/',hub).href;
+    const entry=box.querySelector('input'), btn=box.querySelector('button'), msg=box.lastElementChild;
+    const enc=new TextEncoder();
+    const hex=buf=>Array.from(new Uint8Array(buf),n=>n.toString(16).padStart(2,'0')).join('');
+    async function api(op,body) {
+      const r=await fetch('/api/hlas/'+op,{method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',redirect:'error',credentials:'same-origin',body:JSON.stringify(body)});
+      if(!r.ok) throw Error();
+      return r.json();
+    }
+    function storage(value) {
+      return new Promise((ok,fail)=>{
+        const req=indexedDB.open('js-voice-registration',1);
+        req.onupgradeneeded=()=>req.result.createObjectStore('registration');
+        req.onerror=req.onblocked=()=>fail();
+        req.onsuccess=()=>{
+          const db=req.result;
+          const tx=db.transaction('registration',value?'readwrite':'readonly');
+          const store=tx.objectStore('registration');
+          const r=value?store.put(value,'current'):store.get('current');
+          tx.oncomplete=()=>{db.close();ok(r.result);};
+          tx.onabort=tx.onerror=()=>{db.close();fail();};
+        };
+      });
+    }
+    async function verify({id,pair}) {
+      const {nonce}=await api('challenge',{id});
+      const signature=hex(await crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},pair.privateKey,enc.encode('js-voice:'+id+':'+nonce)));
+      if((await api('verify',{id,signature})).active!==true)throw Error();
+      box.remove();
+      unlock();
+    }
+    async function activate(code) {
+      if(btn.disabled)return;
+      btn.disabled=true;
+      try {
+        let reg=await storage();
+        if(code) {
+          const id=hex(await crypto.subtle.digest('SHA-256',enc.encode(code)));
+          const pair=reg?.pair||await crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},false,['sign','verify']);
+          // Persist the key before consuming a code, including on an interrupted request.
+          if(!reg)await storage({id,pair});
+          try {
+            await api('claim',{code,key:await crypto.subtle.exportKey('jwk',pair.publicKey)});
+          } catch {
+            if(reg && id!==reg.id)throw Error();
+          }
+          reg={id,pair};
+          await verify(reg);
+          await storage(reg);
+        } else if(reg) await verify(reg);
+      } catch {
+        msg.textContent='Aktivaci se nepodařilo ověřit. Zkontrolujte kód a připojení. Textové hledání zůstává dostupné.';
+      } finally {btn.disabled=false;}
+    }
+    btn.onclick=()=>{
+      const code=entry.value.trim().toUpperCase();
+      if(!/^[A-HJ-NP-Z2-9]{16}$/.test(code)){msg.textContent='Zadejte všech 16 znaků kódu.';return;}
+      if(!localTest && !serviceReady){msg.textContent='Toto je náhled. Ověřování zákaznických kódů zatím není zapnuté.';return;}
+      entry.value='';
+      activate(code);
+    };
+    entry.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();btn.click();}};
+    const fragment=location.hash.match(/^#aktivace=([A-HJ-NP-Z2-9]{16})$/i);
+    if(fragment) {
+      history.replaceState(null,'',location.pathname+location.search);
+      box.open=true;
+      entry.value=fragment[1];
+      msg.textContent='Potvrďte aktivaci na tomto telefonu.';
+      if(!dialog.open)dialog.showModal();
+    } else if(localTest || serviceReady) activate();
+  }
+
   function setupVoicePreview(dialog,ask,field,feedback,fresh) {
-    const local = location.hostname==='127.0.0.1' && location.search==='?voice-test=1';
-    if (!czech || !isSecureContext || !(local || location.origin==='https://codex-hlas-js.jasservis-vibe.pages.dev')) return;
+    if (!czech || !isSecureContext) return;
     const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     const synth = window.SpeechSynthesisUtterance && window.speechSynthesis;
     if (!Recognition && !synth) return;
@@ -9287,7 +9381,11 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       extra.hidden = writing;
       if (!composing) drawHints(field.value);
     }
-    const submitVoice=setupVoicePreview(dialog,ask,field,feedback,fresh);
+    let submitVoice;
+    const unlock=()=>{submitVoice=setupVoicePreview(dialog,ask,field,feedback,fresh);};
+    if (czech && isSecureContext && (location.origin==='https://codex-aktivace-js.jasservis-vibe.pages.dev' ||
+        location.hostname==='127.0.0.1' && location.search==='?activation-test=1')) setupActivation(dialog,ask,unlock);
+    else if(location.hostname==='127.0.0.1' && location.search==='?voice-test=1') unlock();
     field.addEventListener('input',e=>typing(e.isComposing));
     field.addEventListener('compositionend',()=>typing(false));
     ask.addEventListener('submit', event => {

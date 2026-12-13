@@ -429,7 +429,46 @@ def run(origin, engine):
         if origin.startswith('http://127.0.0.1:'):
             check_release_alignment(browser, origin)
             check_preview_voice(browser,origin,engine)
+            check_activation(browser,origin)
         browser.close()
+
+def check_activation(browser,origin):
+    page=browser.new_page(viewport={'width':390,'height':844})
+    calls=[]
+    def mock(route):
+        op=route.request.url.split('/')[-1]
+        calls.append(op)
+        response={'claim':{'id':'test'},'challenge':{'nonce':'abc'},'verify':{'active':True}}[op]
+        route.fulfill(json=response)
+    page.route('**/api/hlas/*',mock)
+    page.add_init_script("""localStorage.setItem('jas_voice_device_token','invalid');
+        Object.defineProperty(window,'SpeechRecognition',{value:class {}});""")
+    url=origin+'kontrolky-a-vystrazna-hlaseni/?activation-test=1'
+    page.goto(url)
+    page.locator('.js-assistant').first.click()
+    box=page.locator('#voice-activation-box')
+    expect(box).to_be_visible()
+    expect(page.locator('.js-voice')).to_have_count(0)
+    box.locator('summary').click()
+    expect(box.locator('li')).to_have_count(4)
+    box.locator('input').fill('BAD')
+    box.locator('button').click()
+    expect(box).to_contain_text('16 znaků')
+    assert not calls
+    page.goto(url+'#aktivace=ABCDEFGHJKLMNPQR')
+    page.reload()
+    if not page.locator('#advisor').is_visible(): page.locator('.js-assistant').first.click()
+    if not box.evaluate("b=>b.open"): box.locator('summary').click()
+    expect(box.locator('input')).to_have_value('ABCDEFGHJKLMNPQR')
+    assert 'aktivace=' not in page.url
+    box.locator('button').click()
+    expect(page.locator('.js-voice')).to_be_visible()
+    assert calls==['claim','challenge','verify'],calls
+    page.reload()
+    page.locator('.js-assistant').first.click()
+    expect(page.locator('.js-voice')).to_be_visible()
+    assert calls[-2:]==['challenge','verify']
+    page.close()
 
 def check_preview_voice(browser,origin,engine):
     page=browser.new_page(viewport={'width':390,'height':844},has_touch=True)
