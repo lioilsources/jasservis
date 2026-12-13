@@ -550,13 +550,15 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
   // Do not assume a particular parking brake or transmission design.
   // Compare the literal manual reference before any accent removal or
   // tokenisation. Never infer applicability from model year or an old turn.
-  function brakeHandbook(q,make) {
-    if (!q.includes(' epb ')) return;
+  function brakeHandbook(q,make,mechanical=false) {
+    if (!mechanical && !q.includes(' epb ')) return;
     const sourceText=document.querySelector('#ask-text')?.value || '';
     if (fold(sourceText)!==q) return;
-    const parts=/^(.+?) (?:s |mit |with )?epb (?:muj navod|navod k vozu|my manual|mein bordbuch) (.+)$/.exec(q);
+    const parts=mechanical ?
+      /^(.+?) (?:(?:s |mit |with )?epb )?(?:muj navod|navod k vozu|my manual|mein bordbuch) (.+)$/.exec(q) :
+      /^(.+?) (?:s |mit |with )?epb (?:muj navod|navod k vozu|my manual|mein bordbuch) (.+)$/.exec(q);
     if (!parts) return;
-    for (const profile of technical.epb || []) {
+    for (const profile of (mechanical ? technical.mechanical : technical.epb) || []) {
       if ((make && make!==profile.brand) || !profile.models.includes(parts[1])) continue;
       const reference=profile.reference+(profile.filename?'.pdf':'');
       const key=fold(reference)+' ';
@@ -6428,6 +6430,17 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         shopText('Postup závisí na konkrétním voze. Před jízdou ověřte v návodu funkci elektrické parkovací brzdy. Jaký máte model, karoserii a číslo vydání návodu?',
           'The procedure depends on the vehicle. Before driving, check the electronic parking brake section in your manual. What are the model, body style and manual reference?',
           'Das Verfahren hängt vom Fahrzeug ab. Vor der Fahrt im Bordbuch die elektrische Parkbremse nachschlagen. Welches Modell, welche Karosserie und welche Bordbuchnummer haben Sie?')),
+        noIntake:true,noTopicAI:true};
+    }
+    const manual=brakeHandbook(customer,selectedBrand,true);
+    if (manual && /^(?:nouzove brzdeni|emergency braking|notbremsung|parkovaci brzda|parking brake|handbremse|epb)$/.test(manual.question)) {
+      const p=manual.profile;
+      return {...guideTurn(selectedBrand,'brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action',
+        shopText('Parkovací brzda','Parking brake','Feststellbremse'),
+        p.label+' · '+p.reference+' ('+p.edition+') · '+shopText(
+          'Tento návod popisuje mechanickou páku mezi předními sedadly. Postup s tlačítkem elektrické parkovací brzdy zde neplatí. Před jízdou ověřte provedení podle návodu k vozu, oddíl Handbremse, obr. 1.',
+          'This manual shows a mechanical lever between the front seats. The electric parking brake button procedure does not apply. Before driving, check the vehicle manual, Handbremse, Fig. 1.',
+          'Dieses Bordbuch zeigt einen mechanischen Handbremshebel zwischen den Vordersitzen. Die Anleitung für die elektrische Parkbremstaste gilt hier nicht. Vor der Fahrt im Bordbuch unter Handbremse, Abb. 1, prüfen.')),
         noIntake:true,noTopicAI:true};
     }
     const handbook=brakeHandbook(customer,selectedBrand);
