@@ -108,6 +108,26 @@ def run(origin, engine):
                     expect(status).not_to_contain_text(re.compile(r'(?:volejte|volat) (?:150|112)|opusťte vůz',re.I))
                     expect(d.locator('a[href="tel:112"],a[href="tel:150"]')).to_have_count(0)
                     d.locator('.advisor-new').tap()
+                for typed,pattern in (
+                    ('Stojím a svítí mi červená olejnička.', r'^Zůstaňte stát\..*vypněte\. Znovu nestartujte\. Zavolejte asistenční službu'),
+                    ('Jedu a svítí mi červená olejnička.', r'^Bezpečně zastavte a ihned vypněte motor\. Znovu nestartujte\. Zavolejte asistenční službu'),
+                    ('Už stojíme v tunelu a hoří nám auto.', r'^Všichni ihned opusťte vůz.*únikové cestě.*112'),
+                    ('Mám defekt a stojím na bezpečném parkovišti.', r'^Na poškozené pneumatice dál nejeďte.*asistenční službu.*1224'),
+                    ('Stojím na parkovišti a mám defekt, auto hoří.', r'opusťte vůz'),
+                ):
+                    f.fill(typed)
+                    expect(d.locator('.advisor-hints [aria-live]')).to_contain_text(re.compile(pattern))
+                    f.press('Enter')
+                    expect(status).to_contain_text(re.compile(pattern))
+                    if '1224' in pattern:
+                        expect(d.locator('a[href*="pomoc/"]').first).to_be_visible()
+                        expect(d.locator('a[href="tel:112"],a[href="tel:150"]')).to_have_count(0)
+                        expect(status).not_to_contain_text('112')
+                    d.locator('.advisor-new').tap()
+                f.fill('… olejnička')
+                f.press('Enter')
+                expect(status).to_have_text(re.compile(r'^Kontrolku zkontrolujte až po bezpečném zastavení\. Jakou barvu'))
+                d.locator('.advisor-new').tap()
                 f.fill('V tunelu zpod kapoty nešlehají plameny, ale brzda jde až na podlahu.')
                 expect(d.locator('.advisor-hints [aria-live]')).to_contain_text('dál nejeďte')
                 expect(d.locator('.advisor-hints [aria-live]')).not_to_contain_text('vyznačené únikové cestě')
