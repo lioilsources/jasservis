@@ -737,3 +737,7 @@ cs	tunnel_fire	1	Moje auto je v plamenech v tunelu	rady-pro-ridice/porucha-nehod
 cs	text	1	Ve filmu hoří auto v tunelu	rady-pro-ridice/porucha-nehoda-pozar-v-tunelu/#article-now	nejde o skutečnou nouzi	volejte 112|zastavte
 cs	tunnel_fire	1	V tunelu mi hoří auto jako ve filmu	rady-pro-ridice/porucha-nehoda-pozar-v-tunelu/#article-now	vyznačené únikové cestě	""
 cs	tunnel_fire	1	Ve filmu hoří auto v tunelu, ale teď hoří i moje auto v tunelu	rady-pro-ridice/porucha-nehoda-pozar-v-tunelu/#article-now	vyznačené únikové cestě	""
+cs	tunnel_fire	1	dvojhmotak v tunelu mi hori auto	rady-pro-ridice/porucha-nehoda-pozar-v-tunelu/#article-now	únikové cestě.*112	""
+cs	tunnel_fire	1	pečené kuře a v tunelu je kouř	rady-pro-ridice/porucha-nehoda-pozar-v-tunelu/#article-now	únikové cestě.*112	""
+cs	urgent	1	geoška a brzdový pedál se propadá	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	(?:nejeďte|nepokračujte)	""
+cs	urgent	1	brzdofka a pedal se propada az na podlahu	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	Bezpečně zastavte a dál nejeďte.*odtah	""

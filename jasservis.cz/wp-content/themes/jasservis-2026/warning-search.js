@@ -125,7 +125,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
                 sections: (article.sections ?? []).map(({id, terms}) => ({
                   id, label: terms[0], phrases: terms.map(fold),
                 })),
-                keywords: (article.keywords ?? []).map(fold),
+                keywords: [...(article.keywords ?? []).map(fold), ...(articleTerms.get(article.slug) || [])],
               };
             });
           for (const item of advice) {
@@ -163,6 +163,8 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
   }
 
   function matchFamilies(query) {
+    const family = byTerm.get(query)?.family;
+    if (family) return new Set([family]);
     const padded = ' ' + query + ' ';
     const exact = phrases.filter(({ phrase }) => phrase === query);
     const embedded = exact.length ? exact : phrases.filter(({ phrase }) => phrase.includes(' ') && padded.includes(' ' + phrase + ' '));
@@ -401,6 +403,42 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
   const replies = local.answers || {};
   const topics = new Map(Object.entries(local.phrases || {}).map(([slug, text]) =>
     [slug, text.split('|').map(phrase => fold(phrase).replace(/\bgeometrii\b/g, 'geometrie'))]));
+  // The Czech hub carries one offline vocabulary, also used in external dialogs.
+  // Never feed slang into spelling correction or replace words inside a report.
+  const byTerm = new Map(), completions = new Map(), articleTerms = new Map();
+  function indexTerms() {
+    const data = source.getElementById('automotive-terms');
+    if (!data || !czech) return;
+    let rows;
+    try { rows = JSON.parse(data.textContent); } catch { return; }
+    if (!Array.isArray(rows)) return;
+    for (const row of rows) {
+      if (!row?.label || !Array.isArray(row.names)) continue;
+      const names = row.names.filter(n => typeof n === 'string').map(fold).filter(Boolean);
+      const slug = row.guide || row.path?.split('/')[0];
+      if (slug) articleTerms.set(slug, [...(articleTerms.get(slug) || []), ...names]);
+      for (const name of names) {
+        byTerm.set(name, row);
+        for (const prefix of (row.prefixes || []).map(fold)) {
+          if (!name.startsWith(prefix)) continue;
+          for (let i=prefix.length; i<name.length; i++) {
+            const key = name.slice(0,i);
+            if (!completions.has(key)) completions.set(key,{...row,query:name});
+            else if (completions.get(key)?.label !== row.label) completions.set(key,null);
+          }
+        }
+      }
+    }
+  }
+
+  function workshopTerm(q, partial = false) {
+    if (!byTerm.size) return;
+    const term = withoutVehicle(q).replace(/^(?:co je to|co je|co znamena|hledam|resim) /, '');
+    const exact = byTerm.get(term);
+    if (exact) return {...exact,query:q};
+    if (partial && term === q) return completions.get(term);
+  }
+
   const dictionary = new Set();
   function remember(text) {
     for (const word of text.split(' ')) if (word.length >= 5 && /^\p{L}+$/u.test(word)) dictionary.add(word);
@@ -1058,6 +1096,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
   }
 
   const czech = document.documentElement.lang.startsWith('cs');
+  indexTerms();
   const quantityQuestion = /\bkolik (?:km|kilometr\w*|litr\w*|oleje|gram\w*|hodin\w*|minut\w*|dni|let|casu|trva)\b/;
   const costWords = /\b(cen[ayue]|cenik|cenove|kolik|stoji|vyjde|uctujete|zaplatim|bude stat|vychazi|hodinov\w+|sazb\w*)\b/;
   const gearboxWords = /\b(dsg|s ?tronic|dq\d{3}|prevodov\w*|automat(?:u|em|icka|icke|ickou)?)\b/;
@@ -1387,6 +1426,8 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       if (floorInverted.test(report) || floorTravel.test(report)) {
         if (footNamed.test(report) || /\bbrzda\b/.test(report) && !auxiliary.test(s)) return true;
         const previous = brakeClauses[i - 1] || '';
+        if (/\bbrzdo[vf]k[auy]\b/.test(previous + ' ' + s) &&
+            !/\b(?:spojk\w*|plyn\w*|nepropad\w*|nejde|loni|po oprave|simulace)\b/.test(previous + ' ' + s)) return true;
         return !/\b(?:spojk\w*|plynov\w*|plyn)\b/.test(s) &&
           /\b(?:brzdy|brzdim|brzdov\w* pedal)\b/.test(previous) && !auxiliary.test(previous);
       }
@@ -5514,74 +5555,6 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
 
   // Answers are drawn from the published guides. Keep only the pending
   // choice in memory, never combine a free-form follow-up with an old query.
-  // Match whole Czech queries only. A prefix can offer a completion, but
-  // must never replace a longer report, a negation or a fault code.
-  const workshopTerms = czech ? [
-    ['Kontrolka motoru', 'sviti-nebo-blika-kontrolka-motoru/',
-      'Myslíte žlutou kontrolku ve tvaru motoru? Svítí trvale, nebo bliká? Jak se motor chová?',
-      'pečené kuře|pečený kuře|žlutý kuře|svítí pečené kuře|svítí mi pečené kuře|svítí pečený kuře|svítí mi pečený kuře|svítí mi žlutý kuře'],
-    ['Startér se neotáčí', 'auto-nestartuje/',
-      'Je při pokusu o start úplné ticho, nebo slyšíte cvaknutí? Pohasnou kontrolky? Pokud startér motorem otáčí, napište „točí, ale nechytne“.',
-      'netočí ani ťuk|ani to neškytne a netočí|startér ani ťuk|startér ani necvakne|netočí vůbec|vůbec to netočí|otočím klíčkem a ani ťuk|netočí a jen cvaká'],
-    ['Váha vzduchu (MAF)', 'auto-ztraci-vykon/#article-air-mass-sensor',
-      'MAF označuje snímač hmotnosti nasávaného vzduchu. Samotný zápis v paměti závad nepotvrzuje vadný snímač. Jaký je přesný kód a text závady?',
-      'MAF|MAF senzor|senzor MAF|váha vzduchu|váha vzduchu TDI|váha vzduchu MAF|váhovka vzduchu|měřič hmotnosti vzduchu'],
-    ['Snímač diferenčního tlaku DPF (G450)', 'cisteni-vyfukovych-plynu/#article-dpf-differential-pressure',
-      'Řešíte snímač G450, jeho tlakové vedení, nebo naměřené hodnoty? Uveďte kód motoru a přesné znění závady.',
-      'G450|G 450|čidlo G450|diferenčák DPF|čidlo diferenčního tlaku DPF|snímač rozdílu tlaků DPF'],
-    ['Kontrolka žhavení u dieselu', 'auto-ztraci-vykon/#article-engine-management',
-      'Svítí spirála jen před startem, zůstává svítit po nastartování, nebo bliká za jízdy? Samotná kontrolka nepotvrzuje závadu žhavicích svíček.',
-      'svítí mi spirála|svítí spirálka|svítí mi spirálka|svítí mi žhavení|žlutá spirálka'],
-    ['Tyčky stabilizátoru', 'klepani-napravy-na-nerovnostech/',
-      'Kostmi se obvykle myslí spojovací tyčky stabilizátoru. Ozývá se klepání vpředu, nebo vzadu? Na jakých nerovnostech?',
-      'kosti stabilizátoru|kost stabilizátoru|tyčky stabilizátoru|kosti na nápravě|tyčky stabíku'],
-    ['Žhavicí svíčky TDI', 'motor-po-startu-vynechava/#article-tdi-glow-plug',
-      'Jde o špatné starty za studena, nebo máte uloženou závadu žhavení? Uveďte kód motoru a přesné hlášení.',
-      'žhavičky|žhavičky TDI|žhavky|žhavící svíčky TDI|žhaviče TDI'],
-    ['Žhavicí svíčka se snímačem tlaku (PSG)', 'auto-nestartuje/#article-psg-glow-plug',
-      'U některých TDI má žhavicí svíčka integrovaný snímač tlaku. Pro ověření provedení potřebujeme kód motoru a VIN.',
-      'PSG|žhavička s čidlem|žhavička s tlakem|žhavička PSG|PSG svíčka'],
-    ['Geometrie náprav', 'geometrie-vozidla-tahnuti-ke-strane/',
-      'Chcete zkontrolovat geometrii náprav, nebo vůz táhne ke straně či nerovnoměrně sjíždí pneumatiky?',
-      'geoška|geošku|geometrija|geometrka|seřízení geošky|geoška náprav'],
-    ['Bubnové brzdy a brzdové čelisti', 'brzdy-hluci-nebo-vibruji/#article-rear-drums',
-      'Pakny jsou brzdové čelisti bubnové brzdy. Jaký máte vůz a co se při brzdění projevuje?',
-      'pakny|pakničky|brzdové pakny|zadní pakny|brzdový pakny|pakny do bubnů'],
-    ['Pravidelná servisní prohlídka', 'servisni-intervaly/',
-      'Hlásí vůz výměnu oleje, inspekci, nebo obojí? Pro určení rozsahu prohlídky uveďte VIN a aktuální nájezd.',
-      'garančka|garančku|garanční prohlídka|garanční servis|garanční servisní prohlídka'],
-    ['Spojka Haldex a sítko čerpadla', 'pohon-4x4-nefunguje-haldex-sitko/#article-detail-1',
-      'Jde o údržbu spojky, nebo se nepřipojuje zadní náprava? Samotný příznak nepotvrzuje zanesené sítko.',
-      'haldex síto|haldex sítko|sítko haldexu|sítko čerpadla haldex|sítko haldex|sítko u haldexu'],
-    ['Odvětrání klikové skříně (PCV)', 'odvetrani-klikove-skrine-pcv-tsi-tfsi/',
-      'Řešíte odvětrání klikové skříně u TSI nebo TFSI? Uveďte kód motoru a popište projev.',
-      'PCV|PCV ventil|ventil PCV|odvětrání klikovky|odvětrání klikové skříně'],
-    // Completion only – keep existing answers and follow-up choices.
-    ['Diagnostika ODIS', 'ODIS', null, 'odiska|odisku'],
-    ['Alternátor a dobíjení', null, null, 'altík|alternátor'],
-    ['Dvouhmotový setrvačník (DMF)', null, null, 'DMF|dvouhmoťák|dvouhmota|dvojhmota|dvojhmoták|dual-mass flywheel|setrvák'],
-    ['Brzdová kapalina', null, null, 'brzdovka|brzdofka|brzdovku'],
-    ['Filtr pevných částic', null, null, 'depeefko|dé pé ef|dpfko|filtr pevnejch částic'],
-    ['Úbytek chladicí kapaliny', null, null, 'mizí mi fridex|mizí fridex|mizí mi voda'],
-    ['Spotřeba motorového oleje', null, null, 'žere mi to volej|žere olej|žere mi to olej'],
-    ['Klimatizace nechladí', null, null, 'klimoška nechladí|nechladí klimoška'],
-    ['AdBlue', null, null, 'edblue|edblu|adblučko']
-  ].map(([label,path,message,names]) => ({label,path,message,names:names.split('|').map(fold)})) : [];
-
-  function workshopTerm(q, partial = false) {
-    if (!czech) return;
-    const term = withoutVehicle(q).replace(/^(?:co je to|co je|co znamena|hledam|resim) /, '');
-    const exact = workshopTerms.find(row => row.names.includes(term));
-    if (exact) return {...exact,query:q};
-    if (!partial || term !== q || term.length < 4) return;
-    // Do not complete generic starts like "svítí mi" with a guessed symbol.
-    if (!/^(?:pecen|zlut[ey] kur|netoc|zhav|garan|altik|brzdo[fv]|geos|pakn|depe|dvo[uj]hm|dual m|odisk|diferencak|kosti stab|vaha vz|sviti (?:mi )?(?:pecen|spira)|mizi (?:mi )?fri|klimoska nech)/.test(term)) return;
-    for (const row of workshopTerms) {
-      const query = row.names.find(name => name.startsWith(term));
-      if (query) return {...row,query};
-    }
-  }
-
   function guideTurn(make, path, title, message, choices) {
     const item = {title,href:guideHref('../rady-pro-ridice/'+path,make),description:ui.guide};
     const result = {...answer(message,item),noIntake:true,noTopicAI:true};
@@ -5919,8 +5892,20 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const priority = drivingPriority(customer, selectedBrand, safety);
     if (priority) return priority;
     const workshop = workshopTerm(fold(original));
-    if (workshop?.path === 'ODIS') return answer('Potřebujete diagnostiku ODIS? Uveďte model vozu, popis závady a případný chybový kód.', diagnosticService);
-    if (workshop?.path) return guideTurn(selectedBrand,workshop.path,workshop.label,workshop.message);
+    if (workshop?.service === 'odis') return answer(workshop.message, diagnosticService);
+    if (workshop?.path) {
+      const result = guideTurn(selectedBrand,workshop.path,workshop.label,workshop.message);
+      // A part name alone never means the driver has reported a dashboard light.
+      const brand = brandLinks.get(selectedBrand);
+      if (brand && workshop.family) {
+        const catalogue = await loadCatalogue().catch(() => null);
+        const card = catalogue?.warningCards.find(c => c.brand === selectedBrand &&
+          c.family.includes(workshop.family) && !c.id.startsWith('kontrolka-glow-fault-'));
+        if (card) result.items.push({title:card.title,href:brand.href+'#'+encodeURIComponent(card.id),
+          description:[brand.name,card.signal].filter(Boolean).join(' · '),image:card.image});
+      }
+      return result;
+    }
     if (czech && /^(?:(?:moje|to) )?(?:(?:auto|vuz) (?:mi )?(?:dela (?:divne|divny|zvlastni|podivne) veci|se chova (?:divne|zvlastne|podivne))|(?:dela mi to|dela to|dela) (?:divne|divny|zvlastni) veci)$/.test(customer))
       return {...answer('Jaký je hlavní příznak – co auto dělá nebo co přesně hlásí na displeji?'),noIntake:true,noTopicAI:true};
     if (czech && /^(?:sviti (?:mi )?)?cervena zelva (?:audi )?q4(?: e ?tron)?$/.test(customer)) {
