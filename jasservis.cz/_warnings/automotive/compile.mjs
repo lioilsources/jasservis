@@ -33,6 +33,20 @@ for(const r of comparisons) {
 }
 for (const row of entries) assert((row.related_entities||[]).every(k=>used.has(k)),row.id);
 const variants=['cs','en','de'];
+const tests = new Map(table('test-cases').map(t=>[t.id,t]));
+for (const t of tests.values()) if (t.pair) {
+  const original=tests.get(t.pair);
+  assert(original?.urgent && t.urgent && original.link.split('#')[0]===t.link,t.id);
+}
+const owners=new Map();
+for(const r of urgent) {
+  assert(r.text.length===3 && r.text.every(text=>text.trim()) && r.severity==='critical',r.id);
+  for(const key of variants) for(const term of r[key].split(',')) {
+    const k=term.normalize('NFD').toLowerCase().replace(/ß/g,'ss').replace(/\p{M}/gu,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+    assert(k && (!owners.has(k) || owners.get(k)===r.id),term);
+    owners.set(k,r.id);
+  }
+}
 for (const lang of variants) {
   const root='../../'+(lang==='cs'?'':lang+'/');
   const page=root+'kontrolky-a-vystrazna-hlaseni/index.html';
@@ -45,18 +59,18 @@ for (const lang of variants) {
   const local=key=>valid(paths.get(key)) ? paths.get(key) : paths.get('-');
   const rows=lang==='cs'?entries.map(r=>({...r,names:names.get(r.id),target:r.topic?local(r.topic):undefined})):[];
   const localized=list=>Object.fromEntries(list.map(r=>[r.id,r[lang]]));
-  const flows=table('flows').map(r=>[r.topic,r[lang],r.prompt[lang],local(r.topic),lang==='cs'?r.choices:[]]);
+  const flows=table('flows').map(r=>[r.topic,r[lang],r.prompt[lang],local(r.topic),lang==='cs'?r.choices:(r.localized?.[lang] || [])]);
   const glossary={flows,version,
     comparisons:comparisons.map(r=>[r.left,r.right,r.label,r[lang],local(r.topic)]),dtc:localized(dtc),address:localized(address),
     tr:tr.map(r=>[r.id,r[lang],[r.cs,r.en,r.de],local(r.topic)]),
-    urgent:urgent.flatMap(r=>r[lang].split(',').map(term=>[term,r.text[variants.indexOf(lang)],local(r.topic)]))};
+    urgent:urgent.map(r=>[variants.flatMap(k=>r[k].split(',')),r.text[variants.indexOf(lang)],local(r.topic)])};
   for (const [, , ,path] of glossary.tr) assert(valid(path),path);
   for (const [, ,path] of glossary.urgent) assert(valid(path) && path!==paths.get('-'),path);
   const script=(id,data)=>'<script id="'+id+'" type="application/json">'+JSON.stringify(data).replaceAll('<','\\u003c')+'</script>';
   const before=read(page,'utf8');
   const after=before.replace(/<script id="automotive-(?:terms|lookup)" type="application\/json">[\s\S]*?<\/script>\s*/g,'')
     .replace('<script id="advisor-data"',()=>script('automotive-terms',rows)+'\n'+script('automotive-lookup',glossary)+'\n<script id="advisor-data"')
-    .replace(/warning-search\.js\?v=\d+/g,'warning-search.js?v=180');
+    .replace(/warning-search\.js\?v=\d+/g,'warning-search.js?v=181');
   assert(after.includes('id="automotive-lookup"') && !/drive\.google|docs\.google|\.pdf\b/i.test(JSON.stringify([rows,glossary])));
   if (process.argv.includes('--check')) assert(before===after,page); else write(page,after);
   console.log(lang,version,rows.length,tr.length,dtc.length,address.length);

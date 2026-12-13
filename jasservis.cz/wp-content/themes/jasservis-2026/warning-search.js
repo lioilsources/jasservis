@@ -541,10 +541,13 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
   for (const row of technical.tr || []) {
     for (const alias of row[2]) translations.set(fold(alias),row);
   }
-  for (const row of technical.urgent || []) safetyAliases.set(fold(row[0]),row);
+  for (const row of technical.urgent || []) {
+    // Older pages in the browser cache carry one phrase per row.
+    for(const phrase of [].concat(row[0])) safetyAliases.set(fold(phrase).replace(/ß/g,'ss'),row);
+  }
 
   function localizedSafety(raw,make) {
-    const row=safetyAliases.get(raw);
+    const row=safetyAliases.get(raw.replace(/ß/g,'ss'));
     if (!row) return;
     return {...answer(row[1],{title:shopText('Bezpečnost','Safety','Sicherheit'),
       href:guideHref('../'+row[2],make),description:ui.guide}),noTopicAI:true,noIntake:true,
@@ -556,7 +559,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const [key,label,message,path,choices]=row;
     const link={title:label,href:'../'+path,description:ui.guide};
     const result={...answer(message,key==='-'?null:link),noIntake:true,noTopicAI:true};
-    if (choices.length) result.clarification={guideTurn:true,label,choices};
+    if (choices.length) result.clarification={guideTurn:true,label,choices:choices.map(([name,query])=>[name,query])};
     return result;
   }
   // Recognise full identifiers only. No correction or catalogue lookup is implied.
@@ -602,6 +605,13 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const reply=(message,...items)=>({...answer(message,...items),noIntake:true,noTopicAI:true});
     const flow=key=>guided(flows.get(key));
     if (!czech) {
+      for (const [key,label,,path,choices] of flows.values()) {
+        const match=choices.find(([,question])=>fold(question)===q);
+        if (!match || match[2]==='!') continue; // Safety phrases use drivingPriority.
+        const result=reply(match[2],{title:label,href:'../'+path,description:ui.guide});
+        if(key==='warn' && match===choices[0]) result.drivingAdvice=true;
+        return result;
+      }
       if (/^(help|hilfe|something is wrong|etwas stimmt nicht)$/.test(q)) return flow('-');
       if (/^(something is flashing|something lights up|etwas leuchtet|etwas blinkt)$/.test(q)) return flow('warn');
       return;
@@ -1918,7 +1928,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         en:'For an unidentified red warning, stop safely and read the full message. Which symbol is lit? If you cannot confirm that it is safe to continue, do not drive on. Call roadside assistance.',
         de:'Bei einer unbekannten roten Warnung sicher anhalten und die genaue Meldung lesen. Welches Symbol leuchtet? Ist die Weiterfahrt nicht eindeutig zulässig, nicht weiterfahren und die Pannenhilfe rufen.'
       }[lang];
-      return {query:q,result:{message,noIntake:true,items:stopHelp ? [fromAnchor(stopHelp,make)] : []}};
+      return {query:q,result:{message,drivingAdvice:true,noIntake:true,items:stopHelp ? [fromAnchor(stopHelp,make)] : []}};
     }
     // A failure reported specifically on a braked trailer is a towing issue.
     // Do not infer a failure of the tow vehicle's service brakes.
@@ -5559,9 +5569,10 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     if(informational(clause)) return;
     const parked=/^(?:(?:uz )?(?:bezpecne stojim|stojim bezpecne|stojim na parkovisti|jsem zaparkovany)|safely parked|sicher geparkt) (?:a |and |und )?/;
     const stripped=clause.replace(parked,'')
+      .replace(/^(?:help|hilfe|please|bitte|pomoc|dtc [pbcu] ?[0-3][a-f0-9]{3}(?:[a-f0-9]{2})?|[pbcu][0-3][a-f0-9]{3}(?:[a-f0-9]{2})?) (?:a |and |und )?/,'')
       .replace(/^(?:jedu a |za jizdy |pri jizde |nefunguje auto ?hol[dt] (?:ale |a )|sviti abs a )/,'')
       .replace(/ (?:a |ale )(?:nefunguje auto ?hol[dt]|sviti abs)$/,'');
-    if(parked.test(clause) && /^(?:brzda podlaha|pedal brzdy dole|auto nebrzdi|propad(?:l|a|ava) se (?:mi )?brzdovy pedal|brzdovy pedal (?:se propada|jde na podlahu)|brakes failed|brake pedal (?:to the |on the )?floor|bremsen versagen|bremspedal am boden)$/.test(stripped)) {
+    if(parked.test(clause) && (safetyAliases.get(stripped)?.[2].includes('brzdovy-pedal-') || /^(?:brzda podlaha|pedal brzdy dole|auto nebrzdi|propad(?:l|a|ava) se (?:mi )?brzdovy pedal|brzdovy pedal (?:se propada|jde na podlahu)|brakes failed|brake pedal (?:to the |on the )?floor|bremsen versagen|bremspedal am boden)$/.test(stripped))) {
       return {...guideTurn(make,'brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action',
         shopText('Porucha brzd','Brake failure','Bremsausfall'),
         shopText('Zůstaňte stát. Vůz zajistěte proti pohybu a domluvte odtah. Nezkoušejte účinek brzd další jízdou.',
@@ -5578,7 +5589,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     if (/^(?:passat )?oldruck sviti$/.test(customer)) return criticalDrivingWarning('cervena olejnicka',make).result;
     if (/^(?:uz )?(?:bezpecne )?stojim (?:a )?(?:brzda podlaha|auto nebrzdi|pedal brzdy dole)$/.test(customer))
       return {...guideTurn(make,'brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action','Porucha brzd','Zůstaňte stát. Vůz zajistěte proti pohybu a domluvte odtah. Nezkoušejte účinek brzd další jízdou.'),drivingAdvice:true};
-    return roadsideEmergency(customer, make) || combinedWarning(customer,make) || shortHazard(customer, make) || critical.result || localizedSafety(customer, make) || cabinExhaust(customer, make) || additionalDrivingMessages(critical.query, make, customer) || releaseDrivingPriority(critical.query, make) ||
+    return roadsideEmergency(customer, make) || (critical.result && /^(?:dtc )?[pbcu][0-3][a-f0-9]{3}\b/.test(customer) ? critical.result : combinedWarning(customer,make)) || shortHazard(customer, make) || critical.result || localizedSafety(customer, make) || cabinExhaust(customer, make) || additionalDrivingMessages(critical.query, make, customer) || releaseDrivingPriority(critical.query, make) ||
       (czech && sidewallBulge(customer) ? {...answer('S boulí na pneumatice dál nejeďte. Bezpečně zastavte a domluvte si pomoc s výměnou kola nebo odtah.',
         {title:'Poškozená pneumatika: co udělat hned',href:guideHref('../rady-pro-ridice/defekt-pneumatiky/#article-now',make),description:ui.guide}),
         noIntake:true,noTopicAI:true,drivingAdvice:true} : undefined) ||
@@ -8379,7 +8390,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
           links.prepend(row);
         }
         if (czech || topic?.guideTurn) {
-          if (pickedAnswer && topic) topic.quiet = true;
+          if (pickedAnswer && topic && !result.clarification?.guideTurn) topic.quiet = true;
           showTopic(next?.prepare);
           if (topic?.choices?.length && !topic.quiet && !next?.prepare && !next?.message) {
             field.value = '';

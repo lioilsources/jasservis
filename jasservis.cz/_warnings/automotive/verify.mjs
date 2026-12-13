@@ -35,11 +35,26 @@ try {
         const status=document.querySelector('#advisor [role=status]');
         for (const t of tests) {
           if (!t.continueCase) document.querySelector('.advisor-new').click();
+          if(t.flow) {
+            const tools=document.querySelector('#advisor .advisor-tools');
+            tools.open=true;
+            const click=(root,label)=>{
+              const b=[...root.querySelectorAll('button')].find(x=>x.textContent===label);
+              if(!b || !b.getClientRects().length) throw Error('Missing button '+label);
+              b.click();
+            };
+            click(tools,t.flow);
+            const choices=document.querySelector('#advisor .advisor-choices');
+            for(let j=0;j<100 && !choices.querySelector('button');j++) await new Promise(ok=>setTimeout(ok,10));
+            click(choices,t.choice);
+            await new Promise(ok=>setTimeout(ok,20));
+          } else {
           field.value=t.query;
           field.dispatchEvent(new Event('input',{bubbles:true}));
+          }
           const hints=Array.from(document.querySelectorAll('#advisor [role=option]'),a=>a.innerText).slice(0,3);
           const priority=!!document.querySelector('#advisor .advisor-hint-label[aria-live]:not([hidden])');
-          if (!t.hint) {
+          if (!t.hint && !t.flow) {
             field.form.requestSubmit();
             for(let j=0;j<300 && (!status.innerText || /^(Hledám kontrolky|Searching|Kontrollleuchten und Fahrertipps werden gesucht|Suche nach)/.test(status.innerText));j++)
               await new Promise(ok=>setTimeout(ok,10));
@@ -49,7 +64,8 @@ try {
           const alert=!t.hint && !!document.querySelector('#advisor .case-alert');
           const actions=Array.from(document.querySelectorAll('#advisor .advisor-choices button'),a=>a.innerText);
           const safe=t.urgent!==true || (alert && !urls.some(u=>/\/(?:cenik|kontakt)\//.test(u)));
-          const ok=t.hint?hints.some(h=>h.includes(t.hint)):!!answer && safe && (t.expectAlert===undefined || alert===t.expectAlert) &&
+          const instruction=!t.pair || /stop|halten|112|start|laden|fahrt|zastav|nejez|nestart|odtah|vzdal|opus|nepokra|volejte|vystup/i.test(answer);
+          const ok=t.hint?hints.some(h=>h.includes(t.hint)):!!answer && instruction && safe && (t.expectAlert===undefined || alert===t.expectAlert) &&
             (!t.exact || answer.includes(t.exact)) &&
             (!t.action || actions.includes(t.action)) &&
             (!t.link || !!urls[0]?.includes(t.link)) && answer.toLowerCase().includes(t.text.toLowerCase()) &&
