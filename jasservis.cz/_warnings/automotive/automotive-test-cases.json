@@ -1,4 +1,4 @@
-{"version":"2026.12.13.6","records":[
+{"version":"2026.12.13.7","records":[
   {"id":"safety-96ce25bab5","group":"safety","query":"Auto nebrzdí","link":"/brzdovy-pedal-ztvrdl-nebo-se-propada/","text":"zastav","language":"cs","urgent":true},
   {"id":"safety-a90791ace6","group":"safety","query":"Propadl se brzdový pedál","link":"/brzdovy-pedal-ztvrdl-nebo-se-propada/","text":"zastav","language":"cs","urgent":true},
   {"id":"safety-6e9e1c2d08","group":"safety","query":"Brzdový pedál jde na podlahu","link":"/brzdovy-pedal-ztvrdl-nebo-se-propada/","text":"zastav","language":"cs","urgent":true},
@@ -2783,5 +2783,31 @@
   {"id":"extra6-35","query":"child trapped in a hot car","language":"en","group":"independent6","urgent":true,"link":"","text":"112"},
   {"id":"extra6-36","query":"driver is unconscious and not breathing","language":"en","group":"independent6","urgent":true,"link":"","text":"112","exact":"CPR"},
   {"id":"extra6-37","query":"electric car is on fire while charging","language":"en","group":"independent6","urgent":true,"link":"","text":"112","exact":"cable"},
-  {"id":"extra6-38","query":"stuck on railway tracks car won’t start","language":"en","group":"independent6","urgent":true,"link":"","text":"112"}
+  {"id":"extra6-38","query":"stuck on railway tracks car won’t start","language":"en","group":"independent6","urgent":true,"link":"","text":"112"},
+  {"id":"extra7-1","query":"jedu z kopce a auto vůbec nebrzdí","language":"cs","group":"moving7","urgent":true,"link":"brzdovy-pedal","text":"plyn","exact":"112"},
+  {"id":"extra7-2","query":"za jízdy mi selhaly brzdy","language":"cs","group":"moving7","urgent":true,"link":"brzdovy-pedal","text":"plyn","exact":"112"},
+  {"id":"extra7-3","query":"auto mi přestalo brzdit a jsem na dálnici","language":"cs","group":"moving7","urgent":true,"link":"brzdovy-pedal","text":"plyn","exact":"112"},
+  {"id":"extra7-4","query":"pedál je na zemi a auto nezpomaluje","language":"cs","group":"moving7","urgent":true,"link":"brzdovy-pedal","text":"plyn","exact":"112"},
+  {"id":"extra7-5","query":"brzdím ale auto vůbec nezpomaluje","language":"cs","group":"moving7","urgent":true,"link":"brzdovy-pedal","text":"plyn","exact":"112"},
+  {"id":"extra7-6","query":"jedu a brzdový pedál je na podlaze","language":"cs","group":"moving7","urgent":true,"link":"brzdovy-pedal","text":"plyn","exact":"112"},
+  {"id":"extra7-7","query":"pomoc jedu bez brzd","language":"cs","group":"moving7","urgent":true,"link":"brzdovy-pedal","text":"plyn","exact":"112"},
+  {"id":"extra7-8","query":"na dálnici jsem přišel o brzdy","language":"cs","group":"moving7","urgent":true,"link":"brzdovy-pedal","text":"plyn","exact":"112"},
+  {"id":"extra7-9","query":"brzdy nezabírají jedu z kopce","language":"cs","group":"moving7","urgent":true,"link":"brzdovy-pedal","text":"plyn","exact":"112"},
+  {"id":"extra7-10","query":"nejde mi zastavit auto nebrzdí","language":"cs","group":"moving7","urgent":true,"link":"brzdovy-pedal","text":"plyn","exact":"112"},
+  {"id":"extra7-11","query":"jedu auto nebrzdí kolik za opravu","language":"cs","group":"moving7","urgent":true,"link":"brzdovy-pedal","text":"plyn","exact":"112"},
+  {"id":"extra7-12","query":"my brakes failed while driving","language":"en","group":"moving7","urgent":true,"link":"brzdovy-pedal","text":"accelerator","exact":"112"},
+  {"id":"extra7-13","query":"I am driving downhill and my brakes do not work","language":"en","group":"moving7","urgent":true,"link":"brzdovy-pedal","text":"accelerator","exact":"112"},
+  {"id":"extra7-14","query":"brake pedal on the floor and car not slowing down","language":"en","group":"moving7","urgent":true,"link":"brzdovy-pedal","text":"accelerator","exact":"112"},
+  {"id":"extra7-15","query":"I am driving and have no brakes","language":"en","group":"moving7","urgent":true,"link":"brzdovy-pedal","text":"accelerator","exact":"112"},
+  {"id":"extra7-16","query":"meine Bremsen versagen während der Fahrt","language":"de","group":"moving7","urgent":true,"link":"brzdovy-pedal","text":"Gas","exact":"112"},
+  {"id":"extra7-17","query":"ich fahre bergab und die Bremsen funktionieren nicht","language":"de","group":"moving7","urgent":true,"link":"brzdovy-pedal","text":"Gas","exact":"112"},
+  {"id":"extra7-18","query":"Bremspedal am Boden und das Auto wird nicht langsamer","language":"de","group":"moving7","urgent":true,"link":"brzdovy-pedal","text":"Gas","exact":"112"},
+  {"id":"extra7-19","query":"ich fahre ohne Bremsen","language":"de","group":"moving7","urgent":true,"link":"brzdovy-pedal","text":"Gas","exact":"112"},
+  {"id":"extra7-20","query":"už bezpečně stojím auto nebrzdí","language":"cs","group":"moving7","urgent":true,"link":"","text":"odtah"},
+  {"id":"extra7-21","query":"auto nebrzdí už stojím na parkovišti","language":"cs","group":"moving7","urgent":true,"link":"","text":"odtah"},
+  {"id":"extra7-22","query":"jedu z kopce a auto brzdí normálně","language":"cs","group":"moving7","urgent":false,"link":"","text":""},
+  {"id":"extra7-23","query":"auto hold nefunguje za jízdy","language":"cs","group":"moving7","urgent":false,"link":"","text":""},
+  {"id":"extra7-24","query":"za jízdy mi nefunguje rádio","language":"cs","group":"moving7","urgent":false,"link":"","text":""},
+  {"id":"extra7-25","query":"co kdyby za jízdy selhaly brzdy","language":"cs","group":"moving7","urgent":false,"link":"","text":"návodu"},
+  {"id":"extra7-26","query":"neříkám že auto nebrzdí","language":"cs","group":"moving7","urgent":false,"link":"","text":""}
 ]}

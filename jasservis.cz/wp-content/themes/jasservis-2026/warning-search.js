@@ -546,8 +546,27 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     for(const phrase of [].concat(row[0])) safetyAliases.set(fold(phrase).replace(/ß/g,'ss'),row);
   }
 
+  // Distinguish active loss of braking from a stationary report or a question.
+  // Do not assume a particular parking brake or transmission design.
+  function movingBrakeLoss(q,make) {
+    if (!/\b(?:brzd\w*|nebrzdi|brak\w*|brems\w*|nezpomaluje)\b/.test(q)) return;
+    if (/\b(?:vcera|loni|neni pravda|nerikam|neprestalo|simulace|kdyby|zase brzdi|uz brzdi|parkovaci brzda|rucni brzda|prives\w*|yesterday|what if|no longer|gestern|was ware|handbremse|parking brake|hori|pozar|fire|brennt|kolejich|prejezdu|tracks|gleisen)\b/.test(q)) return;
+    const loss=/\b(?:auto (?:mi )?(?:vubec |skoro )?nebrzdi|(?:auto |vuz )?(?:mi )?prestal[oa]? brzdit|selhal[ay] (?:mi )?brzd[ay]|brzdy (?:mi )?(?:selhaly|nezabiraji|nefunguji)|(?:prisel|prisla|prisli jsme) (?:jsem )?o brzdy|jedu bez brzd|brzdov\w* pedal (?:je )?na podlaze|brakes (?:failed|do not work|don t work)|have no brakes|bremsen (?:versagen|funktionieren nicht)|fahre ohne bremsen)\b/;
+    const rolling=/\b(?:jedu|jedeme|za jizdy|pri jizde|na dalnici|z kopce|nejde mi zastavit|nemuzu zastavit|driving|while moving|on the motorway|fahre|wahrend der fahrt|auf der autobahn)\b/;
+    const noResponse=/\b(?:(?:brzdim|pedal (?:je )?na (?:zemi|podlaze)) (?:a |ale )?(?:auto |vuz )?(?:vubec )?nezpomaluje|brake pedal (?:on (?:the )?floor|down) (?:and )?(?:the )?car (?:is )?not slowing down|bremspedal am boden (?:und )?(?:das )?auto wird nicht langsamer)\b/;
+    if (/\b(?:uz stojim|stojim na parkovisti|bezpecne stojim|stojim bezpecne|zaparkova\w*|safely parked|sicher geparkt)\b/.test(q) || !(rolling.test(q) && loss.test(q) || noResponse.test(q))) return;
+    const message=shopText(
+      'Za jízdy nepište. Uvolněte plynový pedál. Varujte okolí klaksonem a směřujte do volného prostoru mimo provoz. Pokud to vůz umožňuje, postupně podřazujte. Bezpečně zastavte a dál nejeďte. Při ohrožení ať spolujezdec volá 112. Jste-li sami, volejte, až to bude bezpečné. Zajistěte odtah.',
+      'Do not type while driving. Release the accelerator. Sound the horn and steer towards a clear area away from traffic. If possible, shift down gradually. Stop safely and do not drive on. In danger, have a passenger call 112. If alone, call when safe. Arrange recovery.',
+      'Während der Fahrt nicht tippen. Vom Gas gehen. Andere durch Hupen warnen und eine freie Fläche abseits des Verkehrs ansteuern. Wenn möglich, schrittweise herunterschalten. Sicher anhalten und nicht weiterfahren. Bei Gefahr Mitfahrer die 112 wählen lassen. Allein erst anrufen, sobald es sicher ist. Abschleppen lassen.');
+    return {...guideTurn(make,'brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action',
+      shopText('Selhání brzd za jízdy','Brake failure while driving','Bremsausfall während der Fahrt'),message),
+      drivingAdvice:true,emergency:true,noIntake:true,noTopicAI:true};
+  }
   function localizedSafety(raw,make,specificOnly=false) {
     const key=raw.replace(/ß/g,'ss');
+    const moving=movingBrakeLoss(key,make);
+    if(moving) return moving;
     const row=safetyAliases.get(key) || safetyAliases.get(key.replace(/^(?:pomoc|help|hilfe|rychle|prosim|please|bitte) /,'').replace(/ (?:co mam delat|what should i do|was tun)$/,''));
     if (!row || (specificOnly && !row[3])) return;
     return {...answer(row[1],{title:shopText('Bezpečnost','Safety','Sicherheit'),
@@ -5558,7 +5577,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
   }
 
   function informational(q) {
-    return /^(?:proc (?:v tunelu hori auta|hori auta? v tunelu|hori auto v tunelu)|nerikam ze auto nebrzdi)$/.test(q);
+    return /^(?:proc (?:v tunelu hori auta|hori auta? v tunelu|hori auto v tunelu)|nerikam ze auto nebrzdi|co kdyby (?:za jizdy )?selhaly brzdy)$/.test(q);
   }
   // Only strip a separate service request at a clause boundary. Never strip
   // negation, tense or a pedal name to force a match.
@@ -5577,7 +5596,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
   }
   function combinedWarning(customer,make) {
     if(customer.length>2048) return;
-    const clause=riskClause(customer);
+    const clause=riskClause(customer).replace(/^(auto nebrzdi|brzda podlaha|pedal brzdy dole) ((?:uz )?(?:stojim na parkovisti|bezpecne stojim|stojim bezpecne))$/,'$2 $1');
     if(informational(clause)) return;
     const parked=/^(?:(?:uz )?(?:bezpecne stojim|stojim bezpecne|stojim na parkovisti|jsem zaparkovany)|safely parked|sicher geparkt) (?:a |and |und )?/;
     // A code is part of the diagnostic context, including explicit denials.
@@ -6337,6 +6356,13 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
   async function lookupAdvice(raw, selectedBrand, original, interactive) {
     const base = raw.replace(/\bad blue\b/g, 'adblue');
     const customer = normalizeCustomerQuery(raw);
+    if (/^co kdyby (?:za jizdy )?selhaly brzdy$/.test(customer)) {
+      return guideTurn(selectedBrand,'brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action',
+        shopText('Selhání brzd','Brake failure','Bremsausfall'),
+        shopText('Při selhání brzd uvolněte plynový pedál, varujte okolí a směřujte mimo provoz. Pokud to vůz umožňuje, postupně podřazujte. Po zastavení zajistěte odtah. Postup nouzového brzdění pro svůj model si předem ověřte v návodu k vozu.',
+          'If the brakes fail, release the accelerator, warn others and steer clear of traffic. Shift down gradually if possible. Arrange recovery after stopping. Check the emergency braking procedure in your vehicle manual in advance.',
+          'Bei Bremsausfall vom Gas gehen, andere warnen und aus dem Verkehr lenken. Wenn möglich, schrittweise herunterschalten. Nach dem Anhalten abschleppen lassen. Die Anleitung zur Notbremsung vorab im Bordbuch prüfen.'));
+    }
     const safety = criticalDrivingWarning(customer, selectedBrand);
     // Keep an exact manufacturer's STOP message (including an instruction
     // to leave the engine idling) ahead of the generic cooling warning.
