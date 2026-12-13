@@ -554,6 +554,10 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     if (!mechanical && !q.includes(' epb ')) return;
     const sourceText=document.querySelector('#ask-text')?.value || '';
     if (fold(sourceText)!==q) return;
+    // Folding loses uncertainty and negation markers. Only accept a literal
+    // EPB token and an unambiguous prefix. Keep punctuation on the question.
+    const raw=sourceText.trim().normalize('NFC');
+    if (!mechanical && !/\sEPB\s/i.test(raw)) return;
     const parts=mechanical ?
       /^(.+?) (?:(?:s |mit |with )?epb )?(?:muj navod|navod k vozu|my manual|mein bordbuch) (.+)$/.exec(q) :
       /^(.+?) (?:s |mit |with )?epb (?:muj navod|navod k vozu|my manual|mein bordbuch) (.+)$/.exec(q);
@@ -564,7 +568,12 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       const key=fold(reference)+' ';
       if (!parts[2].startsWith(key)) continue;
       const literal=sourceText.trim().split(/\s+/).some(t=>t.replace(/[,.:;]$/,'').toLowerCase()===reference.toLowerCase());
-      if (literal) return {profile,question:parts[2].slice(key.length)};
+      if (!literal) continue;
+      const start=raw.toLowerCase().indexOf(reference.toLowerCase());
+      if (start<0 || !/^[\p{L}\p{N}\s.]+$/u.test(raw.slice(0,start))) continue;
+      const suffix=raw.slice(start+reference.length);
+      if (!/^[,.:;]?\s+[\p{L}\p{N}\s,]+[.!?]*$/u.test(suffix)) continue;
+      return {profile,question:parts[2].slice(key.length)};
     }
   }
   function brakeAdvice(profile) {
@@ -600,7 +609,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
   function movingBrakeLoss(q,make) {
     if (!/\b(?:brzd\w*|nebrzdi|brak\w*|brems\w*|nezpomaluje)\b/.test(q)) return;
     if (/\b(?:vcera|loni|neni pravda|nerikam|neprestalo|simulace|kdyby|zase brzdi|uz brzdi|parkovaci brzda|rucni brzda|prives\w*|yesterday|what if|no longer|gestern|was ware|handbremse|parking brake|hori|pozar|fire|brennt|kolejich|prejezdu|tracks|gleisen)\b/.test(q)) return;
-    const loss=/\b(?:auto (?:mi )?(?:vubec |skoro )?nebrzdi|(?:auto |vuz )?(?:mi )?prestal[oa]? brzdit|selhal[ay] (?:mi )?brzd[ay]|brzdy (?:mi )?(?:selhaly|nezabiraji|nefunguji)|(?:prisel|prisla|prisli jsme) (?:jsem )?o brzdy|jedu bez brzd|brzdov\w* pedal (?:je )?na podlaze|brakes (?:failed|do not work|don t work)|have no brakes|bremsen (?:versagen|funktionieren nicht)|fahre ohne bremsen)\b/;
+    const loss=/\b(?:auto (?:mi )?(?:vubec |skoro )?nebrzdi|(?:auto |vuz )?(?:mi )?prestal[oa]? brzdit|selhal[ay] (?:mi )?brzd[ay]|brzdy (?:mi )?(?:selhaly|nezabiraji|nefunguji)|(?:prisel|prisla|prisli jsme) (?:jsem )?o brzdy|jedu bez brzd|nejde (?:mi )?brzdit|nefungujou (?:mi )?brzdy|brzdy (?:mi )?nefungujou|i (?:can t|cannot) brake|ich kann nicht bremsen|brzdov\w* pedal (?:je )?na podlaze|brakes (?:failed|do not work|don t work)|have no brakes|bremsen (?:versagen|funktionieren nicht)|fahre ohne bremsen)\b/;
     const rolling=/\b(?:jedu|jedeme|za jizdy|pri jizde|na dalnici|z kopce|nejde mi zastavit|nemuzu zastavit|driving|while moving|on the motorway|fahre|wahrend der fahrt|auf der autobahn)\b/;
     const noResponse=/\b(?:(?:brzdim|pedal (?:je )?na (?:zemi|podlaze)) (?:a |ale )?(?:auto |vuz )?(?:vubec )?nezpomaluje|brake pedal (?:on (?:the )?floor|down) (?:and )?(?:the )?car (?:is )?not slowing down|bremspedal am boden (?:und )?(?:das )?auto wird nicht langsamer)\b/;
     if (/\b(?:uz stojim|stojim na parkovisti|bezpecne stojim|stojim bezpecne|zaparkova\w*|safely parked|sicher geparkt)\b/.test(q) || !(rolling.test(q) && loss.test(q) || noResponse.test(q))) return;
@@ -6449,6 +6458,15 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       return {...guideTurn(selectedBrand,'brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action',
         shopText('Selhání brzd','Brake failure','Bremsausfall'),
         p.label+' · '+p.reference+' ('+p.edition+') · '+(p.figure?shopText('obr. ','Fig. ','Abb. ')+p.figure+'. ':'')+brakeAdvice(p)),
+        noIntake:true,noTopicAI:true};
+    }
+    // An uncertain equipment declaration is not a stuck parking brake.
+    if (!safety.result?.emergency && /\bepb (?:muj navod|navod k vozu|my manual|mein bordbuch) [a-z0-9 ]+ (?:nouzove brzdeni|emergency braking|notbremsung)$/.test(customer)) {
+      return {...guideTurn(selectedBrand,'brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action',
+        shopText('Nouzové brzdění','Emergency braking','Notbremsung'),
+        shopText('Výbavu nebo vydání návodu se nepodařilo jednoznačně ověřit. Před jízdou porovnejte model, typ parkovací brzdy a číslo vlastního návodu. Za jízdy nepište.',
+          'The equipment or manual edition is unclear. Before driving, check the model, parking brake type and your manual reference. Do not type while driving.',
+          'Ausstattung oder Ausgabe des Bordbuchs unklar. Vor der Fahrt Modell, Art der Parkbremse und Bordbuchnummer prüfen. Während der Fahrt nicht tippen.')),
         noIntake:true,noTopicAI:true};
     }
     const display = displayMessages.get(fold(original).replace(/(in )(?:[0-9][0-9 ]*)( km)$/, '$1x$2'));

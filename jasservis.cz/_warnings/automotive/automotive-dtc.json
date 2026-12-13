@@ -1,4 +1,4 @@
-{"version":"2026.12.13.12","records":[
+{"version":"2026.12.13.13","records":[
   {"id":"P0016","cs":"nesoulad polohy klikové a vačkové hřídele, řada 1, snímač A","en":"crank/cam correlation bank 1 sensor A","de":"Kurbel-/Nockenwellenzuordnung Bank 1 Sensor A"},
   {"id":"P0087","cs":"nízký tlak v palivové liště nebo systému","en":"fuel rail/system pressure low","de":"Rail-/Systemdruck zu niedrig"},
   {"id":"P0101","cs":"měření množství vzduchu mimo rozsah nebo nevěrohodné","en":"air flow range/performance","de":"Luftmengenmessung unplausibel"},

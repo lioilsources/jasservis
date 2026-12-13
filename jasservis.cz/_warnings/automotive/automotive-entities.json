@@ -1,4 +1,4 @@
-{"version":"2026.12.13.12","records":[
+{"version":"2026.12.13.13","records":[
   {"label":"Kontrolka motoru","path":"sviti-nebo-blika-kontrolka-motoru/","message":"Myslíte žlutou kontrolku ve tvaru motoru? Svítí trvale, nebo bliká? Jak se motor chová?","family":"engine","prefixes":["pečen","žlutý kuř","svítí pečen","svítí mi pečen"],"id":"js-1","category":"Servisní výrazy"},
   {"label":"Startér se neotáčí","path":"auto-nestartuje/","message":"Je při pokusu o start úplné ticho, nebo slyšíte cvaknutí? Pohasnou kontrolky? Pokud startér motorem otáčí, napište „točí, ale nechytne“.","prefixes":["netoč"],"id":"js-2","category":"Servisní výrazy"},
   {"label":"Váha vzduchu (MAF)","path":"auto-ztraci-vykon/#article-air-mass-sensor","message":"MAF označuje snímač hmotnosti nasávaného vzduchu. Samotný zápis v paměti závad nepotvrzuje vadný snímač. Jaký je přesný kód a text závady?","prefixes":["váha vz"],"id":"js-3","category":"Servisní výrazy"},
