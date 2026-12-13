@@ -494,10 +494,8 @@ def check_activation(browser,origin):
             summary.click()
         expect(section.locator('details').first.locator('p').first).to_be_visible()
         assert section.evaluate('s=>s.scrollWidth<=s.clientWidth+1')
-        expect(section.locator('input')).to_have_count(1)
-        expect(section.locator('#demo-code')).to_have_value('JS-DEMO')
-        expect(section.locator('button')).to_have_text('Aktivovat ukázku')
-        expect(section.locator('a.requires-online')).to_have_attribute('href','../kontrolky-a-vystrazna-hlaseni/#overit-stk')
+        expect(section.locator('input,button')).to_have_count(0)
+        expect(section.locator('a')).to_have_attribute('href','../kontrolky-a-vystrazna-hlaseni/#overit-stk')
         print(f'Výhody aktivace – odkaz z úvodu, přehled a podrobnosti OK, {width}px',flush=True)
         page.close()
 
