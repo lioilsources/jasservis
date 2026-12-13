@@ -684,6 +684,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       if (id==='safety.brake_pedal_floor') {
         if (/\b(?:stojim|parked|geparkt)\b/.test(whole)) return combinedWarning('bezpecne stojim brzda podlaha',make);
       }
+      if (id==='oil_pressure' && czech) return criticalDrivingWarning('cervena olejnicka',make).result || safetyReply(byIncident.get(id),make);
       return safetyReply(byIncident.get(id),make);
     }
   }
