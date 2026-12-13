@@ -4233,8 +4233,13 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     // Short voice reports often omit the preposition. Keep the environment
     // and the incident together, without widening the match to past events.
     const terseTunnel = /^(?:(?:pomoc|help|hilfe) )?(?:tunel|tunnel) (?:auto (?:hori|v plamenech)|hori (?:mi )?auto|pozar (?:auta|vozu)|(?:kour|dym) z (?:auta|motoru)|car (?:on fire|burning)|smoke from (?:the )?car|(?:auto|fahrzeug) brennt|rauch aus dem auto)$|^(?:auto hori|hori auto|car on fire|auto brennt) (?:tunel|tunnel)$/;
+    // Apply the shared Czech observation filter only to the fire signal.
+    // Keep the original location and every other hazard (e.g. failing brakes).
+    const currentTunnelFire = czech
+      ? fireReport.split(/\b(?:ale|avsak|zato|nicmene)\b/).some(part => tunnelFireMention.test(observedCzechFireClause(part)))
+      : tunnelFireMention.test(fireReport);
     if ((inTunnel.test(q) || terseTunnel.test(q)) && !/\b(?:nejsem|nejsme|neni|nejsou|not|nicht) (?:uz |mehr )?(?:v tunelu|in (?:a |the )?tunnel|im tunnel)\b/.test(fireReport) &&
-        tunnelFireMention.test(fireReport)) {
+        currentTunnelFire) {
       const message = shopText(
         'Bezpečně zastavte. Všichni ihned opusťte vůz a vzdalte se od kouře po vyznačené únikové cestě. Z bezpečí volejte 112. Nevracejte se pro věci. Řiďte se pokyny obsluhy tunelu.',
         'Stop safely. Get everyone out immediately and follow the marked escape route away from smoke. Call 112 from safety. Do not return for belongings. Follow tunnel staff instructions.',

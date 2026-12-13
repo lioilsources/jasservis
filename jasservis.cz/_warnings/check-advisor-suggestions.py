@@ -80,6 +80,8 @@ def run(origin, engine):
                     ('Stojíme a z auta šlehají plameny.', 'Všichni ihned bezpečně opusťte', 'kour-nebo-pozar-auta'),
                     ('Jedeme a zpod kapoty šlehají plameny.', 'Jakmile je to bezpečné, zastavte.', 'kour-nebo-pozar-auta'),
                     ('Jsme v tunelu a zpod kapoty šlehají plameny.', 'Bezpečně zastavte.', 'porucha-nehoda-pozar-v-tunelu'),
+                    ('V tunelu zpod kapoty nešlehají plameny, ale hoří zadní kolo.', 'Bezpečně zastavte.', 'porucha-nehoda-pozar-v-tunelu'),
+                    ('V tunelu zpod kapoty nešlehají plameny, hoří zadní kolo.', 'Bezpečně zastavte.', 'porucha-nehoda-pozar-v-tunelu'),
                     ('Na videu hoří auto, ale teď z našeho auta šlehají plameny.', 'Pokud ještě jedete, bezpečně zastavte.', 'kour-nebo-pozar-auta'),
                 ]:
                     f.fill(typed)
@@ -96,6 +98,7 @@ def run(origin, engine):
                     'V počítačové hře stojíme a z auta šlehají plameny.',
                     'Včera z auta šlehaly plameny.',
                     'Zpod kapoty nešlehají plameny.',
+                    'V tunelu zpod kapoty nešlehají plameny.',
                     'Co kdyby z auta šlehaly plameny?',
                 ):
                     f.fill(typed)
@@ -105,6 +108,16 @@ def run(origin, engine):
                     expect(status).not_to_contain_text(re.compile(r'(?:volejte|volat) (?:150|112)|opusťte vůz',re.I))
                     expect(d.locator('a[href="tel:112"],a[href="tel:150"]')).to_have_count(0)
                     d.locator('.advisor-new').tap()
+                f.fill('V tunelu zpod kapoty nešlehají plameny, ale brzda jde až na podlahu.')
+                expect(d.locator('.advisor-hints [aria-live]')).to_contain_text('dál nejeďte')
+                expect(d.locator('.advisor-hints [aria-live]')).not_to_contain_text('vyznačené únikové cestě')
+                f.press('Enter')
+                expect(status).to_contain_text('dál nejeďte')
+                expect(status).to_contain_text('asistenci')
+                expect(status).not_to_contain_text('vyznačené únikové cestě')
+                expect(d.locator('a[href*="brzdovy-pedal-ztvrdl-nebo-se-propada"]').first).to_be_visible()
+                expect(d.locator('a[href="tel:112"],a[href="tel:150"]')).to_have_count(0)
+                d.locator('.advisor-new').tap()
             if lang=='cs':
                 for typed,target,wording in [
                     ('Prázdná přední pneumatika, můžu s ní jet?','defekt-pneumatiky','Na prázdné pneumatice dál nejeďte'),
