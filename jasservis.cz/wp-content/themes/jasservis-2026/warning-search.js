@@ -547,7 +547,8 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
   }
 
   function localizedSafety(raw,make,specificOnly=false) {
-    const row=safetyAliases.get(raw.replace(/ß/g,'ss'));
+    const key=raw.replace(/ß/g,'ss');
+    const row=safetyAliases.get(key) || safetyAliases.get(key.replace(/^(?:pomoc|help|hilfe|rychle|prosim|please|bitte) /,'').replace(/ (?:co mam delat|what should i do|was tun)$/,''));
     if (!row || (specificOnly && !row[3])) return;
     return {...answer(row[1],{title:shopText('Bezpečnost','Safety','Sicherheit'),
       href:guideHref('../'+row[2],make),description:ui.guide}),noTopicAI:true,noIntake:true,
@@ -3915,14 +3916,19 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     // People can be unresponsive even without a crash. Require a human noun:
     // a radio, engine, app or training question is not a medical emergency.
     const unresponsivePerson = {
-      cs:/\b(?:(?:dite|miminko|clovek|osoba|spolujezdec|spolujezdkyne|ridic|ridicka|pacient|muz|zena|manzel|manzelka|maminka|tatinek|nekdo|nikdo)(?: z posadky| v aute| ve voze)? (?:je v bezvedomi|(?:vubec )?(?:nereaguje|nedycha)|nejde (?:ho |ji |je )?probudit)|nejde probudit (?:spolujezdce|ridice|dite|miminko|cloveka|osobu))\b/,
+      cs:/\b(?:(?:dite|miminko|clovek|osoba|spolujezdec|spolujezdkyne|ridic|ridicka|pacient|muz|zena|manzel|manzelka|maminka|tatinek|nekdo|nikdo)(?: z posadky| v aute| ve voze)? (?:omdlel[a]? (?:a )?nedycha|je v bezvedomi|(?:vubec )?(?:nereaguje|nedycha)|nejde (?:ho |ji |je )?probudit)|nejde probudit (?:spolujezdce|ridice|dite|miminko|cloveka|osobu))\b/,
       en:/\b(?:child|baby|person|passenger|driver|man|woman|someone|patient) (?:(?:is |has been )?unresponsive|(?:is |has been )?unconscious|(?:is not|isn t) (?:breathing|responding)|(?:will not|won t|does not|doesn t) wake up)\b/,
-      de:/\b(?:kind|baby|person|beifahrer(?:in)?|fahrer(?:in)?|insasse\w*|mann|frau|jemand) (?:reagiert nicht|atmet nicht|ist bewusstlos|wacht nicht auf|l(?:a|ae)sst sich nicht wecken)\b/
+      de:/\b(?:kind|baby|person|beifahrer(?:in)?|fahrer(?:in)?|insasse\w*|mann|frau|jemand) (?:bewusstlos (?:und )?atmet nicht|reagiert nicht|atmet nicht|ist bewusstlos|wacht nicht auf|l(?:a|ae)sst sich nicht wecken)\b/
     }[language];
     if (unresponsivePerson.test(q) && !/\b(?:kurz prvni pomoci|figurina|modelova situace|cviceni|first aid (?:class|training)|training mannequin|ubungspuppe|erste hilfe kurs)\b/.test(q)) {
       const medical = shopText('V Česku volejte hned 155, jinde v EU 112. Řekněte, kde jste a zda osoba dýchá. Řiďte se pokyny operátora. Nečekejte na odpověď Asistenta.',
         'In Czechia, call 155 now; elsewhere in the EU, call 112. Tell the operator where you are and whether the person is breathing. Follow their instructions. Do not wait for this assistant.',
         'In Tschechien sofort 155 wählen, sonst in der EU 112. Nennen Sie den Ort und sagen Sie, ob die Person atmet. Folgen Sie den Anweisungen der Leitstelle. Warten Sie nicht auf den Assistenten.');
+      const breathingEmergency = /\b(?:nedycha|not breathing|isn t breathing|atmet nicht)\b/.test(q);
+      if (breathingEmergency) return urgent(shopText(
+        'V Česku volejte hned 155, jinde v EU 112. Sdělte polohu. Je-li místo bezpečné a postižený nereaguje a nedýchá normálně, ihned zahajte resuscitaci podle pokynů operátora.',
+        'In Czechia call 155 now, elsewhere in the EU call 112. Give your location. Once safe, if the person is unresponsive and not breathing normally, start CPR immediately as instructed by the dispatcher.',
+        'In Tschechien sofort 155 wählen, sonst in der EU 112. Standort nennen. Sobald es sicher ist und die Person nicht reagiert und nicht normal atmet, sofort mit der Wiederbelebung nach Anweisung der Leitstelle beginnen.'));
       return urgent(medical);
     }
     // A gate may belong to a car park. For an ambiguous report, give the
@@ -4003,7 +4009,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     if (/\b(?:sjizd\w*|ojizd\w*)\b/.test(q) && /\b(?:(?:jedn\w*|vnitrn\w*|vnejs\w*) (?:stran\w*|okraj\w*))\b/.test(q) && /\b(?:pneu\w*|gum\w*)\b/.test(q))
       return simple('Sjíždí se vnitřní, nebo vnější strana pneumatiky? Nechte zkontrolovat tlak, geometrii a stav nápravy.',guide('nerovnomerne-opotrebeni-pneumatik/','Nerovnoměrně sjeté pneumatiky'),serviceLink('geometrie-vozidla'));
     if (/\b(?:sviti|blika|rozsvit\w*)\b/.test(q) && /\b(?:baterk[auy]|kontrolk\w* dobijeni)\b/.test(q) && !/\b(?:klic\w*|ovladac\w*|telefon\w*)\b/.test(q))
-      return {...simple('Jakou barvu a přesné hlášení vidíte? Pokud vůz požaduje zastavit, bezpečně zastavte a zajistěte odbornou pomoc.',guide('kontrolka-dobijeni-za-jizdy/#article-now','Kontrolka dobíjení: co udělat hned')),drivingAdvice:true,noTopicAI:true};
+      return {...simple('Pokud jedete, nepište. Při červené výstraze dobíjení nebo pokynu k zastavení bezpečně zastavte a volejte asistenci. Až budete bezpečně stát, jakou barvu a přesné hlášení vidíte?',guide('kontrolka-dobijeni-za-jizdy/#article-now','Kontrolka dobíjení: co udělat hned')),drivingAdvice:true,noTopicAI:true};
     if (/^(?:jen(?:om)? )?(?:to )?(?:cvakne|cvaka|cvaklo)$/.test(q))
       return simple('Ozve se jen cvaknutí při pokusu nastartovat? Pokud ano, podívejte se na postup pro nestartující vůz. Samotné cvaknutí neurčuje vadný díl.',guide('auto-nestartuje/','Auto nestartuje'));
     if (/^(?:wi ?fi|wlan|internet) (?:v aute|ve voze)$/.test(q))
@@ -5459,7 +5465,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
 
   function ambiguousPedal(q) {
     if (!czech || !/^(?:pedal (?:se )?(?:mi )?(?:propada|pada|propadl|jde) (?:az )?(?:k podlaze|na podlahu|na zem))$/.test(q)) return;
-    return {...answer('Myslíte brzdový pedál? Pokud ano, bezpečně zastavte, dál nejeďte a zavolejte asistenci. Pokud jde o spojku, napište to prosím.',
+    return {...answer('Za jízdy nepište. Ať jde o spojkový nebo brzdový pedál, bezpečně zastavte a dál nejeďte. Zajistěte odtah. Až budete v bezpečí, upřesněte prosím, který pedál se propadá.',
       {title:'Propadající se brzdový pedál',href:'../rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action',description:ui.guide}),
       noIntake:true,drivingAdvice:true};
   }

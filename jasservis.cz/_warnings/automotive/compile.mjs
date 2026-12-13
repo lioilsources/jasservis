@@ -70,7 +70,7 @@ for (const lang of variants) {
   const before=read(page,'utf8');
   const after=before.replace(/<script id="automotive-(?:terms|lookup)" type="application\/json">[\s\S]*?<\/script>\s*/g,'')
     .replace('<script id="advisor-data"',()=>script('automotive-terms',rows)+'\n'+script('automotive-lookup',glossary)+'\n<script id="advisor-data"')
-    .replace(/warning-search\.js\?v=\d+/g,'warning-search.js?v=185');
+    .replace(/warning-search\.js\?v=\d+/g,'warning-search.js?v=186');
   assert(after.includes('id="automotive-lookup"') && !/drive\.google|docs\.google|\.pdf\b/i.test(JSON.stringify([rows,glossary])));
   if (process.argv.includes('--check')) assert(before===after,page); else write(page,after);
   console.log(lang,version,rows.length,tr.length,dtc.length,address.length);
