@@ -63,14 +63,14 @@ for (const lang of variants) {
   const glossary={flows,version,
     comparisons:comparisons.map(r=>[r.left,r.right,r.label,r[lang],local(r.topic)]),dtc:localized(dtc),address:localized(address),
     tr:tr.map(r=>[r.id,r[lang],[r.cs,r.en,r.de],local(r.topic)]),
-    urgent:urgent.map(r=>[variants.flatMap(k=>r[k].split(',')),r.text[variants.indexOf(lang)],local(r.topic)])};
+    urgent:urgent.map(r=>[variants.flatMap(k=>r[k].split(',')),r.text[variants.indexOf(lang)],local(r.topic),!!r.specific])};
   for (const [, , ,path] of glossary.tr) assert(valid(path),path);
   for (const [, ,path] of glossary.urgent) assert(valid(path) && path!==paths.get('-'),path);
   const script=(id,data)=>'<script id="'+id+'" type="application/json">'+JSON.stringify(data).replaceAll('<','\\u003c')+'</script>';
   const before=read(page,'utf8');
   const after=before.replace(/<script id="automotive-(?:terms|lookup)" type="application\/json">[\s\S]*?<\/script>\s*/g,'')
     .replace('<script id="advisor-data"',()=>script('automotive-terms',rows)+'\n'+script('automotive-lookup',glossary)+'\n<script id="advisor-data"')
-    .replace(/warning-search\.js\?v=\d+/g,'warning-search.js?v=181');
+    .replace(/warning-search\.js\?v=\d+/g,'warning-search.js?v=182');
   assert(after.includes('id="automotive-lookup"') && !/drive\.google|docs\.google|\.pdf\b/i.test(JSON.stringify([rows,glossary])));
   if (process.argv.includes('--check')) assert(before===after,page); else write(page,after);
   console.log(lang,version,rows.length,tr.length,dtc.length,address.length);

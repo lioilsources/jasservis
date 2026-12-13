@@ -546,9 +546,9 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     for(const phrase of [].concat(row[0])) safetyAliases.set(fold(phrase).replace(/ß/g,'ss'),row);
   }
 
-  function localizedSafety(raw,make) {
+  function localizedSafety(raw,make,specificOnly=false) {
     const row=safetyAliases.get(raw.replace(/ß/g,'ss'));
-    if (!row) return;
+    if (!row || (specificOnly && !row[3])) return;
     return {...answer(row[1],{title:shopText('Bezpečnost','Safety','Sicherheit'),
       href:guideHref('../'+row[2],make),description:ui.guide}),noTopicAI:true,noIntake:true,
       drivingAdvice:true,emergency:true};
@@ -5589,7 +5589,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     if (/^(?:passat )?oldruck sviti$/.test(customer)) return criticalDrivingWarning('cervena olejnicka',make).result;
     if (/^(?:uz )?(?:bezpecne )?stojim (?:a )?(?:brzda podlaha|auto nebrzdi|pedal brzdy dole)$/.test(customer))
       return {...guideTurn(make,'brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action','Porucha brzd','Zůstaňte stát. Vůz zajistěte proti pohybu a domluvte odtah. Nezkoušejte účinek brzd další jízdou.'),drivingAdvice:true};
-    return roadsideEmergency(customer, make) || (critical.result && /^(?:dtc )?[pbcu][0-3][a-f0-9]{3}\b/.test(customer) ? critical.result : combinedWarning(customer,make)) || shortHazard(customer, make) || critical.result || localizedSafety(customer, make) || cabinExhaust(customer, make) || additionalDrivingMessages(critical.query, make, customer) || releaseDrivingPriority(critical.query, make) ||
+    return localizedSafety(customer,make,true) || roadsideEmergency(customer, make) || (critical.result && /^(?:dtc )?[pbcu][0-3][a-f0-9]{3}\b/.test(customer) ? critical.result : combinedWarning(customer,make)) || shortHazard(customer, make) || critical.result || localizedSafety(customer, make) || cabinExhaust(customer, make) || additionalDrivingMessages(critical.query, make, customer) || releaseDrivingPriority(critical.query, make) ||
       (czech && sidewallBulge(customer) ? {...answer('S boulí na pneumatice dál nejeďte. Bezpečně zastavte a domluvte si pomoc s výměnou kola nebo odtah.',
         {title:'Poškozená pneumatika: co udělat hned',href:guideHref('../rady-pro-ridice/defekt-pneumatiky/#article-now',make),description:ui.guide}),
         noIntake:true,noTopicAI:true,drivingAdvice:true} : undefined) ||
@@ -6324,7 +6324,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const safety = criticalDrivingWarning(customer, selectedBrand);
     // Keep an exact manufacturer's STOP message (including an instruction
     // to leave the engine idling) ahead of the generic cooling warning.
-    const emergency = !informational(customer) && roadsideEmergency(customer, selectedBrand);
+    const emergency = !informational(customer) && (localizedSafety(customer,selectedBrand,true) || roadsideEmergency(customer, selectedBrand));
     if (emergency) return emergency;
     const display = displayMessages.get(fold(original).replace(/(in )(?:[0-9][0-9 ]*)( km)$/, '$1x$2'));
     if (display && !safety.result?.emergency) {
