@@ -674,17 +674,20 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     return /\b(?:(?:uz |bezpecne )?stojim(?:e)?(?! (?:na brzd\w*|na pedal\w*|v kolone|na semaforu))|zaparkoval(?:a|i)? jsem|jsem zaparkovan[ay]|auto stoji|zastavil(?:a)? jsem)\b/.test(q)
       && !/\b(?:jedu|jedeme|rozjizdim|zase jedu|nestojim|vcera|predtim)\b/.test(q);
   }
+  function roadsideHelp() {
+    return {title:'Rady do auta – pomoc na cestě',href:'../pomoc/',description:ui.guide};
+  }
   function oilPressureAction(q) {
     const first = stoppedCar(q) ? 'Zůstaňte stát. Pokud motor běží, ihned ho vypněte. '
       : 'Bezpečně zastavte a ihned vypněte motor. ';
-    return first+'Znovu nestartujte. Zavolejte asistenční službu a zajistěte odtah. Dál nejeďte. Výstraha tlaku oleje je závažná i při správné hladině oleje.';
+    return first+'Znovu nestartujte. Zavolejte asistenční službu a zajistěte odtah. Dál nejeďte. V ČR vás linka 1224 spojí s asistencí vaší pojišťovny. Výstraha tlaku oleje je závažná i při správné hladině oleje. Při nedostatečném tlaku hrozí zadření motoru.';
   }
   function parkedPuncture(q,make) {
     // Limit this non-emergency response to an isolated report in a car park.
     if (!/\b(?:na (?:bezpecnem )?parkovisti|bezpecne parkoviste)\b/.test(q) || !/\b(?:defekt\w*|pichl\w*|pichnul\w*|prazdn\w* (?:gum\w*|kolo|pneu\w*)|(?:gum\w*|kolo|pneu\w*) (?:je )?prazdn\w*|propich\w*)\b/.test(q)) return;
     if (!q.split(' ').every(w=>/^(?:uz|mam|mame|jsme|jsem|s|se|si|mi|nam|na|u|v|a|ale|ted|auto|jako|je|vuz|odstaveny|bezpecn\w*|mimo|provoz|stojim|stojime|stoji|zaparkovan\w*|parkovist\w*|defekt\w*|pichl\w*|pichnul\w*|propich\w*|prazdn\w*|gum\w*|kolo|pneu\w*|predni|zadni|co|delat|jak|postupovat|potrebuju|dal|muzu|jet|kam|volat|zavolat|pomoc|potrebuji|asistenci)$/.test(w))) return;
-    return {...answer('Na poškozené pneumatice dál nejeďte. Zavolejte asistenční službu. V ČR vás linka 1224 spojí s asistencí vaší pojišťovny.',
-      {title:'Rady do auta – pomoc na cestě',href:'../pomoc/',description:ui.guide},
+    return {...answer('Na poškozené pneumatice dál nejeďte. Kolo měňte sami jen bezpečně mimo provoz podle návodu vozu. Pokud to nejde nebo se na výměnu necítíte, zavolejte asistenční službu. V ČR vás linka 1224 spojí s asistencí vaší pojišťovny.',
+      roadsideHelp(),
       {title:'Defekt pneumatiky',href:guideHref('../rady-pro-ridice/defekt-pneumatiky/#article-now',make),description:ui.guide}),
       noIntake:true,noTopicAI:true,drivingAdvice:true};
   }
@@ -1359,9 +1362,9 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     if (colours.length && colours.every(c => c === 'amber')) return {items:[level]};
     if (colours.length ? colours.every(c => c === 'red') :
         terms.some(word => lubrication.pressure.split(' ').includes(word))) return {items:[pressure]};
-    if (czech) return {items:[pressure,level],oilQuestion:true,
+    if (czech) return {items:[pressure,level,roadsideHelp()],oilQuestion:true,
       message:'Kontrolku zkontrolujte až po bezpečném zastavení. '+lubrication.question+
-        (uncertain ? ' Pokud za chodu motoru svítí červená výstraha nebo se zobrazí hlášení nízkého tlaku oleje, ihned vypněte motor. Znovu nestartujte a zavolejte asistenční službu. Pokud barvu nepoznáte, dál nejeďte a ověřte hlášení v návodu vozu.' : '')};
+        (uncertain ? ' Pokud za chodu motoru svítí červená výstraha nebo se zobrazí hlášení nízkého tlaku oleje, ihned vypněte motor. Znovu nestartujte a zavolejte asistenční službu. Žlutá kontrolka může upozorňovat na nízkou hladinu oleje, při blikání i na závadu snímače hladiny. Pokud barvu nepoznáte, dál nejeďte a ověřte hlášení v návodu vozu.' : '')};
     const fallback = {
       en:'If you cannot tell the colour, stop safely and read the full message. If the warning is red or says oil pressure is low with the engine running, switch off the engine and do not drive on.',
       de:'Falls Sie die Farbe nicht erkennen, halten Sie sicher an und lesen Sie die Meldung. Bei roter Warnung oder zu niedrigem Öldruck bei laufendem Motor den Motor abstellen und nicht weiterfahren.'
@@ -1891,7 +1894,9 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       const path = '../rady-pro-ridice/' + slug;
       const link = source.querySelector('a[href^="'+path+'"][href$="#'+anchor+'"]:not([aria-label])') ||
         source.querySelector('a[href^="'+path+'"]:not([aria-label])') || stopHelp;
-      return {query:q,result:{message:texts[kind], noIntake:true, drivingAdvice:true, emergency:kind==='fire' || kind==='chargingFire' || kind==='fuel' || kind==='gas' || kind==='wheel', items:link ? [{...fromAnchor(link,make), href:guideHref(path+'#'+anchor,make)}] : []}};
+      const items = link ? [{...fromAnchor(link,make), href:guideHref(path+'#'+anchor,make)}] : [];
+      if (lang === 'cs' && kind === 'oil') items.push(roadsideHelp());
+      return {query:q,result:{message:texts[kind], noIntake:true, drivingAdvice:true, emergency:kind==='fire' || kind==='chargingFire' || kind==='fuel' || kind==='gas' || kind==='wheel', items}};
     }
     const clauses = sections.map(part => part.replace(/ß/g,'ss')
       .replace(/\bcer ven(\w*)\b/g,'cerven$1').replace(/\b(?:olej nick\w*|olejnik[auy]|olejnika)\b/g,'olejnicka')

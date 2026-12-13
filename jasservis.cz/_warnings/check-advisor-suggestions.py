@@ -122,6 +122,9 @@ def run(origin, engine):
                     expect(d.locator('li a').first).to_have_attribute('href',re.compile('kour-nebo-pozar-auta'))
                     d.locator('.advisor-new').tap()
                 for typed,pattern in (
+                    ('Už stojím, svítí červená olejnička.', r'^Zůstaňte stát.*vypněte.*Znovu nestartujte.*1224.*zadření'),
+                    ('Jedu a rozsvítila se červená olejnička.', r'^Bezpečně zastavte a ihned vypněte motor.*Znovu nestartujte.*1224.*zadření'),
+                    ('Mám defekt, stojím bezpečně na parkovišti.', r'^Na poškozené pneumatice dál nejeďte.*mimo provoz.*asistenční službu.*1224'),
                     ('Stojím a svítí mi červená olejnička.', r'^Zůstaňte stát\..*vypněte\. Znovu nestartujte\. Zavolejte asistenční službu'),
                     ('Jedu a svítí mi červená olejnička.', r'^Bezpečně zastavte a ihned vypněte motor\. Znovu nestartujte\. Zavolejte asistenční službu'),
                     ('Už stojíme v tunelu a hoří nám auto.', r'^Všichni ihned opusťte vůz.*únikové cestě.*112'),
@@ -136,10 +139,13 @@ def run(origin, engine):
                         expect(d.locator('a[href*="pomoc/"]').first).to_be_visible()
                         expect(d.locator('a[href="tel:112"],a[href="tel:150"]')).to_have_count(0)
                         expect(status).not_to_contain_text('112')
+                        article = 'defekt-pneumatiky' if 'defekt' in typed else 'cervena-vystraha-tlaku-oleje'
+                        expect(d.locator('a[href*="'+article+'/"]').first).to_be_visible()
                     d.locator('.advisor-new').tap()
                 f.fill('… olejnička')
                 f.press('Enter')
-                expect(status).to_have_text(re.compile(r'^Kontrolku zkontrolujte až po bezpečném zastavení\. Jakou barvu'))
+                expect(status).to_have_text(re.compile(r'^Kontrolku zkontrolujte až po bezpečném zastavení\. Jakou barvu.*Znovu nestartujte.*nízkou hladinu.*blikání.*snímače'))
+                expect(d.locator('a[href*="pomoc/"]').first).to_be_visible()
                 d.locator('.advisor-new').tap()
                 f.fill('V tunelu zpod kapoty nešlehají plameny, ale brzda jde až na podlahu.')
                 expect(d.locator('.advisor-hints [aria-live]')).to_contain_text('dál nejeďte')
