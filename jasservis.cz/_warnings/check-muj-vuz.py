@@ -15,7 +15,14 @@ class Quiet(SimpleHTTPRequestHandler):
         pass
 
 
+def check_manifest(page):
+    link = page.locator('link[rel="manifest"]')
+    expect(link).to_have_attribute("crossorigin", "use-credentials")
+    assert urljoin(page.url, link.get_attribute("href")) == urljoin(page.url, "../pomoc/rychla-pomoc.webmanifest")
+
+
 def check_page(page, title):
+    check_manifest(page)
     expect(page.locator("h1")).to_have_text(title)
     expect(page.locator(".sample")).to_have_text("Ukázková data")
     expect(page.locator(".vin")).to_have_text("TMB••••••••123456")
@@ -39,6 +46,7 @@ def check_size(browser, home, width):
         });
     """)
     page.goto(hub + "?app-test=1", wait_until="domcontentloaded")
+    check_manifest(page)
     expect(page.locator(".app-switch a")).to_have_text(["Rady pro řidiče","Můj vůz"])
     expect(page.locator(".app-switch [data-car-link]")).to_have_attribute("href", activation)
     if width == 390:
@@ -49,6 +57,7 @@ def check_size(browser, home, width):
     else:
         page.locator(".app-switch [data-car-link]").click()
     expect(page).to_have_url(activation)
+    check_manifest(page)
     expect(page.locator("#demo-code")).to_have_value("JS-DEMO")
     expect(page.locator('#demo-access button')).to_be_visible()
     expect(page.locator('.urgent-grid a[href="tel:112"]')).to_be_visible()
