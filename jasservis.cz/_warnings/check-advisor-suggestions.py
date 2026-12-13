@@ -451,6 +451,8 @@ def check_activation(browser,origin):
     expect(page.locator('.js-voice')).to_have_count(0)
     box.locator('summary').click()
     expect(box.locator('li')).to_have_count(4)
+    expect(box).to_contain_text('Připravujeme pro aktivované zákazníky')
+    expect(box.locator('input[type=file]')).to_have_count(0)
     box.locator('input').fill('BAD')
     box.locator('button').click()
     expect(box).to_contain_text('16 znaků')
@@ -468,6 +470,11 @@ def check_activation(browser,origin):
     page.locator('.js-assistant').first.click()
     expect(page.locator('.js-voice')).to_be_visible()
     assert calls[-2:]==['challenge','verify']
+    page.goto(origin+'pomoc/')
+    section=page.locator('#hlas-pro-zakazniky')
+    section.locator('summary').click()
+    expect(section).to_contain_text('rozpoznání kontrolky z fotky')
+    expect(section.locator('li')).to_have_count(4)
     page.close()
 
 def check_preview_voice(browser,origin,engine):

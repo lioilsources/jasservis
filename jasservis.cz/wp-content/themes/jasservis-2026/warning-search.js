@@ -8052,16 +8052,18 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const box=document.createElement('details');
     box.id='voice-activation-box';
     box.style.cssText='background:#f0f6fa;color:#153450;border:1px solid #bacfdd;border-radius:12px;padding:12px;margin:6px 0;font-size:15px;line-height:1.45';
-    box.innerHTML=`<summary style="cursor:pointer;font-weight:700">Hlasový Asistent J&amp;S · výhody a aktivace</summary>
+    box.innerHTML=`<summary style="cursor:pointer;font-weight:700">Asistent J&amp;S · hlas, fotka kontrolky a aktivace</summary>
       <p><strong>Zkušební náhled. Servis zatím kódy nevydává.</strong></p>
-      <p><strong>Hlasový Asistent J&amp;S je bezplatný bonus pro zákazníky našeho servisu ve Statenicích.</strong> Používejte ho až po bezpečném zastavení.</p>
+      <p><strong>Hlasový Asistent J&amp;S bude bezplatný bonus pro zákazníky našeho servisu ve Statenicích.</strong> Používejte ho až po bezpečném zastavení.</p>
 <ul>
 <li><strong>Méně psaní.</strong> Nadiktujete, co se stalo nebo co hlásí displej. Přepis můžete opravit, než ho odešlete.</li>
 <li><strong>Poslech odpovědi.</strong> Postup si necháte přečíst nahlas. Podle připojení a nastavení zvuku ho můžete slyšet i z reproduktorů auta.</li>
 <li><strong>Stejné rady jako při psaní.</strong> Asistent používá stejné postupy J&amp;S pro vozy Volkswagen, Škoda, Audi, SEAT a CUPRA.</li>
 <li><strong>Pomoc s orientací i večer nebo na dovolené.</strong> Zjistíte, co může znamenat kontrolka a kdy volat asistenci. Bezpečný dojezd nelze na dálku zaručit.</li>
 </ul>
-<p><strong>Jak získat přístup?</strong> Po servisu ve Statenicích dostanete zdarma jednorázový QR kód nebo odkaz. Otevřete ho v telefonu, který budete používat. Aktivace platí pro jeden prohlížeč na jednom zařízení.</p>
+<p><strong>Připravujeme pro aktivované zákazníky – rozpoznání kontrolky z fotky</strong></p>
+<p>Po bezpečném zastavení vyfotíte svítící kontrolku. Asistent vám nabídne odpovídající symbol z katalogu J&amp;S. Zkontrolujete, zda souhlasí tvar a barva, a upřesníte, jestli kontrolka bliká, nebo svítí trvale. Podle toho se zobrazí karta s obrázkem, vysvětlením a doporučeným postupem. Pokud je snímek nejasný, asistent požádá o upřesnění.</p>
+<p><strong>Jak získat přístup?</strong> Po spuštění služby dostanete při převzetí vozu po servisu ve Statenicích zdarma jednorázový QR kód nebo odkaz. Otevřete ho v telefonu, který budete používat. Aktivace platí pro jeden prohlížeč na jednom zařízení.</p>
 <p>Hlas vyžaduje internet a podporovaný prohlížeč. Články, přehled kontrolek, textové hledání a krizové rady zůstávají zdarma i bez aktivace.</p>
       <p><a>Rady do auta bez aktivace</a></p>
       <label for="activation-code-input">Máte kód z dílny?</label>
