@@ -147,6 +147,24 @@ def run(origin, engine):
                 expect(status).to_have_text(re.compile(r'^Kontrolku zkontrolujte až po bezpečném zastavení\. Jakou barvu.*Znovu nestartujte.*nízkou hladinu.*blikání.*snímače'))
                 expect(d.locator('a[href*="pomoc/"]').first).to_be_visible()
                 d.locator('.advisor-new').tap()
+                for typed in (
+                    'Brzdu prošlápnu až na podlahu.', 'Brzda jde až na podlahu.',
+                    'Proslapnu brzdu az na podlahu', 'Brzdím až na podlaze.',
+                    'Musím brzdu několikrát našlapat aby to brzdilo.',
+                    'Brzda jde na doraz a skoro nebrzdím.', 'Za jízdy mi ztvrdl brzdový pedál.',
+                ):
+                    f.fill(typed)
+                    expect(d.locator('.advisor-hints [aria-live]')).to_contain_text('dál nejeďte')
+                    f.press('Enter')
+                    expect(status).to_contain_text('dál nejeďte')
+                    expect(status).to_contain_text('asistenci')
+                    expect(d.locator('li a').first).to_have_attribute('href',re.compile('brzdovy-pedal-ztvrdl-nebo-se-propada'))
+                    d.locator('.advisor-new').tap()
+                f.fill('Z auta se nekouří, jen mi svítí žlutá kontrolka.')
+                f.press('Enter')
+                expect(status).to_have_text(re.compile(r'^Pokud jedete, nejprve bezpečně zastavte\..*přesné hlášení'))
+                expect(d.locator('a[href="tel:112"],a[href="tel:150"]')).to_have_count(0)
+                d.locator('.advisor-new').tap()
                 f.fill('V tunelu zpod kapoty nešlehají plameny, ale brzda jde až na podlahu.')
                 expect(d.locator('.advisor-hints [aria-live]')).to_contain_text('dál nejeďte')
                 expect(d.locator('.advisor-hints [aria-live]')).not_to_contain_text('vyznačené únikové cestě')
