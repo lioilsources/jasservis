@@ -722,3 +722,18 @@ cs	text	0	Brzdový pedál nejde až na podlahu, jen píská	""	""	propadajícím
 cs	text	0	Ruční brzda mi jde až na podlahu	""	""	propadajícím se brzdovém
 cs	text	0	Plynový pedál jde k podlaze	""	""	propadajícím se brzdovém
 cs	text	0	Brzda funguje, ale spojkový pedál jde k podlaze	""	""	propadajícím se brzdovém
+cs	urgent	1	na křižovatce mi pedál brzdy spadl až dolů	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	^Bezpečně zastavte a dál nejeďte.*odtah	""
+cs	urgent	1	brzdový pedál až na zem, pořád to trochu brzdí	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	^Bezpečně zastavte a dál nejeďte.*odtah	""
+cs	urgent	1	volant jde zničehonic strašně ztuha za jízdy	rady-pro-ridice/volant-za-jizdy-ztezkne/#article-now	zastavte.*dál nejeďte	""
+cs	urgent	1	na okresce přestal fungovat posilovač řízení	rady-pro-ridice/volant-za-jizdy-ztezkne/#article-now	zastavte.*dál nejeďte	""
+cs	urgent	1	auto je v plamenech	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	zastavte.*112	""
+cs	text	1	do Octavie TDI jsem omylem nalil benzín	rady-pro-ridice/spatne-natankovane-palivo/	Nezapínejte zapalování ani nestartujte	""
+cs	text	1	mám tdi a dal jsem tam natural	rady-pro-ridice/spatne-natankovane-palivo/	Nezapínejte zapalování ani nestartujte	""
+cs	text	1	brzdový pedál není až na zemi, jen brzdy pískají			propadajícím se brzdovém
+cs	text	1	Ve filmu je auto v plamenech			V Česku volejte 150 nebo 112
+cs	text	1	Mám TDI a dal jsem tam naftu			Nezapínejte zapalování ani nestartujte
+cs	text	1	Po opravě už volant nejde ztuha za jízdy			Držte volant, plynule zpomalte
+cs	tunnel_fire	1	Moje auto je v plamenech v tunelu	rady-pro-ridice/porucha-nehoda-pozar-v-tunelu/#article-now	vyznačené únikové cestě	""
+cs	text	1	Ve filmu hoří auto v tunelu	rady-pro-ridice/porucha-nehoda-pozar-v-tunelu/#article-now	nejde o skutečnou nouzi	volejte 112|zastavte
+cs	tunnel_fire	1	V tunelu mi hoří auto jako ve filmu	rady-pro-ridice/porucha-nehoda-pozar-v-tunelu/#article-now	vyznačené únikové cestě	""
+cs	tunnel_fire	1	Ve filmu hoří auto v tunelu, ale teď hoří i moje auto v tunelu	rady-pro-ridice/porucha-nehoda-pozar-v-tunelu/#article-now	vyznačené únikové cestě	""

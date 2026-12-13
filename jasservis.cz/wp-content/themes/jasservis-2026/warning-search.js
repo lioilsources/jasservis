@@ -1194,6 +1194,8 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     if (fireReports.some(s=>/\b(?:(?:zacal\w*|zacina) (?:mi )?horet (?:auto|motor|vuz)|(?:auto|motor|vuz) (?:mi )?(?:zacal\w*|zacina) horet|hori (?:mi )?(?:auto|motor|vuz)|(?:auto|motor) (?:mi )?hori|plameny (?:z|pod)|(?:car|engine|vehicle) (?:is )?on fire|flames (?:under|from)|(?:auto|motor|fahrzeug) brennt|flammen (?:unter|aus)|kour (?:zpod kapoty|z motoru|v kabine)|(?:od|z) motoru (?:se vali|vyvali se|stoupa|unika) (?:husty |cerny )?kour|(?:zpod kapoty|z motoru) (?:mi )?(?:jde|unika|stoupa|se vali) (?:husty |cerny )?kour|smoke (?:under the (?:hood|bonnet)|from the engine bay|in the cabin)|rauch (?:unter der motorhaube|aus dem motorraum|im innenraum))\b/.test(s))) return urgent('fire');
     if (lang==='cs' && fireReports.some(s => /\b(?:unika|tece|vyteka) z (?:vozu|auta|motoru|nadrze) (?:benzin|nafta|palivo) a (?:zacina|zacalo) horet\b/.test(s) ||
         /\b(?:od|z) kola (?:se kouri|jde (?:kour|dym))\b/.test(s))) return urgent('fire');
+    if (lang === 'cs' && fireReports.some(s => /\b(?:auto|vuz|vozidlo|motor) (?:je |bylo ted )?(?:cele |cely )?v plamenech\b/.test(s) &&
+        !/\b(?:uz ne\w*|video|film\w*|hr[aeiy]|simulace|cviceni|v minulosti|loni)\b/.test(s))) return urgent('fire');
     if (lang==='cs' && fireReports.some(s => /\b(?:od|z) (?:auta|vozu) (?:se )?(?:vali|vyvali|stoupa|unika)(?: se)? hust\w* (?:kour|dym)\b/.test(s))) return urgent('fire');
     const chargeSource = /\b(?:nabijec\w* (?:kabel|konektor|zasuvk|port|stojan)\w*|kabel (?:od nabijeni|od nabijecky))\b/;
     const chargeSmoke = /\b(?:z|ze|od|u) (?:(?:nabijec\w* )?(?:konektor|kabel|zasuvk|port|stojan)\w*) (?:mi )?(?:(?:jde|unika|stoupa|se vali|vyvali se) (?:hust\w* |cern\w* |bil\w* )?(?:kour|dym)|(?:se )?(?:kouri|dymi)(?: se)?)\b/;
@@ -1277,6 +1279,14 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     if (lang==='cs' && clauses.some(s=>/(?:^| a (?:pak |ted )?)(?:(?:mi )?volant (?:mi )?nahle (?:ztezkl|ztuhl)|nahle (?:mi )?(?:ztezkl|ztuhl) volant)(?:$| a | pri | za )/.test(s))) return urgent('steering');
     if (lang==='cs' && clauses.some(s=>/\b(?:za jizdy|pri jizde)\b/.test(s) &&
         /\b(?:(?:ztezkl|ztuhl) (?:mi )?volant|volant (?:mi )?(?:ztezkl|ztuhl))\b/.test(s))) return urgent('steering');
+    if (lang === 'cs' && clauses.some(s =>
+        /\bvolant\b/.test(s) && /\b(?:jde|se (?:otaci|toci))\b/.test(s) &&
+        /\b(?:ztuha|ztezka)\b/.test(s) && moving.test(s) &&
+        /\b(?:nahle|najednou|znicehonic|strasne|velmi|vyrazne)\b/.test(s) &&
+        !/\b(?:po oprave|loni|neni pravda|uz nejde ztuha)\b/.test(s) ||
+        /\b(?:prestala? (?:mi )?fungovat (?:mi )?posilovac rizeni|posilovac rizeni (?:mi )?(?:prestal fungovat|vypadl|selhal))\b/.test(s) &&
+        /\b(?:za jizdy|pri jizde|na (?:okresce|dalnici|silnici)|v zatacce)\b/.test(s) &&
+        !/\b(?:po oprave|loni|neni pravda|neprestal|nevypadl|neselhal|simulace)\b/.test(s))) return urgent('steering');
     const steeringOn = /\b(?:sviti|blika|rozsvit\w*|vystrah\w*|kontrolk\w*|warning|lamp|light|leuchtet|blinkt|warn\w*)\b/;
     const steeringOff = /\b(?:nesviti|neblika|zhasl\w*|leuchtet nicht|blinkt nicht|is off|is not on|isn t on|no red|kein\w* rot\w*)\b/;
     if (clauses.some(s => redSteering.test(s) && steeringOn.test(s) && !steeringOff.test(s))) return urgent('steering');
@@ -1382,7 +1392,10 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       }
       return /\b(?:brzdov\w* pedal|pedal brzdy) (?:(?:je|zustal|lezi) )?(?:az |uplne )?na (?:podlaze|zemi)\b/.test(report);
     }
-    if (brakeClauses.some(servicePedalAtFloor) || brakeClauses.some(s => sinkingServicePedal.test(s) &&
+    const shortFloorReport = /\b(?:brzdov\w* pedal|pedal brzdy) (?:(?:mi|nam|se|nahle|najednou) ){0,3}(?:(?:spadl|padl|pada|zapadl) (?:mi |nam )?(?:az |uplne )?(?:dolu|na zem)|(?:az|skoro|uplne) (?:na zem|na podlaze|na podlahu))\b/;
+    const czechFloorReport = lang === 'cs' && brakeClauses.some(s => shortFloorReport.test(s) &&
+      !/\b(?:nejde|nespadl|nepropad\w*|neni pravda|po oprave|loni|simulace)\b/.test(s));
+    if (czechFloorReport || brakeClauses.some(servicePedalAtFloor) || brakeClauses.some(s => sinkingServicePedal.test(s) &&
         !/\b(?:neni pravda ze|nepropad\w*|uz se nepropad\w*|po oprave uz ne|no longer|does not sink|nicht mehr)\b/.test(s))) {
       const stop = urgent('brake');
       stop.result.message = shopText(
@@ -3119,6 +3132,9 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       de:/\b(?:(?:meinen|den|einen) )?(diesel(?:wagen|fahrzeug|auto)?|benziner) mit (benzin|diesel) (?:betankt|getankt)\b/
     };
     function swappedVehicleFuel(clause) {
+      if (lang === 'cs' && (
+          /\bdo (?:(?:sveho|sve|meho|moji) )?(?:(?:octavi\w*|golf\w*|passat\w*|superb\w*|tiguan\w*|kodiaq\w*|transporter\w*) )?(?:\d+(?: \d+)? )?tdi (?:jsem |jsme )?(?:omylem )?(?:nalil\w*|natankoval\w*|nacerpal\w*|dal[ai]?) (?:jsem |jsme )?(?:omylem )?(?:benzin\w*|natural)\b/.test(clause) ||
+          /\b(?:mam|mame) (?:(?:\d+(?: \d+)?|octavi\w*|golf\w*|passat\w*|superb\w*|tiguan\w*|kodiaq\w*|diesel\w*) ){0,3}tdi a (?:omylem )?(?:dal[ai]?|nalil\w*|natankoval\w*|nacerpal\w*) (?:jsem |jsme )?(?:omylem )?(?:tam |do nadrze )?(?:benzin\w*|natural)\b/.test(clause))) return true;
       if (lang==='cs' && /\b(?:natankoval[ai]?|nacerpal[ai]?|nalil[ai]?) (?:jsem |jsme )?(?:omylem )?do (?:dieselu|tdi|naftaku|naftoveho auta) (?:benzin\w*|natural)\b/.test(clause)) return true;
       const match = filledVehicle[lang].exec(lang==='cs' ? clause.replace(/\bsem\b/g,'jsem') : clause);
       const isDiesel = fuel => /^(?:diesel|naft|tdi)/.test(fuel);
@@ -3502,10 +3518,16 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     // A tunnel fire needs the marked escape route before any further reading.
     const inTunnel = /\b(?:(?:v|ve|uvnitr|uprostred) (?:silnicnim |silnicniho |dalnicnim )?tunel[ue]|in (?:a |the )?(?:road )?tunnel|im (?:autobahn)?tunnel)\b/;
     const fireReport = q
-      .replace(/\b(?:not on fire|brennt nicht|nekouri se|kour z vyfuku|vyfuk\w* kouri|kour (?:neni|nevidim)|neni to pozar|no longer smoking)\b/g,' ')
+      .replace(/\b(?:not on fire|brennt nicht|nekouri se|kour z vyfuku|vyfuk\w* kouri|kour (?:neni|nevidim)|neni to pozar|(?:neni|nejsme|nejsem) (?:uz )?v plamenech|no longer smoking)\b/g,' ')
       .replace(/\b(?:bez|zadny|nevidim|neni tu|neni tam|no|without|kein\w*|ohne) (?:kour\w*|dym\w*|pozar\w*|plamen\w*|smoke|fire|rauch|feuer|brand)\b/g,' ');
+    const tunnelFireMention = /\b(?:hori|horet|pozar|plameny|v plamenech|kour|dymi|kouri|dym|fire|burning|smoke|smoking|brennt|feuer|brand|rauch|qualmt)\b/;
+    const fictionalTunnelScene = czech && /^\s*(?:ve filmu|v serialu|v pocitacove hre|v herni scene)\b/.test(q) &&
+      !/\b(?:ale (?:ted|tady|u me|u nas|moje|nase|nam|mi)|ve skutecnosti|doopravdy|prave ted|hori (?:i )?(?:moje|nase) auto|(?:moje|nase) auto (?:ted |taky |take )?hori)\b/.test(q);
+    if (fictionalTunnelScene && inTunnel.test(q) && tunnelFireMention.test(fireReport))
+      return {...answer('Pokud popisujete jen scénu z filmu, seriálu nebo hry, nejde o skutečnou nouzi. Obecný postup vysvětluje návod k situacím v tunelu.',
+        guide('porucha-nehoda-pozar-v-tunelu','article-now','Jak postupovat v tunelu')),noIntake:true,noTopicAI:true};
     if (inTunnel.test(q) && !/\b(?:nejsem|nejsme|neni|nejsou|not|nicht) (?:uz |mehr )?(?:v tunelu|in (?:a |the )?tunnel|im tunnel)\b/.test(q) &&
-        /\b(?:hori|horet|pozar|plameny|kour|dymi|kouri|dym|fire|burning|smoke|smoking|brennt|feuer|brand|rauch|qualmt)\b/.test(fireReport)) {
+        tunnelFireMention.test(fireReport)) {
       const message = shopText(
         'Bezpečně zastavte. Všichni ihned opusťte vůz a vzdalte se od kouře po vyznačené únikové cestě. Z bezpečí volejte 112. Nevracejte se pro věci. Řiďte se pokyny obsluhy tunelu.',
         'Stop safely. Get everyone out immediately and follow the marked escape route away from smoke. Call 112 from safety. Do not return for belongings. Follow tunnel staff instructions.',
