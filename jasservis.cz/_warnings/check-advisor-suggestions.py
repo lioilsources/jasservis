@@ -79,7 +79,11 @@ def run(origin, engine):
                 for typed,first_step,article in [
                     ('Stojíme a z auta šlehají plameny.', 'Všichni ihned bezpečně opusťte', 'kour-nebo-pozar-auta'),
                     ('Jedeme a zpod kapoty šlehají plameny.', 'Jakmile je to bezpečné, zastavte.', 'kour-nebo-pozar-auta'),
+                    ('V tunelu mi hoří auto jako ve filmu', 'Bezpečně zastavte.', 'porucha-nehoda-pozar-v-tunelu'),
+                    ('Hoří mi auto v tunelu, včera svítilo ABS', 'Bezpečně zastavte.', 'porucha-nehoda-pozar-v-tunelu'),
                     ('Jsme v tunelu a zpod kapoty šlehají plameny.', 'Bezpečně zastavte.', 'porucha-nehoda-pozar-v-tunelu'),
+                    ('V tunelu zpod kapoty nešlehají plameny, ale hoří zadní kolo.', 'Bezpečně zastavte.', 'porucha-nehoda-pozar-v-tunelu'),
+                    ('V tunelu zpod kapoty nešlehají plameny, hoří zadní kolo.', 'Bezpečně zastavte.', 'porucha-nehoda-pozar-v-tunelu'),
                     ('Na videu hoří auto, ale teď z našeho auta šlehají plameny.', 'Pokud ještě jedete, bezpečně zastavte.', 'kour-nebo-pozar-auta'),
                 ]:
                     f.fill(typed)
@@ -92,10 +96,14 @@ def run(origin, engine):
                     expect(d.locator('a[href*="'+article+'/#article-now"]').first).to_be_visible()
                     d.locator('.advisor-new').tap()
                 for typed in (
+                    'Ve filmu hoří auto',
+                    'Ve filmu hoří auto v tunelu',
+                    'Ve filmu mi hoří auto jako ve filmu',
                     'Ve filmu z auta šlehají plameny.',
                     'V počítačové hře stojíme a z auta šlehají plameny.',
                     'Včera z auta šlehaly plameny.',
                     'Zpod kapoty nešlehají plameny.',
+                    'V tunelu zpod kapoty nešlehají plameny.',
                     'Co kdyby z auta šlehaly plameny?',
                 ):
                     f.fill(typed)
@@ -105,6 +113,44 @@ def run(origin, engine):
                     expect(status).not_to_contain_text(re.compile(r'(?:volejte|volat) (?:150|112)|opusťte vůz',re.I))
                     expect(d.locator('a[href="tel:112"],a[href="tel:150"]')).to_have_count(0)
                     d.locator('.advisor-new').tap()
+                for typed in ('Mi hoří auto jako ve filmu', 'Včera svítilo ABS, teď hoří mi motor'):
+                    f.fill(typed)
+                    expect(d.locator('.advisor-hints [aria-live]')).to_contain_text('opusťte vůz')
+                    f.press('Enter')
+                    expect(status).to_contain_text('opusťte vůz')
+                    expect(status.locator('a[href="tel:112"]')).to_be_visible()
+                    expect(d.locator('li a').first).to_have_attribute('href',re.compile('kour-nebo-pozar-auta'))
+                    d.locator('.advisor-new').tap()
+                for typed,pattern in (
+                    ('Stojím a svítí mi červená olejnička.', r'^Zůstaňte stát\..*vypněte\. Znovu nestartujte\. Zavolejte asistenční službu'),
+                    ('Jedu a svítí mi červená olejnička.', r'^Bezpečně zastavte a ihned vypněte motor\. Znovu nestartujte\. Zavolejte asistenční službu'),
+                    ('Už stojíme v tunelu a hoří nám auto.', r'^Všichni ihned opusťte vůz.*únikové cestě.*112'),
+                    ('Mám defekt a stojím na bezpečném parkovišti.', r'^Na poškozené pneumatice dál nejeďte.*asistenční službu.*1224'),
+                    ('Stojím na parkovišti a mám defekt, auto hoří.', r'opusťte vůz'),
+                ):
+                    f.fill(typed)
+                    expect(d.locator('.advisor-hints [aria-live]')).to_contain_text(re.compile(pattern))
+                    f.press('Enter')
+                    expect(status).to_contain_text(re.compile(pattern))
+                    if '1224' in pattern:
+                        expect(d.locator('a[href*="pomoc/"]').first).to_be_visible()
+                        expect(d.locator('a[href="tel:112"],a[href="tel:150"]')).to_have_count(0)
+                        expect(status).not_to_contain_text('112')
+                    d.locator('.advisor-new').tap()
+                f.fill('… olejnička')
+                f.press('Enter')
+                expect(status).to_have_text(re.compile(r'^Kontrolku zkontrolujte až po bezpečném zastavení\. Jakou barvu'))
+                d.locator('.advisor-new').tap()
+                f.fill('V tunelu zpod kapoty nešlehají plameny, ale brzda jde až na podlahu.')
+                expect(d.locator('.advisor-hints [aria-live]')).to_contain_text('dál nejeďte')
+                expect(d.locator('.advisor-hints [aria-live]')).not_to_contain_text('vyznačené únikové cestě')
+                f.press('Enter')
+                expect(status).to_contain_text('dál nejeďte')
+                expect(status).to_contain_text('asistenci')
+                expect(status).not_to_contain_text('vyznačené únikové cestě')
+                expect(d.locator('a[href*="brzdovy-pedal-ztvrdl-nebo-se-propada"]').first).to_be_visible()
+                expect(d.locator('a[href="tel:112"],a[href="tel:150"]')).to_have_count(0)
+                d.locator('.advisor-new').tap()
             if lang=='cs':
                 for typed,target,wording in [
                     ('Prázdná přední pneumatika, můžu s ní jet?','defekt-pneumatiky','Na prázdné pneumatice dál nejeďte'),
