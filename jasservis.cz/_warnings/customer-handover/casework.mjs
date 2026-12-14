@@ -11,7 +11,8 @@ export const workQueries=[
   'SELECT * FROM js_intake_queue WHERE workshop_id=? ORDER BY visit_id',
   'SELECT * FROM js_office_file WHERE workshop_id=? ORDER BY visit_id,source_key,account_id,grant_id',
   'SELECT person_id FROM js_supervisor WHERE workshop_id=? AND person_id=?',
-  'SELECT stop_id,closed_at,account_id,reason,staff_id FROM js_file_stop WHERE workshop_id=? ORDER BY closed_at DESC,stop_id LIMIT 10'
+  'SELECT stop_id,closed_at,account_id,reason,staff_id FROM js_file_stop WHERE workshop_id=? ORDER BY closed_at DESC,stop_id LIMIT 10',
+  'SELECT * FROM js_intake_history WHERE workshop_id=? AND reviewer IS NULL ORDER BY visit_id'
 ];
 
 export function workStatements(db,actor) {
@@ -21,11 +22,16 @@ export function workStatements(db,actor) {
 const signature=(actor,row,op,until)=>digest(JSON.stringify(['office',actor.hash,actor.workshopId,row,op,until]));
 
 export async function officeActions(db,actor) {
-  const [intake,files,lead,history]=await db.batch(workStatements(db,actor));
+  const [intake,files,lead,history,arrivals]=await db.batch(workStatements(db,actor));
   const until=Date.now()+300000;
   const actions=[];
   const add=async(row,op)=>actions.push({row,op,until,proof:await signature(actor,row,op,until)});
   for(const row of intake.results) await add(row,'arrival');
+  for(const row of arrivals.results) {
+    if(!row.stop_id) await add(row,'dispute');
+    else if(lead.results.length&&actor.staffId!==row.staff_id) await add(row,'confirm-intake');
+    else await add(row,'waiting');
+  }
   for(const row of files.results) {
     if(row.freeze_id && row.case_id) {
       if(!row.request_id) await add(row,'propose');
@@ -36,7 +42,7 @@ export async function officeActions(db,actor) {
   return {actions,history:history.results};
 }
 
-export const caseOps=['arrival','propose','approve','close'];
+export const caseOps=['arrival','propose','approve','close','dispute','confirm-intake'];
 // One signed, short-lived action for the exact displayed data. All columns in
 // the SQL predicate come from a server-owned view, never from form fields.
 export async function resolveAction(db,actor,op,form,journal) {
@@ -44,25 +50,36 @@ export async function resolveAction(db,actor,op,form,journal) {
   const field=k=>form.getAll(k).length===1?form.get(k):null;
   const until=Number(field('until')),proof=field('proof');
   if(!Number.isSafeInteger(until)||until<=Date.now()||field('confirm')!=='yes') throw new Conflict();
-  const intake=op==='arrival';
+  const intake=op==='arrival',correction=op==='dispute'||op==='confirm-intake';
   const columns=['op','until','proof','confirm',...(intake?['decision','acquired']:
-    ['workOrder',...(op==='approve'?[]:['reason']),...(op==='close'?['note']:[])])];
+    ['workOrder',...(op==='approve'||correction?[]:['reason']),...(op==='close'?['note']:[])])];
   if([...form.keys()].some(k=>!columns.includes(k)) || columns.some(k=>field(k)==null)) throw new Conflict();
-  const rows=(await db.prepare(workQueries[intake?0:1]).bind(actor.workshopId).all()).results;
+  const rows=(await db.prepare(workQueries[correction?4:intake?0:1]).bind(actor.workshopId).all()).results;
   let row;
   for(const item of rows) if(await signature(actor,item,op,until)===proof){row=item;break;}
   if(!row||(!intake && (!row.visit_label.trim()||field('workOrder').trim()!==row.visit_label.trim()))) throw new Conflict();
   const now=Date.now();
   if (now>=until) throw new Conflict();
-  const source=intake?'js_intake_queue':'js_office_file';
+  const source=correction?'js_intake_history':intake?'js_intake_queue':'js_office_file';
   const match=Object.keys(row).map(name=>'c.'+name+' IS ?').join(' AND ');
   const predicate=`FROM ${source} c JOIN js_person p ON p.workshop_id=c.workshop_id
     JOIN js_session s ON s.person_id=p.person_id
     WHERE ${match} AND p.person_id=? AND p.role='staff' AND p.disabled_at IS NULL
       AND s.token_hash=? AND s.expires_at>?`;
   const args=[...Object.values(row),actor.staffId,actor.hash,now];
-  let stmt;
-  if (intake) {
+  let stmt,intent=null;
+  if(op==='dispute') {
+    if(row.stop_id) throw new Conflict();
+    stmt=db.prepare(`INSERT INTO js_safety_hold(stop_id,rule,target,workshop_id,staff_id,closed_at)
+      SELECT ?,'intake',c.visit_id,c.workshop_id,p.person_id,? ${predicate}
+      ON CONFLICT DO NOTHING RETURNING stop_id`).bind(crypto.randomUUID(),now,...args);
+  } else if(op==='confirm-intake'){
+    if(!row.stop_id||actor.staffId===row.staff_id) throw new Conflict();
+    stmt=db.prepare(`INSERT INTO js_intake_confirmation(stop_id,reviewer,reviewed_at)
+      SELECT c.stop_id,p.person_id,? ${predicate} AND c.staff_id<>p.person_id
+      AND EXISTS(SELECT 1 FROM js_supervisor sp WHERE sp.workshop_id=p.workshop_id AND sp.person_id=p.person_id)
+      ON CONFLICT DO NOTHING RETURNING stop_id`).bind(now,...args);
+  } else if (intake) {
     const decision=field('decision'),date=field('acquired')||null;
     if(!['known','recent','uncertain'].includes(decision)||
       (date && (decision!=='recent'||!/^\d{4}-\d{2}-\d{2}$/.test(date)||
@@ -74,9 +91,12 @@ export async function resolveAction(db,actor,op,form,journal) {
   } else if (op==='close') {
     const note=field('note').trim();
     if(!closeReasons.has(field('reason'))||note.length<3||note.length>240) throw new Conflict();
+    intent={order:row.visit_label,stop_id:crypto.randomUUID(),workshop_id:row.workshop_id,account_id:row.account_id,
+      file_hash:row.file_hash,source_key:row.source_key,fiscal_key:row.fiscal_key,reason:field('reason'),
+      note,staff_id:actor.staffId,closed_at:now};
     stmt=db.prepare(`INSERT INTO js_file_stop(stop_id,workshop_id,account_id,file_hash,source_key,fiscal_key,reason,note,staff_id,closed_at)
       SELECT ?,c.workshop_id,c.account_id,c.file_hash,c.source_key,c.fiscal_key,?,?,p.person_id,? ${predicate}
-      ON CONFLICT DO NOTHING RETURNING stop_id`).bind(crypto.randomUUID(),field('reason'),note,now,...args);
+      ON CONFLICT DO NOTHING RETURNING stop_id`).bind(intent.stop_id,field('reason'),note,now,...args);
   } else if (op==='propose') {
     if(!row.freeze_id||!row.case_id||row.request_id||!restoreReasons.has(field('reason'))) throw new Conflict();
     stmt=db.prepare(`INSERT INTO js_restore_request(request_id,freeze_id,case_id,proposed_by,proposed_at,reason)
@@ -92,6 +112,6 @@ export async function resolveAction(db,actor,op,form,journal) {
           AND a.workshop_id=c.workshop_id AND a.disabled_at IS NULL))
       RETURNING request_id`).bind(actor.staffId,now,...args);
   }
-  const result=op==='close'?await recordStop(db,journal,stmt):await stmt.first();
+  const result=op==='close'||op==='dispute'?await recordStop(db,journal,stmt,intent):await stmt.first();
   if(!result) throw new Conflict();
 }

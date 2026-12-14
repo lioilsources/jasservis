@@ -49,12 +49,18 @@ export async function signOut(db, actor) {
 
 // After a reported loss, disable re-entry as well. Re-enabling requires a
 // separate staff identity check. No browser route exposes this operation.
-export async function blockLostDevice(db, personId) {
-  await db.batch([
-    db.prepare("UPDATE js_person SET disabled_at = ? WHERE person_id = ? AND role = 'customer'")
-      .bind(Date.now(),personId),
-    db.prepare("UPDATE js_activation SET card_hash=NULL, renew_hash=NULL, challenge_hash=NULL, challenge_kind=NULL, otp_hash=NULL WHERE account_id=?").bind(personId),
-    db.prepare("DELETE FROM js_session WHERE person_id = ? AND EXISTS (SELECT 1 FROM js_person WHERE person_id = ? AND disabled_at IS NOT NULL)")
-      .bind(personId,personId)
-  ]);
+export async function blockLostDevice(db,personId,journal) {
+  const {recordStop}=await import('./recovery.mjs');
+  const stmt=db.prepare(`INSERT INTO js_safety_hold(stop_id,rule,target,workshop_id,staff_id,closed_at)
+    SELECT ?,'lost',p.person_id,a.workshop_id,NULL,? FROM js_person p
+    JOIN js_activation a ON a.account_id=p.person_id WHERE p.role='customer' AND p.person_id=?
+    ON CONFLICT(rule,target) DO NOTHING RETURNING stop_id`).bind(crypto.randomUUID(),Date.now(),personId);
+  try {
+    return Boolean(await recordStop(db,journal,stmt));
+  } catch (error) {
+    // Even when the independent store fails, stop local use immediately.
+    // The divergent state must then remain offline for investigation.
+    await stmt.first();
+    throw error;
+  }
 }

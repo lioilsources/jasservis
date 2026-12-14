@@ -72,7 +72,7 @@ const server=createServer({key:readFileSync(process.argv[2]),cert:readFileSync(p
     res.end('ok');return;
   }
   if(req.url==='/test-loss'){
-    await blockLostDevice(f.DB,'a');res.end('ok');return;
+    await blockLostDevice(f.DB,'a',f.env.STOP_JOURNAL);res.end('ok');return;
   }
   if(req.url==='/test-disable'){
     const actor={...staff,hash:f.sql.prepare("SELECT token_hash FROM js_session WHERE person_id='staff'").get().token_hash};

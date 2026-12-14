@@ -1,3 +1,6 @@
+import {blockLostDevice} from './session.mjs';
+import {repairInterruptedStop} from './recovery.mjs';
+import {bindInvoiceExtract} from './fiscal.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {mkdtempSync,rmSync} from 'node:fs';
@@ -221,4 +224,91 @@ test('ztráta kontroly ještě před zahájením zápisu nevytvoří zákaz jen 
   f.env.STOP_JOURNAL.reserve=()=>null;
   assert.equal(await close(f),503);
   assert.equal(f.sql.prepare('SELECT count(*) n FROM js_file_stop').get().n,0);
+});
+
+test('obnova starší databáze zachová později nahlášenou ztrátu telefonu',async t=>{
+  const f=await setup(t),reopen=save(t,f);
+  const j=f.env.STOP_JOURNAL;
+  assert.equal(await blockLostDevice(f.DB,'a',j),true);
+  assert.equal((await f.call(f.a)).status,401);
+  assert.equal((await f.call(f.b)).status,200);
+  const old=await reopen();
+  assert.equal((await old.call(f.a)).status,503);
+  assert.equal((await old.call('',null,'aktivace/')).status,503);
+  j.pause();
+  const state=await reconcileStops(old.DB,j);
+  assert.equal(state.restored,1);
+  assert.equal((await old.call(f.a)).status,503);
+  j.releaseAfterReview(state.version);
+  assert.equal((await old.call(f.a)).status,401);
+  await assert.rejects(old.login('a'));
+  assert.equal((await old.call(await old.login('b'))).status,200);
+});
+test('při nedostupné evidenci ztráta zruší přihlášení i místně',async t=>{
+  const f=await setup(t);
+  f.env.STOP_JOURNAL.reserve=()=>null;
+  await assert.rejects(blockLostDevice(f.DB,'a',f.env.STOP_JOURNAL));
+  assert.equal(f.sql.prepare("SELECT count(*) n FROM js_session WHERE person_id='a'").get().n,0);
+  assert.equal((await f.call(f.a)).status,503);
+});
+for (const rollback of [true,false]) test('dorovnání přerušeného uzavření · '+(rollback?'starší kopie':'zápis již v databázi'),async t=>{
+  const f=await setup(t),g=await f.take(await f.add());
+  const lead=await f.actor('lead'),reviewer=await f.actor('desk');
+  const reopen=save(t,f),j=f.env.STOP_JOURNAL;
+  j.finish=()=>{throw Error('offline');};
+  assert.equal(await close(f),503);
+  const old=rollback?await reopen():f;
+  const evidence={...j.interrupted(j.head().version),checked:true,incident:'T-2026'};
+  await assert.rejects(repairInterruptedStop(old.DB,j,reviewer,evidence,()=>true));
+  await assert.rejects(repairInterruptedStop(old.DB,j,lead,evidence,()=>false));
+  await assert.rejects(repairInterruptedStop(old.DB,j,lead,{...evidence,order:'WRONG'},()=>true));
+  assert.equal(j.head().mode,'pending');
+  const state=await repairInterruptedStop(old.DB,j,lead,evidence,()=>true);
+  assert.equal(state.restored,rollback?1:0);
+  assert.equal(j.repairLog().length,1);
+  assert.equal(j.repairLog()[0].reviewer,'lead');
+  assert.equal((await old.call(f.a)).status,503);
+  j.releaseAfterReview(state.version);
+  assert.equal((await old.call(await old.login('a'),null,'?doc='+g)).status,404);
+});
+test('zpochybnění prvního příjmu zastaví oba doklady a nemění původní rozhodnutí',async t=>{
+  const f=await setup(t),g=await f.take(await f.add());
+  const s=await f.take(await f.add({kind:'service',sourceKey:'service',label:'DSP'}));
+  const read=()=>f.sql.prepare("SELECT * FROM js_arrival WHERE visit_id='v'").get();
+  const before=read();
+  const form={...await f.form(f.staff,'dispute'),workOrder:'TEST-01'};
+  assert.equal((await f.call(f.staff,{...form,workOrder:'wrong'})).status,409);
+  assert.equal((await f.call(f.staff,form)).status,303);
+  assert.deepEqual(read(),before);
+  assert.equal(await f.pdf(g),404);
+  assert.equal(await f.pdf(s),404);
+  assert.match(await f.html(f.staff),/Čeká na schválení vedoucím/);
+  assert.equal(await f.form(f.staff,'confirm-intake'),null);
+  const consent={...await f.form(f.lead,'confirm-intake'),workOrder:'TEST-01'};
+  assert.equal((await f.call(f.staff,consent)).status,409);
+  assert.equal((await f.call(f.lead,consent)).status,303);
+  assert.deepEqual(read(),before);
+  assert.equal(await f.pdf(g),404);
+  assert.equal(await f.pdf(s),404);
+});
+test('obnova zopakuje pozastavení prvního příjmu bez převzetí pozdějšího souhlasu',async t=>{
+  const f=await setup(t),g=await f.take(await f.add()),reopen=save(t,f);
+  const form={...await f.form(f.staff,'dispute'),workOrder:'TEST-01'};
+  assert.equal((await f.call(f.staff,form)).status,303);
+  const old=await reopen(),j=old.env.STOP_JOURNAL;
+  assert.equal((await old.call(f.a)).status,503);
+  j.pause();
+  const state=await reconcileStops(old.DB,j);
+  j.releaseAfterReview(state.version);
+  assert.equal((await old.call(await old.login('a'),null,'?doc='+g)).status,404);
+});
+test('přepis polí ISDOC musí souhlasit s ověřeným zdrojem a otiskem',async t=>{
+  const f=await setup(t);
+  const party=ID=>({Party:{PartyIdentification:{ID}}});
+  const data={ID:'invoice',DocumentType:'1',IssueDate:'2026-10-12',
+    AccountingSupplierParty:party('DEMO'),AccountingCustomerParty:party('client')};
+  const checked={...details,customer:'client',partyId:'test-party',issuedOn:'2026-10-12',
+    fileHash:await digest('%PDF-fixture')};
+  assert.equal(await bindInvoiceExtract(f.DB,'invoice',data,checked),await fiscalKey(details));
+  await assert.rejects(bindInvoiceExtract(f.DB,'invoice',data,{...checked,fileHash:await digest('different')}));
 });

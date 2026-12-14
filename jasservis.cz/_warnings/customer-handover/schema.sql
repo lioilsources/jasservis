@@ -155,8 +155,30 @@ CREATE TABLE js_transfer_day (
   transfer_on TEXT NOT NULL CHECK(date(transfer_on,'+0 days') IS transfer_on),
   PRIMARY KEY(workshop_id,vehicle_id,transfer_on)
 );
+-- Append-only restrictions in the preview. A challenge does not rewrite
+-- the original intake. Approval records an uncertain intake, never an owner.
+CREATE TABLE js_safety_hold (
+  stop_id TEXT PRIMARY KEY NOT NULL,
+  rule TEXT NOT NULL CHECK(rule IN ('lost','intake')),
+  target TEXT NOT NULL,workshop_id TEXT NOT NULL,
+  staff_id TEXT REFERENCES js_person(person_id),closed_at INTEGER NOT NULL,
+  CHECK(rule='lost' OR staff_id IS NOT NULL),
+  UNIQUE(rule,target)
+);
+CREATE TABLE js_intake_confirmation (
+  stop_id TEXT PRIMARY KEY NOT NULL REFERENCES js_safety_hold(stop_id),
+  reviewer TEXT NOT NULL REFERENCES js_person(person_id),reviewed_at INTEGER NOT NULL
+);
+CREATE VIEW js_intake_history AS
+  SELECT v.workshop_id,v.visit_id,v.visit_label,v.vehicle_id,car.model,car.vin_end,v.completed_on,
+    ar.recorded_by,ar.recorded_at,h.stop_id,h.staff_id,cf.reviewer
+  FROM js_arrival ar JOIN js_visit v USING(visit_id) JOIN js_vehicle car USING(vehicle_id)
+  LEFT JOIN js_safety_hold h ON h.target=ar.visit_id AND h.rule='intake'
+  LEFT JOIN js_intake_confirmation cf ON cf.stop_id=h.stop_id
+  WHERE ar.decision='known' AND v.cancelled_at IS NULL;
 CREATE VIEW js_overlap AS
   SELECT v.visit_id,CASE
+    WHEN EXISTS(SELECT 1 FROM js_safety_hold h WHERE h.rule='intake' AND h.target=v.visit_id) THEN 'intake'
     WHEN EXISTS(SELECT 1 FROM js_arrival ar WHERE ar.visit_id=v.visit_id
       AND ar.decision IN ('recent','uncertain')) THEN 'intake'
     WHEN EXISTS(SELECT 1 FROM js_transfer_day t WHERE t.workshop_id=v.workshop_id
@@ -198,6 +220,8 @@ CREATE VIEW js_candidate AS
   WHERE (src.kind='service' OR EXISTS(SELECT 1 FROM js_fiscal_identity i
       WHERE i.source_key=src.source_key AND i.kind=src.kind AND i.workshop_id=v.workshop_id))
     AND src.verified=1 AND src.file_hash IS NOT NULL AND r.revoked_at IS NULL
+    AND NOT EXISTS(SELECT 1 FROM js_safety_hold h WHERE h.rule='intake' AND h.target=v.visit_id
+      AND NOT EXISTS(SELECT 1 FROM js_intake_confirmation cf WHERE cf.stop_id=h.stop_id))
     AND NOT EXISTS(SELECT 1 FROM js_arrival ar WHERE ar.visit_id=v.visit_id AND ar.decision IS NULL)
     AND NOT EXISTS(SELECT 1 FROM js_stop_scope x WHERE x.workshop_id=v.workshop_id
       AND (x.file_hash=src.file_hash OR x.source_key=src.source_key) AND x.account_id=r.account_id)
@@ -219,6 +243,7 @@ CREATE VIEW js_transfer_basis AS
     json_array(c.source_key,c.role_id,c.account_id,c.represented_party,c.visit_id,
       c.workshop_id,c.vehicle_id,c.visit_label,c.completed_on,c.kind,c.file_hash,
       c.issued_on,c.original_source,r.role,r.valid_from,r.billing,r.service,o.reason,
+      (SELECT h.stop_id FROM js_safety_hold h WHERE h.rule='intake' AND h.target=c.visit_id),
       (SELECT json_group_array(owner) FROM (
         SELECT json_array(x.role_id,x.account_id,x.party_id,x.valid_from) AS owner
         FROM js_vehicle_role x
@@ -526,7 +551,7 @@ CREATE TABLE js_event (
   happened_at INTEGER NOT NULL,
   actor_id TEXT REFERENCES js_person(person_id),
   action TEXT NOT NULL CHECK(action IN ('offered','accepted','revoked','withdrawn',
-    'pdf_inline_authorized','pdf_download_authorized','card_blocked','transfer_checked','arrival_checked','restore_requested','restored','file_closed','corrected_grant')),
+    'pdf_inline_authorized','pdf_download_authorized','card_blocked','transfer_checked','arrival_checked','restore_requested','restored','file_closed','corrected_grant','lost','intake','intake_confirmed')),
   target_id TEXT NOT NULL
 );
 CREATE TRIGGER js_event_offered AFTER UPDATE OF offered_at ON js_grant
@@ -684,4 +709,39 @@ WHEN EXISTS(SELECT 1 FROM js_file_stop x JOIN js_document d USING(source_key,fil
 BEGIN
   INSERT INTO js_event(happened_at,actor_id,action,target_id)
     VALUES(NEW.approved_at,NEW.approved_by,'corrected_grant',NEW.grant_id);
+END;
+
+CREATE TRIGGER js_safety_fixed BEFORE UPDATE ON js_safety_hold BEGIN SELECT RAISE(ABORT,'held'); END;
+CREATE TRIGGER js_safety_kept BEFORE DELETE ON js_safety_hold BEGIN SELECT RAISE(ABORT,'held'); END;
+CREATE TRIGGER js_apply_loss AFTER INSERT ON js_safety_hold WHEN NEW.rule='lost'
+BEGIN
+  UPDATE js_person SET disabled_at=COALESCE(disabled_at,NEW.closed_at)
+    WHERE person_id=NEW.target AND role='customer' AND EXISTS(
+      SELECT 1 FROM js_activation WHERE account_id=NEW.target AND workshop_id=NEW.workshop_id);
+  SELECT CASE WHEN changes()<>1 THEN RAISE(ABORT,'unknown registration') END;
+  DELETE FROM js_session WHERE person_id=NEW.target;
+  UPDATE js_activation SET card_hash=NULL,renew_hash=NULL,challenge_hash=NULL,
+    challenge_kind=NULL,otp_hash=NULL,otp_until=NULL WHERE account_id=NEW.target;
+  INSERT INTO js_event(happened_at,actor_id,action,target_id) VALUES(NEW.closed_at,NULL,'lost',NEW.stop_id);
+END;
+CREATE TRIGGER js_challenge_intake AFTER INSERT ON js_safety_hold WHEN NEW.rule='intake'
+BEGIN
+  SELECT CASE WHEN NOT EXISTS(SELECT 1 FROM js_intake_history
+    WHERE visit_id=NEW.target AND workshop_id=NEW.workshop_id AND stop_id=NEW.stop_id)
+    THEN RAISE(ABORT,'intake mismatch') END;
+  INSERT INTO js_frozen(grant_id) SELECT g.grant_id FROM js_grant g JOIN js_document d USING(document_id)
+    WHERE d.visit_id=NEW.target AND g.revoked_at IS NULL AND d.withdrawn_at IS NULL
+    ON CONFLICT(grant_id) DO UPDATE SET freeze_id=excluded.freeze_id;
+  INSERT INTO js_event(happened_at,actor_id,action,target_id)
+    VALUES(NEW.closed_at,NEW.staff_id,'intake',NEW.stop_id);
+END;
+CREATE TRIGGER js_confirm_intake AFTER INSERT ON js_intake_confirmation
+BEGIN
+  SELECT CASE WHEN NOT EXISTS(SELECT 1 FROM js_intake_history h
+    JOIN js_supervisor sp ON sp.workshop_id=h.workshop_id AND sp.person_id=NEW.reviewer
+    JOIN js_person p ON p.person_id=sp.person_id AND p.workshop_id=h.workshop_id
+    WHERE h.stop_id=NEW.stop_id AND h.staff_id<>NEW.reviewer AND p.disabled_at IS NULL AND p.role='staff')
+    THEN RAISE(ABORT,'invalid approval') END;
+  INSERT INTO js_event(happened_at,actor_id,action,target_id)
+    VALUES(NEW.reviewed_at,NEW.reviewer,'intake_confirmed',NEW.stop_id);
 END;

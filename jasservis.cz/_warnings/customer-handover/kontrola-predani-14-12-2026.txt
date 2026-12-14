@@ -1,0 +1,36 @@
+J&S SERVIS | KONTROLA ZMĚN V APLIKACI MŮJ VŮZ
+14. 12. 2026 | Pracovní návrh navazující na předchozí verzi se 160 testy
+
+Prosím o nezávislou kontrolu čtyř změn. U každé připomínky rozlište doloženou chybu, riziko a chybějící funkci. Uveďte dopad, návrh opravy a konkrétní zkoušku s očekávaným výsledkem. Jde o vývojovou dokumentaci zákaznické aplikace.
+
+1. ZTRÁTA TELEFONU A STARŠÍ ZÁLOHA
+
+Předchozí kontrola porovnávala trvalé zákazy předání dokladů. Pracovní návrh do oddělené evidence přidává blokaci zákaznického účtu po ztrátě telefonu i pozastavení dokladů při sporném příjmu. Při obnově se kontroluje obsah jednotlivých záznamů. Zpřístupnění aplikace má zůstat zastavené, dokud nejsou chybějící omezení doplněna a výsledek přezkoumán. Pořadí změn rolí, běžná odebrání přístupu, převody a změny kontaktů zatím nejsou kompletně pokryté. Výměna telefonu po nahlášené ztrátě vyžaduje samostatný postup ověření totožnosti.
+
+2. PŘERUŠENÉ UZAVŘENÍ PŘEDÁNÍ
+
+Pokud se uložil záměr trvalého zákazu předání a chybí potvrzení výsledku, pracovní postup vyžaduje nezávisle ověřeného vedoucího, číslo incidentu a shodu zakázky, příjemce, souboru, důvodu, původního pracovníka a času. Cílem je doplnit chybějící zákaz a zaznamenat zásah. Sporný či neznámý záznam se automaticky nemaže ani nepřebírá do důvěryhodné evidence. Dorovnání samo neotevře provoz. Když chybí i původní záměr nebo jsou další rozdíly, je nutné samostatné šetření.
+
+3. FAKTURY A DOBROPISY
+
+Ve schématu ISDOC 6.0.2 je pole DocumentType. Pro fakturu se zpracovává 1 a pro dobropis 2. Kontrola identifikace obou stran zahrnuje mezistupeň Party. Odkaz na původní fakturu je v OriginalDocumentReferences/OriginalDocumentReference/ID. Pracovní verze vyžaduje u dobropisu právě jednu jednoznačnou vazbu. Více odkazů jde k ruční kontrole. Číslo včetně úvodních nul musí souhlasit. Datum vystavení nenahrazuje nezávislé ověření období a řady. Zkoušely se připravené údaje, nikoli čtení skutečných PDF z mPohody Pro.
+Zdroj https://isdoc.cz/6.0.2/doc-cs/isdoc-invoice-6_0_2_xsd.html
+
+4. CHYBNÝ PRVNÍ PŘÍJEM
+
+Pokud byl původně uveden příjem bez čerstvého převodu, obsluha může navrhnout opravu. Původní záznam má zůstat zachován. Sporná zakázka se má pozastavit včetně faktury a servisního potvrzení. Když vedoucí není přítomen, přístup zůstane pozastavený. Potvrzení nejasného převodu jiným vedoucím samo nestačí k vydání dokumentu. Oprávnění příjemce je nutné posoudit samostatně.
+
+5. SKUTEČNÝ ROZSAH ZKOUŠEK
+
+V odděleném běhovém prostředí JavaScriptu prošlo v deseti opakováních 31 kontrol pravidel, čtyři simulace obnovy a čtyři zkoušky obsahu formuláře pro různé pracovníky. Simulace nahrazují databázi, výpočet otisku a provozní služby. Zkoušky formuláře hodnotily vytvořený obsah bez prohlížeče.
+
+Připraveno je dalších sedm integračních případů s databází. Testovací počítač se odpojil, takže neproběhly ani tyto případy, ani kontrola celé upravené sestavy a průchod v prohlížeči. Výsledek 160 ze 160 patří pouze předchozí verzi. Oddělená evidence je stále simulovaná v paměti. Cloudflare, skutečná SMS brána a fyzické telefony zůstávají neověřené. Změny nebyly nasazeny na veřejný web.
+
+6. OTÁZKY K DALŠÍ KONTROLE
+
+• Jak doložit, že po obnově zůstal zablokovaný i účet se změněným telefonním číslem nebo jiným firemním zástupcem?
+• Které důkazy požadovat při rozporu obou evidencí, pokud chybí původní potvrzený záměr?
+• Jak ověřit, že přechod do jiné účetní agendy neumožní opakované předání stejného dokladu?
+• Jak řešit další, opakovanou opravu téhož příjmu, aby předchozí souhlas vedoucího nemohl obnovit sporný přístup?
+
+KONEC PROTOKOLU J&S SERVIS

@@ -1,3 +1,4 @@
+import {checkInvoice} from './protection.mjs';
 import {digest} from './session.mjs';
 
 // Trusted import only. Never accept these fields from a recipient or infer
@@ -24,4 +25,22 @@ export async function bindFiscalIdentity(db,source,details) {
     .bind(source,details.workshopId,details.kind,key).first())
     throw new Error('Čeká na kontrolu. Ověřte původní doklad, jeho číslo a účetní řadu.');
   return key;
+}
+
+// Adapter for independently verified ISDOC 6.0.2 field extracts. Only the
+// reviewed source can link a reference to the correct internal invoice.
+export async function bindInvoiceExtract(db,source,invoice,verified) {
+  const result=checkInvoice(invoice,verified);
+  const row=await db.prepare(`SELECT 1 FROM js_source_review s JOIN js_visit v USING(visit_id)
+    WHERE s.source_key=? AND v.workshop_id=? AND s.kind=? AND s.issued_on=? AND s.verified=1
+      AND s.party_id=? AND s.original_source IS ? AND s.file_hash=?
+      AND (s.kind='invoice' OR EXISTS (SELECT 1 FROM js_source_review orig
+        JOIN js_fiscal_identity i USING(source_key)
+        WHERE orig.source_key=s.original_source AND orig.kind='invoice' AND orig.verified=1
+          AND orig.visit_id=s.visit_id AND orig.party_id=s.party_id AND i.workshop_id=v.workshop_id
+          AND i.fiscal_key=?))`)
+    .bind(source,verified.workshopId,result.kind,verified.issuedOn,verified.partyId,result.original,
+      verified.fileHash,result.original?await fiscalKey(verified.original):null).first();
+  if(!row) throw new Error('Čeká na kontrolu vazby na podklady.');
+  return bindFiscalIdentity(db,source,verified);
 }

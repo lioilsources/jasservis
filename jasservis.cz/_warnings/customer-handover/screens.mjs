@@ -194,6 +194,20 @@ function checkActions(rows) {
 function staffAction({row:r,op:action,until,proof}) {
   const hidden=op(action)+tag('until',until)+tag('proof',proof);
   const title=`Zakázka ${escape(r.visit_label)} · ${car(r)}`;
+  if(action==='waiting') return `<article><h2>Čeká na schválení vedoucím</h2><p>${title}</p>
+    <p>Předání je pozastavené. Původní záznam příjmu zůstává zachovaný.</p></article>`;
+  if(action==='dispute'||action==='confirm-intake'){
+    const initial=action==='dispute';
+    const label=initial?'Zpochybnit první příjem':'Potvrdit nejasný převod';
+    return `<details class="action-${action}"><summary>${label} · ${title}</summary>
+      <p>Původní příjem bez hlášeného převodu eviduje účet ${escape(r.recorded_by)}.</p>
+      <p>${initial?'Všechny doklady této zakázky budou ihned pozastaveny. Změnu musí zkontrolovat jiný vedoucí pracovník.':
+        'Příjem zpochybnil účet '+escape(r.staff_id)+'. Potvrzením se doklady nezpřístupní. Každý příjemce vyžaduje samostatnou kontrolu.'}</p>
+      <form method="post" action="./">${hidden}
+        <label>Opište číslo zakázkového listu <input type="text" name="workOrder" required></label>
+        <label><input type="checkbox" name="confirm" value="yes" required>Ověřil/a jsem zakázku a vůz.</label>
+        <button>${label}</button></form></details>`;
+  }
   if(action==='arrival') return `<article><h2>První příjem vozu</h2><p>${title}</p>
     <form method="post" action="./">${hidden}
     <fieldset><legend>Změnil vůz majitele?</legend>
@@ -245,12 +259,13 @@ export async function office(db,actor) {
       '<p>Chybí ověřené podklady pro potvrzení. Zkontrolujte zdroj a opakujte import.</p>'}</article>`).join('');
   return page('Předání dokumentů',`<p id="office-inbox">Každý příjemce má vlastní seznam. Dokumenty se mu objeví v aplikaci.
     E-mail ani SMS se v náhledu neposílají.</p>
-    ${show('arrival')}
+    ${show('arrival')}${show('waiting')}${show('confirm-intake')}
     ${checks}
     ${actions.some(a=>a.op==='close'&&a.row.request_id)?'<p>Čeká na schválení druhým pracovníkem. Přístup zůstává pozastavený.</p>':''}
     ${show('propose')}${show('approve')}
     ${groups.map(batch).join('') || '<p>Zatím tu nejsou žádné schválené dokumenty.</p>'}
     ${actions.some(a=>a.op==='close')?'<details class="closure"><summary>Chybné dokumenty a trvalé uzavření</summary>'+show('close')+'</details>':''}
+    ${actions.some(a=>a.op==='dispute')?'<details><summary>Oprava prvního příjmu</summary>'+show('dispute')+'</details>':''}
     ${history.length?`<details class="closed"><summary>Trvale uzavřená předání · posledních ${history.length}</summary>
     ${history.map(r=>`<p><b>Uzavřeno bez možnosti obnovení</b><br>${fmt.format(r.closed_at)} · účet ${escape(r.account_id)}
     <small>${escape(closeReasons.get(r.reason))} · uzavřel účet ${escape(r.staff_id)} · záznam ${escape(r.stop_id)}</small></p>`).join('')}</details>`:''}

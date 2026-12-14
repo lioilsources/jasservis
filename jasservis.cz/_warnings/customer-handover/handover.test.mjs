@@ -94,7 +94,7 @@ test('nový telefon ukončí původní přihlášení včetně hlasu',async t=>{
 });
 test('ztráta telefonu ukončí relaci, čekající SMS i platnost kartičky',async t=>{
   const f=await setup(t),a=await f.login('a'),card=await f.issue(),key=await f.start(card);
-  await blockLostDevice(f.DB,'a');assert.equal((await f.call(a)).status,401);
+  await blockLostDevice(f.DB,'a',f.env.STOP_JOURNAL);assert.equal((await f.call(a)).status,401);
   assert.equal((await f.confirm(key)).status,400);
   f.sql.exec("UPDATE js_person SET disabled_at=NULL WHERE person_id='a'");
   t.mock.timers.tick(61000);await f.start(card);assert.equal(f.sms.length,1);
@@ -417,7 +417,7 @@ for (const reason of ['odhlášení','ztráta telefonu','vypršení přihlášen
   test('před vydáním pomalu načítaného PDF se zkontroluje změna oprávnění – '+reason,async t=>{
     const {f,a,loading,release}=await pendingPdf(t);
     if(reason==='odhlášení') await f.call(a,{op:'logout'});
-    if(reason==='ztráta telefonu') await blockLostDevice(f.DB,'a');
+    if(reason==='ztráta telefonu') await blockLostDevice(f.DB,'a',f.env.STOP_JOURNAL);
     if(reason==='vypršení přihlášení') t.mock.timers.tick(30*86400000);
     if(reason==='stažení dokladu servisem') f.sql.prepare('UPDATE js_document SET withdrawn_at=?').run(Date.now());
     if(reason==='výměna telefonu') await f.login('a');
@@ -506,7 +506,7 @@ test('přepnutí přihlášení účetní během přenosu nevydá neověřenou n
 
 test('zablokování telefonu během odesílání SMS ukončí probíhající ověřování',async t=>{
   const f=await setup(t),card=await f.issue();
-  f.env.SMS.send=async msg=>{f.sms.push(msg);await blockLostDevice(f.DB,'a');return true;};
+  f.env.SMS.send=async msg=>{f.sms.push(msg);await blockLostDevice(f.DB,'a',f.env.STOP_JOURNAL);return true;};
   const key=await f.start(card);
   assert.ok(!key,'Po zablokování se nesmí uložit probíhající ověření.');
   assert.equal((await f.confirm(key)).status,400);

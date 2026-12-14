@@ -18,13 +18,15 @@ export async function seedFiscal(sql,DB) {
 // Separate in-memory authority for this fixture only. Never initialize
 // a missing journal from the database, including on a preview restart.
 export async function simulatedJournal() {
-  const rows=[];
+  const rows=[],repairs=[];
+  let intent=null;
   let mode='open',version=0,hash=await seal(rows),lock=null,checked=false;
   return {
     head(){return {mode,version,hash};},
-    reserve(expected){
+    reserve(expected,record){
       if(mode!=='open'||version!==expected) return null;
       mode='pending';version++;
+      intent=record?structuredClone(record):null;
       lock=crypto.randomUUID();
       return lock;
     },
@@ -33,9 +35,23 @@ export async function simulatedJournal() {
       const next=await seal(row?[...rows,row]:rows);
       if(next!==expectedHash||ticket!==lock) return false;
       if(row) rows.push(structuredClone(row));
-      hash=next;lock=null;mode='open';version++;
+      hash=next;lock=null;intent=null;mode='open';version++;
       return true;
     },
+    interrupted(expected){
+      if(mode!=='pending'||expected!==version||!intent) throw new Error('no intent');
+      return structuredClone(intent);
+    },
+    async repair(expected,audit){
+      if(mode!=='pending'||version!==expected||!intent||audit.target!==intent.stop_id) return false;
+      const next=await seal([...rows,intent]);
+      if(mode!=='pending'||version!==expected) return false;
+      const {order,...closed}=intent;
+      rows.push(closed);repairs.push(structuredClone(audit));
+      intent=null;lock=null;hash=next;version++;checked=false;mode='maintenance';
+      return true;
+    },
+    repairLog(){return structuredClone(repairs);},
     pause(){
       if(mode!=='open') throw new Error('pending');
       mode='maintenance';checked=false;version++;
