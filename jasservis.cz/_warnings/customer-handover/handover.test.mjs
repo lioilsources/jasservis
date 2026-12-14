@@ -1,3 +1,4 @@
+import {seedFiscal} from './fixture.test-kit.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {fixture} from './fixture.test-kit.mjs';
@@ -546,6 +547,7 @@ test('nová návštěva kupujícího neotevře staré doklady a prodávající v
   f.staff=await f.actor('staff');
   f.sql.exec("INSERT INTO js_visit VALUES ('new','w','car','TEST-NEW',45999,'2026-12-15',NULL)");
   f.sql.prepare("INSERT INTO js_source_review VALUES ('third','new','invoice','test-party','2026-12-15',1,?,NULL)").run(await digest('%PDF-new'));
+  await seedFiscal(f.sql,f.DB);
   await registerVerified(f.DB,f.env.DOCUMENTS,f.staff,{kind:'invoice',label:'nová faktura',
     sourceKey:'third',visitId:'new',recipientIds:['b'],bytes:new TextEncoder().encode('%PDF-new')});
   assert.equal((await grantVisitVoice(f.DB,f.staff,'b','car','new')).created,true);

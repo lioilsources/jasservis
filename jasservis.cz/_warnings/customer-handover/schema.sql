@@ -68,6 +68,20 @@ CREATE TABLE js_source_review (
   CHECK(original_source IS NULL OR (kind='credit' AND original_source<>source_key)),
   CHECK(kind='service' OR (party_id IS NOT NULL AND length(trim(party_id))>0))
 );
+-- One trusted fiscal document may be re-exported, never silently re-keyed.
+CREATE TABLE js_fiscal_identity (
+  source_key TEXT PRIMARY KEY NOT NULL REFERENCES js_source_review(source_key),
+  workshop_id TEXT NOT NULL,kind TEXT NOT NULL CHECK(kind IN ('invoice','credit')),
+  fiscal_key TEXT NOT NULL CHECK(length(fiscal_key)=64 AND fiscal_key NOT GLOB '*[^0-9a-f]*'),
+  UNIQUE(workshop_id,fiscal_key)
+);
+CREATE TRIGGER js_fiscal_fixed BEFORE UPDATE ON js_fiscal_identity BEGIN SELECT RAISE(ABORT,'fixed'); END;
+CREATE TRIGGER js_fiscal_kept BEFORE DELETE ON js_fiscal_identity BEGIN SELECT RAISE(ABORT,'fixed'); END;
+CREATE TRIGGER js_fiscal_no_replace BEFORE INSERT ON js_fiscal_identity
+WHEN EXISTS(SELECT 1 FROM js_fiscal_identity i
+  WHERE (i.source_key=NEW.source_key OR (i.workshop_id=NEW.workshop_id AND i.fiscal_key=NEW.fiscal_key))
+  AND (i.source_key<>NEW.source_key OR i.workshop_id<>NEW.workshop_id OR i.kind<>NEW.kind OR i.fiscal_key<>NEW.fiscal_key))
+BEGIN SELECT RAISE(IGNORE); END;
 CREATE TABLE js_import_hold (
   workshop_id TEXT NOT NULL,
   visit_id TEXT NOT NULL REFERENCES js_visit(visit_id),
@@ -121,8 +135,15 @@ CREATE TABLE js_file_stop (
   reason TEXT NOT NULL CHECK(reason IN ('recipient','document','vehicle','incomplete')),
   note TEXT NOT NULL CHECK(length(trim(note)) BETWEEN 3 AND 240),
   staff_id TEXT NOT NULL REFERENCES js_person(person_id),closed_at INTEGER NOT NULL,
+  fiscal_key TEXT CHECK(fiscal_key IS NULL OR length(fiscal_key)=64),
   UNIQUE(workshop_id,account_id,file_hash)
 );
+-- Include a matching source even if the restored importer uses a new local ID.
+CREATE VIEW js_stop_scope AS
+  SELECT workshop_id,account_id,file_hash,source_key,closed_at FROM js_file_stop
+  UNION ALL
+  SELECT x.workshop_id,x.account_id,x.file_hash,i.source_key,x.closed_at FROM js_file_stop x
+  JOIN js_fiscal_identity i USING(workshop_id,fiscal_key) WHERE x.source_key<>i.source_key;
 CREATE TRIGGER js_stop_fixed BEFORE UPDATE ON js_file_stop BEGIN SELECT RAISE(ABORT,'closed'); END;
 CREATE TRIGGER js_stop_kept BEFORE DELETE ON js_file_stop BEGIN SELECT RAISE(ABORT,'closed'); END;
 
@@ -174,10 +195,12 @@ CREATE VIEW js_candidate AS
   FROM js_source_review src JOIN js_visit v USING(visit_id)
   JOIN js_vehicle_role r ON r.workshop_id=v.workshop_id AND r.vehicle_id=v.vehicle_id
   JOIN js_person p ON p.person_id=r.account_id AND p.role='customer' AND p.disabled_at IS NULL
-  WHERE src.verified=1 AND src.file_hash IS NOT NULL AND r.revoked_at IS NULL
+  WHERE (src.kind='service' OR EXISTS(SELECT 1 FROM js_fiscal_identity i
+      WHERE i.source_key=src.source_key AND i.kind=src.kind AND i.workshop_id=v.workshop_id))
+    AND src.verified=1 AND src.file_hash IS NOT NULL AND r.revoked_at IS NULL
     AND NOT EXISTS(SELECT 1 FROM js_arrival ar WHERE ar.visit_id=v.visit_id AND ar.decision IS NULL)
-    AND NOT EXISTS(SELECT 1 FROM js_file_stop x WHERE x.workshop_id=v.workshop_id
-      AND x.file_hash=src.file_hash AND x.account_id=r.account_id)
+    AND NOT EXISTS(SELECT 1 FROM js_stop_scope x WHERE x.workshop_id=v.workshop_id
+      AND (x.file_hash=src.file_hash OR x.source_key=src.source_key) AND x.account_id=r.account_id)
     AND (src.kind='service' OR NOT EXISTS(SELECT 1 FROM js_company co
       WHERE co.workshop_id=v.workshop_id AND co.party_id=src.party_id)
       OR EXISTS(SELECT 1 FROM js_mandate m WHERE m.workshop_id=v.workshop_id AND m.party_id=src.party_id
@@ -347,10 +370,12 @@ CREATE VIEW js_delegated_credit AS
     AND d.service_on=c.completed_on AND d.issued_on<=c.issued_on AND d.withdrawn_at IS NULL
   JOIN js_source_review src ON src.source_key=d.source_key AND src.verified=1 AND src.file_hash=d.file_hash
     AND src.visit_id=d.visit_id AND src.kind=d.kind AND src.party_id=d.party_id AND src.issued_on=d.issued_on
-  WHERE c.kind='credit' AND NOT EXISTS(SELECT 1 FROM js_frozen f WHERE f.grant_id=g.grant_id)
+  WHERE c.kind='credit' AND EXISTS(SELECT 1 FROM js_fiscal_identity i WHERE i.source_key=d.source_key
+      AND i.kind=d.kind AND i.workshop_id=c.workshop_id)
+    AND NOT EXISTS(SELECT 1 FROM js_frozen f WHERE f.grant_id=g.grant_id)
     AND NOT EXISTS(SELECT 1 FROM js_overlap o WHERE o.visit_id=c.visit_id)
-    AND NOT EXISTS(SELECT 1 FROM js_file_stop x WHERE x.workshop_id=c.workshop_id
-      AND x.account_id=g.account_id AND x.file_hash=d.file_hash);
+    AND NOT EXISTS(SELECT 1 FROM js_stop_scope x WHERE x.workshop_id=c.workshop_id
+      AND x.account_id=g.account_id AND (x.file_hash=d.file_hash OR x.source_key=d.source_key));
 
 CREATE VIEW js_eligible AS
   SELECT c.*,coalesce(i.grant_id,dl.grant_id) AS invoice_grant,i.label AS invoice_label
@@ -602,11 +627,15 @@ BEGIN
   UPDATE js_grant SET revoked_at=NEW.closed_at,revoked_by=NEW.staff_id
     WHERE account_id=NEW.account_id AND revoked_at IS NULL
       AND document_id IN (SELECT d.document_id FROM js_document d JOIN js_visit v USING(visit_id)
-        WHERE d.file_hash=NEW.file_hash AND v.workshop_id=NEW.workshop_id);
-  DELETE FROM js_import_hold WHERE workshop_id=NEW.workshop_id AND file_hash=NEW.file_hash
+        WHERE v.workshop_id=NEW.workshop_id AND (d.file_hash=NEW.file_hash OR d.source_key=NEW.source_key
+          OR d.source_key IN (SELECT source_key FROM js_fiscal_identity
+            WHERE workshop_id=NEW.workshop_id AND fiscal_key=NEW.fiscal_key)));
+  DELETE FROM js_import_hold WHERE workshop_id=NEW.workshop_id AND (file_hash=NEW.file_hash OR source_key=NEW.source_key
+      OR source_key IN (SELECT source_key FROM js_fiscal_identity WHERE workshop_id=NEW.workshop_id AND fiscal_key=NEW.fiscal_key))
     AND json_array_length(intended)=1 AND json_extract(intended,'$[0]')=NEW.account_id;
   UPDATE js_import_hold SET intended=(SELECT json_group_array(value) FROM json_each(intended)
-    WHERE value<>NEW.account_id) WHERE workshop_id=NEW.workshop_id AND file_hash=NEW.file_hash;
+    WHERE value<>NEW.account_id) WHERE workshop_id=NEW.workshop_id AND (file_hash=NEW.file_hash OR source_key=NEW.source_key
+      OR source_key IN (SELECT source_key FROM js_fiscal_identity WHERE workshop_id=NEW.workshop_id AND fiscal_key=NEW.fiscal_key));
   INSERT INTO js_event(happened_at,actor_id,action,target_id)
     VALUES(NEW.closed_at,NEW.staff_id,'file_closed',NEW.stop_id);
 END;
@@ -618,6 +647,7 @@ CREATE VIEW js_office_file AS
     d.kind,g.account_id,p.label AS recipient,g.grant_id,g.accepted_at,g.offered_at,
     f.freeze_id,k.case_id,req.request_id,req.proposed_by,req.reason,
     car.model,car.vin_end, d.verified_at AS recorded,
+    (SELECT fiscal_key FROM js_fiscal_identity i WHERE i.source_key=d.source_key AND i.workshop_id=v.workshop_id) AS fiscal_key,
     EXISTS(SELECT 1 FROM js_event ev WHERE ev.target_id=g.grant_id
       AND ev.action IN ('pdf_inline_authorized','pdf_download_authorized')) AS issued
   FROM js_grant g JOIN js_document d USING(document_id) JOIN js_visit v USING(visit_id)
@@ -634,14 +664,15 @@ CREATE VIEW js_office_file AS
     AND g.revoked_at IS NULL AND d.withdrawn_at IS NULL AND v.cancelled_at IS NULL
   UNION ALL
   SELECT h.workshop_id,v.visit_id,v.visit_label,v.completed_on,h.label,h.source_key,h.file_hash,
-    h.held_kind,p.person_id,p.label,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,car.model,car.vin_end,h.held_at,0
+    h.held_kind,p.person_id,p.label,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,car.model,car.vin_end,h.held_at,
+    (SELECT fiscal_key FROM js_fiscal_identity i WHERE i.source_key=h.source_key AND i.workshop_id=h.workshop_id),0
   FROM js_import_hold h JOIN js_visit v USING(workshop_id,visit_id) JOIN js_vehicle car USING(vehicle_id)
   JOIN json_each(h.intended) item JOIN js_person p ON p.person_id=item.value AND p.role='customer'
   WHERE v.cancelled_at IS NULL
     AND (EXISTS(SELECT 1 FROM js_vehicle_role rel WHERE rel.workshop_id=h.workshop_id AND rel.account_id=p.person_id)
       OR EXISTS(SELECT 1 FROM js_activation ar WHERE ar.workshop_id=h.workshop_id AND ar.account_id=p.person_id))
-    AND NOT EXISTS(SELECT 1 FROM js_file_stop x
-    WHERE x.account_id=p.person_id AND x.file_hash=h.file_hash AND x.workshop_id=h.workshop_id);
+    AND NOT EXISTS(SELECT 1 FROM js_stop_scope x
+    WHERE x.account_id=p.person_id AND (x.file_hash=h.file_hash OR x.source_key=h.source_key) AND x.workshop_id=h.workshop_id);
 CREATE VIEW js_intake_queue AS
   SELECT v.workshop_id,v.visit_id,v.visit_label,v.vehicle_id,car.model,car.vin_end,v.completed_on
   FROM js_arrival ar JOIN js_visit v USING(visit_id) JOIN js_vehicle car USING(vehicle_id)

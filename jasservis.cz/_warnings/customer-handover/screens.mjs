@@ -214,7 +214,7 @@ function staffAction({row:r,op:action,until,proof}) {
       ${r.issued?' · Server v minulosti povolil vydání PDF.':''}</p>
     ${r.request_id?`<p>Čeká na schválení druhým pracovníkem. Návrh podal účet ${escape(r.proposed_by)}.
       ${escape(restoreReasons.get(r.reason))}</p>`:''}
-    ${stop?'<p class="wait">Tento příjemce už v naší provozovně nedostane stejný soubor ani po novém importu. Účetní doklad zůstane beze změny. Stažené kopie mohou zůstat v telefonu.</p>':
+    ${stop?`<p class="wait">U tohoto příjemce zablokujeme stejný soubor i další verze pod stejným označením v systému.${r.kind==='service'?'':r.fiscal_key?' Zákaz platí i pro nový export téhož účetního dokladu.':' Účetní totožnost dokladu není ověřená. Při změně souboru i označení bude nutná další kontrola.'} Účetní doklad zůstane beze změny. Stažené kopie mohou zůstat v telefonu.</p>`:
       lead?'<p>Nezávisle zkontrolujte původní zakázku i oprávnění příjemce. Po schválení se může jeho přístup obnovit ihned.</p>':
         '<p>Přístup zůstane pozastavený do schválení jiným vedoucím pracovníkem.</p>'}
     <form method="post" action="./">${hidden}

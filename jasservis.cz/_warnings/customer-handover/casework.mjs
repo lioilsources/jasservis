@@ -1,3 +1,4 @@
+import {recordStop} from './recovery.mjs';
 import {digest} from './session.mjs';
 import {Conflict,calendarDate} from './handover.mjs';
 
@@ -38,7 +39,7 @@ export async function officeActions(db,actor) {
 export const caseOps=['arrival','propose','approve','close'];
 // One signed, short-lived action for the exact displayed data. All columns in
 // the SQL predicate come from a server-owned view, never from form fields.
-export async function resolveAction(db,actor,op,form) {
+export async function resolveAction(db,actor,op,form,journal) {
   if(actor.role!=='staff'||!caseOps.includes(op)) throw new Conflict();
   const field=k=>form.getAll(k).length===1?form.get(k):null;
   const until=Number(field('until')),proof=field('proof');
@@ -73,8 +74,8 @@ export async function resolveAction(db,actor,op,form) {
   } else if (op==='close') {
     const note=field('note').trim();
     if(!closeReasons.has(field('reason'))||note.length<3||note.length>240) throw new Conflict();
-    stmt=db.prepare(`INSERT INTO js_file_stop(stop_id,workshop_id,account_id,file_hash,source_key,reason,note,staff_id,closed_at)
-      SELECT ?,c.workshop_id,c.account_id,c.file_hash,c.source_key,?,?,p.person_id,? ${predicate}
+    stmt=db.prepare(`INSERT INTO js_file_stop(stop_id,workshop_id,account_id,file_hash,source_key,fiscal_key,reason,note,staff_id,closed_at)
+      SELECT ?,c.workshop_id,c.account_id,c.file_hash,c.source_key,c.fiscal_key,?,?,p.person_id,? ${predicate}
       ON CONFLICT DO NOTHING RETURNING stop_id`).bind(crypto.randomUUID(),field('reason'),note,now,...args);
   } else if (op==='propose') {
     if(!row.freeze_id||!row.case_id||row.request_id||!restoreReasons.has(field('reason'))) throw new Conflict();
@@ -91,5 +92,6 @@ export async function resolveAction(db,actor,op,form) {
           AND a.workshop_id=c.workshop_id AND a.disabled_at IS NULL))
       RETURNING request_id`).bind(actor.staffId,now,...args);
   }
-  if(!await stmt.first()) throw new Conflict();
+  const result=op==='close'?await recordStop(db,journal,stmt):await stmt.first();
+  if(!result) throw new Conflict();
 }

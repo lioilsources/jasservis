@@ -1,3 +1,4 @@
+import {seedFiscal} from './fixture.test-kit.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {digest} from './session.mjs';
@@ -24,6 +25,7 @@ async function sale(t){
   `);
   f.sql.exec("UPDATE js_arrival SET decision='known',recorded_by='staff',recorded_at=1 WHERE visit_id='old'");
   f.sql.prepare("UPDATE js_source_review SET file_hash=? WHERE visit_id IN ('old','later')").run(await digest('%PDF-sample'));
+  await seedFiscal(f.sql,f.DB);
   f.add=(recipient='a',sourceKey='old-invoice',kind='invoice',visitId='old')=>
     registerVerified(f.DB,f.env.DOCUMENTS,f.staff,{kind,visitId,sourceKey,label:'DEMO-SALE',
       bytes:new TextEncoder().encode('%PDF-sample'),recipientIds:[recipient].flat()});

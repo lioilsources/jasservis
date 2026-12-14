@@ -97,12 +97,12 @@ export async function registerVerified(db,bucket,staff,review) {
   const source=sourceKey.trim();
   const recipientsSql=recipients.map(()=>'?').join(',');
   const stopped=await db.prepare(`
-    SELECT x.closed_at FROM js_file_stop x JOIN js_person p USING(workshop_id)
+    SELECT x.closed_at FROM js_stop_scope x JOIN js_person p USING(workshop_id)
     JOIN js_session s ON s.person_id=p.person_id
-    WHERE x.workshop_id=? AND x.file_hash=? AND x.account_id IN (${recipientsSql})
+    WHERE x.workshop_id=? AND (x.file_hash=? OR x.source_key=?) AND x.account_id IN (${recipientsSql})
       AND p.person_id=? AND p.role='staff' AND p.disabled_at IS NULL AND s.token_hash=? AND s.expires_at>?
-    LIMIT 1`).bind(workshop,hash,...recipients,reviewer,staff.hash,reserveTime).first();
-  if (stopped) throw new Error('Předání tohoto souboru příjemci bylo trvale uzavřeno dne '+
+    LIMIT 1`).bind(workshop,hash,source,...recipients,reviewer,staff.hash,reserveTime).first();
+  if (stopped) throw new Error('Předání tohoto dokladu příjemci bylo trvale uzavřeno dne '+
     calendarDate(stopped.closed_at).split('-').reverse().join('. ')+'.');
   const verified=await db.prepare(`
     SELECT e.vehicle_id,e.completed_on,e.issued_on,e.party_id,

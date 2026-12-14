@@ -1,3 +1,4 @@
+import {checkStops} from './recovery.mjs';
 import {caseOps,resolveAction} from './casework.mjs';
 import {transferCase,confirmTransfer} from './intake.mjs';
 import {overviewStamp,protectedOverview} from './overview.mjs';
@@ -35,7 +36,7 @@ async function submit(req, env, actor, origin, activating) {
   const op = single('op');
   if(caseOps.includes(op)) {
     if(actor.role!=='staff') return denied();
-    try { await resolveAction(db,actor,op,form); }
+    try { await resolveAction(db,actor,op,form,env.STOP_JOURNAL); }
     catch(e){if(e instanceof Conflict)return errorPage(409,'Zkontrolujte údaje a znovu otevřete aktuální přehled.');throw e;}
     return redirect();
   }
@@ -140,31 +141,41 @@ export default {
         env.APP_ORIGIN !== url.origin || (!activating && url.pathname !== '/predani/') ||
         !env.DB || !env.DOCUMENTS) return new Response(null,{status:404,headers});
     try {
-      const actor = await authenticate(env.DB,req);
-      if (activating && actor) return new Response(null,{status:303,headers:{...headers,Location:'../'}});
-      if (req.method === 'POST') return await submit(req,env,actor,url.origin,activating);
-      if (activating && req.method==='GET') return await activation(req,env);
-      if (!actor) return html(page('Ověřte prosím svou totožnost',
-        '<article><p>Pro zobrazení dokumentů je potřeba platné přihlášení.</p><a href="./aktivace/">Přihlásit se přes SMS nebo aktivovat kartičku</a></article>'),401);
-      if (req.method !== 'GET') return new Response(null,{status:405,headers:{...headers,Allow:'GET, POST'}});
-      if (url.searchParams.has('doc')) {
-        if (actor.role !== 'customer') return denied();
-        let grant;
-        try { grant = id(url.searchParams.get('doc')); }
-        catch { return errorPage(404,'Dokument není dostupný.'); }
-        return await openDocument(env.DB,env.DOCUMENTS,actor,grant,url.searchParams.get('download')==='1');
-      }
-      const render = actor.role === 'staff' ? office : garage;
-      const before=await overviewStamp(env.DB,actor);
-      if (!before) return errorPage(401,'Přihlášení skončilo.');
-      const body=await render(env.DB,actor);
-      const after=await overviewStamp(env.DB,actor);
-      if (!after) return errorPage(401,'Přihlášení skončilo.');
-      if (after!==before) throw new Conflict();
-      return protectedOverview(body,after,headers);
+      const before=await checkStops(env.DB,env.STOP_JOURNAL);
+      const response=await handle(req,env,url,activating);
+      const after=await checkStops(env.DB,env.STOP_JOURNAL);
+      // A completed closure or maintenance cycle can fit into a slow read.
+      // Discard any content built under the earlier version.
+      if(before.version!==after.version && response.ok) throw new Conflict();
+      return response;
     } catch (e) {
       if (e instanceof Conflict) return errorPage(409,'Stav dokumentů se změnil. Obnovte přehled.');
       return errorPage(503,'Dokumenty teď nejsou dostupné. Zkuste to prosím později.');
     }
   }
 };
+
+async function handle(req,env,url,activating) {
+  const actor = await authenticate(env.DB,req);
+  if (activating && actor) return new Response(null,{status:303,headers:{...headers,Location:'../'}});
+  if (req.method === 'POST') return await submit(req,env,actor,url.origin,activating);
+  if (activating && req.method==='GET') return await activation(req,env);
+  if (!actor) return html(page('Ověřte prosím svou totožnost',
+    '<article><p>Pro zobrazení dokumentů je potřeba platné přihlášení.</p><a href="./aktivace/">Přihlásit se přes SMS nebo aktivovat kartičku</a></article>'),401);
+  if (req.method !== 'GET') return new Response(null,{status:405,headers:{...headers,Allow:'GET, POST'}});
+  if (url.searchParams.has('doc')) {
+    if (actor.role !== 'customer') return denied();
+    let grant;
+    try { grant = id(url.searchParams.get('doc')); }
+    catch { return errorPage(404,'Dokument není dostupný.'); }
+    return await openDocument(env.DB,env.DOCUMENTS,actor,grant,url.searchParams.get('download')==='1');
+  }
+  const render = actor.role === 'staff' ? office : garage;
+  const before=await overviewStamp(env.DB,actor);
+  if (!before) return errorPage(401,'Přihlášení skončilo.');
+  const body=await render(env.DB,actor);
+  const after=await overviewStamp(env.DB,actor);
+  if (!after) return errorPage(401,'Přihlášení skončilo.');
+  if (after!==before) throw new Conflict();
+  return protectedOverview(body,after,headers);
+}

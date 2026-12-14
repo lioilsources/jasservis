@@ -1,12 +1,63 @@
+import {seal} from './recovery.mjs';
 // Local-only fixtures. No network, persistent data, provider or real credentials.
 import {DatabaseSync} from 'node:sqlite';
 import {readFileSync} from 'node:fs';
 import {afterVerification,authenticate,digest} from './session.mjs';
+import {bindFiscalIdentity} from './fiscal.mjs';
 import worker from './worker.mjs';
 
-export async function fixture(){
-  const sql=new DatabaseSync(':memory:');
-  sql.exec(readFileSync(new URL('./schema.sql',import.meta.url),'utf8'));
+export async function seedFiscal(sql,DB) {
+  const sources=sql.prepare(`SELECT s.source_key,s.kind,v.workshop_id FROM js_source_review s
+    JOIN js_visit v USING(visit_id) WHERE s.kind IN ('invoice','credit')`).all();
+  for (const row of sources) await bindFiscalIdentity(DB,row.source_key,{
+    issuer:'DEMO',ledger:'TEST',period:'2026',series:'A',number:row.source_key,
+    kind:row.kind,workshopId:row.workshop_id
+  });
+}
+
+// Separate in-memory authority for this fixture only. Never initialize
+// a missing journal from the database, including on a preview restart.
+export async function simulatedJournal() {
+  const rows=[];
+  let mode='open',version=0,hash=await seal(rows),lock=null,checked=false;
+  return {
+    head(){return {mode,version,hash};},
+    reserve(expected){
+      if(mode!=='open'||version!==expected) return null;
+      mode='pending';version++;
+      lock=crypto.randomUUID();
+      return lock;
+    },
+    async finish(ticket,row,expectedHash){
+      if(!lock||ticket!==lock||mode!=='pending') return false;
+      const next=await seal(row?[...rows,row]:rows);
+      if(next!==expectedHash||ticket!==lock) return false;
+      if(row) rows.push(structuredClone(row));
+      hash=next;lock=null;mode='open';version++;
+      return true;
+    },
+    pause(){
+      if(mode!=='open') throw new Error('pending');
+      mode='maintenance';checked=false;version++;
+    },
+    exportClosed(expected){
+      if(mode!=='maintenance'||expected!==version) throw new Error('not paused');
+      return structuredClone(rows);
+    },
+    confirmReconciliation(expected,stamp){
+      if(mode!=='maintenance'||expected!==version||stamp!==hash) return false;
+      checked=true;
+      return true;
+    },
+    releaseAfterReview(expected){
+      if(!checked||mode!=='maintenance'||expected!==version) throw new Error('review required');
+      mode='open';version++;
+    }
+  };
+}
+
+export async function fixture(backup=null){
+  const sql=new DatabaseSync(backup?.path??':memory:');
   const DB={
     prepare(query){
       const stmt=sql.prepare(query);
@@ -27,6 +78,25 @@ export async function fixture(){
       } catch(e) {sql.exec('ROLLBACK');throw e;}
     }
   };
+  if(!backup) await seedData(sql,DB);
+  const objects=backup?.objects??new Map(), sms=[];
+  const env={STOP_JOURNAL:backup?backup.journal:await simulatedJournal(),MODE:'private-preview',APP_ORIGIN:'https://test.invalid',DB,OTP_SECRET:crypto.randomUUID(),
+    DOCUMENTS:{put(k,v){objects.set(k,v);return true;},get(k){return objects.has(k)?{body:objects.get(k)}:null;}},
+    SMS:{send(msg){sms.push(msg);return true;}}};
+  const login=async who=>(await afterVerification(DB,who)).split(';')[0];
+  const actor=async who=>authenticate(DB,new Request(env.APP_ORIGIN,{headers:{Cookie:await login(who)}}));
+  function call(cookie='',form=null,path='',headers={}){
+    const body=form?new URLSearchParams(form).toString():undefined;
+    return worker.fetch(new Request(env.APP_ORIGIN+'/predani/'+path,{
+      method:form?'POST':'GET',body,headers:{Cookie:cookie,Origin:env.APP_ORIGIN,
+        'Content-Type':'application/x-www-form-urlencoded','Content-Length':String(body?.length||0),...headers}
+    }),env);
+  }
+  return {env,sql,DB,login,actor,call,sms,objects};
+}
+
+async function seedData(sql,DB) {
+  sql.exec(readFileSync(new URL('./schema.sql',import.meta.url),'utf8'));
   sql.exec(`INSERT INTO js_person(person_id,label,role,workshop_id) VALUES
     ('staff','Dílna','staff','w'),('other','Dílna 2','staff','w2'),
     ('a','Test A','customer',NULL),('b','Test B','customer',NULL);
@@ -48,20 +118,7 @@ export async function fixture(){
   for (const [source,content] of [['invoice','fixture'],['service','fixture'],['credit','fixture'],['test-model','sample'],['second','second']]) {
     sql.prepare('UPDATE js_source_review SET file_hash=? WHERE source_key=?').run(await digest('%PDF-'+content),source);
   }
+  await seedFiscal(sql,DB);
   // Legacy examples are previously checked visits. New visits default to pending.
   sql.exec("UPDATE js_arrival SET decision='known',recorded_by='staff',recorded_at=1");
-  const objects=new Map(), sms=[];
-  const env={MODE:'private-preview',APP_ORIGIN:'https://test.invalid',DB,OTP_SECRET:crypto.randomUUID(),
-    DOCUMENTS:{put(k,v){objects.set(k,v);return true;},get(k){return objects.has(k)?{body:objects.get(k)}:null;}},
-    SMS:{send(msg){sms.push(msg);return true;}}};
-  const login=async who=>(await afterVerification(DB,who)).split(';')[0];
-  const actor=async who=>authenticate(DB,new Request(env.APP_ORIGIN,{headers:{Cookie:await login(who)}}));
-  function call(cookie='',form=null,path='',headers={}){
-    const body=form?new URLSearchParams(form).toString():undefined;
-    return worker.fetch(new Request(env.APP_ORIGIN+'/predani/'+path,{
-      method:form?'POST':'GET',body,headers:{Cookie:cookie,Origin:env.APP_ORIGIN,
-        'Content-Type':'application/x-www-form-urlencoded','Content-Length':String(body?.length||0),...headers}
-    }),env);
-  }
-  return {env,sql,DB,login,actor,call,sms,objects};
 }
