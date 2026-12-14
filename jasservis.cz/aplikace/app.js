@@ -13,6 +13,8 @@
   function displayState() {
     const unlocked = active();
     if (start) {
+      const voiceAccess = byId('voice-access');
+      if (voiceAccess) voiceAccess.hidden = unlocked;
       byId('access').textContent = unlocked ? 'Ukázka aktivní' : 'Po aktivaci';
       byId('summary').textContent = unlocked ? 'Škoda Octavia III · doklady a údržba' : 'Servisní knížka a faktury za opravy';
       start.querySelector('.vehicle').classList.toggle('active', unlocked);
@@ -107,6 +109,26 @@
         html, body { padding-top:0 !important; scroll-padding-top:12px !important }
         body > main, #warning-lights { margin-top:0 !important; padding-top:.7rem !important }
       `;
+      // Name the voice controls only when the embedded assistant offers them.
+      if (doc.querySelector('#advisor .js-voice')) {
+        const name = 'Hlasový asistent J&S';
+        const heading = doc.getElementById('advisor-heading');
+        const button = doc.querySelector('.js-assistant');
+        if (heading) heading.textContent = name;
+        if (button) {
+          button.setAttribute('aria-label', name);
+          const label = button.querySelector('span');
+          if (label && button.querySelector('strong')) label.textContent = 'Hlasový asistent';
+          else button.textContent = name;
+          button.classList.add('app-voice');
+        }
+        style.textContent += `
+          body > .js-assistant.app-voice span { max-width:5.2em; white-space:normal; font-size:13px }
+          body > .js-assistant.app-voice svg { width:20px; height:16px; margin-bottom:1px }
+          [data-assistant-slot] .js-assistant.app-voice { white-space:normal !important; height:auto; line-height:1.2 }
+          #advisor #advisor-heading { white-space:normal; min-width:0; font-size:1.05rem }
+        `;
+      }
       doc.head.append(style);
       const label = doc.querySelector('.road-help b');
       if (label) label.textContent = 'Rychlá pomoc →';

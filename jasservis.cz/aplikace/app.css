@@ -61,6 +61,8 @@ nav { display:grid; gap:clamp(12px,1.9vh,18px); grid-auto-rows:1fr }
   letter-spacing:.105em;
   text-transform:uppercase;
 }
+.advice small { font-size:clamp(.65rem,2.7vw,.74rem); letter-spacing:.055em }
+#voice-access { display:block }
 .choice strong {
   display:block;
   margin:.25em 0;
