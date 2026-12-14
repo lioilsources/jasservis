@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#191a1c">
   <meta name="description" content="Ukázková karta vozu J&amp;S SERVIS s fiktivními záznamy a doklady.">
   <title>Můj vůz | J&amp;S SERVIS</title>
-  <link rel="stylesheet" href="vuz.css?v=2">
+  <link rel="stylesheet" href="vuz.css?v=3">
   <link rel="manifest" crossorigin="use-credentials" href="../app.webmanifest">
   <link rel="apple-touch-icon" href="../../pomoc/ikona-192.png">
   <meta name="apple-mobile-web-app-title" content="J&amp;S SERVIS">
@@ -26,11 +26,20 @@
       <p>Co získáte po aktivaci v J&amp;S SERVIS?</p>
       <ul>
         <li><strong>Servisní knížka</strong>Provedené opravy, plán údržby a platnost STK.</li>
-        <li><strong>Faktury za opravy</strong>Doklady ke svému vozu si zobrazíte i stáhnete v PDF.</li>
-        <li><strong>Hlasový asistent J&amp;S</strong>Na podporovaném telefonu můžete dotaz nadiktovat a odpověď si poslechnout. <a class="rules-link" href="#pravidla">Pravidla aktivace až na 24 měsíců</a></li>
+        <li><strong>Faktury za opravy</strong>Faktury si zobrazíte i stáhnete v PDF.</li>
+        <li><strong>Hlasový asistent J&amp;S</strong>Diktování a poslech odpovědí na podporovaném telefonu. <a class="rules-link" href="#pravidla">Pravidla aktivace až na 24 měsíců</a></li>
       </ul>
-      <button id="activate" type="button">Aktivovat Můj vůz</button>
-      <p class="notice">Vyzkoušíte si ukázkový vůz. Skutečná aktivace zatím neprobíhá.</p>
+      <section id="aktivace" aria-labelledby="activation-title">
+        <h2 id="activation-title">Jak bude aktivace probíhat?</h2>
+        <p>Aktivace bude zdarma a dobrovolná. Zvládnete ji i doma.</p>
+        <ol>
+          <li>Při převzetí vozu dostanete kartičku. Jednorázový QR kód bude platit <b>7 dní od vydání</b>.</li>
+          <li>Na svém telefonu otevřete fotoaparát, namiřte ho na kód a klepněte na odkaz.</li>
+          <li>Klepnutím na <b>Aktivovat Můj vůz</b> propojíte kartu s tímto telefonem.</li>
+        </ol>
+      </section>
+      <button id="activate" type="button" aria-describedby="demo-note">Aktivovat Můj vůz</button>
+      <p class="notice" id="demo-note">V náhledu QR kód nepotřebujete. Tlačítko otevře pouze ukázkový vůz.</p>
       <p role="status" id="status"></p>
     </section>
     <div id="vehicle" hidden>
@@ -86,6 +95,14 @@
       <p class="proposal">Návrh pravidel pro zákazníky</p>
       <h2 id="access-title">Platnost a změny přístupu</h2>
       <p class="access-lead">Hlasový asistent J&amp;S by fungoval na <strong>jednom telefonu</strong> až <strong>24 měsíců</strong> od poslední dokončené zakázky pro váš vůz.</p>
+      <details id="postup-aktivace">
+        <summary>Jak aktivace probíhá a musím ji udělat hned?</summary>
+        <p>Ne. Aktivace je dobrovolná a zdarma. Kartičku ze servisu si můžete vzít domů. Rychlá pomoc, články, kontrolky a textové hledání fungují i bez aktivace.</p>
+        <p>Na telefonu, který chcete používat, načtěte fotoaparátem jednorázový QR kód z kartičky a otevřete odkaz. Pokud vám přijde aktivační odkaz e-mailem, otevřete ho přímo na tomto telefonu.</p>
+        <p>Samotné načtení kódu kartu neaktivuje. Propojení s jedním telefonem potvrdíte tlačítkem <b>Aktivovat Můj vůz</b>. Kód ani odkaz nikomu nepřeposílejte.</p>
+        <p><b>Na použití kódu máte 7 dní od vydání.</b> Pokud to nestihnete, požádejte servis o nový kód.</p>
+        <p><b>Hlasový asistent má platit až 24 měsíců od dokončení zakázky.</b> Pozdější aktivace ani vydání náhradního kódu tento termín neposouvají.</p>
+      </details>
       <details id="ztrata-telefonu">
         <summary>Co dělat při ztrátě nebo krádeži telefonu?</summary>
         <p>Pokud je to možné, zamkněte telefon na dálku. Na Androidu použijte Pátrací centrum, u iPhonu službu Najít.</p>
@@ -110,10 +127,6 @@
       <details>
         <summary>Kdy se platnost prodlouží?</summary>
         <p>Po dokončení další zakázky pro stejný vůz by začalo nových 24 měsíců, i kdyby předchozí platnost už skončila. Zbývající měsíce se nepřičítají. Samotná rezervace termínu nestačí.</p>
-      </details>
-      <details>
-        <summary>Jak získám první aktivační kód?</summary>
-        <p>Po dokončení servisu bychom vám při předání vozu dali jednorázový QR kód nebo poslali aktivační odkaz e-mailem. Použili byste ho na telefonu, na kterém chcete mít kartu vozu.</p>
       </details>
       <details>
         <summary>Mohu přístup sdílet s rodinou?</summary>

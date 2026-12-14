@@ -217,11 +217,17 @@ button:focus-visible {outline:3px solid #a93d00;outline-offset:2px}
 
 [hidden] {display:none!important}
 .bar .back { margin:0 }
-.intro { padding-block:clamp(20px,5vh,42px) }
+.intro { padding-block:clamp(16px,3vh,28px) }
 .intro h1 { margin-bottom:.45rem }
-.intro ul { list-style:none; padding:0; margin:1.5rem 0; border-top:1px solid var(--line) }
-.intro li { padding:1rem 0; color:var(--muted); border-bottom:1px solid var(--line) }
+.intro ul { list-style:none; padding:0; margin:1rem 0; border-top:1px solid var(--line) }
+.intro ul li { padding:.68rem 0; color:var(--muted); border-bottom:1px solid var(--line) }
 .intro strong { display:block; font-size:1.15rem; color:var(--ink); margin-bottom:.3rem }
+#aktivace { scroll-margin-top:1rem }
+#aktivace p { margin-top:.4rem; color:#41464b }
+#aktivace ol { margin:.75rem 0 1rem; padding-left:1.5rem }
+#aktivace li { padding-left:.2rem }
+#aktivace li + li { margin-top:.45rem }
+#aktivace li::marker { font-weight:750; color:#963800 }
 .intro button {
   width:100%; min-height:54px; padding:.75rem; background:var(--orange);
   color:var(--ink); font:700 1.08rem system-ui,sans-serif;
