@@ -1,3 +1,4 @@
+import {overviewStamp,protectedOverview} from './overview.mjs';
 import {activation,issueCard} from './activation.mjs';
 // Standalone entry point for an isolated preview. No route or binding is deployed.
 import {authenticate, signOut} from './session.mjs';
@@ -30,6 +31,12 @@ async function submit(req, env, actor, origin, activating) {
   if (!actor) return new Response(null,{status:401,headers});
   const single = key => form.getAll(key).length===1 ? form.get(key) : null;
   const op = single('op');
+  if (op === 'overview') {
+    const stamp=single('stamp');
+    if (!stamp || !/^[a-f0-9]{64}$/.test(stamp) || Array.from(form.keys()).length!==2) return denied();
+    const current=await overviewStamp(db,actor);
+    return new Response(null,{status:!current?401:current===stamp?204:409,headers});
+  }
   if (op === 'card') {
     if (actor.role!=='staff' || single('confirm')!=='yes' || !single('recipient')) return denied();
     const card=await issueCard(env,actor,single('recipient'));
@@ -93,7 +100,13 @@ export default {
         return await openDocument(env.DB,env.DOCUMENTS,actor,grant,url.searchParams.get('download')==='1');
       }
       const render = actor.role === 'staff' ? office : garage;
-      return html(await render(env.DB,actor));
+      const before=await overviewStamp(env.DB,actor);
+      if (!before) return errorPage(401,'Přihlášení skončilo.');
+      const body=await render(env.DB,actor);
+      const after=await overviewStamp(env.DB,actor);
+      if (!after) return errorPage(401,'Přihlášení skončilo.');
+      if (after!==before) throw new Conflict();
+      return protectedOverview(body,after,headers);
     } catch (e) {
       if (e instanceof Conflict) return errorPage(409,'Stav dokumentů se změnil. Obnovte přehled.');
       return errorPage(503,'Dokumenty teď nejsou dostupné. Zkuste to prosím později.');

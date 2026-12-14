@@ -35,7 +35,7 @@ Pracovní nastavení dovoluje 5 pokusů o šestimístný kód během 5 minut, ne
 
 ## Místní zkoušky 14. 12. 2026
 
-- `node --test handover.test.mjs` s Node 24 a paměťovou SQLite. Po rozšíření prošlo všech 54 případů v deseti po sobě jdoucích bězích. Adaptér simuluje rozhraní D1 a úložiště v paměti. Souběh se zkoušel v jednom procesu. Provoz ve více lokalitách Cloudflare zbývá ověřit.
+- `node --test handover.test.mjs` s Node 24 a paměťovou SQLite. Po rozšíření prošlo všech 67 případů v deseti po sobě jdoucích bězích. Adaptér simuluje rozhraní D1 a úložiště v paměti. Souběh se zkoušel v jednom procesu. Provoz ve více lokalitách Cloudflare zbývá ověřit.
 - `python browser-check.py` pro izolované místní Chromium s Pythonem, websockets, numpy, libzbar, OpenSSL a Node 24. Volitelný argument je cesta ke statické kopii webu. Zkouška proběhla přes místní Qt WebEngine s Chromium 83. Používá čtyři výslovně fiktivní vzory ze sprava-ukazka/import/vzory. Testovací server preview-fixture.mjs ani žádnou část testovacího prostředí nenasazovat.
 - Prošel výběr dokladů, dekódování kresby QR, přihlášení přes simulovanou SMS, převzetí, kontrola totožnosti obsahu obou PDF prostřednictvím odkazů a přihlášené relace, zobrazení stavu účetní a kontrola šířky karty při 320, 360, 414 a 1280 bodech.
 - Ve stejné poradně prošlo 11 vybraných dotazů včetně požáru v tunelu, filmu, olejničky, dvou míst defektu a táhnutí vozu. Ověřeny také tři další formulace defektu. Hlasové rozhraní dostalo simulovaný český přepis, test kontroluje mimo jiné úpravu, zrušení, zamítnutý mikrofon, ruční odeslání, zahájení a zastavení čtení, zrušení oprávnění během diktování a další použití textu.
@@ -60,6 +60,16 @@ V tomto kole přibylo 19 případů. V místním prohlížeči prošly i tři op
 - Při pomalém načítání PDF proběhne před vydáním odpovědi druhá kontrola oprávnění. Přístup zastavilo odhlášení, nahlášení ztráty telefonu, konec relace, odvolání dokladu i aktivace jiného telefonu. Již vydané kopie tím nelze odvolat.
 - Při 50 souběžných pokusech o stejný doklad proběhl jediný zápis do úložiště. Před spuštěním na existující databázi je třeba přidat tabulku `js_import_pending` podle `schema.sql`. Každý zdrojový doklad musí mít stabilní jedinečný klíč i při opakovaném importu.
 - Po potvrzeném neuložení lze pokus zopakovat. Při výpadku ověřte, zda se zápis dokončil. Dokončená transakce už obsahuje jeden doklad a přidělená oprávnění. Dokud je rezervace otevřená, další import téhož dokladu je blokován. Před ručním uvolněním rezervace ověřte ukončení původní operace, stav dokladu, jeho oprávnění a přesný soubor v úložišti. Pro tuto kontrolu zatím chybí obslužná obrazovka.
+
+## Prodej vozu a kontrola otevřeného přehledu 14. 12. 2026
+
+Přibylo 13 případů. V prvním průchodu nových testů se projevilo pět chyb. Po opravách prošlo všech 67 případů desetkrát za sebou.
+
+- Funkce endVehicleVoice ukládá datum ukončení pro danou kombinaci účtu, vozu a dílny, i pokud ještě nebyl přidělen hlas a existuje pouze vazba z dokladu. Obsluha musí po ověření vztahu zvlášť zkontrolovat výsledek recorded. Za zakázku ze dne ukončení nebo starší nelze hlas zpětně povolit. Jiný účet a jiné auto nejsou dotčeny. Při prodeji se původní dokumenty nepředávají automaticky kupujícímu.
+- Stávající databáze by před přechodem potřebovala tabulku js_voice_cutoff a trigger js_reset_person. Změna role či provozovny a zablokování účtu ruší i rozpracované ověření. Starší ukončení uložená v js_voice_visit zůstávají platná.
+- Přehled ověřuje stav účtu a dokladů před sestavením i po něm. Na klientovi se při skrytí stránky přehled zakryje a při návratu se ověří jeho aktuálnost. Během zobrazení se kontrola vyžádá každých 20 sekund. Při neúspěchu je nutné načíst přehled znovu. Kontrola nemá vliv na již stažená PDF. Vyžaduje funkční JavaScript a běžící prohlížeč. Před nasazením ověřit náklady a odezvu s větší frontou účetní.
+- Při souběhu staré registrace s načtením QR původní zkouška mohla stisknout obnovu namísto aktivace. Reprodukováno třikrát. Po načtení platně formátovaného QR už obnova nekonkuruje nové kartičce. Test kontroluje také skutečně odeslaný typ žádosti.
+- Po úpravě prošly dva celé průchody místním prohlížečem a samostatná série 35 načtení QR se starou registrací až po žádost o simulovanou SMS. Série používala dočasný testovací přípravek se samostatně resetovanými limity. V celé zkoušce byly události skrytí a návratu stránky i výpadek spojení simulované. Odvolání faktury ověřil skutečný časovač v místním prohlížeči.
 
 ## Před zapojením
 

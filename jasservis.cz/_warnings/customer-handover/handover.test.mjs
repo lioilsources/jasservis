@@ -517,3 +517,189 @@ test('ruční přepis kartičky malými písmeny a s mezerami funguje jednou',as
   assert.ok(!(await f.start(card)));
   assert.equal(f.sms.length,1);
 });
+
+test('po prodeji nelze dodatečně aktivovat hlas za starou zakázku bez dřívějšího hlasu',async t=>{
+  const f=await setup(t);
+  await f.create();
+  await endVehicleVoice(f.DB,f.staff,'a','car');
+  assert.equal((await grantVisitVoice(f.DB,f.staff,'a','car','v2')).created,false);
+  assert.equal((await voiceStatus(f.DB,await f.actor('a'),'car')).active,false);
+});
+
+test('nová návštěva kupujícího neotevře staré doklady a prodávající vidí jen své',async t=>{
+  const f=await setup(t);
+  await f.create();await f.create('service');
+  const a=await f.login('a'),b=await f.login('b'),staff=await f.login('staff');
+  const old=[f.grant('invoice'),f.grant('service')];
+  for (const grant of old) {
+    assert.equal((await f.call(staff,{op:'offer',grant,visit:'v',recipient:'a',confirm:'yes'})).status,303);
+    assert.equal((await f.call(a,{op:'accept',visit:'v',grant})).status,303);
+  }
+  f.staff=await f.actor('staff');
+  await grantVisitVoice(f.DB,f.staff,'a','car','v');
+  await endVehicleVoice(f.DB,f.staff,'a','car');
+  t.mock.timers.tick(86400000);
+  f.staff=await f.actor('staff');
+  f.sql.exec("INSERT INTO js_visit VALUES ('new','w','car','TEST-NEW',45999,'2026-12-15',NULL)");
+  await registerVerified(f.DB,f.env.DOCUMENTS,f.staff,{kind:'invoice',label:'nová faktura',
+    sourceKey:'third',visitId:'new',recipientIds:['b'],bytes:new TextEncoder().encode('%PDF-new')});
+  assert.equal((await grantVisitVoice(f.DB,f.staff,'b','car','new')).created,true);
+  const grant=f.sql.prepare("SELECT grant_id FROM js_grant WHERE account_id='b'").get().grant_id;
+  assert.equal((await f.call(await f.login('staff'),{op:'offer',grant,visit:'new',recipient:'b',confirm:'yes'})).status,303);
+  assert.equal((await f.call(b,{op:'accept',visit:'new',grant})).status,303);
+  for (const id of old) {
+    assert.equal((await f.call(a,null,'?doc='+id)).status,200);
+    assert.equal((await f.call(b,null,'?doc='+id)).status,404);
+  }
+  assert.equal((await f.call(a,null,'?doc='+grant)).status,404);
+  assert.equal(await (await f.call(b,null,'?doc='+grant)).text(),'%PDF-new');
+  assert.doesNotMatch(await (await f.call(a)).text(),/nová faktura|#hlas=/);
+  assert.match(await (await f.call(b)).text(),/Servisní knížka \(0\)/);
+});
+
+test('změna provozovny účetní ukončí původní přihlášení',async t=>{
+  const f=await setup(t);await f.create();
+  const staff=await f.login('staff');
+  f.sql.exec("UPDATE js_person SET workshop_id='w2' WHERE person_id='staff'");
+  assert.equal((await f.call(staff)).status,401);
+});
+
+test('opětovné povolení účtu neobnoví starou relaci ani SMS',async t=>{
+  const f=await setup(t),a=await f.login('a'),key=await f.start(await f.issue());
+  f.sql.exec("UPDATE js_person SET disabled_at=1 WHERE person_id='a';UPDATE js_person SET disabled_at=NULL WHERE person_id='a'");
+  assert.equal((await f.call(a)).status,401);
+  assert.equal((await f.confirm(key)).status,400);
+});
+
+for (const who of ['a','staff']) {
+  test('odhlášení při sestavování přehledu skryje rozpracovanou stránku účtu '+who,async t=>{
+    const f=await setup(t);await f.create();
+    const staff=await f.login('staff');
+    await f.call(staff,{op:'offer',visit:'v',recipient:'a',grant:f.grant('invoice'),confirm:'yes'});
+    const cookie=who==='a'?await f.login('a'):staff;
+    const prepare=f.DB.prepare;
+    let interrupted=false;
+    f.DB.prepare=query=>{
+      const stmt=prepare(query);
+      if(!interrupted && /FROM js_available/.test(query) && /ORDER BY completed_on DESC/.test(query)){
+        const read=stmt.all;
+        stmt.all=()=>{const result=read();interrupted=true;
+          f.sql.prepare('DELETE FROM js_session WHERE person_id=?').run(who);return result;};
+      }
+      return stmt;
+    };
+    const res=await f.call(cookie);
+    assert.ok(interrupted);assert.equal(res.status,401);
+    assert.doesNotMatch(await res.text(),/Fabia|000001|Test A|invoice/);
+  });
+}
+
+test('prodej jednoho vozu neukončí hlas u druhého vozu ani u dalšího účtu',async t=>{
+  const f=await setup(t);
+  f.sql.exec("UPDATE js_visit SET vehicle_id='car2' WHERE visit_id='v2'");
+  for(const args of [['a','car','v'],['a','car2','v2'],['b','car','v']]){
+    assert.equal((await grantVisitVoice(f.DB,f.staff,...args)).created,true);
+  }
+  assert.deepEqual(await endVehicleVoice(f.DB,f.staff,'a','car'),{ended:1,recorded:true});
+  assert.equal((await endVehicleVoice(f.DB,f.staff,'a','car')).ended,0);
+  const a=await f.actor('a'),b=await f.actor('b');
+  assert.equal((await voiceStatus(f.DB,a,'car')).active,false);
+  assert.equal((await voiceStatus(f.DB,a,'car2')).active,true);
+  assert.equal((await voiceStatus(f.DB,b,'car')).active,true);
+});
+
+test('ukončení nepříslušnou dílnou, po odhlášení nebo bez vazby nemění práva',async t=>{
+  const f=await setup(t);
+  await grantVisitVoice(f.DB,f.staff,'a','car','v');
+  assert.equal((await endVehicleVoice(f.DB,await f.actor('other'),'a','car')).recorded,false);
+  assert.equal((await endVehicleVoice(f.DB,f.staff,'a','car2')).recorded,false);
+  await f.login('staff');
+  assert.equal((await endVehicleVoice(f.DB,f.staff,'a','car')).recorded,false);
+  assert.equal((await voiceStatus(f.DB,await f.actor('a'),'car')).active,true);
+  assert.equal(f.sql.prepare('SELECT count(*) n FROM js_voice_cutoff').get().n,0);
+});
+
+test('chyba ukončení hlasu vrátí i zápis o ukončení vztahu k vozu',async t=>{
+  const f=await setup(t);
+  await grantVisitVoice(f.DB,f.staff,'a','car','v');
+  f.sql.exec("CREATE TRIGGER broken BEFORE UPDATE ON js_voice_visit BEGIN SELECT RAISE(ABORT,'test'); END;");
+  await assert.rejects(endVehicleVoice(f.DB,f.staff,'a','car'));
+  assert.equal(f.sql.prepare('SELECT count(*) n FROM js_voice_cutoff').get().n,0);
+  assert.equal((await voiceStatus(f.DB,await f.actor('a'),'car')).active,true);
+});
+
+test('po ukončení lze hlas znovu schválit až za novější zakázku',async t=>{
+  const f=await setup(t);await f.create();
+  await endVehicleVoice(f.DB,f.staff,'a','car');
+  f.sql.exec("UPDATE js_visit SET completed_on='2026-12-14' WHERE visit_id='v2'");
+  assert.equal((await grantVisitVoice(f.DB,f.staff,'a','car','v2')).created,false);
+  t.mock.timers.tick(86400000);
+  f.sql.exec("INSERT INTO js_visit VALUES ('later','w','car','NEXT',50000,'2026-12-15',NULL)");
+  assert.equal((await grantVisitVoice(f.DB,await f.actor('staff'),'a','car','later')).created,true);
+});
+
+async function currentOverview(f,cookie) {
+  const view=await f.call(cookie);
+  assert.equal(view.status,200);
+  const html=await view.text();
+  const stamp=html.match(/data-stamp="([a-f0-9]{64})"/)?.[1];
+  assert.ok(stamp);
+  assert.ok(view.headers.get('Content-Security-Policy').includes("nonce-"+html.match(/<script nonce="([^"]+)"/)[1]));
+  return {op:'overview',stamp};
+}
+
+test('ověření přehledu nevrací údaje a původní stav neplatí při výměně přihlášení',async t=>{
+  const f=await setup(t),a=await f.login('a'),b=await f.login('b');
+  const op=await currentOverview(f,a);
+  for (const [cookie,code] of [[a,204],[b,409],['',401]]){
+    const res=await f.call(cookie,op);
+    assert.equal(res.status,code);
+    assert.equal(await res.text(),'');
+    assert.match(res.headers.get('Cache-Control'),/no-store/);
+  }
+  assert.equal((await f.call(a,{...op,other:'x'})).status,403);
+  const replacement=await f.login('a');
+  assert.equal((await f.call(replacement,op)).status,409);
+  assert.equal((await f.call(a,op)).status,401);
+});
+
+test('přehled reaguje na předání, převzetí, zrušení PDF a ukončení hlasu jen u dotčeného účtu',async t=>{
+  const f=await setup(t);await f.create();
+  await grantVisitVoice(f.DB,f.staff,'a','car','v');
+  const a=await f.login('a'),b=await f.login('b'),staff=await f.login('staff');
+  const first=await currentOverview(f,a),other=await currentOverview(f,b);
+  const grant=f.grant('invoice');
+  await f.call(staff,{op:'offer',grant,visit:'v',recipient:'a',confirm:'yes'});
+  assert.equal((await f.call(a,first)).status,409);
+  const second=await currentOverview(f,a),office=await currentOverview(f,staff);
+  await f.call(a,{op:'accept',visit:'v',grant});
+  assert.equal((await f.call(a,second)).status,409);
+  assert.equal((await f.call(staff,office)).status,409);
+  const third=await currentOverview(f,a);
+  f.sql.prepare('UPDATE js_document SET withdrawn_at=?').run(Date.now());
+  assert.equal((await f.call(a,third)).status,409);
+  const fourth=await currentOverview(f,a);
+  await endVehicleVoice(f.DB,await f.actor('staff'),'a','car');
+  assert.equal((await f.call(a,fourth)).status,409);
+  assert.equal((await f.call(b,other)).status,204);
+});
+
+test('odvolání dokladu při sestavování přehledu nepředá starou stránku',async t=>{
+  const f=await setup(t);await f.create();
+  const a=await f.login('a'),staff=await f.login('staff');
+  const grant=f.grant('invoice');
+  await f.call(staff,{op:'offer',grant,visit:'v',recipient:'a',confirm:'yes'});
+  const prepare=f.DB.prepare;
+  f.DB.prepare=query=>{
+    const stmt=prepare(query);
+    if(query.includes('ORDER BY completed_on DESC, offered_at DESC')){
+      const read=stmt.all;
+      stmt.all=()=>{const result=read();
+        f.sql.prepare('UPDATE js_document SET withdrawn_at=?').run(Date.now());return result;};
+    }
+    return stmt;
+  };
+  const res=await f.call(a);
+  assert.equal(res.status,409);
+  assert.doesNotMatch(await res.text(),/Fabia|000001|invoice/);
+});

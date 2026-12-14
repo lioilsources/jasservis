@@ -168,12 +168,19 @@ def check(ws,origin,cfg,fixture):
     wait("document.querySelectorAll('.wait').length===2")
     print('OK office, both documents offered')
     cdp('Network.deleteCookies',name=name,url=origin+'/')
+    # A previous registration can still be present on a replacement phone.
+    setcookie('__Host-jas-renew','a'*64)
+    nav(origin+'/predani/aktivace/?nova=1')
+    wait("document.querySelector('#renew button') && document.querySelector('#card')")
     nav(url)
     wait("document.querySelector('#card')?.value.length===20")
     assert js('location.hash')=='' and not json.loads(fixture())['sms']
     width(320)
-    click('form button')
+    assert js("!document.querySelector('#renew') && document.querySelectorAll('form button').length===1")
+    click('#card + button')
     wait("document.querySelector('#otp')")
+    assert posts[-1]=='op=start&card='+url.split('#')[1]
+    print('OK scanned card takes priority over old registration')
     sms=json.loads(fixture())['sms']
     assert len(sms)==1 and sms[0]['contact']=='test-a'
     # Leave the form to read the incoming SMS. Reopening the application
@@ -204,6 +211,18 @@ def check(ws,origin,cfg,fixture):
     click('form button')
     wait("document.querySelector('h1')?.innerText==='Můj vůz'")
     print('OK QR to SMS to login')
+    user=next(c['value'] for c in cdp('Network.getCookies',urls=[origin+'/'])['cookies'] if c['name']==name)
+    hide="window.dispatchEvent(new PageTransitionEvent('pagehide',{persisted:true}))"
+    show="window.dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true}))"
+    choice="document.querySelector('input[name=grant]')"
+    click('input[name=grant]')
+    js(hide)
+    assert 'Fabia' not in js('document.body.innerText')
+    js(show)
+    wait("document.body.innerText.includes('Škoda Fabia')")
+    assert not js(choice+'.checked')
+    click('input[name=grant]')
+    print('OK hide and recheck on return, unchanged selection')
     click('article form button')
     wait("document.body.innerText.includes('Servisní knížka (1)') && document.body.innerText.includes('Faktury za opravy (1)')")
     for w in [320,360,414,1280]: width(w)
@@ -375,7 +394,41 @@ def check(ws,origin,cfg,fixture):
     nav(origin+'/predani/')
     wait("document.querySelectorAll('.ok').length===2")
     print('OK office receipt')
-    # Staff receipt is distinct from the previous customer context.
+    # A different cookie must not resurrect the previous staff screen.
+    js(hide)
+    setcookie(name,user)
+    js(show)
+    wait("document.body.innerText.includes('Přehled se změnil')")
+    assert 'Test A' not in js('document.body.textContent')
+    assert not js("document.querySelector('article')")
+    nav(origin+'/predani/')
+    wait("document.querySelector('section') && document.body.innerText.includes('Faktury za opravy (1)')")
+    # Simulate a delayed response for a page that is no longer visible.
+    js("""window.normalFetch=window.fetch;
+        window.fetch=(...args)=>new Promise(resolve=>{window.finish=()=>resolve(new Response(null,{status:204}))})""")
+    js(hide);js(show);wait('window.finish')
+    js(hide);js("finish();window.fetch=normalFetch")
+    assert 'Škoda Fabia' not in js('document.body.innerText')
+    js(show);wait("document.body.innerText.includes('Škoda Fabia')")
+    js("window.dispatchEvent(new Event('offline'))")
+    wait("document.body.innerText.includes('offline')")
+    assert not js("document.querySelector('section, a[href*=doc]')")
+    nav(origin+'/predani/')
+    wait("document.body.innerText.includes('Faktury za opravy (1)')")
+    print('OK switched account, delayed result, offline')
+    fixture('/test-withdraw')
+    wait("document.body.innerText.includes('Přehled se změnil')",27)
+    assert not js("document.querySelector('section, a[href*=doc]')")
+    nav(origin+'/predani/')
+    wait("document.body.innerText.includes('Faktury za opravy (0)')")
+    assert 'Servisní knížka (1)' in js('document.body.innerText')
+    js(hide)
+    fixture('/test-loss')
+    js(show)
+    wait("document.body.innerText.includes('Přihlášení skončilo')")
+    assert not js("document.querySelector('section, a[href*=doc]')")
+    assert 'Fabia' not in js("document.body.textContent")
+    print('OK automatic withdrawal detection, service book preserved, phone blocked')
     assert not errors,errors
 
 with tempfile.TemporaryDirectory() as tmpdir:

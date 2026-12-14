@@ -61,7 +61,11 @@ if (m && !field) {
   location.replace('./?nova=1'+location.hash);
 } else {
   if(location.hash) history.replaceState(null,'',location.pathname);
-  if(m) field.value=m[1];
+  if(m) {
+    // When scanning a new card, never lead with a previous phone registration.
+    document.getElementById('renew')?.remove();
+    field.value=m[1];
+  }
 }`;
 
 function screen(req,step,error='') {
@@ -72,7 +76,7 @@ function screen(req,step,error='') {
     <button>Potvrdit přihlášení</button></form>
     <p><a href="./?nova=1">Zpět k žádosti o SMS</a></p>` :
     `<p>Kartičku ze servisu můžete použít jednou během 7 dní. Novým přihlášením odhlásíte předchozí telefon.</p>
-    ${getKey(req,renewName)?'<form action="./" method="post"><button name="op" value="renew">Znovu ověřit tento telefon přes SMS</button></form>':''}
+    ${getKey(req,renewName)?'<form id="renew" action="./" method="post"><button name="op" value="renew">Znovu ověřit tento telefon přes SMS</button></form>':''}
     <form action="./" method="post"><input type="hidden" name="op" value="start">
     <label for="card">Kód z kartičky</label><input id="card" name="card" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
     <button>Vyžádat SMS</button></form>

@@ -14,7 +14,7 @@ export function id(value) {
   return value;
 }
 
-function calendarDate(ms) {
+export function calendarDate(ms) {
   const values = Object.fromEntries(prague.formatToParts(ms).map(p => [p.type, p.value]));
   return [values.year, values.month, values.day].join('-');
 }
@@ -232,6 +232,11 @@ export async function grantVisitVoice(db,staff,customerId,vehicleId,visitId) {
         AND s.token_hash = ? AND s.expires_at > ?
         AND c.role = 'customer' AND c.disabled_at IS NULL
         AND NOT EXISTS (
+          SELECT 1 FROM js_voice_cutoff stop
+          WHERE stop.account_id=c.person_id AND stop.vehicle_id=v.vehicle_id
+            AND stop.workshop_id=v.workshop_id AND stop.ended_on>=v.completed_on
+        )
+        AND NOT EXISTS (
           SELECT 1 FROM js_voice_visit old JOIN js_visit prior USING(visit_id)
           WHERE old.account_id = c.person_id AND prior.vehicle_id = v.vehicle_id
             AND prior.workshop_id = v.workshop_id AND old.ended_at IS NOT NULL
@@ -250,7 +255,28 @@ export async function grantVisitVoice(db,staff,customerId,vehicleId,visitId) {
 export async function endVehicleVoice(db,staff,customerId,vehicleId) {
   const who = requireStaff(staff);
   const now = Date.now();
-  const result = await db.prepare(`
+  const day = calendarDate(now);
+  const account = id(customerId), vehicle = id(vehicleId);
+  // Only for a verified relationship in this workshop. A document can establish
+  // a prior link for ending voice, but can never confer a voice entitlement.
+  const cutoff = db.prepare(`
+    INSERT INTO js_voice_cutoff(account_id,vehicle_id,workshop_id,ended_on,ended_at,ended_by)
+    SELECT ?,?,?,?, ?,p.person_id FROM js_person p JOIN js_session s USING(person_id)
+    WHERE p.person_id=? AND p.workshop_id=? AND p.role='staff' AND p.disabled_at IS NULL
+      AND s.token_hash=? AND s.expires_at>?
+      AND EXISTS (
+        SELECT 1 FROM js_visit v WHERE v.vehicle_id=? AND v.workshop_id=?
+        AND (EXISTS (SELECT 1 FROM js_voice_visit h WHERE h.visit_id=v.visit_id AND h.account_id=?)
+          OR EXISTS (SELECT 1 FROM js_document d JOIN js_grant g USING(document_id)
+            WHERE d.visit_id=v.visit_id AND g.account_id=? AND g.revoked_at IS NULL
+              AND d.withdrawn_at IS NULL))
+      )
+    ON CONFLICT(account_id,vehicle_id,workshop_id) DO UPDATE SET
+      ended_on=excluded.ended_on,ended_at=excluded.ended_at,ended_by=excluded.ended_by
+    WHERE excluded.ended_at>=js_voice_cutoff.ended_at
+    RETURNING account_id`).bind(account,vehicle,who.workshop,day,now,who.staff,who.workshop,
+      staff.hash,now,vehicle,who.workshop,account,account);
+  const close = db.prepare(`
     UPDATE js_voice_visit SET ended_at = ?, ended_on = ?, ended_by = ?
     WHERE account_id = ? AND ended_at IS NULL AND visit_id IN (
       SELECT v.visit_id FROM js_visit v JOIN js_person p ON p.workshop_id = v.workshop_id
@@ -258,7 +284,7 @@ export async function endVehicleVoice(db,staff,customerId,vehicleId) {
       WHERE v.vehicle_id = ? AND v.workshop_id = ?
         AND p.person_id = ? AND p.role = 'staff' AND p.disabled_at IS NULL
         AND s.token_hash = ? AND s.expires_at > ?
-    )`).bind(now,calendarDate(now),who.staff,id(customerId),id(vehicleId),who.workshop,
-             who.staff,staff.hash,now).run();
-  return {ended:result.meta.changes};
+    ) RETURNING visit_id`).bind(now,day,who.staff,account,vehicle,who.workshop,who.staff,staff.hash,now);
+  const [saved,closed] = await db.batch([cutoff,close]);
+  return {ended:closed.results.length, recorded:saved.results.length===1};
 }

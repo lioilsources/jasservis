@@ -139,3 +139,26 @@ BEGIN
   UPDATE js_activation SET card_hash=NULL, renew_hash=NULL, challenge_hash=NULL, challenge_kind=NULL, otp_hash=NULL
     WHERE account_id=NEW.account_id;
 END;
+
+-- A verified end of use may precede the first voice credit. Keep a cutoff
+-- even when there is no existing voice row to close.
+CREATE TABLE js_voice_cutoff (
+  account_id TEXT NOT NULL REFERENCES js_person(person_id),
+  vehicle_id TEXT NOT NULL REFERENCES js_vehicle(vehicle_id),
+  workshop_id TEXT NOT NULL,
+  ended_on TEXT NOT NULL,
+  ended_at INTEGER NOT NULL,
+  ended_by TEXT NOT NULL REFERENCES js_person(person_id),
+  PRIMARY KEY(account_id,vehicle_id,workshop_id)
+);
+
+-- Role/workshop changes and administrative suspension invalidate the old
+-- session even if the original settings are restored immediately afterwards.
+CREATE TRIGGER js_reset_person AFTER UPDATE OF disabled_at,role,workshop_id ON js_person
+WHEN NEW.disabled_at IS NOT NULL OR OLD.role IS NOT NEW.role
+  OR OLD.workshop_id IS NOT NEW.workshop_id
+BEGIN
+  DELETE FROM js_session WHERE person_id=NEW.person_id;
+  UPDATE js_activation SET card_hash=NULL, renew_hash=NULL, challenge_hash=NULL,
+    challenge_kind=NULL, otp_hash=NULL WHERE account_id=NEW.person_id;
+END;

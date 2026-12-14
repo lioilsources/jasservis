@@ -1,4 +1,5 @@
 // Local integration harness for the browser checks. Test-only in-memory data.
+import {blockLostDevice} from './session.mjs';
 import {fixture} from './fixture.test-kit.mjs';
 import {registerVerified} from './intake.mjs';
 import {grantVisitVoice,endVehicleVoice} from './handover.mjs';
@@ -21,6 +22,13 @@ const server=createServer({key:readFileSync(process.argv[2]),cert:readFileSync(p
   if(req.url.startsWith('/test-') && req.headers.authorization!==auth){res.writeHead(403);res.end();return;}
   if(req.url==='/test-fixture'){
     res.end(JSON.stringify({staffCookie,sms:f.sms}));return;
+  }
+  if(req.url==='/test-withdraw'){
+    f.sql.prepare("UPDATE js_document SET withdrawn_at=? WHERE kind='invoice'").run(Date.now());
+    res.end('ok');return;
+  }
+  if(req.url==='/test-loss'){
+    await blockLostDevice(f.DB,'a');res.end('ok');return;
   }
   if(req.url==='/test-disable'){
     const actor={...staff,hash:f.sql.prepare("SELECT token_hash FROM js_session WHERE person_id='staff'").get().token_hash};
