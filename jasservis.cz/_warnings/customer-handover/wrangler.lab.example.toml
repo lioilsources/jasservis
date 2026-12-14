@@ -1,0 +1,24 @@
+# Non-deployable template. Copy outside the site. Never bind a production resource.
+name = "js-synthetic-recovery-lab"
+main = "lab-entry.mjs"
+compatibility_date = "2026-01-15"
+workers_dev = false
+preview_urls = false
+routes = []
+
+[vars]
+LAB_MODE = "disabled"
+
+[[d1_databases]]
+binding = "LAB_A"
+database_name = "js-demo-source"
+database_id = "REPLACE_WITH_FRESH_LAB_A_ID"
+
+[[d1_databases]]
+binding = "LAB_B"
+database_name = "js-demo-restore"
+database_id = "REPLACE_WITH_DIFFERENT_LAB_B_ID"
+
+[[r2_buckets]]
+binding = "LAB_ARCHIVE"
+bucket_name = "replace-with-private-dedicated-lab-bucket"

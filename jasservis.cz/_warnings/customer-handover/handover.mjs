@@ -1,3 +1,4 @@
+import {guardedPDF} from './pdf-stream.mjs';
 // Server-side domain functions for an isolated build. Only worker.mjs handles HTTP.
 // Only a trusted server adapter may supply the actor AFTER checking staff rights
 // or a current customer session. Never use a request body to construct the actor.
@@ -224,9 +225,10 @@ export async function myDocuments(db, customer, vehicleId) {
 }
 
 // Call for every open and download. Never return storage keys to the browser.
-export async function openDocument(db, bucket, customer, grantId, download = true) {
+export async function openDocument(db, bucket, customer, grantId, download, journal, initial) {
   const account = requireCustomer(customer);
-  const lookup = () => db.prepare(`
+  // Start a fresh primary read for every block, even with D1 read replicas.
+  const lookup = () => (db.withSession ? db.withSession('first-primary') : db).prepare(`
     SELECT object_key FROM js_available
     WHERE grant_id = ? AND account_id = ?
       AND offered_at IS NOT NULL AND accepted_at IS NOT NULL
@@ -257,7 +259,12 @@ export async function openDocument(db, bucket, customer, grantId, download = tru
     }
   }
   if (!authorized) return new Response(null,{status:404,headers});
-  return new Response(object.body, {headers: {
+  const stream=guardedPDF(object.body,async()=>{
+    if((await lookup())?.object_key!==row.object_key) return false;
+    const state=await journal.head();
+    return state.mode==='open' && state.version===initial.version && state.hash===initial.hash;
+  });
+  return new Response(stream, {headers: {
     ...headers, 'Content-Type': 'application/pdf',
     'Content-Disposition': (download ? 'attachment' : 'inline')+'; filename="dokument.pdf"',
     'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'; sandbox",

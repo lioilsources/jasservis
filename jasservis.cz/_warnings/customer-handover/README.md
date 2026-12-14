@@ -2,6 +2,10 @@
 
 Pracovní zdrojový kód s místními zkouškami, bez nasazení. Složka zůstává mimo statický web. Neobsahuje skutečné dokumenty, přihlašovací údaje ani konfiguraci provozního prostředí. Stávající náhledy importu a aplikace se tímto krokem nemění.
 
+## Zkouška obnovy a přerušení přenosu PDF 14. 12. 2026
+
+[Postup samostatné zkoušky D1 a R2](LAB.md) popisuje oddělené prostředí se smyšlenými údaji. Jeho evidence změn není připojená k aplikaci. Do pracovního předání je zapojena průběžná kontrola přenosu PDF. Z 235 místních testů tvoří 19 samostatný model obnovy a 216 se týká aplikace a souvisejících kontrol. Všech 235 prošlo v každém z deseti běhů. Při místním přerušení po 473 600 bajtech bylo možné ze zbytku souboru získat obsah první stránky. Skutečné D1, R2 ani telefony se tím neověřily.
+
 ## Postup v připravených obrazovkách
 
 1. Účetní má pro každou kombinaci zakázky a příjemce samostatnou kartu. Vybere předem schválené dokumenty a potvrdí kontrolu příjemce a vozu. Do převzetí může konkrétní nabídku odvolat. Po převzetí může vybrat důvod a na samostatné obrazovce odebrat přístup konkrétnímu příjemci. Opětovné předání vyžaduje nové oprávnění.

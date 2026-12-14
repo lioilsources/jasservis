@@ -140,22 +140,24 @@ export default {
     if (env.MODE !== 'private-preview' || url.protocol !== 'https:' ||
         env.APP_ORIGIN !== url.origin || (!activating && url.pathname !== '/predani/') ||
         !env.DB || !env.DOCUMENTS) return new Response(null,{status:404,headers});
+    let response;
     try {
       const before=await checkStops(env.DB,env.STOP_JOURNAL);
-      const response=await handle(req,env,url,activating);
+      response=await handle(req,env,url,activating,before);
       const after=await checkStops(env.DB,env.STOP_JOURNAL);
       // A completed closure or maintenance cycle can fit into a slow read.
       // Discard any content built under the earlier version.
       if(before.version!==after.version && response.ok) throw new Conflict();
       return response;
     } catch (e) {
+      if(response?.body) try {await response.body.cancel();} catch {}
       if (e instanceof Conflict) return errorPage(409,'Stav dokumentů se změnil. Obnovte přehled.');
       return errorPage(503,'Dokumenty teď nejsou dostupné. Zkuste to prosím později.');
     }
   }
 };
 
-async function handle(req,env,url,activating) {
+async function handle(req,env,url,activating,initial) {
   const actor = await authenticate(env.DB,req);
   if (activating && actor) return new Response(null,{status:303,headers:{...headers,Location:'../'}});
   if (req.method === 'POST') return await submit(req,env,actor,url.origin,activating);
@@ -168,7 +170,7 @@ async function handle(req,env,url,activating) {
     let grant;
     try { grant = id(url.searchParams.get('doc')); }
     catch { return errorPage(404,'Dokument není dostupný.'); }
-    return await openDocument(env.DB,env.DOCUMENTS,actor,grant,url.searchParams.get('download')==='1');
+    return await openDocument(env.DB,env.DOCUMENTS,actor,grant,url.searchParams.get('download')==='1',env.STOP_JOURNAL,initial);
   }
   const render = actor.role === 'staff' ? office : garage;
   const before=await overviewStamp(env.DB,actor);

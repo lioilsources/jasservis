@@ -1,0 +1,10 @@
+{
+  "rules": [
+    {
+      "id": "demo-checkpoints-7d",
+      "enabled": true,
+      "prefix": "checkpoints/",
+      "condition": {"type": "Age", "maxAgeSeconds": 604800}
+    }
+  ]
+}
