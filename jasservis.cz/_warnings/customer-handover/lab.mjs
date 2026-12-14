@@ -172,3 +172,30 @@ export async function recover(target,bucket,scope,readAnchor,trust,apply=false) 
     return {status:200,applied:records.length-local.length,seq:head.max_seq,state:project(readback.map(r=>r.event))};
   } catch {return {status:503};}
 }
+
+// Test-only helpers for a second, isolated scenario. The latest sequence comes
+// from a trusted source independent of the database being restored.
+export async function restrictionCandidate(bucket,head,keys,change) {
+  requireOK(['lost','stop','intake','staff_off'].includes(change[1]));
+  const chain=await checkedChain(bucket,head.scope,head,keys);
+  const old=chain.find(r=>r.event[1]===change[0]);
+  if(old) {
+    requireOK(json(old.event.slice(1))===json(change));
+    return {existing:old.event[0]};
+  }
+  const seq=head.max_seq+1;
+  const events=[...chain.map(r=>r.event),[seq,...change]];
+  const manifest=await payload(head.scope,events,head.digest,keys.keyId);
+  const signature=hex(await crypto.subtle.sign('Ed25519',keys.privateKey,utf.encode(json(manifest))));
+  return {key:objectKey(head.scope,seq),text:json({manifest,signature}),seq};
+}
+
+export async function inspectNext(bucket,head,trust) {
+  const key=objectKey(head.scope,head.max_seq+1);
+  const text=await readObject(bucket,key);
+  if(text===null) return null;
+  const next={scope:head.scope,max_seq:head.max_seq+1,digest:await digest(text)};
+  const records=await checkedChain(bucket,head.scope,next,trust);
+  requireOK(records.at(-2)?.receipt===head.digest);
+  return {next,change:records.at(-1).event.slice(1)};
+}

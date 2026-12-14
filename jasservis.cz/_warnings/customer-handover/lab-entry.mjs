@@ -1,6 +1,8 @@
 // Service binding only. No public fetch route, schedule, import or live secrets.
 // One synthetic exercise per fresh, dedicated pair of D1 databases.
 import {WorkerEntrypoint} from 'cloudflare:workers';
+import {anchor} from './lab.mjs';
+import {raceAfterLoss} from './lab-witness.mjs';
 import {exercise} from './lab-scenario.mjs';
 
 export default class RecoveryLab extends WorkerEntrypoint {
@@ -14,6 +16,10 @@ export default class RecoveryLab extends WorkerEntrypoint {
     const result=await exercise(LAB_A,LAB_B,LAB_ARCHIVE,scope,{
       publicKey:pair.publicKey,privateKey:pair.privateKey,keyId:'demo-ephemeral'
     });
-    return {scope,...result};
+    const head=await anchor(LAB_A,scope);
+    const race=await raceAfterLoss(LAB_B,LAB_ARCHIVE,head,{
+      publicKey:pair.publicKey,privateKey:pair.privateKey,keyId:'demo-ephemeral'
+    });
+    return {scope,...result,race};
   }
 }

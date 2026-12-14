@@ -2,6 +2,10 @@
 
 Pracovní zdrojový kód s místními zkouškami, bez nasazení. Složka zůstává mimo statický web. Neobsahuje skutečné dokumenty, přihlašovací údaje ani konfiguraci provozního prostředí. Stávající náhledy importu a aplikace se tímto krokem nemění.
 
+## Rozšířená zkouška v odděleném prostředí
+
+[Zkoušky D1 a R2](LAB.md) nyní zahrnují souběžný zápis, samostatné potvrzení při výpadku, ověření firemního oprávnění a měření přenosu se 32 značkami. Prvních 235 případů doplnilo 25 laboratorních testů. Aplikace dosud nepoužívá zkušební jednorázová povolení k originálům. Nezávislou evidenci představuje paměťová náhrada. Skutečné Cloudflare ani telefony nebyly při místním ověření použity.
+
 ## Zkouška obnovy a přerušení přenosu PDF 14. 12. 2026
 
 [Postup samostatné zkoušky D1 a R2](LAB.md) popisuje oddělené prostředí se smyšlenými údaji. Jeho evidence změn není připojená k aplikaci. Do pracovního předání je zapojena průběžná kontrola přenosu PDF. Z 235 místních testů tvoří 19 samostatný model obnovy a 216 se týká aplikace a souvisejících kontrol. Všech 235 prošlo v každém z deseti běhů. Při místním přerušení po 473 600 bajtech bylo možné ze zbytku souboru získat obsah první stránky. Skutečné D1, R2 ani telefony se tím neověřily.

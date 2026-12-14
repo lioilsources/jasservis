@@ -15,10 +15,10 @@ export async function exercise(a,b,bucket,scope,keys) {
   await append(a,'demo-initial','contact','demo-a','demo-old-contact');
   await flush(a,bucket,scope,keys);
   if((await restore(true)).applied!==1) throw Error('Nelze připravit výchozí kopii.');
-  for(const event of changes) {
-    await append(a,...event);
-    await flush(a,bucket,scope,keys);
-  }
+  // Four local restrictions go to the outbox. One drain still signs and
+  // verifies all four individual objects, without rereading A after each.
+  for(const event of changes) await append(a,...event);
+  await flush(a,bucket,scope,keys);
   const offline=await restore(false),result=await restore(true),again=await restore(true);
   if(offline.status!==503||result.applied!==4||again.applied!==0||
     result.state.contact['demo-a']!=='demo-new-contact'||result.state.transfer['demo-car']!=='demo-new-owner'||
