@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>Správa aktivací | J&amp;S SERVIS</title>
+  <link rel="stylesheet" href="dilna.css">
+  <script defer src="model.js"></script>
+  <script defer src="qr.js"></script>
+  <script defer src="dilna.js"></script>
+</head>
+<body>
+  <header><div class="wrap bar">
+    <img src="../wp-content/uploads/jasservis-2026/logo.svg?v=3" alt="J&amp;S SERVIS" width="100" height="44">
+    <span>Příjem vozů</span><b>Ukázka dílny</b>
+  </div></header>
+  <main class="wrap">
+    <div class="top">
+      <div><h1>Správa aktivací</h1>
+        <p>Fiktivní zakázky. Změny zůstávají pouze v tomto prohlížeči.</p>
+      </div>
+      <button id="time" type="button" class="quiet"></button>
+    </div>
+    <p id="message" role="status" hidden></p>
+    <noscript>Ukázka vyžaduje zapnutý JavaScript.</noscript>
+    <div id="workbench" hidden>
+      <aside class="orders paper">
+        <h2>Zakázky</h2>
+        <label class="picker">Vyberte ukázkovou zakázku<select id="order"></select></label>
+        <div class="desktop">
+          <label class="search">Vyhledat zakázku
+            <input id="filter" type="search" autocomplete="off" maxlength="24" placeholder="Model, číslo nebo konec VIN">
+          </label>
+          <div id="list"></div>
+        </div>
+      </aside>
+      <p class="paper body choose-order">Vyberte zakázku ze seznamu nebo změňte hledání.</p>
+      <article class="paper">
+        <div class="identity">
+          <div class="between"><span id="order-id"></span><span id="badge"></span></div>
+          <h2 id="model"></h2>
+          <p id="engine"></p>
+          <dl id="detail"></dl>
+        </div>
+        <div class="body">
+          <div class="metrics">
+            <section><h3>Jednorázový QR kód</h3><b id="qr-date"></b><p id="qr-info"></p></section>
+            <section><h3>Hlasový asistent do</h3><b id="voice-date"></b><p id="voice-info"></p></section>
+          </div>
+          <div id="handoff">
+            <p id="hint"></p>
+            <button type="button" id="primary" class="primary"></button>
+            <div id="card" hidden>
+              <div id="print-card">
+                <div>
+                  <h3>J&amp;S SERVIS <span>UKÁZKA</span></h3>
+                  <strong>Můj vůz</strong>
+                  <p>Aktivaci zkuste v prohlížeči, ve kterém jste kód vydali.</p>
+                  <b id="print-until"></b>
+                </div>
+                <svg id="code" viewBox="0 0 45 45" shape-rendering="crispEdges" role="img" aria-label="Zkušební QR kód"><path></path></svg>
+                <small>Testovací kartička · Bez přístupu ke skutečným dokladům</small>
+              </div>
+              <p class="fine">V jiném prohlížeči se po přihlášení do náhledu zobrazí pouze vysvětlení. Pro ověření kódu použijte zkoušku zde ve stejném prohlížeči.</p>
+              <div class="actions">
+                <button id="print" class="primary">Vytisknout kartičku</button>
+                <a class="button" href="karta/" id="try">Vyzkoušet aktivaci</a>
+                <button id="copy">Kopírovat odkaz</button>
+              </div>
+              <input aria-label="Zkušební odkaz ke zkopírování" id="manual" readonly hidden>
+            </div>
+          </div>
+          <section id="manage"><h3>Správa přístupu</h3><div class="actions" id="options"></div></section>
+          <details id="history"><summary>Historie změn</summary><ol id="events"></ol></details>
+        </div>
+      </article>
+    </div>
+    <div class="bottom">
+      <p>1 telefon · QR kód na 7 dní · Hlas na 24 měsíců od poslední zakázky</p>
+      <button id="reset" class="quiet">Obnovit výchozí ukázku</button>
+    </div>
+  </main>
+  <dialog id="confirm" aria-labelledby="question">
+    <form method="dialog">
+      <p class="eyebrow" id="context"></p>
+      <h2 id="question"></h2>
+      <p id="explain"></p>
+      <label id="jump-label" hidden>Posunout datum ukázky o
+        <select id="jump"><option value="7">7 dní</option><option value="30">30 dní</option><option value="731">731 dní</option></select>
+      </label>
+      <label id="check-label"><input type="checkbox" id="check"><span id="check-text"></span></label>
+      <div class="actions">
+        <button type="submit" value="cancel" autofocus>Zrušit</button>
+        <button type="submit" id="yes" class="primary" value="yes">Potvrdit</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
