@@ -32,7 +32,17 @@ def check_page(browser, origin, width):
 
     def demo(case, success):
         page.locator(f'[data-demo="{case}"]').click()
-        expect(page.locator("#status")).to_have_class("ok" if success else "bad", timeout=25000)
+        page.wait_for_function("() => !!document.getElementById('status').className",timeout=25000)
+        if success and page.locator("#status").get_attribute("class") != "ok":
+            print(page.locator("#status").inner_text(), errors, flush=True)
+            page.evaluate("""async () => {
+                const {readPDF} = await import(new URL('reader.mjs', location.href).href);
+                for (const [file,invoice] of [['faktura',true],['servis',false]]) {
+                    const response = await fetch('vzory/'+file+'.pdf',{cache:'no-store',redirect:'error'});
+                    await readPDF(new Blob([await response.arrayBuffer()],{type:'application/pdf'}),invoice);
+                }
+            }""")
+        expect(page.locator("#status")).to_have_class("ok" if success else "bad")
         expect(page.locator("#preview")).to_be_hidden()
         fit()
 
@@ -49,6 +59,14 @@ def check_page(browser, origin, width):
         demo(case, False)
         expect(page.locator(".mismatch b")).to_contain_text(key)
         expect(page.locator("#handover")).to_be_hidden()
+    # Change only the text layer in memory. A name prefix must not match.
+    result = page.evaluate("""async () => {
+        const {readPDF} = await import(new URL('reader.mjs', location.href).href);
+        const pdf = await readPDF(await (await fetch('vzory/faktura.pdf')).blob(), true);
+        pdf.text = pdf.text.replace('firma 52', 'firma 521');
+        return ImportCheck.compare(pdf, null, true).issues.map(i => i.key);
+    }""")
+    assert result == ['recipient'], result
     demo("single", True)
     expect(page.locator("#recipient")).not_to_be_checked()
     page.locator("#recipient").check()

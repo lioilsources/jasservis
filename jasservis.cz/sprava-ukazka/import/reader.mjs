@@ -19,7 +19,7 @@ export async function readPDF(file,invoice){
   const bytes=new Uint8Array(await file.arrayBuffer());
   if(String.fromCharCode(...bytes.slice(0,5))!=='%PDF-')throw Error('Soubor nemá formát PDF.');
   const task=getDocument({data:bytes,verbosity:0,stopAtErrors:true,disableFontFace:true,
-    useSystemFonts:false,useWasm:false,enableXfa:false,isEvalSupported:false});
+    useSystemFonts:false,useWasm:false,isOffscreenCanvasSupported:false,isImageDecoderSupported:false,enableXfa:false,isEvalSupported:false});
   let timer;
   async function extract(){
     const doc=await task.promise;

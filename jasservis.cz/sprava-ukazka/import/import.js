@@ -53,6 +53,7 @@
     const {a,b,c,issues,order,names}=data;
     result.hidden=false;
     const valid=issues.length===0;
+    byId('buyer-note').hidden=!b.contactOnly;
     byId('errors').hidden=valid;
     for(const issue of issues)byId('errors').append(make('li',issue.why));
     byId('source').textContent=order?'Vzory dílny':'Vlastní soubory · bez ověření proti zakázce';
@@ -82,12 +83,13 @@
     }
     message(!valid?'Kontrola zastavena. Zkontrolujte rozdíly v dokladech.':
       order?'Kontrolované údaje souhlasí. Zkontrolujte příjemce.':
-      'Kontrolované údaje v souborech souhlasí. Příjemce a zakázka vyžadují samostatné ověření.',valid?'ok':'bad');
+      b.contactOnly?'Údaje o voze a dokladu souhlasí. Odběratele ověřte ručně.':
+      'Kontrolované údaje v souborech souhlasí. Příjemce a zakázka vyžadují samostatné ověření.',valid?(b.contactOnly?'review':'ok'):'bad');
   }
   async function sampleFile(name){
     const response=await fetch('vzory/'+name+'.pdf',{cache:'no-store',redirect:'error'});
     if(!response.ok)throw Error('Zkušební PDF se nepodařilo načíst. Obnovte náhled.');
-    return response.blob();
+    return new Blob([await response.arrayBuffer()],{type:'application/pdf'});
   }
   async function run(demo){
     if(busy)return;

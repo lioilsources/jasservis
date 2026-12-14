@@ -23,6 +23,8 @@ input[type=file]::file-selector-button{min-height:30px;font-weight:bold;border:0
 .tick input{width:20px;height:20px;min-height:0;margin:0 10px 0 0;flex-shrink:0;accent-color:#934211}
 #status{border-radius:12px;padding:15px 20px;font-weight:bold;background:#e1ebff;color:#19417a;scroll-margin-top:12px}
 #status.ok{background:#dcf4e9;color:#11523d}
+#status.review,#buyer-note{background:#fff1d2;color:#703700}
+#buyer-note{padding:12px;border-radius:8px;margin:12px 0}
 #status.bad,#errors{background:#ffe5e1;color:#8b201a}
 #errors{border-radius:10px;padding:14px 14px 14px 36px}
 #source{color:#4d5663;font-size:14px;font-weight:bold}

@@ -56,12 +56,13 @@ const ImportCheck=(()=>{
     if(get('DocumentType')!=='1'||get('LocalCurrencyCode')!=='CZK'||get('ForeignCurrencyCode',true))
       throw Error('Ukázka podporuje jen běžnou fakturu v Kč. Opravné a zálohové doklady zkontrolujte zvlášť.');
     const party='AccountingCustomerParty/Party/';
-    const recipient=get(party+'PartyName/Name',true)||get(party+'Contact/Name',true);
+    const company=get(party+'PartyName/Name',true);
+    const recipient=company||get(party+'Contact/Name',true);
     const count=Array.from(root.getElementsByTagNameNS(ns,'InvoiceLine')).length;
     if(!count)throw Error('Chybí položky faktury.');
     return {...invoiceFields(get('Note')),id:get('ID'),date:stamp(get('IssueDate')),
       tax:stamp(get('TaxPointDate')),due:stamp(get('PaymentMeans/Payment/Details/PaymentDueDate')),
-      amount:money(get('LegalMonetaryTotal/PayableAmount')),recipient,count};
+      amount:money(get('LegalMonetaryTotal/PayableAmount')),recipient,contactOnly:!company,count};
   }
   function fromInvoice(s){
     if(!/Odběratel\s*:/i.test(s)||!/Částky jsou uvedeny v Kč/i.test(s))throw Error('Očekávám českou fakturu z mPohody v Kč.');
@@ -100,9 +101,13 @@ const ImportCheck=(()=>{
         if(!same)fail(key,'Údaj „'+names[key]+'“ na faktuře a v '+label+' nesouhlasí.');
       }
     }
-    const buyerText=invoice.text.split(/Odběratel\s*:/i)[1]?.split(/Datum vystavení/i)[0]||'';
-    if(!b.recipient||!fold(buyerText).includes(fold(b.recipient))||
-       (order&&fold(b.recipient)!==fold(order.recipient)))
+    // A partial name (e.g. Firma 52 vs Firma 521) must never count as a match.
+    const sections=invoice.text.split(/Odběratel\s*:/i);
+    const buyer=sections[1]?.split(/Datum vystavení/i)||[];
+    const sameName=s=>tidy(s).toLocaleUpperCase('cs')===tidy(b.recipient).toLocaleUpperCase('cs');
+    if(sections.length!==2||buyer.length!==2||!b.recipient||
+       buyer[0].split('\n').filter(sameName).length!==1||
+       (order&&(b.contactOnly||!sameName(order.recipient))))
       fail('recipient','Jméno nebo název odběratele se nepodařilo spárovat. Zkontrolujte originály.');
     return {a,b,c,order,names,issues};
   }
