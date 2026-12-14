@@ -27,8 +27,22 @@ export async function readPDF(file,invoice){
     const pages=[];
     for(let i=1;i<=doc.numPages;i++){
       const page=await doc.getPage(i);
-      const {items}=await page.getTextContent();
-      if(items.length>12000)throw Error('Stránka obsahuje příliš mnoho textových prvků.');
+      // Some WebKit releases expose getReader() but no async iterator for streams.
+      const reader=page.streamTextContent().getReader();
+      const items=[];
+      try{
+        while(true){
+          const {value,done}=await reader.read();
+          if(done)break;
+          if(items.length+value.items.length>12000){
+            await reader.cancel();
+            throw Error('Stránka obsahuje příliš mnoho textových prvků.');
+          }
+          for(const item of value.items)items.push(item);
+        }
+      }finally{
+        reader.releaseLock();
+      }
       const text=pageLines(items);
       if(!text || text.length>120000)throw Error('Chybí použitelný text na straně '+i+'. Zvolte původní elektronické PDF.');
       pages.push(text);
