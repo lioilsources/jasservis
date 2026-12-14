@@ -167,9 +167,13 @@ Tato větev není určena k nasazení. Platí pro novou prázdnou testovací dat
 - Pro přerušené trvalé uzavření dokladu existuje interní `repairInterruptedStop`. Vyžaduje už předem uložený záměr uzavření, číslo incidentu a shodu údajů včetně čísla zakázky, příjemce, původního pracovníka, času, důvodu, klíče a otisku. Identitu jiného vedoucího musí kromě ověření aktuální role a relace potvrdit nezávislá služba pro daný případ. V testu je nahrazená funkcí. Načíst pouze předem ověřené podklady mimo zákaznický formulář. Neznámý přebytečný záznam v databázi ani rozporný údaj se automaticky nepřejímá a nemaže. Simulátor zaznamená zásah. Po doplnění zůstane údržba aktivní. Není zavedeno dorovnání přerušeného zápisu ztráty telefonu nebo námitky k příjmu.
 - `bindInvoiceExtract` kontroluje strukturovaná pole již nezávisle ověřené faktury nebo dobropisu a vazbu na zdroj. Data předává důvěryhodný importér. Jde o výběr polí z ISDOC 6.0.2 podle https://isdoc.cz/6.0.2/doc-cs/isdoc-invoice-6_0_2_xsd.html . Chybí čtení originálů, validace XML, kontrola podpisu a nezávislé propojení účtu s odběratelem. U jiných typů nebo více odkazů na opravované faktury následuje ruční kontrola. Účetní období ani řada se neodvozují pouze z data vystavení. Při změně agendy je třeba dohledat také dřívější identitu dokladu.
 
-### Nutné ověření před spojením s dosavadní verzí
+### Ověření oddělené verze 14. 12. 2026
 
-Spustit `node --test *.test.mjs` nad aktuální větví a zopakovat průchod v prohlížeči. Nové zkoušky pracují s fiktivními daty. Ověřit i výpadek po rezervaci a před odpovědí, obnovu ze skutečné kopie databáze, pozastavení obou dokumentů, nové předání po nezávislé kontrole a souběh otevření PDF s blokací. Dokud neprojde ověření celé sestavy a provozních podmínek, nepoužívat se skutečnými údaji.
+Na výchozí verzi e3c8dbc prošlo místně 198 zkoušek. Při dorovnání přerušeného uzavření chybělo porovnání provozovny v podkladu a poznámky se samostatně uloženým záměrem. Po opravě musí obě hodnoty přesně souhlasit. Původní kontrola totožnosti a oprávnění vedoucího zůstala zachována.
+
+Po doplnění sedmi případů prošlo všech 205 testů v každém z deseti běhů příkazu `node --test *.test.mjs` v Node 24 se SQLite. Zahrnují také výpadek po rezervaci před prvním zápisem, ztrátu odpovědi po uzavření, obnovu ze souboru SQLite, oddělené obnovení faktury a předání DSP po námitce k příjmu. Při blokaci účtu během získávání PDF, před vydáním odpovědi, se v obou režimech čtení ukončilo bez předání dat. Zastavení již zahájeného přenosu se tím neprokazuje.
+
+Průchod `browser-check.py` v Qt WebEngine (Chromium 83) s fiktivními daty zahrnuje i zpochybnění prvního příjmu po dřívějším schválení přístupu. Potvrzení vedoucím samo nestačí. K obnovení došlo teprve po nové kontrole dokladu a druhém schválení. SMS a hlas jsou simulované. Místní zkoušky nenahrazují kontrolu na telefonech ani v D1 a R2. Oddělená evidence je stále v paměti. Ponechat mimo produkci a bez skutečných údajů.
 
 ## Před zapojením
 

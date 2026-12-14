@@ -45,7 +45,7 @@ test('při stejném čísle nesmí dobropis změnit odběratele',()=>{
 });
 const block={stop_id:'b',rule:'lost',target:'a'};
 const stop={stop_id:'s',order:'JOB-1',account_id:'a',source_key:'invoice',file_hash:'demo',fiscal_key:'test',
-  workshop_id:'w',staff_id:'desk',reason:'recipient',closed_at:123};
+  workshop_id:'w',staff_id:'desk',reason:'recipient',note:'Ověřeno',closed_at:123};
 const reviewer={role:'staff',staffId:'supervisor',workshopId:'w'};
 const evidence={...stop,incident:'CASE-1',checked:true};
 const encode=row=>JSON.stringify(row);
@@ -71,6 +71,7 @@ for(const [name,actor,proof] of [
   ['stejná účetní',{staffId:'desk'},{}],['zákazník',{role:'customer'},{}],
   ['jiná provozovna',{workshopId:'other'},{}],['jiný příjemce',{},{account_id:'b'}],
   ['jiný otisk',{},{file_hash:'other'}],['jiná zakázka',{},{order:'different'}],
+  ['jiná provozovna v podkladu',{},{workshop_id:'other'}],['změněná poznámka',{},{note:'Jiný podklad'}],
   ['jiný čas',{},{closed_at:125}],['chybí potvrzení',{},{checked:false}],
   ['chybí číslo případu',{},{incident:''}]
 ]) test('zamítnuté dorovnání · '+name,()=>assert.throws(()=>checkRepair(stop,

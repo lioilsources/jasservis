@@ -47,7 +47,8 @@ export function checkRepair(saved,reviewer,evidence) {
   if(!saved||!reviewer||!evidence||reviewer.role!=='staff'||!present(reviewer.staffId)||
     reviewer.workshopId!==saved.workshop_id||reviewer.staffId===saved.staff_id||
     !present(evidence.incident)||!/^[A-Za-z0-9_-]{3,48}$/.test(evidence.incident)||evidence.checked!==true||
-    !present(saved.order)||!['order','stop_id','account_id','source_key','file_hash','fiscal_key','staff_id','reason','closed_at']
-      .every(k=>Object.hasOwn(saved,k)&&saved[k]===evidence[k])) hold();
+    !present(saved.order)||!present(saved.workshop_id)||!present(saved.note)||
+    !['order','stop_id','workshop_id','account_id','source_key','file_hash','fiscal_key','staff_id','reason','note','closed_at']
+      .every(k=>Object.hasOwn(saved,k)&&Object.hasOwn(evidence,k)&&saved[k]===evidence[k])) hold();
   return {incident:evidence.incident,reviewer:reviewer.staffId,target:saved.stop_id};
 }

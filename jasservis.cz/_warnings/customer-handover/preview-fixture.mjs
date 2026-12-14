@@ -52,13 +52,16 @@ const server=createServer({key:readFileSync(process.argv[2]),cert:readFileSync(p
     await prepareTransfer(f.DB,actor,order77);
     res.end('ok');return;
   }
-  if(req.url==='/test-late'){
-    f.sql.exec("INSERT INTO js_person(person_id,label,role,workshop_id) VALUES('lead','Vedoucí','staff','w'); INSERT INTO js_supervisor VALUES('lead','w')");
-    f.sql.prepare("INSERT INTO js_transfer_day VALUES('w','car',?)").run(day);
+  if(req.url==='/test-late'||req.url==='/test-recheck'){
+    if(req.url==='/test-late'){
+      f.sql.exec("INSERT INTO js_person(person_id,label,role,workshop_id) VALUES('lead','Vedoucí','staff','w'); INSERT INTO js_supervisor VALUES('lead','w')");
+      f.sql.prepare("INSERT INTO js_transfer_day VALUES('w','car',?)").run(day);
+    }
     const actor={...staff,hash:f.sql.prepare("SELECT token_hash FROM js_session WHERE person_id='staff'").get().token_hash};
     const fileHash=f.sql.prepare("SELECT file_hash FROM js_document WHERE kind='service'").get().file_hash;
     await prepareTransfer(f.DB,actor,{...order77,sourceKey:'service',visitId:'v',visitLabel:'TEST-01',
       vehicleId:'car',roleId:'a1',fileHash});
+    if(req.url==='/test-recheck'){res.end('ok');return;}
     res.end(JSON.stringify({lead:await f.login('lead')}));return;
   }
   if(req.url==='/test-fresh-staff'){
