@@ -1,4 +1,4 @@
-import {workshopQueue, vehicles, myDocuments, voiceStatus} from './handover.mjs';
+import {calendarDate,workshopQueue, vehicles, myDocuments, voiceStatus} from './handover.mjs';
 
 const escape = value => String(value ?? '').replace(/[&<>"']/g,
   ch => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'})[ch]);
@@ -153,16 +153,54 @@ function batch(rows) {
     ${rows.filter(x=>x.offered_at != null).map(status).join('')}</article>`;
 }
 
+const transferWarnings={
+  overlap:'V den servisu evidujeme více vlastníků.',
+  first_day:'Servis připadá na první den nového vlastníka. Pořadí událostí neznáme.',
+  reported:'Na den servisu připadá nahlášený převod vozu.'
+};
+
+export function transferConfirmation(row,until,proof) {
+  const title={invoice:'Faktura',service:'Záznam DSP',credit:'Dobropis'}[row.kind];
+  return page('Kontrola při změně vlastníka',`<article>
+    <p class="wait">${transferWarnings[row.reason]}</p>
+    <h2>${escape(title)} · ${escape(row.label)}</h2>
+    <p>${car(row)}</p>
+    <p>Dokončení servisu · ${date(row.completed_on)}<br>Vystavení dokladu · ${date(row.issued_on)}</p>
+    <p>Příjemce · <strong>${escape(row.recipient)}</strong><small>Účet ${escape(row.account_id)}</small></p>
+    <p>Podle původního zakázkového listu ověřte, komu doklad patří. Při neshodě se vraťte bez potvrzení a předejte případ k opravě.</p>
+    <form method="post" action="./">${op('confirm-transfer')}${tag('case',row.case_id)}
+      ${tag('until',until)}${tag('proof',proof)}
+      <label for="workOrder">Opište číslo ze zakázkového listu</label>
+      <input id="workOrder" name="workOrder" type="text" required autocomplete="off">
+      <label class="check"><input type="checkbox" required name="confirm" value="yes">
+      Ověřil/a jsem vůz, doklad a oprávnění uvedeného příjemce.</label>
+      <p>Potvrzením se dokument zákazníkovi nepředá. Následuje nová kontrola při importu.</p>
+      <div class="links"><a href="./">Zpět bez potvrzení</a><button>Potvrdit kontrolu</button></div>
+    </form></article>`,true);
+}
+
+function checkActions(rows) {
+  return rows.map(row=>`<p>Příjemce · <strong>${escape(row.recipient)}</strong> · účet ${escape(row.account_id)}</p>
+    ${row.checked_at!=null ? '<p class="ok">Kontrola potvrzena. Zopakujte import původního souboru.</p>'
+      : `<form method="post" action="./">${op('review-transfer')}${tag('case',row.case_id)}
+        <button class="quiet">Ověřit podle zakázkového listu</button></form>`}`).join('');
+}
+
 export async function office(db,actor) {
   const groups = group(await workshopQueue(db,actor),r=>JSON.stringify([r.visit_id,r.account_id]));
-  const {results:held}=await db.prepare(`SELECT label,visit_label,overlap,kind,recheck FROM js_office_checks
+  const {results:held}=await db.prepare(`SELECT source_key,visit_id,label,visit_label,overlap,kind,recheck FROM js_office_checks
     WHERE workshop_id=? ORDER BY held_at DESC,source_key`).bind(actor.workshopId).all();
+  const {results:cases}=await db.prepare(`SELECT source_key,visit_id,case_id,recipient,account_id,checked_at
+    FROM js_review_queue WHERE workshop_id=? AND issued_on<=? ORDER BY case_id`)
+    .bind(actor.workshopId,calendarDate(Date.now())).all();
   const checks=held.map(r=>`<article><h2 class="wait">Čeká na kontrolu</h2>
     <p>Zakázka ${escape(r.visit_label)} · ${escape(r.label)}</p>
-    ${r.overlap?'<p>V den servisu evidujeme více vlastníků. Ověřte zakázkový list a odběratele.</p>':''}
+    ${r.overlap?'<p>'+transferWarnings[r.overlap]+' Ověřte zakázkový list a odběratele.</p>':''}
     ${r.kind==='credit'?'<p>Ověřte vazbu na původní fakturu a její převzetí stejným příjemcem.</p>':''}
     <p>Ověřte původní doklad, odběratele a oprávnění příjemce ke dni servisu.
-    ${r.recheck?'Přístup dotčeného příjemce byl pozastaven. Zkontrolujte i dřívější předání.':'Po opravě zopakujte kontrolu podkladů. Doklad nebyl předán.'}</p></article>`).join('');
+    ${r.recheck?'Přístup dotčeného příjemce byl pozastaven. Zkontrolujte i dřívější předání.':'Doklad dosud nebyl předán.'}</p>
+    ${r.recheck?'':checkActions(cases.filter(c=>c.visit_id===r.visit_id && c.source_key===r.source_key)) ||
+      '<p>Chybí ověřené podklady pro potvrzení. Zkontrolujte zdroj a opakujte import.</p>'}</article>`).join('');
   return page('Předání dokumentů',`<p id="office-inbox">Každý příjemce má vlastní seznam. Dokumenty se mu objeví v aplikaci.
     E-mail ani SMS se v náhledu neposílají.</p>
     ${checks}

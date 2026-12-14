@@ -74,26 +74,48 @@ CREATE TABLE js_import_hold (
   source_key TEXT NOT NULL,
   label TEXT NOT NULL,
   held_at INTEGER NOT NULL,
+  file_hash TEXT NOT NULL,
+  held_kind TEXT NOT NULL,
+  intended TEXT NOT NULL CHECK(json_valid(intended)),
   PRIMARY KEY(workshop_id,visit_id,source_key)
 );
--- Day-level information cannot decide a same-day sale. Require a separate
--- attestation from the trusted work-order check for each file and recipient.
+-- A change on the day of service can be recorded with no overlap at all.
+-- A trusted transfer date also works when earlier ownership data is missing.
+CREATE TABLE js_transfer_day (
+  workshop_id TEXT NOT NULL,
+  vehicle_id TEXT NOT NULL REFERENCES js_vehicle(vehicle_id),
+  transfer_on TEXT NOT NULL CHECK(date(transfer_on,'+0 days') IS transfer_on),
+  PRIMARY KEY(workshop_id,vehicle_id,transfer_on)
+);
 CREATE VIEW js_overlap AS
-  SELECT v.visit_id FROM js_visit v
-  JOIN js_vehicle_role r ON r.workshop_id=v.workshop_id AND r.vehicle_id=v.vehicle_id
-  WHERE r.role='owner' AND r.revoked_at IS NULL
+  SELECT v.visit_id,CASE
+    WHEN EXISTS(SELECT 1 FROM js_transfer_day t WHERE t.workshop_id=v.workshop_id
+      AND t.vehicle_id=v.vehicle_id AND t.transfer_on=v.completed_on) THEN 'reported'
+    WHEN count(DISTINCT r.party_id)>1 THEN 'overlap'
+    ELSE 'first_day' END AS reason
+  FROM js_visit v
+  LEFT JOIN js_vehicle_role r ON r.workshop_id=v.workshop_id AND r.vehicle_id=v.vehicle_id
+    AND r.role='owner' AND r.revoked_at IS NULL
     AND v.completed_on BETWEEN r.valid_from AND COALESCE(r.valid_to,'9999-12-31')
-  GROUP BY v.visit_id HAVING count(DISTINCT r.party_id)>1;
+  GROUP BY v.visit_id
+  HAVING reason<>'first_day' OR max(CASE WHEN r.valid_from=v.completed_on AND EXISTS(
+    SELECT 1 FROM js_vehicle_role prev WHERE prev.workshop_id=v.workshop_id
+      AND prev.vehicle_id=v.vehicle_id AND prev.role='owner' AND prev.party_id<>r.party_id
+      AND prev.valid_from<v.completed_on AND prev.valid_to<v.completed_on
+    ) THEN 1 ELSE 0 END)=1;
 
+-- Bind approvals to the owners on the service date. A later sale must not
+-- invalidate a reviewed, historical invoice for the original party.
+CREATE TABLE js_transfer_case (
+  case_id TEXT PRIMARY KEY NOT NULL,
+  basis TEXT NOT NULL CHECK(json_valid(basis)),
+  prepared_at INTEGER NOT NULL,
+  prepared_by TEXT NOT NULL REFERENCES js_person(person_id),
+  UNIQUE(basis)
+);
 CREATE TABLE js_transfer_review (
-  source_key TEXT NOT NULL REFERENCES js_source_review(source_key),
-  role_id TEXT NOT NULL REFERENCES js_vehicle_role(role_id),
-  visit_id TEXT NOT NULL REFERENCES js_visit(visit_id),
-  workshop_id TEXT NOT NULL, vehicle_id TEXT NOT NULL, visit_label TEXT NOT NULL,
-  account_id TEXT NOT NULL, party_id TEXT NOT NULL, completed_on TEXT NOT NULL,
-  kind TEXT NOT NULL, file_hash TEXT NOT NULL, issued_on TEXT NOT NULL, original_source TEXT,
-  reviewer TEXT NOT NULL REFERENCES js_person(person_id), checked_at INTEGER NOT NULL,
-  PRIMARY KEY(source_key,role_id,file_hash,checked_at)
+  case_id TEXT PRIMARY KEY NOT NULL REFERENCES js_transfer_case(case_id),
+  reviewer TEXT NOT NULL REFERENCES js_person(person_id), checked_at INTEGER NOT NULL
 );
 
 CREATE VIEW js_candidate AS
@@ -110,15 +132,30 @@ CREATE VIEW js_candidate AS
       (src.kind IN ('invoice','credit') AND r.billing=1 AND r.role IN ('owner','payer')
         AND src.party_id=r.party_id));
 
+-- One binding for both the back-office screen and every subsequent access.
+CREATE VIEW js_transfer_basis AS
+  SELECT c.*,o.reason,p.label AS recipient,car.model,car.vin_end,
+    json_array(c.source_key,c.role_id,c.account_id,c.represented_party,c.visit_id,
+      c.workshop_id,c.vehicle_id,c.visit_label,c.completed_on,c.kind,c.file_hash,
+      c.issued_on,c.original_source,r.role,r.valid_from,r.billing,r.service,o.reason,
+      (SELECT json_group_array(owner) FROM (
+        SELECT json_array(x.role_id,x.account_id,x.party_id,x.valid_from) AS owner
+        FROM js_vehicle_role x
+        WHERE x.workshop_id=c.workshop_id AND x.vehicle_id=c.vehicle_id
+          AND x.role='owner' AND x.revoked_at IS NULL
+          AND c.completed_on BETWEEN x.valid_from AND COALESCE(x.valid_to,'9999-12-31')
+        ORDER BY x.role_id))) AS basis
+  FROM js_candidate c JOIN js_overlap o USING(visit_id)
+  JOIN js_vehicle_role r ON r.role_id=c.role_id
+  JOIN js_person p ON p.person_id=c.account_id
+  JOIN js_vehicle car ON car.vehicle_id=c.vehicle_id;
+
 CREATE VIEW js_checked AS
   SELECT c.* FROM js_candidate c
   WHERE NOT EXISTS(SELECT 1 FROM js_overlap o WHERE o.visit_id=c.visit_id)
-    OR EXISTS(SELECT 1 FROM js_transfer_review t WHERE t.source_key=c.source_key
-      AND t.role_id=c.role_id AND t.account_id=c.account_id AND t.party_id=c.represented_party
-      AND t.visit_id=c.visit_id AND t.workshop_id=c.workshop_id AND t.vehicle_id=c.vehicle_id
-      AND t.completed_on=c.completed_on AND t.visit_label=c.visit_label
-      AND t.file_hash=c.file_hash AND t.kind=c.kind AND t.issued_on=c.issued_on
-      AND t.original_source IS c.original_source);
+    OR EXISTS(SELECT 1 FROM js_transfer_basis b
+      JOIN js_transfer_case k USING(basis) JOIN js_transfer_review t USING(case_id)
+      WHERE b.source_key=c.source_key AND b.role_id=c.role_id);
 
 -- Reserve the immutable source key before sending bytes to private storage.
 -- If an upload is interrupted the stored object key allows reconciliation.
@@ -252,17 +289,30 @@ CREATE VIEW js_available AS
 -- to the workshop even while the affected customer grant is inaccessible.
 CREATE VIEW js_office_checks AS
   SELECT h.workshop_id,h.visit_id,v.visit_label,h.label,h.held_at,h.source_key,
-    EXISTS(SELECT 1 FROM js_overlap o WHERE o.visit_id=h.visit_id) AS overlap,
+    (SELECT reason FROM js_overlap o WHERE o.visit_id=h.visit_id) AS overlap,
     (SELECT kind FROM js_source_review WHERE source_key=h.source_key AND visit_id=h.visit_id) AS kind,
     0 AS recheck
   FROM js_import_hold h JOIN js_visit v USING(visit_id,workshop_id)
   UNION ALL
-  SELECT v.workshop_id,v.visit_id,v.visit_label,d.label,d.verified_at,d.source_key,1,d.kind,1
+  SELECT v.workshop_id,v.visit_id,v.visit_label,d.label,d.verified_at,d.source_key,o.reason,d.kind,1
   FROM js_document d JOIN js_visit v USING(visit_id) JOIN js_overlap o USING(visit_id)
   WHERE d.withdrawn_at IS NULL AND v.vehicle_id=d.vehicle_at_review AND v.cancelled_at IS NULL
     AND EXISTS(SELECT 1 FROM js_grant g JOIN js_person p ON p.person_id=g.approved_by
       WHERE g.document_id=d.document_id AND g.revoked_at IS NULL AND p.workshop_id=v.workshop_id
         AND NOT EXISTS(SELECT 1 FROM js_available a WHERE a.grant_id=g.grant_id));
+
+-- Only independent, pre-import evidence can be confirmed on the staff page.
+-- Previously released grants and incomplete object writes need separate review.
+CREATE VIEW js_review_queue AS
+  SELECT b.*,k.case_id,h.label,h.held_at,t.checked_at
+  FROM js_transfer_basis b JOIN js_transfer_case k USING(basis)
+  JOIN js_import_hold h USING(workshop_id,visit_id,source_key,file_hash)
+  JOIN js_visit v ON v.visit_id=b.visit_id
+  LEFT JOIN js_transfer_review t USING(case_id)
+  WHERE v.cancelled_at IS NULL AND h.held_kind=b.kind
+    AND b.account_id IN (SELECT value FROM json_each(h.intended))
+    AND NOT EXISTS(SELECT 1 FROM js_document d WHERE d.source_key=b.source_key)
+    AND NOT EXISTS(SELECT 1 FROM js_import_pending i WHERE i.source_key=b.source_key);
 
 -- Provision the verified (opaque) SMS destination out of band. On a contact
 -- change the old credentials and any login must be invalidated first.
@@ -353,7 +403,7 @@ CREATE TABLE js_event (
   happened_at INTEGER NOT NULL,
   actor_id TEXT REFERENCES js_person(person_id),
   action TEXT NOT NULL CHECK(action IN ('offered','accepted','revoked','withdrawn',
-    'pdf_inline_authorized','pdf_download_authorized','card_blocked')),
+    'pdf_inline_authorized','pdf_download_authorized','card_blocked','transfer_checked')),
   target_id TEXT NOT NULL
 );
 CREATE TRIGGER js_event_offered AFTER UPDATE OF offered_at ON js_grant
@@ -381,4 +431,10 @@ WHEN OLD.card_blocked_at IS NULL AND NEW.card_blocked_at IS NOT NULL
 BEGIN
   INSERT INTO js_event(happened_at,actor_id,action,target_id)
     VALUES(NEW.card_blocked_at,NULL,'card_blocked',NEW.account_id);
+END;
+
+CREATE TRIGGER js_event_transfer AFTER INSERT ON js_transfer_review
+BEGIN
+  INSERT INTO js_event(happened_at,actor_id,action,target_id)
+    VALUES(NEW.checked_at,NEW.reviewer,'transfer_checked',NEW.case_id);
 END;

@@ -1,9 +1,10 @@
+import {transferCase,confirmTransfer} from './intake.mjs';
 import {overviewStamp,protectedOverview} from './overview.mjs';
 import {activation,issueCard} from './activation.mjs';
 // Standalone entry point for an isolated preview. No route or binding is deployed.
 import {authenticate, signOut, digest} from './session.mjs';
 import {acceptedGrant, revokeAccepted, accept, offer, deliveryStatus, withdraw, openDocument, voiceStatus, Conflict, id} from './handover.mjs';
-import {reasons, revokeConfirmation, page, office, garage} from './screens.mjs';
+import {transferConfirmation,reasons, revokeConfirmation, page, office, garage} from './screens.mjs';
 
 const headers = {
   'Content-Type':'text/html; charset=utf-8',
@@ -43,6 +44,25 @@ async function submit(req, env, actor, origin, activating) {
     if (!stamp || !/^[a-f0-9]{64}$/.test(stamp) || Array.from(form.keys()).length!==2) return denied();
     const current=await overviewStamp(db,actor);
     return new Response(null,{status:!current?401:current===stamp?204:409,headers});
+  }
+  if (op==='review-transfer' || op==='confirm-transfer') {
+    if(actor.role!=='staff') return denied();
+    const review=op==='review-transfer', key=single('case');
+    if (!/^[a-f0-9-]{36}$/.test(key||'') || form.size!==(review?2:6)) return invalid();
+    const before=review && await overviewStamp(db,actor);
+    const row=await transferCase(db,actor,key);
+    const until=review ? Date.now()+300000 : Number(single('until'));
+    if(!Number.isSafeInteger(until)||until<=Date.now()) throw new Conflict();
+    const proof=await digest(JSON.stringify(['transfer',actor.hash,actor.workshopId,row,until]));
+    if (review) {
+      if(!before || await overviewStamp(db,actor)!==before) throw new Conflict();
+      return protectedOverview(transferConfirmation(row,until,proof),before,headers);
+    }
+    if(single('proof')!==proof) throw new Conflict();
+    if(single('confirm')!=='yes'||single('workOrder')?.trim()!==row.visit_label.trim())
+      return errorPage(400,'Ověřte číslo zakázkového listu a potvrďte příjemce.');
+    await confirmTransfer(db,actor,row,until);
+    return redirect();
   }
   if (op === 'card') {
     if (actor.role!=='staff' || single('confirm')!=='yes' || !single('recipient')) return denied();

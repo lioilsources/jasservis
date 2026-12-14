@@ -1,7 +1,7 @@
 // Local integration harness for the browser checks. Test-only in-memory data.
 import {blockLostDevice} from './session.mjs';
 import {fixture} from './fixture.test-kit.mjs';
-import {registerVerified} from './intake.mjs';
+import {prepareTransfer,registerVerified} from './intake.mjs';
 import {grantVisitVoice,endVehicleVoice} from './handover.mjs';
 import {createServer} from 'node:https';
 import worker from './worker.mjs';
@@ -25,6 +25,24 @@ try {
 } catch (e) {
   if (!e.message.includes('Čeká na kontrolu')) throw e;
 }
+// A separate synthetic work order with a recorded sale on the service date.
+const sample=Buffer.from('%PDF-test-transfer');
+const hash=createHash('sha256').update(sample).digest('hex');
+const day=f.sql.prepare("SELECT completed_on FROM js_visit WHERE visit_id='v'").get().completed_on;
+f.sql.prepare("INSERT INTO js_visit VALUES('transfer','w','car2','ORDER-77',32100,?,NULL)").run(day);
+f.sql.prepare("INSERT INTO js_transfer_day VALUES('w','car2',?)").run(day);
+f.sql.prepare(`INSERT INTO js_source_review(source_key,visit_id,kind,issued_on,verified,file_hash)
+  VALUES('case-dsp','transfer','service',?,1,?)`).run(day,hash);
+try {
+  await registerVerified(f.DB,f.env.DOCUMENTS,staff,{kind:'service',label:'DSP-77',visitId:'transfer',
+    sourceKey:'case-dsp',bytes:sample,recipientIds:['a']});
+  throw new Error('Transferred car was not held.');
+} catch (e) {
+  if (!e.message.includes('Čeká na kontrolu')) throw e;
+}
+await prepareTransfer(f.DB,staff,{checked:true,sourceKey:'case-dsp',visitId:'transfer',visitLabel:'ORDER-77',
+  vehicleId:'car2',accountId:'a',partyId:'test-party',roleId:'a2',kind:'service',fileHash:hash,
+  completedOn:day,issuedOn:day});
 await grantVisitVoice(f.DB,staff,'a','car','v');
 const staffCookie=await f.login('staff');
 const server=createServer({key:readFileSync(process.argv[2]),cert:readFileSync(process.argv[3])},async(req,res)=>{

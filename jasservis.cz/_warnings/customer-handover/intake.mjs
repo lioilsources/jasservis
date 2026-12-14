@@ -1,29 +1,70 @@
 // Internal adapter for an independently reviewed document. NEVER expose this
 // as an upload route. The trusted importer must check PDF content, original
 // identifiers, the visit, and the subject entitled to this specific file.
-import {id,calendarDate} from './handover.mjs';
+import {id,calendarDate,Conflict} from './handover.mjs';
 
 // Internal only. Supply the verified work order and its independent recipient
 // decision, never values taken from the offer form. Cannot override js_candidate.
-export async function attestTransfer(db,staff,order) {
+export async function prepareTransfer(db,staff,order) {
   if (staff?.role!=='staff'||!staff.hash||order.checked!==true) throw new Error('Chybí ověření zakázky.');
   const now=Date.now();
   const added=await db.prepare(`
-    INSERT INTO js_transfer_review(source_key,role_id,visit_id,workshop_id,vehicle_id,visit_label,
-      account_id,party_id,completed_on,kind,file_hash,issued_on,original_source,reviewer,checked_at)
-    SELECT c.source_key,c.role_id,c.visit_id,c.workshop_id,c.vehicle_id,c.visit_label,
-      c.account_id,c.represented_party,c.completed_on,c.kind,c.file_hash,c.issued_on,c.original_source,p.person_id,?
-    FROM js_candidate c JOIN js_overlap o USING(visit_id)
+    INSERT INTO js_transfer_case(case_id,basis,prepared_by,prepared_at)
+    SELECT ?,c.basis,p.person_id,? FROM js_transfer_basis c
     JOIN js_person p ON p.workshop_id=c.workshop_id JOIN js_session s ON s.person_id=p.person_id
     WHERE p.role='staff' AND p.disabled_at IS NULL AND p.person_id=? AND p.workshop_id=?
       AND s.token_hash=? AND s.expires_at>? AND c.source_key=? AND c.visit_id=? AND c.visit_label=?
       AND c.vehicle_id=? AND c.account_id=? AND c.role_id=? AND c.represented_party=?
       AND c.completed_on=? AND c.file_hash=? AND c.issued_on=? AND c.kind=? AND c.original_source IS ?
       AND EXISTS(SELECT 1 FROM js_visit v WHERE v.visit_id=c.visit_id AND v.cancelled_at IS NULL)
-    RETURNING role_id`).bind(now,staff.staffId,staff.workshopId,staff.hash,now,order.sourceKey,
+    ON CONFLICT(basis) DO UPDATE SET basis=excluded.basis RETURNING case_id`)
+    .bind(crypto.randomUUID(),now,staff.staffId,staff.workshopId,staff.hash,now,order.sourceKey,
       order.visitId,order.visitLabel,order.vehicleId,order.accountId,order.roleId,order.partyId,
       order.completedOn,order.fileHash,order.issuedOn,order.kind,order.originalSource??null).first();
   if (!added) throw new Error('Čeká na kontrolu. Ověřte údaje na zakázkovém listu.');
+  return added.case_id;
+}
+
+// Internal adapter for an independently attested work order, never a form.
+export async function attestTransfer(db,staff,order) {
+  const key=await prepareTransfer(db,staff,order);
+  const now=Date.now();
+  const row=await db.prepare(`
+    INSERT INTO js_transfer_review(case_id,reviewer,checked_at)
+    SELECT k.case_id,p.person_id,? FROM js_transfer_case k JOIN js_transfer_basis b USING(basis)
+    JOIN js_person p ON p.workshop_id=b.workshop_id JOIN js_session s ON s.person_id=p.person_id
+    JOIN js_visit v ON v.visit_id=b.visit_id
+    WHERE k.case_id=? AND v.cancelled_at IS NULL AND p.role='staff' AND p.disabled_at IS NULL
+      AND p.person_id=? AND p.workshop_id=? AND s.token_hash=? AND s.expires_at>?
+    ON CONFLICT DO NOTHING RETURNING case_id`)
+    .bind(now,key,staff.staffId,staff.workshopId,staff.hash,now).first();
+  if(!row) throw new Conflict();
+}
+
+export async function transferCase(db,staff,key) {
+  const row=await db.prepare(`SELECT * FROM js_review_queue
+    WHERE case_id=? AND workshop_id=? AND checked_at IS NULL AND issued_on<=?`)
+    .bind(key,staff.workshopId,calendarDate(Date.now())).first();
+  if (!row) throw new Conflict();
+  return row;
+}
+
+// Recheck the live case and session in the very statement that records the decision.
+// This creates no grant and never offers, reopens or downloads a document.
+export async function confirmTransfer(db,staff,row,until) {
+  const now=Date.now();
+  if (now>=until || staff.role!=='staff') throw new Conflict();
+  const saved=await db.prepare(`
+    INSERT INTO js_transfer_review(case_id,reviewer,checked_at)
+    SELECT c.case_id,p.person_id,? FROM js_review_queue c
+    JOIN js_person p ON p.workshop_id=c.workshop_id JOIN js_session s ON s.person_id=p.person_id
+    WHERE c.case_id=? AND c.basis=? AND c.label=? AND c.held_at=? AND c.checked_at IS NULL
+      AND c.recipient=? AND c.model=? AND c.vin_end=? AND c.issued_on<=? AND c.workshop_id=? AND p.role='staff' AND p.person_id=?
+      AND p.disabled_at IS NULL AND s.token_hash=? AND s.expires_at>?
+    ON CONFLICT DO NOTHING RETURNING case_id`)
+    .bind(now,row.case_id,row.basis,row.label,row.held_at,row.recipient,row.model,row.vin_end,calendarDate(now),
+      staff.workshopId,staff.staffId,staff.hash,now).first();
+  if (!saved) throw new Conflict();
 }
 
 export async function registerVerified(db,bucket,staff,review) {
@@ -63,15 +104,17 @@ export async function registerVerified(db,bucket,staff,review) {
     .bind(source,visit,kind,workshop,hash,calendarDate(reserveTime),...recipients,recipients.length).first();
   if (!verified) {
     await db.prepare(`
-      INSERT INTO js_import_hold(workshop_id,visit_id,source_key,label,held_at)
-      SELECT v.workshop_id,v.visit_id,?,?,? FROM js_visit v
+      INSERT INTO js_import_hold(workshop_id,visit_id,source_key,label,held_at,file_hash,held_kind,intended)
+      SELECT v.workshop_id,v.visit_id,?,?,?,?,?,? FROM js_visit v
       JOIN js_person p ON p.workshop_id=v.workshop_id JOIN js_session s USING(person_id)
       WHERE v.visit_id=? AND v.workshop_id=? AND v.cancelled_at IS NULL
         AND p.person_id=? AND p.role='staff' AND p.disabled_at IS NULL
         AND s.token_hash=? AND s.expires_at>?
         AND NOT EXISTS(SELECT 1 FROM js_document WHERE source_key=?)
-      ON CONFLICT(workshop_id,visit_id,source_key) DO NOTHING`)
-      .bind(source,label.trim(),reserveTime,visit,workshop,reviewer,staff.hash,Date.now(),source).run();
+      ON CONFLICT(workshop_id,visit_id,source_key) DO UPDATE SET
+        label=excluded.label,held_at=excluded.held_at,file_hash=excluded.file_hash,
+        held_kind=excluded.held_kind,intended=excluded.intended`)
+      .bind(source,label.trim(),reserveTime,hash,kind,JSON.stringify(recipients),visit,workshop,reviewer,staff.hash,Date.now(),source).run();
     throw new Error('Čeká na kontrolu. Ověřte doklad, příjemce a vztah k vozidlu ke dni servisu.');
   }
   const eligible = await db.prepare(`
