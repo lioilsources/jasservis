@@ -4,7 +4,7 @@ import {DatabaseSync} from 'node:sqlite';
 import {readFileSync} from 'node:fs';
 import {afterVerification,authenticate,digest} from './session.mjs';
 import {bindFiscalIdentity} from './fiscal.mjs';
-import worker from './worker.mjs';
+import worker from './legacy-fixture.mjs';
 
 export async function seedFiscal(sql,DB) {
   const sources=sql.prepare(`SELECT s.source_key,s.kind,v.workshop_id FROM js_source_review s

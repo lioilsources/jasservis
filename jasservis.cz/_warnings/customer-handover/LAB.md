@@ -41,7 +41,7 @@ Vstupní metoda runSyntheticRecovery po prvních pěti změnách připraví dva 
 
 ## Firemní doklady a měření fragmentů PDF
 
-Lab-disclosure je pouze samostatná lokální zkouška nad testovací databází předávání. Zadané ID účtů a podkladů jsou smyšlené. Zkouška čte pouze uměle vytvořený vzor a nemá veřejnou cestu. Aplikace dosud nepoužívá laboratorní jednorázová povolení. Před nasazením by se musely ošetřit všechny cesty ke stažení i zobrazení, včetně starších odkazů, a sjednotit kontroly při samotném přenosu. Vyhodnocení klienta ani skryté tlačítko nenahrazuje serverovou kontrolu.
+Laboratorní vstup používá jen smyšlené účty a vzorový dokument. Starší pracovní obrazovky zůstávají oddělené v místní regresní zkoušce. Před nasazením by se musely prověřit i skutečné trasy, pravidla cache, případné dříve vystavené odkazy a přístup k objektům mimo Worker.
 
 Zkouška ověřuje řidiče s podkladem k DSP a jiného zástupce s pověřením k faktuře. Rozhodnutí je vztažené na konkrétní přidělení dokumentu. Strukturované údaje obsahují druh, datum, nájezd a pouze u finančních dokladů částku. Chybí prověřený číselník provedených prací. Volný text se nepřebírá. Sporný převod skrývá i náhled. Hodnoty 24 hodin od registrace a 30 sekund na uplatnění jsou testovací parametry. Pravidla pro provoz musí vycházet ze skutečného způsobu předávání.
 
@@ -74,7 +74,27 @@ Pro scénář s doloženým výpadkem používá místní zkouška reviewLoss ne
 
 Podklad pro roli v demo_scope musí odpovídat zakázce, subjektu, účelu a platnosti. Výslovné oprávnění vlastníka či provozovatele se týká jen schváleného DSP dané zakázky. Řidič potřebuje podklad o převzetí. Finanční doklad navíc vyžaduje aktuální zastoupení odběratele. Při zavedení je třeba všechna oprávnění spravovat i odvolávat současně v celé aplikaci.
 
-Testovací import počítá SHA-256 celého vzoru i úseků po 65 536 bajtech. Funkce readPart vyžaduje před každým čtením čerstvě ověřenou relaci a nový jednorázový lístek. První lístek pochází z issue, další dostane klient v odpovědi X-Next-Ticket jen na přesně následující část. Tyto hodnoty nikdy nezapisovat do adres, protokolů ani mezipaměti. Chybný rozsah se do R2 nepředává. Při poruše klient začne po novém ověření od začátku. Po načtení se kontroluje délka, otisk i aktuální oprávnění. Mezi posledním rozhodnutím a doručením může nastat blokace. Počet současných nových stahování dosud není omezen. Vydané části mohou být čitelné. Starší cesta pro PDF zůstává samostatná.
+Testovací import počítá SHA-256 celého vzoru i úseků po 65 536 bajtech. Funkce readPart kontroluje relaci, přidělení a jednorázový lístek před čtením. Po načtení kontroluje délku, otisk i aktuální oprávnění. Chybný rozsah se do úložiště nepředává.
+
+### Zkušební rozhraní v2
+
+Do worker.mjs vstupují tři požadavky POST na /api/v2/document/ s koncovkami preview, start a chunk. Klient posílá JSON, hlavičku Origin stejného původu a platnou relaci. Skutečná hlavička Range se odmítá. Staré testované odkazy na PDF dostanou při otevřeném provozu 410 bez těla. Při havarijním zámku má přednost 503.
+
+- preview přijímá grant a vrací HTML. Vzorová lhůta 24 hodin platí od registrace. Při sporném převodu je skryt i náhled.
+- start přijímá grant a confirm s hodnotou true. Vrací ticket a total v bajtech. Potvrzení v rozhraní pouze vyjadřuje volbu zákazníka. Server ověřuje práva sám.
+- chunk přijímá grant, ticket a range ve tvaru bytes=0-65535 pro první plnou část. Úspěšná odpověď 200 má tělo application/octet-stream. Hlavičky X-PDF-Bytes a X-Content-Range popisují pouze část PDF. Za jejími bajty následuje 64 znaků ASCII příštího lístku, u poslední části nic. Interní X-Next-Ticket funkce readPart se klientovi v hlavičkách nepředává. Hlavičky Fetch jsou dostupné před dočtením těla. Lístky nepatří do adres, protokolů ani mezipaměti.
+
+Jeden řádek na účet chrání i souběh různých dokladů. Dokud trvá čtení, nový pokus nezíská řádek ani po uplynutí 30 sekund. Nevyužitý prošlý lístek lze nahradit novým od začátku. Po pádu uprostřed čtení může zůstat příznak busy. Spolehlivý postup jeho uvolnění při běžícím starém požadavku ještě chybí. Po vydání části nelze zaručit její smazání ani potvrdit, že ji zařízení uložilo.
+
+Spustit samostatně `python lab-browser.py chromium --headless --disable-gpu` s dostupným místním prohlížečem a izolovaným profilem. Skript připojí URL na 127.0.0.1 za argumenty spouštěče. Lze použít i spouštěč Qt WebEngine. Test simuluje volbu v dialogu a zachytí objekt Blob před uložením. Ověřuje úplný otisk a přerušení před čtvrtým požadavkem na data. Nepotvrzuje uložení do souborového systému telefonu.
+
+### Samostatné modely důvěry
+
+V lab-vault.mjs samostatná SQLite drží původní podepsané kopie. Výchozí záznamy 1 až 5 se ověří proti důvěryhodnému bodu, od 6 se při zapojené kopii čeká na potvrzení každé změny. Při návratu z 10 na 8 se obnoví přesný obsah 9 a 10 včetně podpisu K1. Ověřuje se rozsah, pořadí a otisk. Nový K2 platí od 11. Předem zadaný seznam veřejných klíčů nenahrazuje nezávislou správu klíčů a postup při kompromitaci. Tento model není zapojen do interní cloudové ukázky lab-entry.mjs.
+
+V lab-lock.mjs zahájí důvěryhodná obsluha po havárii nový interval. Výchozí stav je zavřeno. Kontrola vyžaduje dvě různé osoby a dva různé klíče, shodné podklady za daný interval a úspěch simulované kontroly důkazů. Nová epocha zneplatní staré relace a lístky. Pracovník musí ohlásit i ztrátu odpovědi bez kódu. Zkouška nezjistí událost, která nezanechala stopu.
+
+Ukončení firemního pověření v lab-disclosure.sql odvolá navázaná přidělení. Nová účetní potřebuje vlastní podklad a nové přidělení. Neshoda kontrolního otisku pověření zavírá vstup. Vnější potvrzení otisku je místní náhrada. Ještě chybí společné zapojení této kontroly, obnovy podepsaného řetězce a všech provozních cest.
 
 Před pokusem v síti ověřit použitelnou testovací doménu a účinnost příslušných pravidel. Neměnit plošně kontrolu obsahu ani pravidla pro ostatní cesty. U Response Body Buffering ověřit dostupnost a rozsah volby None. Porovnat režimy Standard a None se stejnou simulací, bez skutečných dokladů. Samostatně měřit zdroj, Worker a příjem na telefon. Ověřit přímé a souběžné žádosti, opakování starých lístků a všechny historické odkazy.
 

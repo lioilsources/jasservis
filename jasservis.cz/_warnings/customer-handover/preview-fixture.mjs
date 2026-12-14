@@ -4,7 +4,7 @@ import {fixture} from './fixture.test-kit.mjs';
 import {prepareTransfer,registerVerified} from './intake.mjs';
 import {grantVisitVoice,endVehicleVoice} from './handover.mjs';
 import {createServer} from 'node:https';
-import worker from './worker.mjs';
+import worker from './legacy-fixture.mjs';
 import {readFileSync} from 'node:fs';
 import {randomBytes,createHash} from 'node:crypto';
 const f=await fixture(), staff=await f.actor('staff');

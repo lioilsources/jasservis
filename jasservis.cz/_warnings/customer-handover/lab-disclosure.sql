@@ -15,6 +15,8 @@ CREATE TABLE demo_device(
 CREATE TABLE demo_ticket(
   token_hash TEXT PRIMARY KEY,
   session_hash TEXT NOT NULL,
+  owner TEXT UNIQUE NOT NULL REFERENCES js_person(person_id),
+  busy INTEGER NOT NULL DEFAULT 0 CHECK(busy IN (0,1)),
   grant_id TEXT NOT NULL REFERENCES js_grant(grant_id),
   position INTEGER NOT NULL DEFAULT 0,
   expected_hash TEXT NOT NULL CHECK(length(expected_hash)=64),
@@ -30,8 +32,13 @@ CREATE TABLE demo_scope(
   valid_from INTEGER NOT NULL, valid_until INTEGER NOT NULL CHECK(valid_until>valid_from),
   PRIMARY KEY(role_id,visit_id,purpose)
 );
+-- Capture the exact mandate behind each approved financial grant.
+CREATE TABLE demo_grant_mandate(
+  grant_id TEXT PRIMARY KEY REFERENCES js_grant(grant_id),
+  mandate_id TEXT NOT NULL REFERENCES js_mandate(mandate_id)
+);
 CREATE VIEW demo_authority AS
-  SELECT a.*,d.file_hash,x.purpose,x.evidence_ref,x.valid_from,x.valid_until
+  SELECT a.*,d.file_hash,d.party_id,x.purpose,x.evidence_ref,x.valid_from,x.valid_until
   FROM js_available a JOIN js_document d USING(document_id)
   JOIN js_grant g USING(grant_id)
   JOIN js_vehicle_role r ON r.role_id=g.role_id
@@ -53,7 +60,7 @@ CREATE VIEW demo_eligible AS
     AND a.cancelled_at IS NULL AND (
       (a.kind='service' AND ((a.purpose='driver' AND p.method='work_order') OR
         (a.purpose IN ('owner','operator') AND p.method='contract'))) OR
-      (a.kind IN ('invoice','credit') AND p.method IN ('contract','register_and_identity')));
+      (a.kind IN ('invoice','credit') AND EXISTS(SELECT 1 FROM demo_grant_mandate b JOIN js_mandate m USING(mandate_id) WHERE b.grant_id=a.grant_id AND m.ended_at IS NULL) AND p.method IN ('contract','register_and_identity')));
 -- An intervening hold or registration change also invalidates unused tickets.
 CREATE TRIGGER demo_device_change AFTER UPDATE ON demo_device
 BEGIN
@@ -71,3 +78,81 @@ CREATE TABLE demo_part(
   part_hash TEXT NOT NULL CHECK(length(part_hash)=64),
   PRIMARY KEY(file_hash,position)
 );
+
+CREATE TRIGGER demo_bind_mandate AFTER INSERT ON demo_proof
+WHEN NEW.method IN ('contract','register_and_identity')
+BEGIN
+  INSERT INTO demo_grant_mandate
+    SELECT a.grant_id,m.mandate_id FROM demo_authority a
+    JOIN js_mandate m ON m.workshop_id=a.workshop_id AND m.account_id=a.account_id
+      AND m.party_id=a.party_id AND m.ended_at IS NULL
+    WHERE a.grant_id=NEW.grant_id AND a.purpose='finance';
+END;
+CREATE TRIGGER demo_keep_binding BEFORE UPDATE ON demo_grant_mandate
+BEGIN SELECT RAISE(ABORT,'fixed mandate'); END;
+CREATE TRIGGER demo_no_unbind BEFORE DELETE ON demo_grant_mandate
+BEGIN SELECT RAISE(ABORT,'fixed mandate'); END;
+CREATE TRIGGER demo_mandate_final BEFORE UPDATE ON js_mandate
+WHEN OLD.ended_at IS NOT NULL OR OLD.account_id<>NEW.account_id OR OLD.party_id<>NEW.party_id
+  OR OLD.workshop_id<>NEW.workshop_id OR OLD.mandate_id<>NEW.mandate_id
+BEGIN SELECT RAISE(ABORT,'fixed mandate'); END;
+CREATE TRIGGER demo_keep_mandate BEFORE DELETE ON js_mandate
+BEGIN SELECT RAISE(ABORT,'fixed mandate'); END;
+CREATE TRIGGER demo_mandate_insert BEFORE INSERT ON js_mandate
+WHEN EXISTS(SELECT 1 FROM js_mandate WHERE mandate_id=NEW.mandate_id OR
+ (account_id=NEW.account_id AND party_id=NEW.party_id AND workshop_id=NEW.workshop_id
+ AND ended_at IS NULL AND NEW.ended_at IS NULL))
+BEGIN SELECT RAISE(ABORT,'fixed mandate'); END;
+CREATE TRIGGER demo_grant_final BEFORE UPDATE ON js_grant
+WHEN OLD.revoked_at IS NOT NULL OR NEW.role_id<>OLD.role_id OR NEW.account_id<>OLD.account_id
+ OR NEW.document_id<>OLD.document_id OR OLD.grant_id<>NEW.grant_id
+BEGIN SELECT RAISE(ABORT,'fixed grant'); END;
+CREATE TRIGGER demo_keep_grant BEFORE DELETE ON js_grant
+BEGIN SELECT RAISE(ABORT,'fixed grant'); END;
+CREATE TRIGGER demo_no_reuse BEFORE INSERT ON js_grant
+WHEN EXISTS(SELECT 1 FROM js_grant WHERE grant_id=NEW.grant_id)
+BEGIN SELECT RAISE(ABORT,'fixed grant'); END;
+CREATE TABLE demo_mandate_end(
+  mandate_id TEXT PRIMARY KEY REFERENCES js_mandate(mandate_id),
+  at INTEGER NOT NULL, actor TEXT NOT NULL REFERENCES js_person(person_id)
+);
+CREATE TRIGGER demo_end AFTER INSERT ON demo_mandate_end
+BEGIN
+  UPDATE js_mandate SET ended_at=NEW.at WHERE mandate_id=NEW.mandate_id AND ended_at IS NULL;
+  SELECT CASE WHEN changes()<>1 THEN RAISE(ABORT,'inactive') END;
+  UPDATE js_grant SET revoked_by=NEW.actor,revoked_at=NEW.at
+    WHERE revoked_at IS NULL AND grant_id IN
+      (SELECT grant_id FROM demo_grant_mandate WHERE mandate_id=NEW.mandate_id);
+  DELETE FROM demo_ticket WHERE grant_id IN
+      (SELECT grant_id FROM demo_grant_mandate WHERE mandate_id=NEW.mandate_id);
+END;
+CREATE TRIGGER demo_keep_end BEFORE DELETE ON demo_mandate_end
+BEGIN SELECT RAISE(ABORT,'fixed revocation'); END;
+CREATE TRIGGER demo_fixed_end BEFORE UPDATE ON demo_mandate_end
+BEGIN SELECT RAISE(ABORT,'fixed revocation'); END;
+
+-- No initial row. A verified rehearsal must install a fresh epoch first.
+CREATE TABLE demo_epoch(singleton INTEGER PRIMARY KEY CHECK(singleton=1), epoch TEXT NOT NULL);
+CREATE TRIGGER demo_reset AFTER INSERT ON demo_epoch
+BEGIN
+  DELETE FROM demo_ticket;
+  DELETE FROM js_session;
+END;
+CREATE TRIGGER demo_rotate AFTER UPDATE ON demo_epoch
+BEGIN
+  DELETE FROM demo_ticket;
+  DELETE FROM js_session;
+END;
+
+-- Populated only by the independent verification adapter, never by login lookup.
+CREATE TABLE demo_login(token_hash TEXT PRIMARY KEY,epoch TEXT NOT NULL);
+CREATE TRIGGER demo_logout AFTER DELETE ON js_session
+BEGIN
+  DELETE FROM demo_login WHERE token_hash=OLD.token_hash;
+  DELETE FROM demo_ticket WHERE session_hash=OLD.token_hash;
+END;
+CREATE TRIGGER demo_switch AFTER UPDATE OF token_hash ON js_session
+BEGIN
+  DELETE FROM demo_login WHERE token_hash=OLD.token_hash;
+  DELETE FROM demo_ticket WHERE session_hash=OLD.token_hash;
+END;

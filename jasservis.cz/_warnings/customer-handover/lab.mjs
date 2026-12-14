@@ -137,11 +137,12 @@ export async function anchor(source,scope) {
   requireOK(id(scope)&&rows.length>0&&rows.every(r=>r.receipt));
   return {scope,max_seq:rows.length,digest:rows.at(-1).receipt};
 }
-async function checkedChain(bucket,scope,head,{publicKey,keyId}) {
+export async function checkedChain(bucket,scope,head,trust) {
   requireOK(head.scope===scope&&Number.isInteger(head.max_seq)&&head.max_seq>=1&&head.max_seq<=20);
   let previous=empty;
   const events=[],result=[];
   for(let n=1;n<=head.max_seq;n++){
+    const {publicKey,keyId}=trust.keyAt?trust.keyAt(n):trust;
     const text=await readObject(bucket,objectKey(scope,n));
     const event=JSON.parse(text)?.manifest?.event;
     requireOK(Array.isArray(event));
@@ -184,6 +185,7 @@ export async function restrictionCandidate(bucket,head,keys,change) {
     return {existing:old.event[0]};
   }
   const seq=head.max_seq+1;
+  if(keys.keyAt)requireOK(keys.keyAt(seq).keyId===keys.keyId);
   const events=[...chain.map(r=>r.event),[seq,...change]];
   const manifest=await payload(head.scope,events,head.digest,keys.keyId);
   const signature=hex(await crypto.subtle.sign('Ed25519',keys.privateKey,utf.encode(json(manifest))));

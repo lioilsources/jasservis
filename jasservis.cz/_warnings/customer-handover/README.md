@@ -4,13 +4,13 @@ Pracovní zdrojový kód s místními zkouškami, bez nasazení. Složka zůstá
 
 ## Rozšířená zkouška v odděleném prostředí
 
-[Zkoušky D1 a R2](LAB.md) nyní zahrnují souběžný zápis, samostatné potvrzení při výpadku, ověření firemního oprávnění a měření přenosu se 32 značkami. Prvních 235 případů doplnilo 25 laboratorních testů. Aplikace dosud nepoužívá zkušební jednorázová povolení k originálům. Nezávislou evidenci představuje paměťová náhrada. Skutečné Cloudflare ani telefony nebyly při místním ověření použity.
+[Zkoušky obnovy a přenosu](LAB.md) zahrnují 312 místních případů včetně starších regresních zkoušek. Samostatně se ověřuje skládání částí PDF v prohlížeči. Nový zkušební vstup dovoluje pouze omezený náhled, zahájení a čtení po částech. Obnova z původních podepsaných kopií, potvrzování podkladů a ochrana pověření využívají místní náhrady služeb. Skutečné Cloudflare ani telefony nebyly při místním ověření použity.
 
-## Zkouška obnovy a přerušení přenosu PDF 14. 12. 2026
+## Starší zkouška obnovy a přerušení přenosu PDF 14. 12. 2026
 
-[Postup samostatné zkoušky D1 a R2](LAB.md) popisuje oddělené prostředí se smyšlenými údaji. Jeho evidence změn není připojená k aplikaci. Do pracovního předání je zapojena průběžná kontrola přenosu PDF. Z 235 místních testů tvoří 19 samostatný model obnovy a 216 se týká aplikace a souvisejících kontrol. Všech 235 prošlo v každém z deseti běhů. Při místním přerušení po 473 600 bajtech bylo možné ze zbytku souboru získat obsah první stránky. Skutečné D1, R2 ani telefony se tím neověřily.
+[Postup samostatné zkoušky D1 a R2](LAB.md) popisuje oddělené prostředí se smyšlenými údaji. Jeho evidence změn není připojená k aplikaci. V původní regresní zkoušce předání je zapojena průběžná kontrola přenosu PDF. Z 235 místních testů tvoří 19 samostatný model obnovy a 216 se týká aplikace a souvisejících kontrol. Všech 235 prošlo v každém z deseti běhů. Při místním přerušení po 473 600 bajtech bylo možné ze zbytku souboru získat obsah první stránky. Skutečné D1, R2 ani telefony se tím neověřily.
 
-## Postup v připravených obrazovkách
+## Původní obrazovky v místním regresním testu
 
 1. Účetní má pro každou kombinaci zakázky a příjemce samostatnou kartu. Vybere předem schválené dokumenty a potvrdí kontrolu příjemce a vozu. Do převzetí může konkrétní nabídku odvolat. Po převzetí může vybrat důvod a na samostatné obrazovce odebrat přístup konkrétnímu příjemci. Opětovné předání vyžaduje nové oprávnění.
 2. Zákazník uvidí po přihlášení a obnovení přehledu nové dokumenty nad dvěma dlaždicemi. Může přijmout jen některé. Tlačítko „Uložit do aplikace“ potvrdí převzetí na serveru. Nevytvoří místní kopii souboru.
@@ -21,7 +21,7 @@ Pracovní zdrojový kód s místními zkouškami, bez nasazení. Složka zůstá
 ## Rozhraní pro další vývoj
 
 - schema.sql je určeno pro novou prázdnou databázi. Počítá s ověřenými účty, vozy, uzavřenými zakázkami a oprávněními. Identifikátory mají být neprůhledné řetězce o délce 1 až 128 znaků tvořené písmeny ASCII, číslicemi, pomlčkou či podtržítkem. Samotné VIN, číslo dokladu ani jméno oprávnění nezakládají.
-- worker.mjs očekává izolovaný server s MODE nastaveným na private-preview, APP_ORIGIN s přesným HTTPS původem bez cesty, databází D1 pod DB a soukromým úložištěm R2 pod DOCUMENTS. Povinná je také oddělená kontrolní evidence STOP_JOURNAL popsaná níže. Obsluhuje cestu /predani/ podle role z relace a cestu /predani/aktivace/ pro QR a SMS. Konfigurace ani tyto služby tu nejsou zřízené. Pro náhled je nutné samostatně omezit přístup k prostředí.
+- worker.mjs vyžaduje MODE synthetic-only, přesný původ APP_ORIGIN s HTTPS, DB, DOCUMENTS, RECOVERY, MANDATES a STOP_JOURNAL. Testovací sestavu poskytuje lab-portal.test-kit.mjs. Tento vstup neumí aktivovat účty ani obsluhovat účetní. Původní obsluha zůstala v legacy-fixture.mjs pro místní regresní testy s omezením hostitele. Nenasazovat ji jako alternativní vstup. Obě části používají pouze smyšlené údaje.
 - session.mjs poskytuje interní funkci afterVerification pro vydání jedné aktivní relace po nezávislém ověření identity. Přihlášení zákazníka přes SMS provádí vlastní společnou transakci v activation.mjs. Obsluha stále potřebuje samostatné ověření. Pevná platnost je 30 dní pro zákazníka a pracovně 8 hodin pro obsluhu. Nová relace nahradí předchozí. Jde o omezení souběžných přihlášení, bez identifikace fyzického telefonu. blockLostDevice zablokuje zákaznický účet a odstraní relaci. Obnova po ztrátě bude vyžadovat ověření obsluhou.
 - intake.mjs přijímá pouze již nezávisle zkontrolované PDF a ověřené příjemce z důvěryhodného serverového importu. Kontrola hlavičky PDF je pouze kontrolou formátu. Výsledek ze statického náhledu nesmí jít přímo do registerVerified. Klíč sourceKey musí rozlišit vydavatele, řadu, období, typ a původní doklad. Zápis do R2 a zápis do D1 nejsou společnou transakcí. Při chybě je potřeba dohledat případné nepřiřazené soubory.
 - handover.mjs mění stav vybraných oprávnění jedné návštěvy a účtu společně. voiceStatus počítá 24 měsíců od poslední dokončené nezrušené návštěvy přiznané účtu a vozu. Cena, převzetí dokumentu ani přihlášení datum neposouvají. Poslední den platí celý podle pražského času. U 29. února se použije poslední den února. Karta zobrazuje datum a upozornění v posledních 30 dnech. Při platném nároku vede na hlasové ovládání české poradny.

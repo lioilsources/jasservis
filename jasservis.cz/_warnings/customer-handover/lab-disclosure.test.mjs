@@ -4,28 +4,7 @@ import {recordProof,preview,issue,redeem} from './lab-disclosure.mjs';
 import {authenticate,blockLostDevice} from './session.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
-async function sample(t,proof=true,bytes){
-  const f=await setup(t);
-  t.after(()=>f.sql.close());
-  f.sql.exec(readFileSync(new URL('./lab-disclosure.sql',import.meta.url),'utf8'));
-  f.sql.exec(`INSERT INTO js_company VALUES('w','test-party');
-    INSERT INTO js_mandate VALUES('finance','w','test-party','b',NULL);
-    UPDATE js_vehicle_role SET role='driver',billing=0 WHERE role_id='a1';
-    UPDATE js_vehicle_role SET service=0 WHERE role_id='b1';
-    INSERT INTO demo_scope VALUES
-      ('a1','v','test-party','driver','DEMO-ZL-100',1,2000000000000),
-      ('b1','v','test-party','finance','DEMO-SML-2026',1,2000000000000);
-    INSERT INTO demo_device VALUES('a',1,0),('b',1,0);`);
-  const dsp=await f.take(await f.add({kind:'service',sourceKey:'service',label:'DSP-PRIVATE'}));
-  if(bytes) f.sql.prepare("UPDATE js_source_review SET file_hash=? WHERE source_key='invoice'").run(sha(bytes));
-  const inv=await f.take(await f.add({recipientIds:['b'],amountHeller:540000,...(bytes?{bytes}:{})}),'b');
-  if(proof) {
-    await recordProof(f.DB,f.reviewer,dsp,'work_order','DEMO-ZL-100');
-    await recordProof(f.DB,f.reviewer,inv,'contract','DEMO-SML-2026');
-  }
-  const active=who=>authenticate(f.DB,new Request(f.env.APP_ORIGIN,{headers:{Cookie:f[who]}}));
-  return {...f,dsp,inv,driver:await active('a'),finance:await active('b')};
-}
+import {portal,sample,download,block,rangeOf} from './lab-portal.test-kit.mjs';
 test('řidič pouze DSP, účetní pouze fakturu, údaje náhledu podle výslovného seznamu',async t=>{
   const {DB,sql,dsp,inv,driver,finance}=await sample(t);
   assert.equal(await preview(DB,driver,inv),null);
@@ -86,28 +65,6 @@ test('ani po skončení dočasné blokace nelze použít starší povolení',asy
   assert.equal(await redeem(f.DB,f.finance,f.inv,next),200);
 });
 
-import {readPart} from './lab-disclosure.mjs';
-import {example} from './lab-example.mjs';
-import {createHash} from 'node:crypto';
-const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
-const block=65536;
-const rangeOf=i=>'bytes='+i*block+'-'+((i+1)*block-1);
-async function download(t,size=32*block){
-  const pdf=example(32*block).subarray(0,size);
-  const f=await sample(t,true,pdf),hash=sha(pdf),reads=[];
-  for(let i=0;i<size;i+=block)f.sql.prepare('INSERT INTO demo_part VALUES (?,?,?,?)')
-    .run(hash,i,size,sha(pdf.subarray(i,i+block)));
-  const bucket={async get(key,{range}){
-    assert.equal(key,f.sql.prepare("SELECT object_key FROM js_document WHERE kind='invoice'").get().object_key);
-    const {offset,length}=range;
-    const piece=pdf.slice(offset,offset+length);
-    reads.push({offset,length:piece.length});
-    await this.hook?.();
-    return {size,range,arrayBuffer:async()=>Uint8Array.from(piece).buffer};
-  }};
-  const request=(token,range=rangeOf(0),who=f.finance)=>readPart(f.DB,bucket,who,f.inv,token,range);
-  return {...f,bucket,request,reads,pdf,ticket:await issue(f.DB,f.finance,f.inv)};
-}
 async function rejected(reply,status=403){
   assert.equal(reply.status,status);
   assert.equal((await reply.arrayBuffer()).byteLength,0);
@@ -237,4 +194,241 @@ test('neshoda otisku v povolení zastaví čtení před úložištěm',async t=>
   f.sql.prepare('UPDATE demo_ticket SET expected_hash=?').run('f'.repeat(64));
   await rejected(await f.request(f.ticket));
   assert.equal(f.reads.length,0);
+});
+
+import worker from './worker.mjs';
+import {endMandate,successor,mandateSeal} from './lab-disclosure.mjs';
+import {runInNewContext} from 'node:vm';
+test('bez nezávislého stavu nebo při výpadku služby zůstane vstup zavřený',async t=>{
+  const {env,call}=await portal(t,false);
+  await rejected(await call('preview'),503);
+  delete env.RECOVERY;
+  await rejected(await call('preview'),503);
+});
+test('havárie bez kódu · 3 účty, soukromé cesty a staré relace po otevření',async t=>{
+  const {f,call,guard,unlock,start,login}=await portal(t);
+  const {ticket}=await (await start()).json();
+  const window=guard.close(100,200);
+  const accounts=[f.a,f.b,f.staff];
+  for(const cookie of accounts){
+    for(const op of ['/predani/','/predani/aktivace/','/session/renew','/predani/?doc=old','preview','start','chunk'])
+      await rejected(await call(op,{ticket,confirm:true,range:rangeOf(0)},cookie),503);
+  }
+  await unlock(window);
+  for(const cookie of accounts)await rejected(await call('preview',{},cookie),401);
+  f.b=await login('b');
+  assert.equal((await call('preview')).status,200);
+  await rejected(await call('chunk',{ticket,range:rangeOf(0)}));
+  assert.equal(f.reads.length,0);
+});
+test('rozdílná epocha zálohy i opakované staré schválení uzavřou vydání',async t=>{
+  const {f,call,guard,unlock}=await portal(t);
+  f.sql.exec("UPDATE demo_epoch SET epoch='stale'");
+  await rejected(await call('preview'),503);
+  const old=guard.close(100,200);
+  guard.close(100,200);
+  await assert.rejects(unlock(old));
+  await rejected(await call('preview'),503);
+});
+test('jeden podpis ani neúplné časové okno neodemknou soukromý vstup',async t=>{
+  const {f,call,guard,sign,review,unlock}=await portal(t);
+  const window=guard.close(100,200);
+  await assert.rejects(guard.release(f.DB,review,(await sign(window)).slice(0,1)));
+  await assert.rejects(unlock(guard.close(101,200)));
+  await rejected(await call('preview'),503);
+});
+test('staré odkazy GET i POST vracejí 410 s prázdným tělem bez čtení',async t=>{
+  const {f,env,call}=await portal(t);
+  for(const url of ['/predani/?doc='+f.inv,'/predani/?download=1&doc='+f.inv,'/api/v1/document','/old.pdf']){
+    await rejected(await call(url),410);
+    await rejected(await worker.fetch(new Request(env.APP_ORIGIN+url,{headers:{Cookie:f.b}}),env),410);
+  }
+  assert.equal(f.reads.length,0);
+});
+test('pět současných zahájení · jediný lístek a žádné přeskočení na druhou část',async t=>{
+  const {f,start,chunk}=await portal(t);
+  const replies=await Promise.all(Array.from({length:5},start));
+  assert.deepEqual(replies.map(r=>r.status).sort(),[200,403,403,403,403]);
+  assert.equal(f.sql.prepare('SELECT count(*) n FROM demo_ticket').get().n,1);
+  const {ticket}=await replies.find(r=>r.ok).json();
+  await rejected(await chunk(ticket,1));
+  assert.equal(f.reads.length,0);
+  const first=await chunk(ticket);
+  assert.equal(first.status,200);
+  assert.equal(first.headers.get('X-Next-Ticket'),null);
+  const data=Buffer.from(await first.arrayBuffer());
+  assert.deepEqual(data.subarray(0,block),f.pdf.subarray(0,block));
+  assert.equal(data.length,block+64);
+  await rejected(await chunk(ticket,1));
+  assert.equal((await chunk(data.subarray(block).toString(),1)).status,200);
+});
+test('při pomalém čtení nelze vystavit nový lístek ani po uplynutí 30 sekund',async t=>{
+  const {f,start,chunk}=await portal(t);
+  const {ticket}=await (await start()).json();
+  let nested;
+  f.bucket.hook=async()=>{t.mock.timers.tick(30001);nested=await start();};
+  await rejected(await chunk(ticket));
+  await rejected(nested);
+  assert.equal(f.reads.length,1);
+  assert.equal((await start()).status,200);
+});
+test('zámek vyhlášený během přenosu potlačí vydání i již načtené části',async t=>{
+  const {f,start,guard,chunk}=await portal(t);
+  const {ticket}=await (await start()).json();
+  f.bucket.hook=()=>guard.close(100,200);
+  await rejected(await chunk(ticket),503);
+  assert.equal(f.reads.length,1);
+});
+test('nové zařízení má jen náhled, sporný převod skryje i ten',async t=>{
+  const {f,call,start,chunk}=await portal(t);
+  const {ticket}=await (await start()).json();
+  f.sql.prepare('UPDATE demo_device SET registered_at=?').run(Date.now());
+  const html=await (await call('preview')).text();
+  assert.match(html,/Faktura/);
+  assert.doesNotMatch(html,/Stáhnout|<script|INVOICE-F1|test-party|000001/);
+  await rejected(await start());
+  await rejected(await chunk(ticket));
+  f.sql.exec("INSERT INTO js_transfer_day VALUES('w','car','2026-10-12')");
+  await rejected(await call('preview'),404);
+  await rejected(await start());
+  assert.equal(f.reads.length,0);
+});
+test('obsluha tlačítka nic nečte před potvrzením, poté správně složí 32 částí',async t=>{
+  const {f,call}=await portal(t);
+  const html=await (await call('preview')).text();
+  const script=html.match(/<script nonce="[^"]+">([\s\S]+?)<\/script>/)[1];
+  let accepted=false,blob,clicks=0;
+  const button={},output={};
+  runInNewContext(script,{TextDecoder,Blob,confirm:()=>accepted,
+    document:{querySelector:q=>q==='button'?button:output,createElement:()=>({click(){clicks++;}})},
+    fetch:(path,r)=>call(path,JSON.parse(r.body)),setTimeout:()=>{},
+    URL:{createObjectURL:b=>{blob=b;return 'blob:test';}}});
+  await rejected(await call('start'));
+  await button.onclick();
+  assert.equal(f.reads.length,0);
+  accepted=true;await button.onclick();
+  assert.equal(f.reads.length,32);
+  assert.equal(clicks,1);
+  assert.deepEqual(Buffer.from(await blob.arrayBuffer()),f.pdf);
+});
+
+async function fleet(t){
+  const f=await setup(t);
+  t.after(()=>f.sql.close());
+  f.sql.exec(readFileSync(new URL('./lab-disclosure.sql',import.meta.url),'utf8'));
+  f.sql.exec(`INSERT INTO js_company VALUES('w','test-party');
+    INSERT INTO js_mandate VALUES('first','w','test-party','b',NULL);
+    UPDATE js_vehicle_role SET role='driver',billing=0 WHERE role_id='a1';
+    UPDATE js_vehicle_role SET service=0 WHERE role_id='b1';
+    INSERT INTO js_person(person_id,label,role) VALUES
+      ('lease','L','customer'),('op','P','customer'),('next','F2','customer');
+    INSERT INTO js_vehicle_role(role_id,workshop_id,vehicle_id,account_id,party_id,role,valid_from,billing,service)
+      VALUES ('l1','w','car','lease','leasing','owner','2020-01-01',0,1),
+      ('p1','w','car','op','test-party','payer','2020-01-01',0,1),
+      ('n1','w','car','next','test-party','payer','2020-01-01',1,0);
+    INSERT INTO demo_scope VALUES
+      ('a1','v','test-party','driver','DEMO-ZL',1,2000000000000),
+      ('l1','v','leasing','owner','DEMO-LEASE',1,2000000000000),
+      ('p1','v','test-party','operator','DEMO-OP',1,2000000000000),
+      ('b1','v','test-party','finance','DEMO-FIRST',1,2000000000000);
+    INSERT INTO demo_device VALUES('a',1,0),('b',1,0),('op',1,0),('lease',1,0),('next',1,0);
+    UPDATE js_source_review SET original_source='invoice' WHERE source_key='credit';`);
+  for(const who of ['lease','op','next'])f[who]=await f.login(who);
+  const technical=['a','lease','op'];
+  const doc=await f.add({kind:'service',sourceKey:'service',recipientIds:technical});
+  const grants={};
+  for(const [who,ref] of [['a','DEMO-ZL'],['lease','DEMO-LEASE'],['op','DEMO-OP']]){
+    grants[who]=await f.take(doc,who);
+    await recordProof(f.DB,f.reviewer,grants[who],who==='a'?'work_order':'contract',ref);
+  }
+  const inv=await f.add({recipientIds:['b']});
+  grants.b=await f.take(inv,'b');
+  grants.credit=await f.take(await f.add({kind:'credit',sourceKey:'credit',recipientIds:['b']}),'b');
+  for(const key of ['b','credit'])await recordProof(f.DB,f.reviewer,grants[key],'register_and_identity','DEMO-FIRST');
+  const actors={};
+  for(const who of [...technical,'b','next'])
+    actors[who]=await authenticate(f.DB,new Request(f.env.APP_ORIGIN,{headers:{Cookie:f[who]}}));
+  const view=(who,g)=>preview(f.DB,actors[who],grants[g]);
+  return {f,view,technical,actors,grants,inv};
+}
+test('čtyři účty v jedné zakázce · úplná matice pěti přidělení',async t=>{
+  const {view,technical,grants}=await fleet(t);
+  for(const who of [...technical,'b'])for(const kind of Object.keys(grants)){
+    const allowed=who===kind||(who==='b'&&kind==='credit');
+    assert.equal(!!await view(who,kind),allowed,who+' / '+kind);
+  }
+});
+test('nová účetní má nový souhlas a jiné ID, návrat původní osoby staré granty neoživí',async t=>{
+  const {f,view,grants,actors,inv}=await fleet(t);
+  const ticket=await issue(f.DB,actors.b,grants.b);
+  const old=await mandateSeal(f.DB);
+  assert.equal(await endMandate(f.DB,f.reviewer,'first'),true);
+  assert.notEqual(await mandateSeal(f.DB),old);
+  assert.equal(await redeem(f.DB,actors.b,grants.b,ticket),403);
+  f.sql.exec(`INSERT INTO js_mandate VALUES ('second','w','test-party','next',NULL),
+        ('new-first','w','test-party','b',NULL);
+    INSERT INTO demo_scope VALUES('n1','v','test-party','finance','DEMO-NEXT',1,2000000000000);`);
+  assert.equal(await successor(f.DB,f.reviewer,grants.b,'second','DEMO-WRONG'),null);
+  const fresh=await successor(f.DB,f.reviewer,grants.b,'second','DEMO-NEXT');
+  assert.ok(fresh&&fresh!==grants.b);
+  assert.equal(await f.take(inv,'next'),fresh);
+  assert.equal(await preview(f.DB,actors.next,fresh),null);
+  await recordProof(f.DB,f.reviewer,fresh,'register_and_identity','DEMO-NEXT');
+  assert.equal((await preview(f.DB,actors.next,fresh)).kind,'invoice');
+  for(const k of ['b','credit'])assert.equal(await view('b',k),null);
+  assert.equal(await view('next','b'),null);
+  assert.equal(await view('next','credit'),null);
+  assert.equal((await view('op','op')).kind,'service');
+  assert.equal(f.sql.prepare("SELECT count(*) n FROM js_event WHERE action='revoked'").get().n,2);
+});
+test('ukončené pověření a přidělení nelze přepsat ani znovu vložit pod starým ID',async t=>{
+  const {f}=await fleet(t);
+  assert.equal(await endMandate(f.DB,await f.actor('other'),'first'),false);
+  assert.equal(await endMandate(f.DB,f.reviewer,'first'),true);
+  for(const sql of ["UPDATE js_mandate SET ended_at=NULL","DELETE FROM js_mandate",
+    "INSERT OR REPLACE INTO js_mandate VALUES('first','w','test-party','b',NULL)",
+    "UPDATE js_grant SET revoked_by=NULL,revoked_at=NULL WHERE account_id='b'",
+    "INSERT OR REPLACE INTO js_grant SELECT * FROM js_grant WHERE account_id='b'"])
+    assert.throws(()=>f.sql.exec(sql),/fixed/);
+});
+test('rozpor místní kopie a vnějšího otisku pověření vyžaduje uzavření',async t=>{
+  const {f,call,env}=await portal(t);
+  const staff=await f.actor('desk');
+  assert.equal(await endMandate(f.DB,staff,'finance'),true);
+  await rejected(await call('preview'),503);
+  const seal=await mandateSeal(f.DB);
+  env.MANDATES={current:()=>seal};
+  await rejected(await call('preview'),404);
+});
+
+test('přehrání staré relace včetně původní epochy po otevření nestačí',async t=>{
+  const {f,guard,unlock,call,login}=await portal(t);
+  const old=f.sql.prepare("SELECT * FROM js_session WHERE person_id='b'").get();
+  const epoch=f.sql.prepare('SELECT epoch FROM demo_login WHERE token_hash=?').get(old.token_hash).epoch;
+  await unlock(guard.close(100,200));
+  f.sql.prepare('INSERT INTO js_session VALUES(?,?,?,?)').run(old.person_id,old.token_hash,old.verified_at,old.expires_at);
+  f.sql.prepare('INSERT INTO demo_login VALUES(?,?)').run(old.token_hash,epoch);
+  await rejected(await call('preview'),401);
+  f.b=await login('b');
+  assert.equal((await call('preview')).status,200);
+});
+test('pět souběžných žádostí o různé doklady jednoho účtu sdílí stejné omezení',async t=>{
+  const {f,grants,actors}=await fleet(t);
+  const requests=await Promise.all(['credit','b','b','credit','b'].map(g=>issue(f.DB,actors.b,grants[g])));
+  assert.equal(requests.filter(Boolean).length,1);
+  assert.equal(f.sql.prepare('SELECT count(*) n FROM demo_ticket').get().n,1);
+  assert.ok(await issue(f.DB,actors.a,grants.a));
+});
+test('při nedořešeném přenosu pozdější pokus začíná od nuly, starý lístek zůstane odmítnut',async t=>{
+  const {f,start,chunk}=await portal(t);
+  const {ticket}=await (await start()).json();
+  const first=await chunk(ticket);
+  const old=Buffer.from(await first.arrayBuffer()).subarray(block).toString();
+  await rejected(await start());
+  t.mock.timers.tick(30001);
+  const fresh=await (await start()).json();
+  await rejected(await chunk(old,1));
+  await rejected(await chunk(fresh.ticket,1));
+  assert.equal((await chunk(fresh.ticket,0)).status,200);
+  assert.deepEqual(f.reads.map(r=>r.offset),[0,0]);
 });

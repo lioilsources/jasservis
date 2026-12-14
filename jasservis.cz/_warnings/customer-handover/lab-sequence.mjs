@@ -11,7 +11,7 @@ const same=(a,b)=>json(a)===json(b);
 const validate=c=>check(Array.isArray(c)&&c.length===4&&[c[0],c[2],c[3]].every(id)&&
   ['lost','intake','stop','staff_off'].includes(c[1]));
 
-export function coordinator(storage,bucket){
+export function coordinator(storage,bucket,vault){
   const exec=(...args)=>storage.sql.exec(...args).toArray();
   exec('CREATE TABLE IF NOT EXISTS demo_coord (slot INTEGER PRIMARY KEY CHECK(slot=1), body TEXT NOT NULL)');
   const read=()=>{
@@ -35,6 +35,17 @@ export function coordinator(storage,bucket){
       check(!state.queue.length);
       return state.head;
     },
+    // Offline repair only. No replacement of divergent or pending state.
+    async repair(trust){
+      const start=this.ready();
+      const verified=await vault.repair(bucket,start,trust);
+      return update(s=>{
+        check(!s.queue.length&&same(s.head,start)&&same(vault.tip(),verified.head));
+        s.done.push(...verified.jobs);
+        s.head=verified.head;
+        return s.head;
+      });
+    },
     enqueue(change){
       validate(change);
       return update(s=>{
@@ -50,6 +61,7 @@ export function coordinator(storage,bucket){
       const {head,queue:[job]}=read();
       if(!job)return head;
       check(job.seq===head.max_seq+1);
+      if(vault)check(vault.canAppend(head,job.seq));
       const c=await restrictionCandidate(bucket,head,keys,job.change);
       check(c.seq===job.seq);
       const fingerprint=await digest(c.text);
@@ -66,6 +78,7 @@ export function coordinator(storage,bucket){
       catch{/* timeout or locked object: only verified readback can commit */}
       const winner=await inspectNext(bucket,head,keys);
       check(winner&&winner.next.digest===fingerprint&&same(winner.change,job.change));
+      if(vault)await vault.confirm(head,winner.next,c.text);
       return update(s=>{
         if(!same(s.head,head))return s.head;
         check(s.queue[0].hash===fingerprint&&s.queue[0].seq===winner.next.max_seq);

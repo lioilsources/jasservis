@@ -130,19 +130,22 @@ test('při nefunkční podmínce zápisu se nesmí potvrdit dva vítězové',asy
 });
 
 import {DatabaseSync} from 'node:sqlite';
-import {mkdtempSync,rmSync} from 'node:fs';
+import {mkdtempSync,rmSync,copyFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {runCoordinated,coordinator,reviewLoss,statement,unconfirmed} from './lab-sequence.mjs';
 
 // Minimal adapter for the SQL and synchronous transaction calls used by the DO.
-function disk(t,bucket){
+function disk(t,bucket,vault){
   const dir=mkdtempSync(join(tmpdir(),'js-coord-'));
   let db;
   t.after(()=>{db.close();rmSync(dir,{recursive:true,force:true});});
-  return ()=>{
+  const path=join(dir,'sequence.sqlite'),backup=join(dir,'backup.sqlite');
+  return (mode,authority=vault)=>{
     db?.close();
-    db=new DatabaseSync(join(dir,'sequence.sqlite'));
+    if(mode==='save')copyFileSync(path,backup);
+    if(mode==='restore')copyFileSync(backup,path);
+    db=new DatabaseSync(path);
     return coordinator({
       sql:{exec:(sql,...args)=>({toArray:()=>db.prepare(sql).all(...args)})},
       transactionSync(fn){
@@ -150,7 +153,7 @@ function disk(t,bucket){
         try{const r=fn();db.exec('COMMIT');return r;}
         catch(e){db.exec('ROLLBACK');throw e;}
       }
-    },bucket);
+    },bucket,authority);
   };
 }
 async function sequenceLab(t,keep=false){
@@ -287,4 +290,86 @@ test('samostatná zkouška pro vazbu Durable Object · čerstvá dvojice A a B',
   const out=await runCoordinated(a.DB,b.DB,bucket,scope,disk(t,bucket)());
   assert.deepEqual(out,{scope,initial:{before:503,replayed:4,after:200,repeated:0},
     pending:503,numbers:[6,7],confirmed:7,applied:2});
+});
+
+import {archive,keySchedule,restoreAnchored} from './lab-vault.mjs';
+async function rollback(t){
+  const f=await setup(t);
+  const dir=mkdtempSync(join(tmpdir(),'js-copy-'));
+  let sql=new DatabaseSync(join(dir,'archive.sqlite'));
+  t.after(()=>{sql.close();rmSync(dir,{recursive:true,force:true});});
+  const first=f.keys;
+  const second={...await crypto.subtle.generateKey('Ed25519',false,['sign','verify']),keyId:'demo-rotated'};
+  const keyAt=keySchedule([{from:1,...first},{from:11,...second}]);
+  const trust={keyAt};
+  const vault=archive(sql,scope,trust);
+  await vault.seed(f.bucket,f.head);
+  const reopen=disk(t,f.bucket,vault);
+  let seq=reopen(),snapshot;
+  seq.init(f.head);
+  const c=n=>['demo-event-'+n,'intake','demo-visit-'+n,'demo-desk'];
+  for(let n=6;n<=10;n++){
+    seq.enqueue(c(n));await seq.step({...first,keyAt});
+    if(n===8){snapshot=new Map(f.files);seq=reopen('save');}
+  }
+  const exact=seq.ready();
+  sql.close();sql=new DatabaseSync(join(dir,'archive.sqlite'));
+  const live=archive(sql,scope,trust);
+  const restored=reopen('restore',live);
+  f.files.clear();
+  for(const [key,value] of snapshot)f.files.set(key,value);
+  assert.equal(restored.ready().max_seq,8);
+  assert.deepEqual(live.tip(),exact);
+  const restore=(source=live,registry=trust)=>restoreAnchored(f.b.DB,f.bucket,restored,source,scope,registry);
+  return {...f,seq:restored,vault:live,exact,first:{...first,keyAt},second:{...second,keyAt},restore,trust,c,sql};
+}
+test('společný návrat 10 na 8 · původní podpisy 9 a 10 se obnoví bez soukromého klíče, K2 začíná na 11',async t=>{
+  const f=await rollback(t);
+  assert.equal((await f.restore()).status,503);
+  assert.equal((await readLog(f.b.DB)).length,0);
+  assert.deepEqual(await f.seq.repair(f.trust),f.exact);
+  assert.equal((await f.restore()).status,200);
+  f.seq.enqueue(f.c(11));
+  await assert.rejects(f.seq.step(f.first));
+  assert.equal(f.files.size,10);
+  await f.seq.step(f.second);
+  const r=await f.restore();
+  assert.equal(r.seq,11);assert.equal(r.applied,1);
+});
+test('přepodepsání stejné změny 9 jiným klíčem změní otisk a nepovolí opravu',async t=>{
+  const f=await rollback(t);
+  const keyAt=keySchedule([{from:1,...f.first},{from:9,...f.second}]);
+  const candidate=await restrictionCandidate(f.bucket,f.seq.ready(),{...f.second,keyAt},f.c(9));
+  assert.notEqual(candidate.text,f.sql.prepare('SELECT content FROM copies WHERE n=9').get().content);
+  f.files.set(candidate.key,candidate.text);
+  await assert.rejects(f.seq.repair(f.trust));
+  assert.equal((await f.restore()).status,503);
+});
+test('shodné pořadí s jiným otiskem nebo nedostupná vnější evidence neotevřou B',async t=>{
+  const f=await rollback(t);await f.seq.repair(f.trust);
+  for(const source of [{tip:()=>({...f.exact,digest:'a'.repeat(64)})},{tip:()=>{throw Error('offline');}}])
+    assert.equal((await f.restore(source)).status,503);
+});
+test('ztracený historický veřejný klíč a posunutá hranice změny klíče',async t=>{
+  const f=await rollback(t);
+  await f.seq.repair(f.trust);
+  for(const keys of [[{from:1,...f.second}],[{from:1,...f.first},{from:10,...f.second}]])
+    assert.equal((await f.restore(f.vault,{keyAt:keySchedule(keys)})).status,503);
+});
+test('při nedostupném potvrzení nezávislé kopie nesmí koordinátor hlásit úspěch',async t=>{
+  const f=await setup(t);
+  const memory=new DatabaseSync(':memory:');t.after(()=>memory.close());
+  const vault=archive(memory,scope,{publicKey:f.keys.publicKey,keyId:f.keys.keyId});
+  await vault.seed(f.bucket,f.head);
+  const seq=disk(t,f.bucket,vault)();seq.init(f.head);
+  const confirm=vault.confirm.bind(vault);
+  vault.confirm=async(...args)=>{await confirm(...args);throw Error('timeout');};
+  seq.enqueue(loss);
+  await assert.rejects(seq.step(f.keys));
+  assert.throws(()=>seq.ready());
+  assert.equal(vault.tip().max_seq,6);
+  vault.confirm=confirm;
+  await seq.step(f.keys);
+  assert.deepEqual(seq.ready(),vault.tip());
+  assert.equal(f.files.size,6);
 });
