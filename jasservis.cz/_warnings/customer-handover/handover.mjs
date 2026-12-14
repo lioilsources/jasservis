@@ -36,51 +36,69 @@ function requireStaff(actor) {
   return {staff: id(actor.staffId), workshop: id(actor.workshopId)};
 }
 
-// One statement for the complete selection. A revoked, stale, duplicated or
-// unrelated grant prevents the whole transition. A late DSP can be offered alone.
-async function advance(db, actor, visitId, grantIds, recipient, offering) {
+function selection(grantIds) {
   if (!Array.isArray(grantIds) || grantIds.length < 1 || grantIds.length > 20 ||
       new Set(grantIds).size !== grantIds.length) throw new Error('Neplatný výběr dokladů.');
-  const ids = Array.from(grantIds, id);
-  const marks = ids.map(() => '?').join(',');
-  const now = Date.now();
-  const who = offering ? requireStaff(actor) : null;
-  const account = offering ? id(recipient) : requireCustomer(actor);
-  const predicate = offering
-    ? 'workshop_id = ? AND offered_at IS NULL AND cancelled_at IS NULL'
-    : 'offered_at IS NOT NULL AND accepted_at IS NULL AND cancelled_at IS NULL';
-  const assignments = offering ? 'offered_at = ?, offered_by = ?' : 'accepted_at = ?';
-  const params = [now];
-  if (offering) params.push(who.staff);
-  params.push(...ids, account, id(visitId), calendarDate(now));
-  if (offering) params.push(who.workshop);
-  params.push(actor.hash, offering ? who.staff : account, now, ids.length);
-  const statement = db.prepare(`
-    UPDATE js_grant SET ${assignments}
-      WHERE grant_id IN (
-        WITH chosen AS MATERIALIZED (
-          SELECT grant_id FROM js_available
-          WHERE grant_id IN (${marks}) AND account_id = ? AND visit_id = ?
-            AND completed_on <= ? AND ${predicate}
-            AND EXISTS (SELECT 1 FROM js_session s JOIN js_person p USING(person_id)
-              WHERE s.token_hash = ? AND s.person_id = ? AND s.expires_at > ?
-                AND p.disabled_at IS NULL)
-        )
-        SELECT grant_id FROM chosen WHERE (SELECT count(*) FROM chosen) = ?
-      ) RETURNING grant_id`);
-  const {results} = await statement.bind(...params).all();
-  if (results.length !== ids.length) {
-    throw new Conflict('Výběr už není dostupný. Obnovte seznam dokladů.');
-  }
-  return {count: results.length, state: offering ? 'pending' : 'accepted', at: now};
+  return JSON.stringify(Array.from(grantIds,id).sort());
 }
 
-export function offer(db, staff, visitId, recipientId, grantIds) {
-  return advance(db, staff, visitId, grantIds, recipientId, true);
+// Store the complete request only if every grant is still valid. The trigger
+// offers all selected items together and creates a single inactive notice.
+export async function offer(db,staff,visitId,recipientId,grantIds,requestKey) {
+  const who=requireStaff(staff);
+  const visit=id(visitId), account=id(recipientId), key=id(requestKey);
+  const items=selection(grantIds), now=Date.now();
+  const added=await db.prepare(`
+    INSERT INTO js_delivery(request_key,workshop_id,staff_id,visit_id,account_id,selection,created_at)
+    SELECT ?,?,?,?,?,?,? FROM js_session s JOIN js_person p USING(person_id)
+    WHERE p.role='staff' AND p.workshop_id=? AND p.person_id=? AND p.disabled_at IS NULL
+      AND s.token_hash=? AND s.expires_at>?
+      AND (SELECT count(*) FROM js_available
+        WHERE grant_id IN (SELECT value FROM json_each(?))
+          AND workshop_id=? AND visit_id=? AND account_id=? AND completed_on<=?
+          AND offered_at IS NULL AND cancelled_at IS NULL)=?
+    ON CONFLICT(request_key) DO NOTHING RETURNING request_key`)
+    .bind(key,who.workshop,who.staff,visit,account,items,now,
+      who.workshop,who.staff,staff.hash,now,items,who.workshop,visit,account,calendarDate(now),grantIds.length).first();
+  if (added) return;
+  const old=await deliveryStatus(db,staff,key);
+  if (!old || old.visit_id!==visit || old.account_id!==account || old.selection!==items) throw new Conflict();
 }
 
-export function accept(db, customer, visitId, grantIds) {
-  return advance(db, customer, visitId, grantIds, null, false);
+export async function deliveryStatus(db,staff,requestKey) {
+  const who=requireStaff(staff);
+  return db.prepare(`
+    SELECT d.selection,d.account_id,d.visit_id,n.state AS notice,
+      count(*) AS total,
+      SUM(CASE WHEN a.grant_id IS NULL OR (a.cancelled_at IS NOT NULL AND a.accepted_at IS NULL)
+        THEN 1 ELSE 0 END) AS unavailable,
+      SUM(CASE WHEN a.accepted_at IS NOT NULL THEN 1 ELSE 0 END) AS accepted
+    FROM js_delivery d JOIN js_notice n USING(request_key)
+    JOIN js_grant g ON g.delivery_key=d.request_key
+    LEFT JOIN js_available a ON a.grant_id=g.grant_id
+    JOIN js_person p ON p.person_id=d.staff_id AND p.workshop_id=d.workshop_id
+    JOIN js_session s ON s.person_id=p.person_id
+    WHERE d.request_key=? AND d.staff_id=? AND d.workshop_id=?
+      AND p.role='staff' AND p.disabled_at IS NULL AND s.token_hash=? AND s.expires_at>?
+    GROUP BY d.request_key`).bind(id(requestKey),who.staff,who.workshop,staff.hash,Date.now()).first();
+}
+
+export async function accept(db,customer,visitId,grantIds) {
+  const account=requireCustomer(customer), now=Date.now();
+  const {results}=await db.prepare(`
+    UPDATE js_grant SET accepted_at=?
+    WHERE grant_id IN (
+      WITH chosen AS MATERIALIZED (
+        SELECT grant_id FROM js_available
+        WHERE grant_id IN (SELECT value FROM json_each(?)) AND account_id=? AND visit_id=?
+          AND completed_on<=? AND offered_at IS NOT NULL AND accepted_at IS NULL AND cancelled_at IS NULL
+          AND EXISTS (SELECT 1 FROM js_session s WHERE s.token_hash=? AND s.person_id=? AND s.expires_at>?)
+      )
+      SELECT grant_id FROM chosen WHERE (SELECT count(*) FROM chosen)=?
+    ) RETURNING grant_id`)
+    .bind(now,selection(grantIds),account,id(visitId),calendarDate(now),customer.hash,account,now,grantIds.length).all();
+  if (results.length!==grantIds.length) throw new Conflict();
+  return {count:results.length,state:'accepted',at:now};
 }
 
 // No notification is sent when an offer is prepared.
@@ -216,7 +234,16 @@ export async function openDocument(db, bucket, customer, grantId, download = tru
   // response bytes leave the worker. Never reuse the first lookup's time.
   let authorized = false;
   try {
-    authorized = (await lookup())?.object_key === row.object_key;
+    const now=Date.now();
+    authorized=!!(await db.prepare(`
+      INSERT INTO js_event(happened_at,actor_id,action,target_id)
+      SELECT ?,a.account_id,?,a.grant_id FROM js_available a
+      JOIN js_session s ON s.person_id=a.account_id
+      WHERE a.grant_id=? AND a.account_id=? AND a.object_key=?
+        AND a.offered_at IS NOT NULL AND a.accepted_at IS NOT NULL
+        AND s.token_hash=? AND s.expires_at>? RETURNING event_id`)
+      .bind(now,download?'pdf_download_authorized':'pdf_inline_authorized',
+        id(grantId),account,row.object_key,customer.hash,now).first());
   } finally {
     if (!authorized && typeof object.body?.cancel === 'function') {
       try { await object.body.cancel(); } catch { /* No response will use it. */ }

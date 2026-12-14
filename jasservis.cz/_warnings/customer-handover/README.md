@@ -79,6 +79,25 @@ Přibylo 13 případů. V prvním průchodu nových testů se projevilo pět chy
 - Zrušení přístupu nemění fakturu, nepřiděluje doklad novému účtu a nemaže již stažené soubory. Kontrola proběhla i se dvěma příjemci stejného PDF, souběžným potvrzením, přerušením načítání a simulovaným selháním evidence.
 - Všechny testy používají novou prázdnou databázi. Při přechodu ze staršího náhledu doplnit sloupec js_activation.card_attempts, tabulku js_revocation a trigger js_apply_revocation podle schema.sql. U starých rozpracovaných aktivací nelze z údajů poslední SMS zjistit celkový počet chyb. Před případným přechodem je nutné rozhodnout o jejich ukončení a opětovném vydání.
 
+## Příjemce, předání a evidence událostí 14. 12. 2026
+
+Pracovní schéma pro novou prázdnou databázi. Místní sada `node --test *.test.mjs` nyní obsahuje 97 případů. Všech 97 prošlo v každém z deseti běhů. Předchozí počty v textu jsou výsledky dřívějších etap.
+
+### Kdo smí převzít doklad
+
+- `js_vehicle_role` eviduje provozovnu, vozidlo, účet, zastupovaný subjekt, roli a začátek i případný konec vztahu včetně krajních dnů. Pro každou roli se zvlášť potvrzuje oprávnění k fakturám a servisním záznamům. Samotnému řidiči nelze povolit faktury. Skončení vztahu k vozu po dni servisu samo o sobě neodebere historickou fakturu. Odebrání konkrétního oprávnění zůstává samostatnou operací.
+- `js_source_review` vyžaduje údaje od důvěryhodné kontroly zdroje, včetně data vystavení, správné návštěvy, typu, schválení, otisku SHA-256 originálu a u finančních dokladů interního identifikátoru odběratele. Nezískávat tyto hodnoty z volby příjemce ve formuláři. Fiktivní přípravek je dodává předem. Napojení na mPohodu a erWin včetně ověření vztahu mezi subjektem a účtem zatím chybí.
+- `js_eligible` porovnává datum dokončení návštěvy s rozsahem vztahu a odběratele s oprávněním. Při pozdějším vystavení faktury nerozhoduje aktuální majitel. Datum vystavení před návštěvou nebo po dnešním dni vyvolá kontrolu. U záloh, časově překrývajících se vztahů, přepisu ve stejný den a dobropisů je nutné upřesnit provozní postup.
+- Při neshodě před uložením souboru se v `js_import_hold` eviduje jen položka pro účetní. Původní PDF zůstává u zdroje. Opravený import se stejným klíčem a zakázkou odstraní položku po úspěšném zápisu. Chybí editor podkladů a uzavření nepoužitých položek. Při změně podmínek až během nahrávání zůstává nejasný zápis v `js_import_pending` k samostatnému dořešení.
+
+### Výsledek předání
+
+- Každý formulář předání má vlastní náhodný identifikátor. Jedna položka `js_delivery` představuje jednu zakázku, jednoho příjemce a přesný výběr oprávnění. Opakování téhož požadavku se stejným klíčem dřívější předání neobnoví ani nerozšíří. Odlišný výběr se stejným klíčem je konflikt. Stav se dotazuje přes POST s operací delivery a identifikátorem request, pod přihlášením téže obsluhy a provozovny.
+- V kartě prohlížeče účetní se při odesílání dočasně ukládá jen identifikátor pokusu. Ztracenou odpověď řeší kontrola výsledku a načtení aktuálního seznamu. Pokud výsledek nelze dohledat, obsluha znovu načte přehled a zkontroluje stav. Automatické opakování předání se neprovádí. V místním prohlížeči se simulovala ztráta odpovědi po zápisu a deset sekund nedostupnosti kontroly stavu.
+- `js_notice` má vlastní stav. Zprávy jsou vypnuté. Přijetí dokumentu se tím nemění. Stav unknown je rezerva pro nejistý výsledek budoucí brány. Zkouška nastavuje tento stav přímo, bez odesílání zpráv.
+- `js_event` zachycuje předání, přijetí, odvolání nabídky, odebrání přístupu, blokaci kartičky a povolení vydat PDF k zobrazení nebo stažení. U PDF není prokázáno dokončení přenosu, přečtení ani úhrada. Evidence v téže databázi není nezávislým neměnným archivem. Chybí pravidla uchování, oddělená kontrola a ochrana před zásahy správců.
+- Při případném převodu starších dat je potřeba připravit a ověřit samostatnou migraci. Staré vztahy ani oprávnění nelze doplnit z VIN nebo zvoleného příjemce. Ověřit i dostupnost použitých funkcí SQL, transakce, výkonnost a zotavení v oddělené D1 a R2.
+
 ## Před zapojením
 
-Doplnit správu identit a organizací, propojení s poskytovatelem SMS, omezení provozu na vstupu, audit vystavení kartiček, obnovu po ztrátě, přiřazení a ukončování oprávnění při prodeji vozu, kontrolu originálů mPohoda a erWin na serveru a napojení importu. Doplnit oznámení, evidenci přístupů, stránkování větších seznamů, správu opravných dokladů, zálohování a dobu uchování. Poté sestavit společný chráněný náhled, ověřit předání s fiktivními daty včetně souběžných požadavků, oprávnění a obnovení relace. Před nasazením provést bezpečnostní kontrolu a posoudit nakládání s osobními údaji. Do té doby nepoužívat se skutečnými doklady.
+Doplnit správu identit a organizací, propojení s poskytovatelem SMS, omezení provozu na vstupu, audit vystavení kartiček, obnovu po ztrátě, přiřazení a ukončování oprávnění při prodeji vozu, kontrolu originálů mPohoda a erWin na serveru a napojení importu. Doplnit odesílání oznámení, správu evidence přístupů, stránkování větších seznamů, správu opravných dokladů, zálohování a dobu uchování. Poté sestavit společný chráněný náhled, ověřit předání s fiktivními daty včetně souběžných požadavků, oprávnění a obnovení relace. Před nasazením provést bezpečnostní kontrolu a posoudit nakládání s osobními údaji. Do té doby nepoužívat se skutečnými doklady.

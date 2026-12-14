@@ -1,7 +1,7 @@
 // Local-only fixtures. No network, persistent data, provider or real credentials.
 import {DatabaseSync} from 'node:sqlite';
 import {readFileSync} from 'node:fs';
-import {afterVerification,authenticate} from './session.mjs';
+import {afterVerification,authenticate,digest} from './session.mjs';
 import worker from './worker.mjs';
 
 export async function fixture(){
@@ -35,6 +35,19 @@ export async function fixture(){
     INSERT INTO js_visit VALUES ('v','w','car','TEST-01',42350,'2026-10-12',NULL),
       ('v2','w','car','TEST-02',42500,'2026-11-12',NULL),
       ('else','w2','car','TEST-03',42600,'2026-11-13',NULL);`);
+  sql.exec(`INSERT INTO js_vehicle_role(role_id,workshop_id,vehicle_id,account_id,party_id,role,valid_from,billing,service) VALUES
+    ('a1','w','car','a','test-party','owner','2020-01-01',1,1),
+    ('b1','w','car','b','test-party','payer','2020-01-01',1,1),
+    ('a2','w','car2','a','test-party','owner','2020-01-01',1,1);
+    INSERT INTO js_source_review(source_key,visit_id,kind,party_id,issued_on,verified) VALUES
+      ('invoice','v','invoice','test-party','2026-10-12',1),
+      ('service','v','service',NULL,'2026-10-12',1),
+      ('credit','v','credit','test-party','2026-10-12',1),
+      ('test-model','v','invoice','test-party','2026-10-12',1),
+      ('second','v2','service',NULL,'2026-11-12',1);`);
+  for (const [source,content] of [['invoice','fixture'],['service','fixture'],['credit','fixture'],['test-model','sample'],['second','second']]) {
+    sql.prepare('UPDATE js_source_review SET file_hash=? WHERE source_key=?').run(await digest('%PDF-'+content),source);
+  }
   const objects=new Map(), sms=[];
   const env={MODE:'private-preview',APP_ORIGIN:'https://test.invalid',DB,OTP_SECRET:crypto.randomUUID(),
     DOCUMENTS:{put(k,v){objects.set(k,v);return true;},get(k){return objects.has(k)?{body:objects.get(k)}:null;}},

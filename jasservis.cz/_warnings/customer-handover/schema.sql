@@ -36,6 +36,57 @@ CREATE TABLE js_visit (
       AND date(completed_on, '+0 days') = completed_on))
 );
 
+-- Provisioned by the trusted workshop, never from the browser. party_id is
+-- an opaque reference to the verified invoice addressee, not a VIN or name.
+CREATE TABLE js_vehicle_role (
+  role_id TEXT PRIMARY KEY NOT NULL,
+  workshop_id TEXT NOT NULL,
+  vehicle_id TEXT NOT NULL REFERENCES js_vehicle(vehicle_id),
+  account_id TEXT NOT NULL REFERENCES js_person(person_id),
+  party_id TEXT NOT NULL CHECK(length(trim(party_id))>0),
+  role TEXT NOT NULL CHECK(role IN ('owner','payer','driver')),
+  valid_from TEXT NOT NULL CHECK(date(valid_from,'+0 days') IS valid_from),
+  valid_to TEXT CHECK(valid_to IS NULL OR
+    (date(valid_to,'+0 days') IS valid_to AND valid_to>=valid_from)),
+  billing INTEGER NOT NULL CHECK(billing IN (0,1) AND (billing=0 OR role<>'driver')),
+  service INTEGER NOT NULL CHECK(service IN (0,1)),
+  revoked_at INTEGER
+);
+CREATE INDEX js_roles_by_visit ON js_vehicle_role(workshop_id,vehicle_id,account_id);
+
+-- Independently reconciled source data. The importer is responsible for
+-- binding the reviewed original to its globally unique source key.
+CREATE TABLE js_source_review (
+  source_key TEXT PRIMARY KEY NOT NULL,
+  visit_id TEXT NOT NULL REFERENCES js_visit(visit_id),
+  kind TEXT NOT NULL CHECK(kind IN ('invoice','service','credit')),
+  party_id TEXT,
+  issued_on TEXT NOT NULL CHECK(date(issued_on,'+0 days') IS issued_on),
+  verified INTEGER NOT NULL DEFAULT 0 CHECK(verified IN (0,1)),
+  file_hash TEXT CHECK(file_hash IS NULL OR length(file_hash)=64),
+  CHECK(kind='service' OR (party_id IS NOT NULL AND length(trim(party_id))>0))
+);
+CREATE TABLE js_import_hold (
+  workshop_id TEXT NOT NULL,
+  visit_id TEXT NOT NULL REFERENCES js_visit(visit_id),
+  source_key TEXT NOT NULL,
+  label TEXT NOT NULL,
+  held_at INTEGER NOT NULL,
+  PRIMARY KEY(workshop_id,visit_id,source_key)
+);
+CREATE VIEW js_eligible AS
+  SELECT src.source_key,src.kind,v.visit_id,v.workshop_id,v.vehicle_id,v.completed_on,
+    r.account_id,r.role_id,src.party_id,src.issued_on,src.file_hash
+  FROM js_source_review src JOIN js_visit v USING(visit_id)
+  JOIN js_vehicle_role r ON r.workshop_id=v.workshop_id AND r.vehicle_id=v.vehicle_id
+  JOIN js_person p ON p.person_id=r.account_id AND p.role='customer' AND p.disabled_at IS NULL
+  WHERE src.verified=1 AND src.file_hash IS NOT NULL AND r.revoked_at IS NULL
+    AND v.completed_on BETWEEN r.valid_from AND COALESCE(r.valid_to,'9999-12-31')
+    AND src.issued_on>=v.completed_on
+    AND ((src.kind='service' AND r.service=1) OR
+      (src.kind IN ('invoice','credit') AND r.billing=1 AND r.role IN ('owner','payer')
+        AND src.party_id=r.party_id));
+
 -- Reserve the immutable source key before sending bytes to private storage.
 -- If an upload is interrupted the stored object key allows reconciliation.
 CREATE TABLE js_import_pending (
@@ -52,10 +103,31 @@ CREATE TABLE js_document (
   kind TEXT NOT NULL CHECK (kind IN ('invoice','service','credit')),
   label TEXT NOT NULL CHECK (length(trim(label)) BETWEEN 1 AND 120),
   amount_heller INTEGER,
-  source_key TEXT NOT NULL UNIQUE,
+  source_key TEXT NOT NULL UNIQUE REFERENCES js_source_review(source_key),
+  vehicle_at_review TEXT NOT NULL,
+  file_hash TEXT NOT NULL CHECK(length(file_hash)=64),
+  service_on TEXT NOT NULL,
+  issued_on TEXT NOT NULL,
+  party_id TEXT,
   object_key TEXT NOT NULL UNIQUE,
   verified_at INTEGER NOT NULL,
   withdrawn_at INTEGER
+);
+
+-- One staff action may offer multiple documents. A retry of that action
+-- is independent of the source keys and each recipient's later acceptance.
+CREATE TABLE js_delivery (
+  request_key TEXT PRIMARY KEY NOT NULL,
+  workshop_id TEXT NOT NULL,
+  staff_id TEXT NOT NULL REFERENCES js_person(person_id),
+  visit_id TEXT NOT NULL REFERENCES js_visit(visit_id),
+  account_id TEXT NOT NULL REFERENCES js_person(person_id),
+  selection TEXT NOT NULL CHECK(json_valid(selection) AND json_array_length(selection) BETWEEN 1 AND 20),
+  created_at INTEGER NOT NULL
+);
+CREATE TABLE js_notice (
+  request_key TEXT PRIMARY KEY NOT NULL REFERENCES js_delivery(request_key),
+  state TEXT NOT NULL DEFAULT 'off' CHECK(state IN ('off','queued','confirmed','failed','unknown','cancelled'))
 );
 
 -- Trusted back office grants access separately for each file.
@@ -64,8 +136,10 @@ CREATE TABLE js_grant (
   grant_id TEXT PRIMARY KEY NOT NULL,
   document_id TEXT NOT NULL REFERENCES js_document(document_id),
   account_id TEXT NOT NULL REFERENCES js_person(person_id),
+  role_id TEXT NOT NULL REFERENCES js_vehicle_role(role_id),
   approved_by TEXT NOT NULL REFERENCES js_person(person_id),
   approved_at INTEGER NOT NULL,
+  delivery_key TEXT REFERENCES js_delivery(request_key),
   offered_by TEXT REFERENCES js_person(person_id),
   offered_at INTEGER,
   accepted_at INTEGER,
@@ -78,6 +152,7 @@ CREATE TABLE js_grant (
 );
 CREATE UNIQUE INDEX js_one_current_grant
   ON js_grant(document_id, account_id) WHERE revoked_at IS NULL;
+CREATE INDEX js_delivery_grants ON js_grant(delivery_key);
 CREATE INDEX js_inbox ON js_grant(account_id, accepted_at, offered_at);
 
 -- An account gets voice credit only for visits explicitly attributed to it.
@@ -106,6 +181,9 @@ CREATE VIEW js_available AS
   FROM js_grant g
   JOIN js_document d ON d.document_id = g.document_id
   JOIN js_visit v ON v.visit_id = d.visit_id
+  JOIN js_eligible e ON e.source_key=d.source_key AND e.visit_id=d.visit_id AND e.kind=d.kind
+    AND e.account_id=g.account_id AND e.role_id=g.role_id AND e.vehicle_id=d.vehicle_at_review
+    AND e.completed_on=d.service_on AND e.issued_on=d.issued_on AND e.party_id IS d.party_id AND e.file_hash=d.file_hash
   JOIN js_vehicle car ON car.vehicle_id = v.vehicle_id
   JOIN js_person p ON p.person_id = g.account_id AND p.role = 'customer' AND p.disabled_at IS NULL
   WHERE g.revoked_at IS NULL AND d.withdrawn_at IS NULL
@@ -121,6 +199,7 @@ CREATE TABLE js_activation (
   card_attempts INTEGER NOT NULL DEFAULT 0 CHECK(card_attempts BETWEEN 0 AND 5),
   issued_by TEXT REFERENCES js_person(person_id),
   card_until INTEGER,
+  card_blocked_at INTEGER,
   renew_hash TEXT UNIQUE,
   renew_until INTEGER,
   challenge_hash TEXT UNIQUE,
@@ -181,4 +260,50 @@ BEGIN
     WHERE grant_id=NEW.grant_id AND account_id=NEW.account_id
       AND document_id=NEW.document_id AND accepted_at IS NOT NULL AND revoked_at IS NULL;
   SELECT CASE WHEN changes()<>1 THEN RAISE(ABORT,'invalid revocation') END;
+END;
+
+CREATE TRIGGER js_apply_delivery AFTER INSERT ON js_delivery
+BEGIN
+  UPDATE js_grant SET offered_at=NEW.created_at,offered_by=NEW.staff_id,delivery_key=NEW.request_key
+    WHERE grant_id IN (SELECT value FROM json_each(NEW.selection))
+      AND account_id=NEW.account_id AND revoked_at IS NULL AND offered_at IS NULL;
+  SELECT CASE WHEN changes()<>json_array_length(NEW.selection) THEN RAISE(ABORT,'invalid offer') END;
+  INSERT INTO js_notice(request_key) VALUES (NEW.request_key);
+END;
+
+-- The application appends events. A privileged database operator is a separate
+-- trust boundary. No contact details, filenames, tokens or access proofs.
+CREATE TABLE js_event (
+  event_id INTEGER PRIMARY KEY,
+  happened_at INTEGER NOT NULL,
+  actor_id TEXT REFERENCES js_person(person_id),
+  action TEXT NOT NULL CHECK(action IN ('offered','accepted','revoked','withdrawn',
+    'pdf_inline_authorized','pdf_download_authorized','card_blocked')),
+  target_id TEXT NOT NULL
+);
+CREATE TRIGGER js_event_offered AFTER UPDATE OF offered_at ON js_grant
+WHEN OLD.offered_at IS NULL AND NEW.offered_at IS NOT NULL
+BEGIN
+  INSERT INTO js_event(happened_at,actor_id,action,target_id)
+    VALUES(NEW.offered_at,NEW.offered_by,'offered',NEW.grant_id);
+END;
+CREATE TRIGGER js_event_accepted AFTER UPDATE OF accepted_at ON js_grant
+WHEN OLD.accepted_at IS NULL AND NEW.accepted_at IS NOT NULL
+BEGIN
+  INSERT INTO js_event(happened_at,actor_id,action,target_id)
+    VALUES(NEW.accepted_at,NEW.account_id,'accepted',NEW.grant_id);
+END;
+CREATE TRIGGER js_event_revoked AFTER UPDATE OF revoked_at ON js_grant
+WHEN OLD.revoked_at IS NULL AND NEW.revoked_at IS NOT NULL
+BEGIN
+  INSERT INTO js_event(happened_at,actor_id,action,target_id)
+    VALUES(NEW.revoked_at,NEW.revoked_by,CASE WHEN NEW.accepted_at IS NULL THEN 'withdrawn' ELSE 'revoked' END,NEW.grant_id);
+  UPDATE js_notice SET state='cancelled' WHERE request_key=NEW.delivery_key AND state IN ('queued','failed');
+END;
+
+CREATE TRIGGER js_event_card_blocked AFTER UPDATE OF card_blocked_at ON js_activation
+WHEN OLD.card_blocked_at IS NULL AND NEW.card_blocked_at IS NOT NULL
+BEGIN
+  INSERT INTO js_event(happened_at,actor_id,action,target_id)
+    VALUES(NEW.card_blocked_at,NULL,'card_blocked',NEW.account_id);
 END;

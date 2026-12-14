@@ -151,6 +151,9 @@ def check(ws,origin,cfg,fixture):
     setcookie(name,value)
     nav(origin+'/predani/')
     wait("document.querySelector('details input[name=confirm]')")
+    assert js("document.body.innerText.includes('Čeká na kontrolu') && document.body.innerText.includes('TEST-HOLD')")
+    assert js("!Array.from(document.querySelectorAll('article')).find(a=>a.innerText.includes('TEST-HOLD')).querySelector('button')")
+    print('OK unverified item held in office without handover action')
     click('details summary');click('details input[name=confirm]');click('details button')
     wait('document.querySelector("svg")')
     # Decode the rendered SVG geometry independently of the QR encoder.
@@ -164,8 +167,28 @@ def check(ws,origin,cfg,fixture):
     print('OK QR and manual code agree')
     click('article a')
     wait("document.querySelector('.check input')")
+    # Deliver the offer, then lose the reply. Keep the receipt endpoint
+    # offline for ten seconds. Simulate the connection coming back.
+    js("""window.normal=window.fetch;window.offerCalls=0;window.probes=0;window.lost=false;
+      window.fetch=async (url,options)=>{
+        const op=options.body.get('op');
+        if(op==='offer'){
+          offerCalls++;const r=await normal(url,options);window.lost=r.status===204;
+          throw new TypeError('simulated lost reply');
+        }
+        if(op==='delivery'){probes++;throw new TypeError('simulated outage')}
+        return normal(url,options);
+      }""")
     click('.check input');click('article .check+button')
-    wait("document.querySelectorAll('.wait').length===2")
+    wait("window.lost && window.probes>0")
+    assert js("!document.querySelector('input[value=offer]') && sessionStorage.getItem('jas-offer-pending').length===36")
+    time.sleep(10)
+    assert js("offerCalls===1 && probes>=2")
+    js("window.fetch=normal;window.dispatchEvent(new Event('online'))")
+    wait("document.querySelectorAll('.record .wait').length===2")
+    assert not js("sessionStorage.getItem('jas-offer-pending')")
+    assert len([p for p in posts if p and p.startswith('op=offer&')])==1
+    print('OK lost reply after commit, 10s simulated outage, receipt without duplicate offer')
     print('OK office, both documents offered')
     cdp('Network.deleteCookies',name=name,url=origin+'/')
     # A previous registration can still be present on a replacement phone.
@@ -210,7 +233,8 @@ def check(ws,origin,cfg,fixture):
     js("document.querySelector('#otp').value="+json.dumps(sms[0]['code']))
     click('form button')
     wait("document.querySelector('h1')?.innerText==='Můj vůz'")
-    print('OK QR to SMS to login')
+    assert 'TEST-HOLD' not in js('document.body.textContent')
+    print('OK QR to SMS to login, held item not disclosed')
     user=next(c['value'] for c in cdp('Network.getCookies',urls=[origin+'/'])['cookies'] if c['name']==name)
     hide="window.dispatchEvent(new PageTransitionEvent('pagehide',{persisted:true}))"
     show="window.dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true}))"

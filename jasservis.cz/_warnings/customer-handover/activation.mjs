@@ -33,7 +33,7 @@ export async function issueCard(env,staff,account) {
   const matrix = cardMatrix(url);
   const until = Date.now()+7*day;
   const row = await env.DB.prepare(`
-    UPDATE js_activation SET card_hash=?, card_until=?, issued_by=?, card_attempts=0,
+    UPDATE js_activation SET card_hash=?, card_until=?, issued_by=?, card_attempts=0, card_blocked_at=NULL,
       challenge_hash=NULL, challenge_kind=NULL, otp_hash=NULL
     WHERE account_id=? AND workshop_id=? AND ${enabled}
       AND EXISTS (SELECT 1 FROM js_person p JOIN js_session s USING(person_id)
@@ -149,10 +149,11 @@ async function verify(req,env,form) {
     env.DB.prepare(`UPDATE js_activation SET
         attempts=attempts+1,
         card_attempts=card_attempts+CASE WHEN challenge_kind='card' THEN 1 ELSE 0 END,
+        card_blocked_at=CASE WHEN challenge_kind='card' AND card_attempts=4 THEN ? ELSE card_blocked_at END,
         card_hash=CASE WHEN challenge_kind='card' AND card_attempts=4 THEN NULL ELSE card_hash END,
         otp_hash=CASE WHEN challenge_kind='card' AND card_attempts=4 THEN NULL ELSE otp_hash END
       WHERE challenge_hash=? AND otp_hash<>? AND otp_until>? AND attempts<5
-      RETURNING challenge_kind,card_attempts`).bind(hash,proof,now),
+      RETURNING challenge_kind,card_attempts`).bind(now,hash,proof,now),
     env.DB.prepare(`UPDATE js_activation SET activated_at=?, renew_hash=?, renew_until=?,
       card_hash=CASE WHEN challenge_kind='card' THEN NULL ELSE card_hash END,
       challenge_hash=NULL,challenge_kind=NULL,otp_hash=NULL

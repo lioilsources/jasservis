@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {fixture} from './fixture.test-kit.mjs';
 import {grantVisitVoice,voiceStatus,endVehicleVoice} from './handover.mjs';
 import {registerVerified} from './intake.mjs';
-import {blockLostDevice} from './session.mjs';
+import {blockLostDevice,digest} from './session.mjs';
 import {issueCard} from './activation.mjs';
 
 const path='aktivace/';
@@ -541,6 +541,7 @@ test('nová návštěva kupujícího neotevře staré doklady a prodávající v
   t.mock.timers.tick(86400000);
   f.staff=await f.actor('staff');
   f.sql.exec("INSERT INTO js_visit VALUES ('new','w','car','TEST-NEW',45999,'2026-12-15',NULL)");
+  f.sql.prepare("INSERT INTO js_source_review VALUES ('third','new','invoice','test-party','2026-12-15',1,?)").run(await digest('%PDF-new'));
   await registerVerified(f.DB,f.env.DOCUMENTS,f.staff,{kind:'invoice',label:'nová faktura',
     sourceKey:'third',visitId:'new',recipientIds:['b'],bytes:new TextEncoder().encode('%PDF-new')});
   assert.equal((await grantVisitVoice(f.DB,f.staff,'b','car','new')).created,true);

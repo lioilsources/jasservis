@@ -2,7 +2,7 @@ import {overviewStamp,protectedOverview} from './overview.mjs';
 import {activation,issueCard} from './activation.mjs';
 // Standalone entry point for an isolated preview. No route or binding is deployed.
 import {authenticate, signOut, digest} from './session.mjs';
-import {acceptedGrant, revokeAccepted, accept, offer, withdraw, openDocument, voiceStatus, Conflict, id} from './handover.mjs';
+import {acceptedGrant, revokeAccepted, accept, offer, deliveryStatus, withdraw, openDocument, voiceStatus, Conflict, id} from './handover.mjs';
 import {reasons, revokeConfirmation, page, office, garage} from './screens.mjs';
 
 const headers = {
@@ -31,6 +31,13 @@ async function submit(req, env, actor, origin, activating) {
   if (!actor) return new Response(null,{status:401,headers});
   const single = key => form.getAll(key).length===1 ? form.get(key) : null;
   const op = single('op');
+  if (op === 'delivery') {
+    if(actor.role!=='staff' || !/^[a-f0-9-]{36}$/.test(single('request')||'')) return denied();
+    const row=await deliveryStatus(db,actor,single('request'));
+    if(!row) return new Response(null,{status:404,headers});
+    const {total,accepted,unavailable,notice}=row;
+    return Response.json({total,accepted,unavailable,notice},{headers:{'Cache-Control':'private, no-store'}});
+  }
   if (op === 'overview') {
     const stamp=single('stamp');
     if (!stamp || !/^[a-f0-9]{64}$/.test(stamp) || Array.from(form.keys()).length!==2) return denied();
@@ -86,7 +93,10 @@ async function submit(req, env, actor, origin, activating) {
   }
   if (actor.role === 'staff' && op === 'offer') {
     if (single('confirm') !== 'yes') return invalid();
-    await offer(db,actor,visit,recipient,grants);
+    const key=form.has('request')?single('request'):crypto.randomUUID();
+    if (!/^[a-f0-9-]{36}$/.test(key||'')) return invalid();
+    await offer(db,actor,visit,recipient,grants,key);
+    if(req.headers.get('Accept')==='application/json') return new Response(null,{status:204,headers});
   } else if (actor.role === 'staff' && op === 'withdraw' && grants.length===1) {
     await withdraw(db,actor,visit,recipient,grants[0]);
   } else if (actor.role === 'customer' && op === 'accept' && !form.has('recipient')) {

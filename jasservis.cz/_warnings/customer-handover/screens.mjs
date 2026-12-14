@@ -77,7 +77,7 @@ function selection(rows,staff) {
   const row = rows[0];
   return `<form action="./" method="post">
     ${op(staff?'offer':'accept')}${tag('visit',row.visit_id)}
-    ${staff?tag('recipient',row.account_id):''}
+    ${staff?tag('recipient',row.account_id)+tag('request',crypto.randomUUID()):''}
     ${rows.map(r=>`<label><input name="grant" value="${escape(r.grant_id)}"
        type="checkbox" checked>${description(r)}</label>`).join('')}
     ${staff ? `<label class="check"><input name="confirm" type="checkbox" value="yes" required>
@@ -146,8 +146,16 @@ function batch(rows) {
 
 export async function office(db,actor) {
   const groups = group(await workshopQueue(db,actor),r=>JSON.stringify([r.visit_id,r.account_id]));
-  return page('Předání dokumentů',`<p>Každý příjemce má vlastní seznam. Dokumenty se mu objeví v aplikaci.
+  const {results:held}=await db.prepare(`SELECT h.label,v.visit_label FROM js_import_hold h
+    JOIN js_visit v USING(visit_id,workshop_id) WHERE h.workshop_id=?
+    ORDER BY h.held_at DESC,h.source_key`).bind(actor.workshopId).all();
+  const checks=held.map(r=>`<article><h2 class="wait">Čeká na kontrolu</h2>
+    <p>Zakázka ${escape(r.visit_label)} · ${escape(r.label)}</p>
+    <p>Ověřte původní doklad, odběratele a oprávnění příjemce ke dni servisu.
+    Po opravě zopakujte kontrolu podkladů. Doklad nebyl předán.</p></article>`).join('');
+  return page('Předání dokumentů',`<p id="office-inbox">Každý příjemce má vlastní seznam. Dokumenty se mu objeví v aplikaci.
     E-mail ani SMS se v náhledu neposílají.</p>
+    ${checks}
     ${groups.map(batch).join('') || '<p>Zatím tu nejsou žádné schválené dokumenty.</p>'}
     <p>Převzetí potvrzuje uložení do aplikace. Neprokazuje otevření PDF ani úhradu.</p>`,true);
 }

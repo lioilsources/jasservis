@@ -6,14 +6,24 @@ import {grantVisitVoice,endVehicleVoice} from './handover.mjs';
 import {createServer} from 'node:https';
 import worker from './worker.mjs';
 import {readFileSync} from 'node:fs';
-import {randomBytes} from 'node:crypto';
+import {randomBytes,createHash} from 'node:crypto';
 const f=await fixture(), staff=await f.actor('staff');
 f.sql.prepare("UPDATE js_visit SET completed_on=date('now','-1 day') WHERE visit_id='v'").run();
+f.sql.exec("UPDATE js_source_review SET issued_on=date('now','-1 day') WHERE visit_id='v'");
 const auth=randomBytes(24).toString('hex');
 for(const [kind,name] of [['invoice','faktura'],['service','servis']]){
   const bytes=readFileSync(new URL('../../sprava-ukazka/import/vzory/'+name+'.pdf',import.meta.url));
+  f.sql.prepare("UPDATE js_source_review SET file_hash=? WHERE source_key=?").run(createHash("sha256").update(bytes).digest("hex"),kind);
   await registerVerified(f.DB,f.env.DOCUMENTS,staff,{kind,label:'TEST',visitId:'v',
     sourceKey:kind,bytes,recipientIds:['a']});
+}
+// Independently force a third, unverified source through the hold path.
+try {
+  await registerVerified(f.DB,f.env.DOCUMENTS,staff,{kind:'invoice',label:'TEST-HOLD',visitId:'v',
+    sourceKey:'no-review',bytes:new TextEncoder().encode('%PDF-hold'),recipientIds:['a']});
+  throw new Error('Unverified document was not held.');
+} catch (e) {
+  if (!e.message.includes('Čeká na kontrolu')) throw e;
 }
 await grantVisitVoice(f.DB,staff,'a','car','v');
 const staffCookie=await f.login('staff');

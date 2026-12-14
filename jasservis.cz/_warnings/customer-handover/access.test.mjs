@@ -119,6 +119,7 @@ test('odebrání po převzetí vyžaduje potvrzení, zachová druhého příjemc
   assert.equal(log[0].reason,'recipient');assert.equal(log[0].grant_id,f.agrant);
   assert.equal(log[0].staff_id,'staff');assert.equal(log[0].account_id,'a');
   assert.equal(log[0].revoked_at,Date.now());
+  assert.equal(f.sql.prepare("SELECT COUNT(*) n FROM js_event WHERE action='revoked' AND target_id=?").get(f.agrant).n,1);
 });
 
 test('důvod, účet, doklad, sezení a čas jsou svázány s potvrzením',async t=>{
@@ -166,6 +167,7 @@ test('souběžné chyby nevyčerpají pokusy příští kartičky',async t=>{
   const state=f.sql.prepare("SELECT card_hash,card_attempts FROM js_activation WHERE account_id='a'").get();
   assert.equal(state.card_hash,null);
   assert.equal(state.card_attempts,5);
+  assert.equal(f.sql.prepare("SELECT COUNT(*) n FROM js_event WHERE action='card_blocked'").get().n,1);
   const fresh=await f.issue();
   t.mock.timers.tick(65000);
   const current=await f.start(fresh);

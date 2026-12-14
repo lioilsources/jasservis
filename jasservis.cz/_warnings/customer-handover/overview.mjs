@@ -14,6 +14,8 @@ export async function overviewStamp(db,actor) {
       AND (cancelled_at IS NULL OR accepted_at IS NOT NULL)
     ORDER BY grant_id`).bind(...(staff?[scope,day]:[scope]));
   const statements=[docs];
+  if (staff) statements.push(db.prepare(`SELECT visit_id,label,held_at FROM js_import_hold
+    WHERE workshop_id=? ORDER BY visit_id,held_at,source_key`).bind(scope));
   if (!staff) statements.push(db.prepare(`
     SELECT v.vehicle_id, car.model, car.vin_end, MAX(v.completed_on) AS last_visit
     FROM js_voice_visit h JOIN js_visit v USING(visit_id) JOIN js_vehicle car USING(vehicle_id)
@@ -87,6 +89,66 @@ const monitor=`(() => {
   document.addEventListener('visibilitychange',()=>{hide();if(!document.hidden)check();});
   addEventListener('offline',()=>{if(!stopped)clear('Jste offline. Po připojení načtěte přehled znovu.');});
   if(document.hidden)hide();
+
+  // Remember only the opaque operation ID in this tab. Once a submission
+  // is uncertain, poll its receipt; never replay the form automatically.
+  if (!document.getElementById('office-inbox')) return;
+  const slot='jas-offer-pending';
+  let key='',checking=false;
+  try {key=sessionStorage.getItem(slot)||'';} catch {}
+  const waitMessage='Ověřuji výsledek předání. Doklady znovu neposílejte.';
+  const send=async body=>{
+    const ctrl=new AbortController();
+    const timeout=setTimeout(()=>ctrl.abort(),8000);
+    try {
+      return await fetch('./',{method:'POST',credentials:'same-origin',mode:'same-origin',
+        cache:'no-store',redirect:'error',headers:{Accept:'application/json'},body,signal:ctrl.signal});
+    } finally {clearTimeout(timeout);}
+  };
+  function finish() {
+    try {sessionStorage.removeItem(slot);} catch {}
+    key='';
+    location.replace('./');
+  }
+  async function recover() {
+    if (!key || checking || document.hidden) return;
+    checking=true;
+    try {
+      const result=await send(new URLSearchParams({op:'delivery',request:key}));
+      if (result.status===200) { await result.json();finish();return; }
+      if (result.status===401 || result.status===403 || result.status===404) {
+        try {sessionStorage.removeItem(slot);} catch {}
+        key='';
+        message.textContent='Předání se nepodařilo potvrdit. Načtěte přehled a zkontrolujte stav dokladů.';
+        link.hidden=false;
+        return;
+      }
+    } catch {} finally {checking=false;}
+    message.textContent='Čekám na připojení. Výsledek předání ověřím znovu.';
+    setTimeout(recover,4000);
+  }
+  addEventListener('online',recover);
+  document.addEventListener('visibilitychange',recover);
+  addEventListener('pageshow',recover);
+  if (key) {clear(waitMessage);link.hidden=true;recover();return;}
+  main.addEventListener('submit',async e=>{
+    const form=e.target;
+    if (form.elements.namedItem('op')?.value!=='offer') return;
+    e.preventDefault();
+    if (key || stopped) return;
+    const body=new URLSearchParams(new FormData(form));
+    if (!body.has('grant')) {form.querySelector('button').textContent='Vyberte alespoň jeden doklad';return;}
+    key=body.get('request');
+    try {sessionStorage.setItem(slot,key);} catch {}
+    checking=true;
+    clear(waitMessage);
+    link.hidden=true;
+    try {
+      const result=await send(body);
+      if (result.status===204) {finish();return;}
+    } catch {} finally {checking=false;}
+    recover();
+  });
 })();`;
 
 export function protectedOverview(body,stamp,headers) {
