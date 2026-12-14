@@ -1,3 +1,4 @@
+import {activation,issueCard} from './activation.mjs';
 // Standalone entry point for an isolated preview. No route or binding is deployed.
 import {authenticate, signOut} from './session.mjs';
 import {accept, offer, withdraw, openDocument, voiceStatus, Conflict, id} from './handover.mjs';
@@ -17,17 +18,25 @@ const denied = () => errorPage(403,'Tato akce není dostupná.');
 const invalid = () => errorPage(400,'Zkontrolujte výběr dokladů a potvrzení příjemce.');
 const redirect = () => new Response(null,{status:303,headers:{...headers,Location:'./'}});
 
-async function submit(req, db, actor, origin) {
+async function submit(req, env, actor, origin, activating) {
+  const db=env.DB;
   if (req.headers.get('Origin') !== origin) return denied();
   const type = req.headers.get('Content-Type')?.split(';')[0].trim();
   const length = Number(req.headers.get('Content-Length'));
   if (type !== 'application/x-www-form-urlencoded' ||
       !Number.isInteger(length) || length < 1 || length > 8192) return invalid();
   const form = new URLSearchParams(await req.text());
+  if (activating) return activation(req,env,form);
+  if (!actor) return new Response(null,{status:401,headers});
   const single = key => form.getAll(key).length===1 ? form.get(key) : null;
   const op = single('op');
-  // This action accepts only an opaque vehicle reference. It never needs a
-  // question, speech recording, VIN, document, account id or local demo flag.
+  if (op === 'card') {
+    if (actor.role!=='staff' || single('confirm')!=='yes' || !single('recipient')) return denied();
+    const card=await issueCard(env,actor,single('recipient'));
+    if (!card) return errorPage(409,'Zkontrolujte ověřený kontakt zákazníka.');
+    return html(card);
+  }
+  // This action needs only an opaque vehicle reference, never a transcript.
   if (op === 'voice') {
     if (actor.role !== 'customer' || Array.from(form.keys()).length !== 2) return denied();
     let vehicle;
@@ -64,14 +73,17 @@ async function submit(req, db, actor, origin) {
 export default {
   async fetch(req,env) {
     const url = new URL(req.url);
+    const activating = url.pathname === '/predani/aktivace/';
     if (env.MODE !== 'private-preview' || url.protocol !== 'https:' ||
-        env.APP_ORIGIN !== url.origin || url.pathname !== '/predani/' ||
+        env.APP_ORIGIN !== url.origin || (!activating && url.pathname !== '/predani/') ||
         !env.DB || !env.DOCUMENTS) return new Response(null,{status:404,headers});
     try {
       const actor = await authenticate(env.DB,req);
+      if (activating && actor) return new Response(null,{status:303,headers:{...headers,Location:'../'}});
+      if (req.method === 'POST') return await submit(req,env,actor,url.origin,activating);
+      if (activating && req.method==='GET') return await activation(req,env);
       if (!actor) return html(page('Ověřte prosím svou totožnost',
-        '<p>Pro zobrazení dokumentů je potřeba platné přihlášení. V této pracovní verzi ještě není přihlašování zapojené.</p>'),401);
-      if (req.method === 'POST') return await submit(req,env.DB,actor,url.origin);
+        '<article><p>Pro zobrazení dokumentů je potřeba platné přihlášení.</p><a href="./aktivace/">Přihlásit se přes SMS nebo aktivovat kartičku</a></article>'),401);
       if (req.method !== 'GET') return new Response(null,{status:405,headers:{...headers,Allow:'GET, POST'}});
       if (url.searchParams.has('doc')) {
         if (actor.role !== 'customer') return denied();

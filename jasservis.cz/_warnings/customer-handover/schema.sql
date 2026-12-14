@@ -102,3 +102,31 @@ CREATE VIEW js_available AS
   JOIN js_person p ON p.person_id = g.account_id AND p.role = 'customer' AND p.disabled_at IS NULL
   WHERE g.revoked_at IS NULL AND d.withdrawn_at IS NULL
     AND v.completed_on IS NOT NULL;
+
+-- Provision the verified (opaque) SMS destination out of band. On a contact
+-- change the old credentials and any login must be invalidated first.
+CREATE TABLE js_activation (
+  account_id TEXT PRIMARY KEY NOT NULL REFERENCES js_person(person_id),
+  workshop_id TEXT NOT NULL,
+  contact_ref TEXT NOT NULL CHECK(length(trim(contact_ref)) > 0),
+  card_hash TEXT UNIQUE,
+  issued_by TEXT REFERENCES js_person(person_id),
+  card_until INTEGER,
+  renew_hash TEXT UNIQUE,
+  renew_until INTEGER,
+  challenge_hash TEXT UNIQUE,
+  otp_hash TEXT,
+  otp_until INTEGER,
+  attempts INTEGER NOT NULL DEFAULT 0 CHECK(attempts BETWEEN 0 AND 5),
+  next_sms INTEGER NOT NULL DEFAULT 0,
+  window_until INTEGER NOT NULL DEFAULT 0,
+  sends INTEGER NOT NULL DEFAULT 0 CHECK(sends BETWEEN 0 AND 4),
+  activated_at INTEGER
+);
+CREATE TRIGGER js_reset_activation AFTER UPDATE OF contact_ref,workshop_id ON js_activation
+WHEN OLD.contact_ref <> NEW.contact_ref OR OLD.workshop_id <> NEW.workshop_id
+BEGIN
+  DELETE FROM js_session WHERE person_id = NEW.account_id;
+  UPDATE js_activation SET card_hash=NULL, renew_hash=NULL, challenge_hash=NULL, otp_hash=NULL
+    WHERE account_id=NEW.account_id;
+END;

@@ -1,13 +1,16 @@
-// No public sign-in endpoint. Only the trusted identity service may issue
+// Only the trusted identity service or an atomic OTP redemption may issue
 // a session, and only immediately after an independent identity check.
 const cookie = '__Host-jas-docs';
 const hex = bytes => Array.from(bytes, b=>b.toString(16).padStart(2,'0')).join('');
 const encode = new TextEncoder();
-const digest = async raw => hex(new Uint8Array(await crypto.subtle.digest('SHA-256',encode.encode(raw))));
+export const digest = async raw => hex(new Uint8Array(await crypto.subtle.digest('SHA-256',encode.encode(raw))));
 const pattern = /^[0-9a-f]{64}$/;
 
+export const randomKey = () => hex(crypto.getRandomValues(new Uint8Array(32)));
+export const sessionCookie = (raw,seconds) => cookie+'='+raw+'; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age='+seconds;
+
 export async function afterVerification(db, personId) {
-  const raw = hex(crypto.getRandomValues(new Uint8Array(32)));
+  const raw = randomKey();
   const now = Date.now();
   // One active registration. A replacement closes the old server session.
   const row = await db.prepare(`
@@ -18,8 +21,7 @@ export async function afterVerification(db, personId) {
       verified_at = excluded.verified_at, expires_at = excluded.expires_at
     RETURNING expires_at`).bind(await digest(raw),now,now,personId).first();
   if (!row) throw new Error('Účet není aktivní.');
-  return cookie+'='+raw+'; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age='+
-    Math.floor((row.expires_at-now)/1000);
+  return sessionCookie(raw,Math.floor((row.expires_at-now)/1000));
 }
 
 export async function authenticate(db, req) {
@@ -51,6 +53,7 @@ export async function blockLostDevice(db, personId) {
   await db.batch([
     db.prepare("UPDATE js_person SET disabled_at = ? WHERE person_id = ? AND role = 'customer'")
       .bind(Date.now(),personId),
+    db.prepare("UPDATE js_activation SET card_hash=NULL, renew_hash=NULL, challenge_hash=NULL, otp_hash=NULL WHERE account_id=?").bind(personId),
     db.prepare("DELETE FROM js_session WHERE person_id = ? AND EXISTS (SELECT 1 FROM js_person WHERE person_id = ? AND disabled_at IS NOT NULL)")
       .bind(personId,personId)
   ]);

@@ -1,0 +1,50 @@
+// Local integration harness for the browser checks. Test-only in-memory data.
+import {fixture} from './fixture.test-kit.mjs';
+import {registerVerified} from './intake.mjs';
+import {grantVisitVoice,endVehicleVoice} from './handover.mjs';
+import {createServer} from 'node:https';
+import worker from './worker.mjs';
+import {readFileSync} from 'node:fs';
+import {randomBytes} from 'node:crypto';
+const f=await fixture(), staff=await f.actor('staff');
+f.sql.prepare("UPDATE js_visit SET completed_on=date('now','-1 day') WHERE visit_id='v'").run();
+const auth=randomBytes(24).toString('hex');
+for(const [kind,name] of [['invoice','faktura'],['service','servis']]){
+  const bytes=readFileSync(new URL('../../sprava-ukazka/import/vzory/'+name+'.pdf',import.meta.url));
+  await registerVerified(f.DB,f.env.DOCUMENTS,staff,{kind,label:'TEST',visitId:'v',
+    sourceKey:kind,bytes,recipientIds:['a']});
+}
+await grantVisitVoice(f.DB,staff,'a','car','v');
+const staffCookie=await f.login('staff');
+const server=createServer({key:readFileSync(process.argv[2]),cert:readFileSync(process.argv[3])},async(req,res)=>{
+  if(req.headers.authorization!==auth && !(req.headers.cookie||'').split('; ').includes('__Host-fixture='+auth)){res.writeHead(403);res.end();return;}
+  if(req.url.startsWith('/test-') && req.headers.authorization!==auth){res.writeHead(403);res.end();return;}
+  if(req.url==='/test-fixture'){
+    res.end(JSON.stringify({staffCookie,sms:f.sms}));return;
+  }
+  if(req.url==='/test-disable'){
+    const actor={...staff,hash:f.sql.prepare("SELECT token_hash FROM js_session WHERE person_id='staff'").get().token_hash};
+    await endVehicleVoice(f.DB,actor,'a','car');res.end('ok');return;
+  }
+  const asset=new URL(req.url,f.env.APP_ORIGIN).pathname;
+  if(/^\/(kontrolky-a-vystrazna-hlaseni|wp-content\/themes)\/[a-z\d./_-]*$/i.test(asset) && !asset.includes('..')){
+    try{
+      const path=asset.endsWith('/')?asset+'index.html':asset;
+      const mime={html:'text/html',js:'application/javascript',css:'text/css',json:'application/json'}[path.split('.').pop()];
+      if(!mime) throw new Error();
+      const buf=readFileSync(process.argv[4]+path);
+      res.setHeader('content-type',mime+'; charset=utf-8');res.end(buf);
+    }catch{res.writeHead(404);res.end();}
+    return;
+  }
+  let body='';for await(const part of req) body+=part;
+  const r=await worker.fetch(new Request(f.env.APP_ORIGIN+req.url,{method:req.method,
+    headers:req.headers,body:body||undefined}),f.env);
+  for(const [k,v] of r.headers) if(k!=='set-cookie') res.setHeader(k,v);
+  if(r.headers.has('set-cookie'))res.setHeader('Set-Cookie',r.headers.getSetCookie());
+  res.writeHead(r.status);res.end(Buffer.from(await r.arrayBuffer()));
+});
+server.listen(0,'127.0.0.1',()=>{
+  f.env.APP_ORIGIN='https://127.0.0.1:'+server.address().port;
+  console.log(JSON.stringify({origin:f.env.APP_ORIGIN,auth}));
+});

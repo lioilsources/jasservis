@@ -45,7 +45,7 @@ button{color:#201910;background:#ff923f;border:0;border-radius:.7rem;padding:.7r
 a{color:#0e548e;text-underline-offset:.2em}
 button.quiet{background:transparent;color:inherit;border:1px solid currentColor;font-size:.94rem}
 label{display:flex;align-items:center;gap:.7rem;min-height:48px;padding:.5rem 0;cursor:pointer}
-input{width:1.3rem;height:1.3rem;flex:none;accent-color:#176456}
+input[type=text],input#card{display:block;width:100%;height:48px;margin:0 0 .8rem;font:inherit;padding:.45rem;border:1px solid #687077;border-radius:.5rem}input[type=checkbox]{width:1.3rem;height:1.3rem;flex:none;accent-color:#176456}
 .record,.check{border-top:1px solid #dce1e5;padding:.75rem 0;margin-top:.5rem}
 .wait{color:#8f4300}.ok{color:#096450}
 :focus-visible{outline:3px solid #599aff;outline-offset:3px}
@@ -105,6 +105,11 @@ function batch(rows) {
     <p>Příjemce <strong>${escape(r.recipient)}</strong>
     <small>Účet ${escape(r.account_id)}</small></p>
     ${ready.length?'<h3>Připraveno k předání</h3>':''}
+    <details><summary>Aktivační kartička</summary><form action="./" method="post">
+      ${op('card')}${tag('recipient',r.account_id)}
+      <label><input type="checkbox" name="confirm" value="yes" required>
+      Ověřil/a jsem příjemce a jeho telefon. Nová kartička zruší předchozí nepoužitý kód.</label>
+      <button>Vystavit kartičku s QR kódem</button></form></details>
     ${selection(ready,true)}
     ${rows.filter(x=>x.offered_at != null).map(status).join('')}</article>`;
 }
