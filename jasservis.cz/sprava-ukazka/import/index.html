@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; worker-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <title>Kontrola dokladů | J&amp;S SERVIS</title>
+  <link rel="stylesheet" href="../dilna.css">
+  <link rel="stylesheet" href="import.css">
+  <script defer src="porovnani.js"></script>
+  <script defer src="import.js"></script>
+</head>
+<body>
+  <header><div class="wrap bar">
+    <img src="../../wp-content/uploads/jasservis-2026/logo.svg?v=3" alt="J&amp;S SERVIS" width="100" height="44">
+    <span>Příjem vozů</span><b>Ukázka dílny</b>
+  </div></header>
+  <main class="wrap">
+    <a href="../" class="back">‹ Zpět na správu aktivací</a>
+    <div class="between heading"><h1>Kontrola dokladů</h1><button id="clear" class="quiet">Vyčistit</button></div>
+    <p class="lead"><strong>Pouze fiktivní PDF.</strong> Soubory se čtou v tomto prohlížeči. Nikam se neodesílají ani neukládají.</p>
+    <noscript>Pro kontrolu dokladů zapněte JavaScript.</noscript>
+    <section class="examples" aria-labelledby="sample-title">
+      <div>
+        <p class="eyebrow">Ukázková zakázka 80000052</p>
+        <h2 id="sample-title">Škoda Fabia</h2>
+        <p>Testovací firma 52 · VIN …000001</p>
+        <p>12. 10. 2026 · 42 350 km</p>
+      </div>
+      <div>
+        <p>Vyzkoušejte kontrolu bez vlastních souborů</p>
+        <div class="actions">
+          <button data-demo="match" class="primary">Načíst správnou dvojici</button>
+          <button data-demo="vin">Jiný VIN</button>
+          <button data-demo="amount">Rozdílná částka</button>
+          <button data-demo="single">Bez DSP</button>
+        </div>
+      </div>
+    </section>
+    <section class="paper body files" aria-labelledby="input-title">
+      <h2 id="input-title">Vložit zkušební PDF</h2>
+      <p class="fine">Vlastní dvojici porovnáme mezi sebou. Tlačítka výše navíc ověří shodu s ukázkovou zakázkou.</p>
+      <div class="two">
+        <div>
+          <label for="invoice">1. Faktura z mPohody</label>
+          <p class="fine">Běžná faktura v Kč s přílohou ISDOC 6.0.2</p>
+          <input type="file" id="invoice" accept="application/pdf,.pdf" autocomplete="off">
+        </div>
+        <div>
+          <label for="service">2. Potvrzení z erWinu (DSP)</label>
+          <p class="fine">Dílčí potvrzení servisních úkonů Škoda</p>
+          <input type="file" id="service" accept="application/pdf,.pdf" autocomplete="off">
+          <label class="tick"><input id="without" type="checkbox" autocomplete="off">Zakázka bez DSP</label>
+        </div>
+      </div>
+      <div class="between">
+        <p class="fine">Max. 8 MB a 10 stran na soubor. Skeny bez textu nelze načíst.</p>
+        <button id="check-files" class="primary" disabled>Zkontrolovat PDF</button>
+      </div>
+    </section>
+    <div id="status" role="status" aria-live="polite" tabindex="-1" hidden></div>
+    <section class="paper body" id="result" aria-labelledby="result-title" hidden>
+      <div class="between">
+        <h2 id="result-title">Porovnání údajů</h2>
+        <span id="source"></span>
+      </div>
+      <p id="subtitle" class="fine"></p>
+      <ul id="errors" hidden></ul>
+      <div id="comparison"></div>
+      <p class="fine" id="work"></p>
+      <p class="fine">Porovnáváme textovou vrstvu PDF s údaji ISDOC. Pravost dokumentů ani oprávnění konkrétního příjemce tato ukázka neověřuje.</p>
+      <div id="handover" hidden>
+        <label class="tick"><input id="recipient" type="checkbox" autocomplete="off">V ukázce jsem zkontroloval/a vůz a příjemce Testovací firma 52.</label>
+        <button id="prepare" class="primary" disabled>Ukázat rozdělení dokladů</button>
+      </div>
+    </section>
+    <section class="paper body" id="preview" tabindex="-1" hidden>
+      <p class="eyebrow">Můj vůz · Škoda Fabia</p>
+      <h2>Náhled předání</h2>
+      <div class="two">
+        <div><h3>Servisní knížka</h3><p id="book"></p><a id="open-book" target="_blank" rel="noopener" href="vzory/servis.pdf">Otevřít zkušební DSP</a></div>
+        <div><h3>Faktury za opravy</h3><p id="bill"></p><a target="_blank" rel="noopener" href="vzory/faktura.pdf">Otevřít zkušební fakturu</a></div>
+      </div>
+      <p class="fine">Nic se nepředalo zákazníkovi. Aktivace, historie a platnost hlasového asistenta zůstávají beze změny.</p>
+    </section>
+  </main>
+</body>
+</html>

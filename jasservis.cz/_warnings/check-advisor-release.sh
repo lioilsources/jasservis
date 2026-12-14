@@ -11,6 +11,7 @@ case "${1:-}" in
     python3 check-advisor.py
     python3 check-advisor-language.py ;;
   chromium|webkit)
+    python3 check-workshop-import.py "$1"
     python3 check-muj-vuz.py "$1"
     python3 check-advisor-shop.py --engine "$1"
     python3 check-advisor-suggestions.py "$1"
