@@ -115,6 +115,7 @@ CREATE TABLE js_activation (
   renew_hash TEXT UNIQUE,
   renew_until INTEGER,
   challenge_hash TEXT UNIQUE,
+  challenge_kind TEXT CHECK(challenge_kind IN ('card','renew')),
   otp_hash TEXT,
   otp_until INTEGER,
   attempts INTEGER NOT NULL DEFAULT 0 CHECK(attempts BETWEEN 0 AND 5),
@@ -127,6 +128,6 @@ CREATE TRIGGER js_reset_activation AFTER UPDATE OF contact_ref,workshop_id ON js
 WHEN OLD.contact_ref <> NEW.contact_ref OR OLD.workshop_id <> NEW.workshop_id
 BEGIN
   DELETE FROM js_session WHERE person_id = NEW.account_id;
-  UPDATE js_activation SET card_hash=NULL, renew_hash=NULL, challenge_hash=NULL, otp_hash=NULL
+  UPDATE js_activation SET card_hash=NULL, renew_hash=NULL, challenge_hash=NULL, challenge_kind=NULL, otp_hash=NULL
     WHERE account_id=NEW.account_id;
 END;

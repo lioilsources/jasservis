@@ -34,7 +34,7 @@ export async function issueCard(env,staff,account) {
   const until = Date.now()+7*day;
   const row = await env.DB.prepare(`
     UPDATE js_activation SET card_hash=?, card_until=?, issued_by=?,
-      challenge_hash=NULL, otp_hash=NULL
+      challenge_hash=NULL, challenge_kind=NULL, otp_hash=NULL
     WHERE account_id=? AND workshop_id=? AND ${enabled}
       AND EXISTS (SELECT 1 FROM js_person p JOIN js_session s USING(person_id)
         WHERE p.person_id=? AND p.workshop_id=? AND p.role='staff'
@@ -89,18 +89,18 @@ async function begin(req,env,form,renew) {
   const filter=renew?'renew_hash=? AND renew_until>?':'card_hash=? AND card_until>?';
   const challenge=await digest(key);
   const row=valid && await env.DB.prepare(`
-    UPDATE js_activation SET challenge_hash=?,otp_hash=?,otp_until=min(?,${renew?"renew_until":"card_until"}),attempts=0,
+    UPDATE js_activation SET challenge_hash=?,challenge_kind=?,otp_hash=?,otp_until=min(?,${renew?"renew_until":"card_until"}),attempts=0,
       next_sms=?, sends=CASE WHEN window_until<=? THEN 1 ELSE sends+1 END,
       window_until=CASE WHEN window_until<=? THEN ? ELSE window_until END
     WHERE ${filter} AND ${enabled} AND next_sms<=? AND (window_until<=? OR sends<4)
-    RETURNING contact_ref`).bind(challenge,await mac(env.OTP_SECRET,key,code),now+300000,
+    RETURNING contact_ref`).bind(challenge,renew?'renew':'card',await mac(env.OTP_SECRET,key,code),now+300000,
       now+60000,now,now,now+1800000,await digest(raw),now,now,now).first();
   if (row) {
     try {
       // Only a trusted delivery adapter may resolve this pre-verified reference.
       if (await env.SMS.send({contact:row.contact_ref,code})!==true) throw new Error();
     } catch {
-      await env.DB.prepare('UPDATE js_activation SET challenge_hash=NULL,otp_hash=NULL WHERE challenge_hash=?').bind(challenge).run();
+      await env.DB.prepare('UPDATE js_activation SET challenge_hash=NULL,challenge_kind=NULL,otp_hash=NULL WHERE challenge_hash=?').bind(challenge).run();
       return screen(req,false,'SMS se nepodařilo odeslat. Zkuste to za minutu.');
     }
   }
@@ -124,8 +124,9 @@ async function verify(req,env,form) {
     env.DB.prepare(`UPDATE js_activation SET attempts=attempts+1
       WHERE challenge_hash=? AND otp_hash<>? AND otp_until>? AND attempts<5`).bind(hash,proof,now),
     env.DB.prepare(`UPDATE js_activation SET activated_at=?, renew_hash=?, renew_until=?,
-      challenge_hash=NULL,otp_hash=NULL,card_hash=NULL
-      WHERE challenge_hash=? AND otp_hash=? AND otp_until>? AND attempts<5 AND ${enabled}`)
+      card_hash=CASE WHEN challenge_kind='card' THEN NULL ELSE card_hash END,
+      challenge_hash=NULL,challenge_kind=NULL,otp_hash=NULL
+      WHERE challenge_kind IN ('card','renew') AND challenge_hash=? AND otp_hash=? AND otp_until>? AND attempts<5 AND ${enabled}`)
       .bind(now,renewalHash,now+180*day,hash,proof,now),
     env.DB.prepare(`INSERT INTO js_session (person_id,token_hash,verified_at,expires_at)
       SELECT account_id,?,?,? FROM js_activation WHERE renew_hash=?

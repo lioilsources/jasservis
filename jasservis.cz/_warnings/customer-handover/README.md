@@ -35,12 +35,22 @@ Pracovní nastavení dovoluje 5 pokusů o šestimístný kód během 5 minut, ne
 
 ## Místní zkoušky 14. 12. 2026
 
-- `node --test handover.test.mjs` s Node 24 a paměťovou SQLite. Prošlo všech 25 případů. Adaptér simuluje rozhraní D1 a úložiště v paměti. Dva souběžné požadavky v jednom procesu nejsou distribuovanou zkouškou Cloudflare.
-- `python browser-check.py` pro izolované místní Chromium s Pythonem, websockets, numpy, libzbar, OpenSSL a Node 24. Volitelný argument je cesta ke statické kopii webu. Zkouška proběhla přes místní Qt WebEngine s Chromium 83. Pracuje pouze se dvěma výslovně fiktivními vzory ze sprava-ukazka/import/vzory. Testovací server preview-fixture.mjs ani žádnou část testovacího prostředí nenasazovat.
+- `node --test handover.test.mjs` s Node 24 a paměťovou SQLite. Po rozšíření prošlo všech 35 případů v deseti po sobě jdoucích bězích. Adaptér simuluje rozhraní D1 a úložiště v paměti. Dva souběžné požadavky v jednom procesu nejsou distribuovanou zkouškou Cloudflare.
+- `python browser-check.py` pro izolované místní Chromium s Pythonem, websockets, numpy, libzbar, OpenSSL a Node 24. Volitelný argument je cesta ke statické kopii webu. Zkouška proběhla přes místní Qt WebEngine s Chromium 83. Používá čtyři výslovně fiktivní vzory ze sprava-ukazka/import/vzory. Testovací server preview-fixture.mjs ani žádnou část testovacího prostředí nenasazovat.
 - Prošel výběr dokladů, dekódování kresby QR, přihlášení přes simulovanou SMS, převzetí, kontrola totožnosti obsahu obou PDF prostřednictvím odkazů a přihlášené relace, zobrazení stavu účetní a kontrola šířky karty při 320, 360, 414 a 1280 bodech.
 - Ve stejné poradně prošlo 11 vybraných dotazů včetně požáru v tunelu, filmu, olejničky, dvou míst defektu a táhnutí vozu. Ověřeny také tři další formulace defektu. Hlasové rozhraní dostalo simulovaný český přepis, test kontroluje mimo jiné úpravu, zrušení, zamítnutý mikrofon, ruční odeslání, zahájení a zastavení čtení, zrušení oprávnění během diktování a další použití textu.
 - Zkouška zachytila obecnou odpověď na hlášení defektu na dálnici. V přípravě oddělené kopie se doplňuje samostatné pravidlo pro tuto situaci a kompatibilita se starším prohlížečem. Změna zatím není v běžném webu. Podklady pro postup jsou [BESIP](https://besip.gov.cz/getattachment/Tematicke-stranky/Dopravni-vychova-deti/Mladez/Dopravni-vychova-pro-stredni-skoly/Vyukovy_material.pdf?lang=cs-CZ) a [Policie ČR](https://policie.gov.cz/stredocesky-kraj/ledovka-pokryla-silnice-jak-minimalizovat-rizika-a-kdy-pripadne-volat-policii).
 - Zbývá skutečné doručování SMS, fyzické načtení vytištěné kartičky, mikrofon a poslech na Motorole a iPhonu, cloudové služby a prověrka zabezpečení v cílovém prostředí.
+
+## Rozšířené zkoušky 14. 12. 2026
+
+Poslední dva průchody celým scénářem v místním prohlížeči prošly. Během vývoje se jeden předchozí běh přerušil při komunikaci s testovacím prohlížečem. Opakování proběhla po úpravě udržování testovacího spojení.
+
+- Při výpadku spojení během diktování se dříve ztratila rozepsaná věta. Rozhraní teď zachová přepis v otevřeném políčku bez automatického odeslání. Tlačítko Zrušit nadále vrací původní text. Ověřeno i odmítnutí opožděného přepisu a opožděného povolení mikrofonu.
+- Rychlé zavření a otevření poradny někdy zrušilo nové ověření hlasu. Zpožděná událost zavření již nemaže stav nově otevřeného okna. Přidány zkoušky změny dotazu při čtení, režimu jen s diktováním, jen s předčítáním i bez obou funkcí.
+- Obnova přihlášení na původním telefonu dříve zneplatnila čerstvě vystavenou kartičku pro nový telefon. Databáze nyní rozlišuje druh výzvy (challenge_kind). Obnova přes SMS zachová novou kartičku. Úspěšná aktivace přes kartičku odhlásí předchozí relaci. Zkoušky používají novou prázdnou databázi, případný starší náhled by potřeboval doplnění sloupce a zrušení rozpracovaných výzev.
+- Další zkoušky pokrývají oddělení dokladů a hlasu dvou vozů, postupné převzetí faktury a DSP, současný pokus o převzetí a odvolání, storno zakázky, výpadek úložiště, odhlášení a konec přihlášení účetní.
+- Samostatná kontrola importu ověřila 17 kombinací údajů včetně chybného VIN, příjemce, data, částky a stavu km a 4 záměny druhů souboru. Čtení čtyř ukázkových PDF proběhlo v Node, porovnání polí a XML v prohlížeči. Některé odchylky se simulovaly v paměti až po načtení. Ověření předání stále začíná již schválenou zakázkou. Propojení s účetnictvím a originály ostatních značek zůstává k ověření.
 
 ## Před zapojením
 

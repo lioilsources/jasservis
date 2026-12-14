@@ -46,6 +46,8 @@ const highway = String.raw`if (czech && /\bna dalnici\b/.test(whole) &&
 const compatible = compat + js.replace(anchor,()=>highway+anchor).replace('previous.titled ||= page.heading.includes(term);',
     'if (!previous.titled) previous.titled = page.heading.includes(term);')
   .replace(/\.replaceAll\(' ',\s*''\)/g,".replace(/ /g,'')")
+  .replace("dialog.addEventListener('close', () => {\n      clearCase();",
+    "dialog.addEventListener('close', () => {\n      if (dialog.open) return;\n      clearCase();")
   .replaceAll("Object.hasOwn(","Object.prototype.hasOwnProperty.call(")
   .replace(".split(' ').at(-1)",".split(' ').slice(-1)[0]");
 if (js!==compatible) {

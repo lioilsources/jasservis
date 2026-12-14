@@ -53,7 +53,7 @@ export async function blockLostDevice(db, personId) {
   await db.batch([
     db.prepare("UPDATE js_person SET disabled_at = ? WHERE person_id = ? AND role = 'customer'")
       .bind(Date.now(),personId),
-    db.prepare("UPDATE js_activation SET card_hash=NULL, renew_hash=NULL, challenge_hash=NULL, otp_hash=NULL WHERE account_id=?").bind(personId),
+    db.prepare("UPDATE js_activation SET card_hash=NULL, renew_hash=NULL, challenge_hash=NULL, challenge_kind=NULL, otp_hash=NULL WHERE account_id=?").bind(personId),
     db.prepare("DELETE FROM js_session WHERE person_id = ? AND EXISTS (SELECT 1 FROM js_person WHERE person_id = ? AND disabled_at IS NOT NULL)")
       .bind(personId,personId)
   ]);

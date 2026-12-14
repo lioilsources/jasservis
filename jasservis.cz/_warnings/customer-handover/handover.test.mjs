@@ -222,3 +222,126 @@ test('upozornění se zobrazí až v posledních třiceti dnech',async t=>{
   t.mock.timers.tick(1000);
   assert.equal((await voiceStatus(f.DB,a,'car')).remind,true);
 });
+
+test('obnovení přihlášení SMS na stávajícím telefonu nespotřebuje novou kartičku',async t=>{
+  const f=await setup(t);
+  const old=cookies(await f.confirm(await f.start(await f.issue())));
+  t.mock.timers.tick(30*86400000);
+  f.staff=await f.actor('staff');
+  const card=await f.issue();
+  const renewal=cookies(await f.call(old,{op:'renew'},path));
+  const active=cookies(await f.confirm(renewal));
+  assert.equal((await f.call(active)).status,200);
+  t.mock.timers.tick(61000);
+  const newPhone=await f.start(card);
+  assert.equal(f.sms.length,3);
+  assert.equal((await f.confirm(newPhone)).status,303);
+  assert.equal((await f.call(active)).status,401);
+});
+
+test('souběžné převzetí a odvolání dokladu ponechá jediný konečný stav',async t=>{
+  const f=await setup(t);await f.create();
+  const grant=f.grant('invoice'),a=await f.login('a'),staff=await f.login('staff');
+  const offer={op:'offer',grant,visit:'v',recipient:'a',confirm:'yes'};
+  assert.equal((await f.call(staff,offer)).status,303);
+  const [accepted,revoked]=await Promise.all([
+    f.call(a,{op:'accept',visit:'v',grant}),f.call(staff,{...offer,op:'withdraw'})
+  ]);
+  assert.deepEqual([accepted.status,revoked.status].sort(),[303,409]);
+  assert.equal((await f.call(a,null,'?doc='+grant)).status,accepted.status===303?200:404);
+});
+
+test('jedna nabídka se dvěma doklady dovolí převzít druhý až později',async t=>{
+  const f=await setup(t);await f.create();await f.create('service');
+  const staff=await f.login('staff'),a=await f.login('a');
+  const grants=[f.grant('invoice'),f.grant('service')];
+  const params=Object.entries({op:'offer',visit:'v',recipient:'a',confirm:'yes'});
+  assert.equal((await f.call(staff,params.concat(grants.map(g=>['grant',g])))).status,303);
+  const take=g=>f.call(a,{op:'accept',visit:'v',grant:g});
+  assert.equal((await take(grants[1])).status,303);
+  assert.equal((await f.call(a,null,'?doc='+grants[0])).status,404);
+  assert.equal((await take(grants[1])).status,409);
+  assert.equal((await take(grants[0])).status,303);
+  assert.equal(f.sql.prepare('SELECT count(*) n FROM js_grant WHERE accepted_at IS NOT NULL').get().n,2);
+});
+
+test('dva vozy jednoho zákazníka mají oddělené doklady i platnost hlasu',async t=>{
+  const f=await setup(t);
+  f.sql.exec("UPDATE js_visit SET vehicle_id='car2' WHERE visit_id='v2'");
+  await f.create();
+  await registerVerified(f.DB,f.env.DOCUMENTS,f.staff,{kind:'service',label:'DSP druhého auta',sourceKey:'second',
+    visitId:'v2',recipientIds:['a'],bytes:new TextEncoder().encode('%PDF-second')});
+  await grantVisitVoice(f.DB,f.staff,'a','car2','v2');
+  const a=await f.login('a'),staff=await f.login('staff');
+  for(const [kind,visit] of [['invoice','v'],['service','v2']]){
+    const grant=f.grant(kind);
+    assert.equal((await f.call(staff,{op:'offer',visit,grant,recipient:'a',confirm:'yes'})).status,303);
+    assert.equal((await f.call(a,{op:'accept',visit:visit==='v'?'v2':'v',grant})).status,409);
+    assert.equal((await f.call(a,{op:'accept',visit,grant})).status,303);
+  }
+  const cards=(await (await f.call(a)).text()).match(/<section>.*?<\/section>/gs);
+  assert.equal(cards.length,2);
+  const first=cards.find(x=>x.includes('000001')),second=cards.find(x=>x.includes('000002'));
+  assert.ok(first.includes('Faktury za opravy (1)')&&!first.includes('#hlas=')&&!first.includes('DSP druhého'));
+  assert.ok(second.includes('Faktury za opravy (0)')&&second.includes('#hlas=car2')&&second.includes('DSP druhého'));
+});
+
+test('výpadek úložiště nezmění převzetí, po obnově lze opět stáhnout',async t=>{
+  const f=await setup(t);await f.create();
+  const a=await f.login('a'),staff=await f.login('staff'),grant=f.grant('invoice');
+  await f.call(staff,{op:'offer',grant,visit:'v',recipient:'a',confirm:'yes'});
+  await f.call(a,{op:'accept',visit:'v',grant});
+  const get=f.env.DOCUMENTS.get;
+  f.env.DOCUMENTS.get=()=>{throw new Error('test storage failure');};
+  const res=await f.call(a,null,'?doc='+grant);
+  assert.equal(res.status,503);assert.doesNotMatch(await res.text(),/storage failure/);
+  f.env.DOCUMENTS.get=get;
+  assert.equal((await f.call(a,null,'?doc='+grant)).status,200);
+});
+
+test('storno nabídky před převzetím zablokuje převzetí a zpětně odebere nárok na hlas',async t=>{
+  const f=await setup(t);await f.create();
+  await grantVisitVoice(f.DB,f.staff,'a','car','v');
+  const a=await f.login('a'),staff=await f.login('staff'),grant=f.grant('invoice');
+  await f.call(staff,{op:'offer',grant,visit:'v',recipient:'a',confirm:'yes'});
+  f.sql.prepare("UPDATE js_visit SET cancelled_at=? WHERE visit_id='v'").run(Date.now());
+  assert.equal((await f.call(a,{op:'accept',visit:'v',grant})).status,409);
+  assert.equal((await f.call(a,{op:'voice',vehicle:'car'})).status,403);
+  assert.doesNotMatch(await (await f.call(a)).text(),/Škoda Fabia/);
+});
+
+test('storno poslední návštěvy vrátí platnost hlasu k předešlé návštěvě',async t=>{
+  const f=await setup(t),a=await f.actor('a');
+  for(const v of ['v','v2'])await grantVisitVoice(f.DB,f.staff,'a','car',v);
+  f.sql.prepare("UPDATE js_visit SET cancelled_at=? WHERE visit_id='v2'").run(Date.now());
+  assert.equal((await voiceStatus(f.DB,a,'car')).until,'2028-10-12');
+});
+
+test('po odhlášení nelze znovu načíst PDF ani přehled',async t=>{
+  const f=await setup(t);await f.create();
+  const a=await f.login('a'),staff=await f.login('staff'),grant=f.grant('invoice');
+  await f.call(staff,{op:'offer',grant,visit:'v',recipient:'a',confirm:'yes'});
+  await f.call(a,{op:'accept',visit:'v',grant});
+  for (const url of ['','?doc='+grant,'?doc='+grant+'&download=1']){
+    const res=await f.call(a,null,url);assert.equal(res.status,200);
+    assert.match(res.headers.get('Cache-Control'),/no-store/);
+  }
+  assert.equal((await f.call(a,{op:'logout'})).status,303);
+  assert.equal((await f.call(a)).status,401);
+  assert.equal((await f.call(a,null,'?doc='+grant)).status,401);
+});
+
+test('po osmi hodinách je potřeba nově ověřit účetní',async t=>{
+  const f=await setup(t),staff=await f.login('staff');
+  t.mock.timers.tick(8*3600000-1);assert.equal((await f.call(staff)).status,200);
+  t.mock.timers.tick(1);
+  assert.equal((await f.call(staff,{op:'card',confirm:'yes',recipient:'a'})).status,401);
+});
+
+test('neúspěšné uložení PDF nevytvoří nabídku bez souboru',async t=>{
+  const f=await setup(t);
+  f.env.DOCUMENTS.put=async()=>null;
+  await assert.rejects(f.create());
+  assert.equal(f.sql.prepare('SELECT count(*) n FROM js_document').get().n,0);
+  assert.equal(f.sql.prepare('SELECT count(*) n FROM js_grant').get().n,0);
+});

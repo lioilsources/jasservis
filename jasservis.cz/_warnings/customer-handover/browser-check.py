@@ -62,7 +62,7 @@ def run(tmp,proc):
                 break
             except Exception:time.sleep(.1)
         else: raise RuntimeError('Local browser unavailable')
-        with connect(addr,max_size=10**7) as ws:
+        with connect(addr,max_size=10**7,ping_interval=None) as ws:
             check(ws,origin,cfg,fixture)
     finally:
         try: os.killpg(browser.pid,15)
@@ -98,7 +98,7 @@ def check(ws,origin,cfg,fixture):
                 if js("!!("+code+")"):return
             except RuntimeError:pass
             time.sleep(.06)
-        raise AssertionError((code,errors,js('document.body.innerText.slice(0,320)')))
+        raise AssertionError((code,errors,js("document.querySelector('#advisor')?.innerText.slice(0,360) || document.body.innerText.slice(0,320)")))
     def setcookie(name,value):
         assert cdp('Network.setCookie',url=origin+'/',name=name,value=value,secure=True,httpOnly=True,path='/',sameSite='Strict')['success']
     def nav(url):
@@ -110,6 +110,42 @@ def check(ws,origin,cfg,fixture):
         wait('innerWidth==='+str(w)+' && document.documentElement.scrollWidth <= innerWidth+1')
     cdp('Network.enable');cdp('Page.enable');cdp('Runtime.enable')
     print(js('navigator.userAgent'))
+    # Read only the four synthetic files. Run the existing field comparison
+    # separately in the browser so XML parsing uses a real DOMParser.
+    demo=base/'../../sprava-ukazka/import'
+    extracted=subprocess.check_output(['node','--input-type=module','-e',"""
+        import {readPDF} from './reader.mjs';
+        import {readFileSync} from 'node:fs';
+        const docs={};
+        for(const [name,invoice] of [['faktura',true],['servis',false],['rozpor',true],['jiny-vuz',false]]){
+          const bytes=readFileSync('vzory/'+name+'.pdf');
+          docs[name]=await readPDF(new Blob([bytes]),invoice);
+          if(!docs[name].text.includes('Fiktivní vzor'))throw Error('Use demo files only');
+          await import('node:assert/strict').then(m=>m.rejects(readPDF(new Blob([bytes]),!invoice)));
+        }
+        console.log(JSON.stringify(docs));
+    """],cwd=demo,text=True)
+    parsed=json.loads(extracted)
+    results=js('(()=>{'+(demo/'porovnani.js').read_text()+'\nconst t='+json.dumps(parsed)+r"""
+      const a=t.faktura,b=t.servis;
+      const changed=(find,to)=>({...b,text:b.text.replace(find,to)});
+      const cases=[
+        [a,b],[a,null,true],[a,null],[a,b,true],[a,t['jiny-vuz']],[t.rozpor,b],
+        [{...a,xml:''},b],[{...a,text:a.text.replace('firma 52','firma 521')},b],
+        [a,changed('42350 km','42355 km')],[a,changed('80000052','80000053')],
+        [a,changed('2026-10-12','2026-10-13')],[a,changed('2026-10-12','2026-02-31')],
+        [a,changed('TMBTEST','TMBTESI')],[a,changed('TMBTEST','TMBTESQ')],
+        [a,changed('TMBTEST','TMBTESO')],[a,{text:b.text+'\nVIN TMBTEST0000000002'}],
+        [{...a,xml:a.xml.replace('<DocumentType>1','<DocumentType>2')},b]
+      ];
+      return cases.map(args=>{
+        try {return ImportCheck.compare(...args).issues.map(i=>i.key).join('|')||'ok';}
+        catch(e){return 'hold';}
+      });
+    })()""")
+    assert results==['ok','ok','hold','hold','vin','amount','hold','recipient','km','id','date',
+                     'hold','hold','hold','hold','hold','hold'],results
+    print('OK 17 invoice/DSP checks and 4 wrong file types')
     setcookie('__Host-fixture',cfg['auth'])
     name,value=json.loads(fixture())['staffCookie'].split('=')
     setcookie(name,value)
@@ -140,6 +176,11 @@ def check(ws,origin,cfg,fixture):
     wait("document.querySelector('#otp')")
     sms=json.loads(fixture())['sms']
     assert len(sms)==1 and sms[0]['contact']=='test-a'
+    wrong='000000' if sms[0]['code']!='000000' else '999999'
+    js("document.querySelector('#otp').value="+json.dumps(wrong))
+    click('form button')
+    wait("document.querySelector('[role=alert]') && document.querySelector('#otp')")
+    assert 'Můj vůz' not in js('document.body.innerText')
     js("document.querySelector('#otp').value="+json.dumps(sms[0]['code']))
     click('form button')
     wait("document.querySelector('h1')?.innerText==='Můj vůz'")
@@ -156,17 +197,74 @@ def check(ws,origin,cfg,fixture):
         assert bytes(data)==(base/'../../sprava-ukazka/import/vzory'/(typ+'.pdf')).read_bytes()
     print('OK acceptance, two original sample PDFs, 4 widths')
     width(360)
+    # Reopen the same real application with different platform capabilities.
+    voiceUrl=js('document.querySelector(".voice .start").href')
+    for listen,speak,message in [
+        (False,False,'nepodporuje hlasové funkce'),
+        (False,True,'Diktování není dostupné'),
+        (True,False,'Předčítání není dostupné')]:
+        script=stub
+        if not listen: script+="window.SpeechRecognition=window.webkitSpeechRecognition=undefined;"
+        if not speak: script+="window.SpeechSynthesisUtterance=undefined;"
+        token=cdp('Page.addScriptToEvaluateOnNewDocument',source=script)['identifier']
+        nav(voiceUrl)
+        wait('document.querySelector("#advisor[open] .js-voice")?.innerText.includes('+json.dumps(message)+')')
+        assert js("!document.querySelector('#ask-text').readOnly")
+        assert js("!document.querySelector('.js-voice button').hidden")==listen
+        js("""const testInput=document.querySelector('#ask-text');
+            testInput.value='Mi hoří auto jako ve filmu';
+            testInput.dispatchEvent(new Event('input',{bubbles:true}))""")
+        click('#advisor form button[type=submit]')
+        wait("document.querySelector('#advisor [role=status]').innerText.includes('112')")
+        assert js("!document.querySelector('#advisor [role=status]+button').hidden")==speak
+        cdp('Page.removeScriptToEvaluateOnNewDocument',identifier=token)
+        nav(origin+'/predani/')
+        wait("document.querySelector('.voice .start')")
+        print('OK fallback',listen,speak)
     cdp('Page.addScriptToEvaluateOnNewDocument',source=stub)
     posts.clear()
     click('.voice .start')
     wait("document.querySelector('#advisor[open] .js-voice button')?.hidden===false")
     assert js('document.querySelector("#advisor").scrollWidth <= document.querySelector("#advisor").clientWidth+1')
+    for w in [320,360,414,1280]:
+        width(w)
+        assert js('document.querySelector("#advisor").scrollWidth <= document.querySelector("#advisor").clientWidth+1'),w
+    width(360)
     js("window.field=document.querySelector('#ask-text');window.answer=document.querySelector('#advisor [role=status]');window.fill=x=>{field.value=x;field.dispatchEvent(new Event('input',{bubbles:true}))}")
     def dictate(text):
+        wait("document.querySelector('#advisor[open] .js-voice button')?.matches(':not([hidden]):not(:disabled)')")
         click('.js-voice button')
         wait("!!window.recording")
         assert js('recording.lang')=='cs-CZ'
         js('recording.onresult({results:[[{transcript:'+json.dumps(text)+'}]]})')
+    # Discard late results after cancellation. A network interruption is
+    # different: keep the unfinished text accessible for manual correction.
+    js("fill('Rozpracovaný dotaz')")
+    dictate('stará slova')
+    js('window.oldRecognition=recording')
+    click('.js-voice button:nth-of-type(3)')
+    js("oldRecognition.onresult({results:[[{transcript:'zpožděný výsledek'}]]});oldRecognition.onend()")
+    assert js('field.value')=='Rozpracovaný dotaz'
+    print('OK delayed result after cancel')
+    js("fill('V tunelu')")
+    dictate('mi hoří auto')
+    js("window.dispatchEvent(new Event('offline'))")
+    assert js('recording===null && !field.readOnly && !playing')
+    assert js('field.value')=='V tunelu mi hoří auto', 'offline lost transcript'
+    assert not js('answer.innerText.trim()')
+    click('.js-voice button:nth-of-type(4)')
+    wait("!document.querySelector('.js-voice button').hidden")
+    print('OK offline preserves transcript, retry without resubmitting')
+    # A slow verification may finish after a cancellation. Never start the mic.
+    js("""window.normalFetch=fetch;window.fetch=(url,options)=>new Promise(resolve=>{
+      window.releaseCheck=()=>resolve(new Response(JSON.stringify({active:true})))
+    })""")
+    click('.js-voice button')
+    wait('!!window.releaseCheck')
+    click('.js-voice button:nth-of-type(3)')
+    js('window.fetch=normalFetch;releaseCheck()')
+    assert js('recording===null && !field.readOnly')
+    print('OK late permission after user cancelled')
     js("fill('Původní text')")
     dictate('Zrušit test')
     click('.js-voice button:nth-of-type(3)')
@@ -194,6 +292,18 @@ def check(ws,origin,cfg,fixture):
     assert not js('playing')
     assert posts and all(x=='op=voice&vehicle=car' for x in posts),posts
     print('OK edited transcript, tunnel, manual read, stop, no raw voice query to server')
+    # A changed question must cancel the previous spoken answer.
+    click('#advisor [role=status]+button')
+    wait('playing')
+    js("fill('Další dotaz')")
+    wait('!playing')
+    js("fill('')")
+    dictate('zkouška přerušení')
+    click('#advisor .close-advisor')
+    wait('recording===null && !field.readOnly && !field.value')
+    click('.ask-js')
+    wait("document.querySelector('#advisor[open] .js-voice button')?.hidden===false")
+    print('OK change of question, close and reopen dialog')
     cases=[
         'Ve filmu hoří auto',
         'Mi hoří auto jako ve filmu',

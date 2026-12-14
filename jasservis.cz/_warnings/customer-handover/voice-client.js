@@ -111,7 +111,9 @@
     const message = e.message === 'login' ? 'Přihlášení skončilo. Ověřte se znovu.' :
       e.message === 'inactive' ? 'Hlasový asistent není pro tento vůz aktivní.' :
       'Platnost hlasu teď nelze ověřit.';
-    end(message+' Dotaz můžete napsat.');
+    const keep = e.message!=='login' && e.message!=='inactive' && current?.type==='listen';
+    end(message+(keep ? ' Diktování skončilo. Zkontrolujte přepis a dotaz případně dopište.' :
+      ' Dotaz můžete napsat.'),keep);
   }
   function monitor(task) {
     heartbeat = setTimeout(async()=>{
@@ -239,7 +241,11 @@
     else display();
   }).observe(answer,{subtree:true,childList:true,characterData:true});
   function reset() {allowed=false; end();}
-  dialog.addEventListener('close',reset);
+  // A queued close event can arrive after an immediate reopen. Drop old work
+  // on the actual close, never clear a newer verification on the next frame.
+  new MutationObserver(()=>{if (!dialog.open) reset();})
+    .observe(dialog,{attributes:true,attributeFilter:['open']});
+  dialog.addEventListener('close',()=>{if (!dialog.open) reset();});
   window.addEventListener('pagehide',reset);
   window.addEventListener('pageshow',event=>{if (event.persisted && visible()) request();});
   window.addEventListener('offline',()=>reject(new Error('offline')));
