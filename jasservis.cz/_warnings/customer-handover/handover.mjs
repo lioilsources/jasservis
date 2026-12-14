@@ -1,0 +1,142 @@
+// Server-side domain functions for an isolated build. No HTTP entry point.
+// Only a trusted server adapter may supply the actor AFTER checking staff rights
+// or a current customer session. Never use a request body to construct the actor.
+const dayMs = 86400000;
+const prague = new Intl.DateTimeFormat('en-CA', {
+  year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'Europe/Prague'
+});
+
+function id(value) {
+  if (typeof value !== 'string' || !/^[a-zA-Z0-9_-]{1,128}$/.test(value)) {
+    throw new Error('Neplatný identifikátor.');
+  }
+  return value;
+}
+
+function calendarDate(ms) {
+  const values = Object.fromEntries(prague.formatToParts(ms).map(p => [p.type, p.value]));
+  return [values.year, values.month, values.day].join('-');
+}
+
+// Calendar anniversary, including a leap-day visit and the full final local day.
+function voiceEnd(completed) {
+  const [year, month, day] = completed.split('-').map(Number);
+  const last = new Date(Date.UTC(year + 2, month, 0)).getUTCDate();
+  return new Date(Date.UTC(year + 2, month - 1, Math.min(last, day))).toISOString().slice(0, 10);
+}
+
+function requireCustomer(actor) {
+  if (actor?.role !== 'customer') throw new Error('Chybí ověřený zákazník.');
+  return id(actor.accountId);
+}
+
+function requireStaff(actor) {
+  if (actor?.role !== 'staff') throw new Error('Chybí oprávnění servisu.');
+  return {staff: id(actor.staffId), workshop: id(actor.workshopId)};
+}
+
+// One statement for the complete selection. A revoked, stale, duplicated or
+// unrelated grant prevents the whole transition. A late DSP can be offered alone.
+async function advance(db, actor, visitId, grantIds, recipient, offering) {
+  if (!Array.isArray(grantIds) || grantIds.length < 1 || grantIds.length > 20 ||
+      new Set(grantIds).size !== grantIds.length) throw new Error('Neplatný výběr dokladů.');
+  const ids = Array.from(grantIds, id);
+  const marks = ids.map(() => '?').join(',');
+  const now = Date.now();
+  const who = offering ? requireStaff(actor) : null;
+  const account = offering ? id(recipient) : requireCustomer(actor);
+  const predicate = offering
+    ? 'workshop_id = ? AND offered_at IS NULL AND cancelled_at IS NULL'
+    : 'offered_at IS NOT NULL AND accepted_at IS NULL';
+  const assignments = offering ? 'offered_at = ?, offered_by = ?' : 'accepted_at = ?';
+  const params = [now];
+  if (offering) params.push(who.staff);
+  params.push(...ids, account, id(visitId), calendarDate(now));
+  if (offering) params.push(who.workshop);
+  params.push(ids.length);
+  const statement = db.prepare(`
+    UPDATE js_grant SET ${assignments}
+      WHERE grant_id IN (
+        WITH chosen AS MATERIALIZED (
+          SELECT grant_id FROM js_available
+          WHERE grant_id IN (${marks}) AND account_id = ? AND visit_id = ?
+            AND completed_on <= ? AND ${predicate}
+        )
+        SELECT grant_id FROM chosen WHERE (SELECT count(*) FROM chosen) = ?
+      ) RETURNING grant_id`);
+  const {results} = await statement.bind(...params).all();
+  if (results.length !== ids.length) {
+    throw new Error('Výběr už není dostupný. Obnovte seznam dokladů.');
+  }
+  return {count: results.length, state: offering ? 'pending' : 'accepted', at: now};
+}
+
+export function offer(db, staff, visitId, recipientId, grantIds) {
+  return advance(db, staff, visitId, grantIds, recipientId, true);
+}
+
+export function accept(db, customer, visitId, grantIds) {
+  return advance(db, customer, visitId, grantIds, null, false);
+}
+
+// Preparing an offer does not mean an email has been sent or received.
+export async function workshopStatus(db, staff, visitId, recipientId) {
+  const {workshop} = requireStaff(staff);
+  const {results} = await db.prepare(`
+    SELECT grant_id, kind, offered_at, accepted_at,
+      CASE WHEN accepted_at IS NOT NULL THEN 'accepted'
+           WHEN offered_at IS NOT NULL THEN 'pending' ELSE 'ready' END AS state
+    FROM js_available
+    WHERE workshop_id = ? AND visit_id = ? AND account_id = ?
+    ORDER BY kind, grant_id`).bind(workshop, id(visitId), id(recipientId)).all();
+  return results;
+}
+
+export async function myDocuments(db, customer, vehicleId) {
+  const account = requireCustomer(customer);
+  const {results} = await db.prepare(`
+    SELECT grant_id, visit_id, kind, completed_on, offered_at, accepted_at
+    FROM js_available
+    WHERE account_id = ? AND vehicle_id = ? AND offered_at IS NOT NULL
+    ORDER BY completed_on DESC, offered_at DESC, grant_id`).bind(account, id(vehicleId)).all();
+  const groups = {pending: [], serviceBook: [], invoices: []};
+  for (const row of results) {
+    if (row.accepted_at === null) groups.pending.push(row);
+    else if (row.kind === 'service') groups.serviceBook.push(row);
+    else groups.invoices.push(row);
+  }
+  return groups;
+}
+
+// Call for every open and download. Never return storage keys to the browser.
+export async function openDocument(db, bucket, customer, grantId) {
+  const account = requireCustomer(customer);
+  const row = await db.prepare(`
+    SELECT object_key FROM js_available
+    WHERE grant_id = ? AND account_id = ?
+      AND offered_at IS NOT NULL AND accepted_at IS NOT NULL`)
+    .bind(id(grantId), account).first();
+  const object = row ? await bucket.get(row.object_key) : null;
+  const headers = {'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff'};
+  if (!object) return new Response(null, {status: 404, headers});
+  return new Response(object.body, {headers: {
+    ...headers, 'Content-Type': 'application/pdf',
+    'Content-Disposition': 'attachment; filename="dokument.pdf"'
+  }});
+}
+
+// No PDF, QR, pricing or session events change the voice entitlement.
+export async function voiceStatus(db, customer, vehicleId) {
+  const account = requireCustomer(customer);
+  const today = calendarDate(Date.now());
+  const row = await db.prepare(`
+    SELECT MAX(v.completed_on) AS completed
+    FROM js_visit v JOIN js_voice_visit h ON h.visit_id = v.visit_id
+    WHERE h.account_id = ? AND v.vehicle_id = ? AND h.ended_at IS NULL
+      AND v.cancelled_at IS NULL AND v.completed_on <= ?`)
+    .bind(account, id(vehicleId), today).first();
+  if (!row?.completed) return {active:false, until:null, remind:false};
+  const until = voiceEnd(row.completed);
+  const left = (Date.parse(until) - Date.parse(today)) / dayMs;
+  return {active: left >= 0, until, remind: left >= 0 && left <= 30};
+}
