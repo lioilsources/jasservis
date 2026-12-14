@@ -1,0 +1,146 @@
+import {workshopQueue, vehicles, myDocuments, voiceStatus} from './handover.mjs';
+
+const escape = value => String(value ?? '').replace(/[&<>"']/g,
+  ch => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'})[ch]);
+const fmt = new Intl.DateTimeFormat('cs-CZ', {
+  dateStyle:'medium', timeStyle:'short', timeZone:'Europe/Prague'
+});
+const czk = new Intl.NumberFormat('cs-CZ',{style:'currency',currency:'CZK'});
+const date = value => escape(value.split('-').reverse().join('. '));
+const car = row => `${escape(row.model)} · VIN ••••••${escape(row.vin_end)}`;
+const tag = (name,value) => `<input type="hidden" name="${name}" value="${escape(value)}">`;
+const op = name => tag('op',name);
+
+function group(rows, key) {
+  const groups = new Map();
+  for (const row of rows) {
+    const k = key(row);
+    if (!groups.has(k)) groups.set(k,[]);
+    groups.get(k).push(row);
+  }
+  return [...groups.values()];
+}
+
+const style = `
+*{box-sizing:border-box}
+body{margin:0;background:#191b1d;color:#fafafa;font:1rem/1.5 system-ui,sans-serif}
+main{width:min(94%,44rem);margin:0 auto;padding:1rem .25rem 3rem;overflow-wrap:anywhere}
+header,nav,.links{display:flex;align-items:center;justify-content:space-between;gap:.65rem;flex-wrap:wrap}
+header{border-bottom:1px solid #494d51;padding-bottom:.9rem}
+header b{font-style:italic;letter-spacing:.07em;color:#ff893d}
+h1{font-size:clamp(1.65rem,6vw,2.1rem);letter-spacing:-.03em}
+h2,h3,p{margin:.5rem 0}h2{font-size:1.28rem}h3{font-size:1.05rem}
+nav a{color:#ffb37c}
+section{margin:1rem 0 2rem}article,details{color:#1c2429;background:white;border-radius:1rem;
+padding:1rem;margin:.75rem 0}
+details{border-left:.45rem solid #33bcaa}details+details{border-color:#68aafa}
+summary{cursor:pointer;font-size:1.15rem;font-weight:750;padding:.4rem 0}
+small{display:block;color:#4b5359;font-size:.92rem}
+button,a{font:inherit;font-weight:650;cursor:pointer;min-height:44px;
+display:inline-flex;align-items:center;justify-content:center}
+button{color:#201910;background:#ff923f;border:0;border-radius:.7rem;padding:.7rem 1rem}
+a{color:#0e548e;text-underline-offset:.2em}
+button.quiet{background:transparent;color:inherit;border:1px solid currentColor;font-size:.94rem}
+label{display:flex;align-items:center;gap:.7rem;min-height:48px;padding:.5rem 0;cursor:pointer}
+input{width:1.3rem;height:1.3rem;flex:none;accent-color:#176456}
+.record,.check{border-top:1px solid #dce1e5;padding:.75rem 0;margin-top:.5rem}
+.wait{color:#8f4300}.ok{color:#096450}
+:focus-visible{outline:3px solid #599aff;outline-offset:3px}
+@media(max-width:26rem){article button{width:100%}article,details{padding:.8rem}}
+`;
+
+export function page(title,body,loggedIn=false) {
+  return `<!doctype html><html lang="cs"><head><meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>${escape(title)} | J&amp;S SERVIS</title><style>${style}</style></head>
+  <body><main><header><b>J&amp;S SERVIS</b>Pracovní náhled</header>
+  <h1>${escape(title)}</h1>
+  ${loggedIn ? `<nav><a href="./">Obnovit přehled</a>
+    <form method="post" action="./">${op('logout')}<button class="quiet">Odhlásit se</button></form></nav>` : ''}
+  ${body}</main></body></html>`;
+}
+
+function description(row) {
+  const type = {invoice:'Faktura',service:'Záznam DSP',credit:'Dobropis'}[row.kind];
+  const km = row.mileage == null ? '' : ' · '+Number(row.mileage).toLocaleString('cs-CZ')+' km';
+  const price = row.kind==='service' || row.amount_heller == null ? '' : ' · '+czk.format(row.amount_heller/100);
+  return `<span><strong>${type} · ${escape(row.label)}</strong>
+    <small>${date(row.completed_on)}${km}${price}</small></span>`;
+}
+
+function selection(rows,staff) {
+  if (!rows.length) return '';
+  if (rows.length > 20) return selection(rows.slice(0,20),staff)+selection(rows.slice(20),staff);
+  const row = rows[0];
+  return `<form action="./" method="post">
+    ${op(staff?'offer':'accept')}${tag('visit',row.visit_id)}
+    ${staff?tag('recipient',row.account_id):''}
+    ${rows.map(r=>`<label><input name="grant" value="${escape(r.grant_id)}"
+       type="checkbox" checked>${description(r)}</label>`).join('')}
+    ${staff ? `<label class="check"><input name="confirm" type="checkbox" value="yes" required>
+       Ověřil/a jsem příjemce, vůz a vybrané dokumenty.</label>` : ''}
+    <button>${staff?'Předat vybrané dokumenty':'Uložit do aplikace'}</button>
+  </form>`;
+}
+
+function status(row) {
+  const taken = row.accepted_at != null;
+  return `<div class="record">${description(row)}
+    <p class="${taken?'ok':'wait'}">${taken?'Převzato':'Čeká na převzetí'} ·
+    ${fmt.format(row.accepted_at ?? row.offered_at)}</p>
+    ${taken?'':`<form method="post" action="./">${op('withdraw')}
+      ${tag('recipient',row.account_id)}${tag('visit',row.visit_id)}${tag('grant',row.grant_id)}
+      <details><summary>Odvolat předání</summary>
+      <p>Doklad zmizí z nabídky příjemce. Další předání vyžaduje nové schválení.</p>
+      <button class="quiet">Potvrdit odvolání</button></details></form>`}</div>`;
+}
+
+function batch(rows) {
+  const r = rows[0];
+  const ready = rows.filter(x=>x.offered_at == null);
+  return `<article><h2>Zakázka ${escape(r.visit_label)}</h2><p>${car(r)}</p>
+    <p>Příjemce <strong>${escape(r.recipient)}</strong>
+    <small>Účet ${escape(r.account_id)}</small></p>
+    ${ready.length?'<h3>Připraveno k předání</h3>':''}
+    ${selection(ready,true)}
+    ${rows.filter(x=>x.offered_at != null).map(status).join('')}</article>`;
+}
+
+export async function office(db,actor) {
+  const groups = group(await workshopQueue(db,actor),r=>JSON.stringify([r.visit_id,r.account_id]));
+  return page('Předání dokumentů',`<p>Každý příjemce má vlastní seznam. Dokumenty se mu objeví v aplikaci.
+    E-mail ani SMS se v náhledu neposílají.</p>
+    ${groups.map(batch).join('') || '<p>Zatím tu nejsou žádné schválené dokumenty.</p>'}
+    <p>Převzetí potvrzuje uložení do aplikace. Neprokazuje otevření PDF ani úhradu.</p>`,true);
+}
+
+function tile(title,rows) {
+  return `<details><summary>${title} (${rows.length})</summary>
+    ${rows.map(r=>{
+      const href = './?doc='+encodeURIComponent(r.grant_id);
+      return `<div class="record">${description(r)}<div class="links">
+       <a href="${href}" rel="noopener noreferrer" target="_blank">Zobrazit PDF</a>
+       <a href="${href}&amp;download=1">Stáhnout PDF</a></div></div>`;
+    }).join('') || '<p>Zatím tu nemáte žádné převzaté dokumenty.</p>'}
+  </details>`;
+}
+
+async function vehicleCard(db,actor,v) {
+  const docs = await myDocuments(db,actor,v.vehicle_id);
+  const voice = await voiceStatus(db,actor,v.vehicle_id);
+  return `<section><h2>${car(v)}</h2>
+    ${voice.until ? `<p>Hlasový asistent · ${voice.active?'nárok do':'nárok skončil'} ${date(voice.until)}
+      ${voice.remind?' · Platnost brzy končí.':''}</p>` : ''}
+    ${docs.pending.length ? `<article><h3>Nové dokumenty k převzetí</h3>
+      <p>Vybrané dokumenty se zařadí k tomuto vozu. PDF si pak můžete stáhnout zvlášť.</p>
+      ${group(docs.pending,r=>r.visit_id).map(rows=>selection(rows,false)).join('')}</article>`:''}
+    ${tile('Servisní knížka',docs.serviceBook)}
+    ${tile('Faktury za opravy',docs.invoices)}</section>`;
+}
+
+export async function garage(db,actor) {
+  const cards = [];
+  for (const v of await vehicles(db,actor)) cards.push(await vehicleCard(db,actor,v));
+  return page('Můj vůz',`<p>Telefon používejte až po bezpečném zastavení.</p>
+    ${cards.join('') || '<p>Zatím tu nemáte přidělený vůz ani dokumenty.</p>'}`,true);
+}

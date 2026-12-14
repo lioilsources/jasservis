@@ -1,10 +1,34 @@
 -- Draft only. Empty database, no deployment, no customer records.
 -- Upstream must verify the workshop, completed visit, recipients and PDF content.
 -- Dates use Prague calendar days. Event times are UTC milliseconds.
+-- Accounts come from a trusted registration service. A driver and the invoice
+-- recipient can be different accounts, even for the same visit.
+CREATE TABLE js_person (
+  person_id TEXT PRIMARY KEY NOT NULL,
+  label TEXT NOT NULL CHECK (length(trim(label)) BETWEEN 1 AND 120),
+  role TEXT NOT NULL CHECK (role IN ('staff','customer')),
+  workshop_id TEXT,
+  disabled_at INTEGER,
+  CHECK ((role = 'staff') = (workshop_id IS NOT NULL))
+);
+CREATE TABLE js_session (
+  person_id TEXT PRIMARY KEY NOT NULL REFERENCES js_person(person_id),
+  token_hash TEXT NOT NULL UNIQUE CHECK(length(token_hash) = 64),
+  verified_at INTEGER NOT NULL,
+  expires_at INTEGER NOT NULL,
+  CHECK(expires_at > verified_at AND expires_at <= verified_at + 2592000000)
+);
+CREATE TABLE js_vehicle (
+  vehicle_id TEXT PRIMARY KEY NOT NULL,
+  model TEXT NOT NULL,
+  vin_end TEXT NOT NULL CHECK(length(vin_end) = 6)
+);
 CREATE TABLE js_visit (
   visit_id TEXT PRIMARY KEY NOT NULL,
   workshop_id TEXT NOT NULL,
-  vehicle_id TEXT NOT NULL,
+  vehicle_id TEXT NOT NULL REFERENCES js_vehicle(vehicle_id),
+  visit_label TEXT NOT NULL,
+  mileage INTEGER CHECK(mileage >= 0),
   completed_on TEXT,
   cancelled_at INTEGER,
   CHECK (completed_on IS NULL OR
@@ -18,6 +42,8 @@ CREATE TABLE js_document (
   document_id TEXT PRIMARY KEY NOT NULL,
   visit_id TEXT NOT NULL REFERENCES js_visit(visit_id),
   kind TEXT NOT NULL CHECK (kind IN ('invoice','service','credit')),
+  label TEXT NOT NULL CHECK (length(trim(label)) BETWEEN 1 AND 120),
+  amount_heller INTEGER,
   source_key TEXT NOT NULL UNIQUE,
   object_key TEXT NOT NULL UNIQUE,
   verified_at INTEGER NOT NULL,
@@ -29,13 +55,15 @@ CREATE TABLE js_document (
 CREATE TABLE js_grant (
   grant_id TEXT PRIMARY KEY NOT NULL,
   document_id TEXT NOT NULL REFERENCES js_document(document_id),
-  account_id TEXT NOT NULL,
-  approved_by TEXT NOT NULL,
+  account_id TEXT NOT NULL REFERENCES js_person(person_id),
+  approved_by TEXT NOT NULL REFERENCES js_person(person_id),
   approved_at INTEGER NOT NULL,
-  offered_by TEXT,
+  offered_by TEXT REFERENCES js_person(person_id),
   offered_at INTEGER,
   accepted_at INTEGER,
   revoked_at INTEGER,
+  revoked_by TEXT REFERENCES js_person(person_id),
+  CHECK ((revoked_at IS NULL) = (revoked_by IS NULL)),
   CHECK ((offered_by IS NULL) = (offered_at IS NULL)),
   CHECK (offered_at IS NULL OR offered_at >= approved_at),
   CHECK (accepted_at IS NULL OR (offered_at IS NOT NULL AND accepted_at >= offered_at))
@@ -47,7 +75,7 @@ CREATE INDEX js_inbox ON js_grant(account_id, accepted_at, offered_at);
 -- An account gets voice credit only for visits explicitly attributed to it.
 -- Selling the vehicle can end voice without affecting the original invoice grant.
 CREATE TABLE js_voice_visit (
-  account_id TEXT NOT NULL,
+  account_id TEXT NOT NULL REFERENCES js_person(person_id),
   visit_id TEXT NOT NULL REFERENCES js_visit(visit_id),
   ended_at INTEGER,
   PRIMARY KEY (account_id, visit_id)
@@ -57,10 +85,14 @@ CREATE INDEX js_vehicle_visits ON js_visit(vehicle_id, completed_on);
 -- Only this view is used to discover, offer, accept and open files.
 CREATE VIEW js_available AS
   SELECT g.grant_id, g.account_id, g.offered_at, g.accepted_at,
+         d.label, d.amount_heller, v.visit_label, v.mileage, p.label AS recipient,
+         car.model, car.vin_end,
          d.document_id, d.kind, d.object_key, v.workshop_id,
          v.visit_id, v.vehicle_id, v.completed_on, v.cancelled_at
   FROM js_grant g
   JOIN js_document d ON d.document_id = g.document_id
   JOIN js_visit v ON v.visit_id = d.visit_id
+  JOIN js_vehicle car ON car.vehicle_id = v.vehicle_id
+  JOIN js_person p ON p.person_id = g.account_id AND p.role = 'customer' AND p.disabled_at IS NULL
   WHERE g.revoked_at IS NULL AND d.withdrawn_at IS NULL
     AND v.completed_on IS NOT NULL;

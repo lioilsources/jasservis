@@ -1,12 +1,13 @@
-// Server-side domain functions for an isolated build. No HTTP entry point.
+// Server-side domain functions for an isolated build. Only worker.mjs handles HTTP.
 // Only a trusted server adapter may supply the actor AFTER checking staff rights
 // or a current customer session. Never use a request body to construct the actor.
+export class Conflict extends Error {}
 const dayMs = 86400000;
 const prague = new Intl.DateTimeFormat('en-CA', {
   year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'Europe/Prague'
 });
 
-function id(value) {
+export function id(value) {
   if (typeof value !== 'string' || !/^[a-zA-Z0-9_-]{1,128}$/.test(value)) {
     throw new Error('Neplatný identifikátor.');
   }
@@ -47,13 +48,13 @@ async function advance(db, actor, visitId, grantIds, recipient, offering) {
   const account = offering ? id(recipient) : requireCustomer(actor);
   const predicate = offering
     ? 'workshop_id = ? AND offered_at IS NULL AND cancelled_at IS NULL'
-    : 'offered_at IS NOT NULL AND accepted_at IS NULL';
+    : 'offered_at IS NOT NULL AND accepted_at IS NULL AND cancelled_at IS NULL';
   const assignments = offering ? 'offered_at = ?, offered_by = ?' : 'accepted_at = ?';
   const params = [now];
   if (offering) params.push(who.staff);
   params.push(...ids, account, id(visitId), calendarDate(now));
   if (offering) params.push(who.workshop);
-  params.push(ids.length);
+  params.push(actor.hash, offering ? who.staff : account, now, ids.length);
   const statement = db.prepare(`
     UPDATE js_grant SET ${assignments}
       WHERE grant_id IN (
@@ -61,12 +62,15 @@ async function advance(db, actor, visitId, grantIds, recipient, offering) {
           SELECT grant_id FROM js_available
           WHERE grant_id IN (${marks}) AND account_id = ? AND visit_id = ?
             AND completed_on <= ? AND ${predicate}
+            AND EXISTS (SELECT 1 FROM js_session s JOIN js_person p USING(person_id)
+              WHERE s.token_hash = ? AND s.person_id = ? AND s.expires_at > ?
+                AND p.disabled_at IS NULL)
         )
         SELECT grant_id FROM chosen WHERE (SELECT count(*) FROM chosen) = ?
       ) RETURNING grant_id`);
   const {results} = await statement.bind(...params).all();
   if (results.length !== ids.length) {
-    throw new Error('Výběr už není dostupný. Obnovte seznam dokladů.');
+    throw new Conflict('Výběr už není dostupný. Obnovte seznam dokladů.');
   }
   return {count: results.length, state: offering ? 'pending' : 'accepted', at: now};
 }
@@ -79,7 +83,20 @@ export function accept(db, customer, visitId, grantIds) {
   return advance(db, customer, visitId, grantIds, null, false);
 }
 
-// Preparing an offer does not mean an email has been sent or received.
+// No notification is sent when an offer is prepared.
+export async function workshopQueue(db, staff) {
+  const {workshop} = requireStaff(staff);
+  const {results} = await db.prepare(`
+    SELECT grant_id, visit_id, account_id, recipient, model, vin_end, visit_label,
+      completed_on, mileage, label, kind, amount_heller, offered_at, accepted_at
+    FROM js_available
+    WHERE workshop_id = ? AND completed_on <= ?
+      AND (cancelled_at IS NULL OR accepted_at IS NOT NULL)
+    ORDER BY completed_on DESC, visit_id, account_id, kind, grant_id`)
+    .bind(workshop,calendarDate(Date.now())).all();
+  return results;
+}
+
 export async function workshopStatus(db, staff, visitId, recipientId) {
   const {workshop} = requireStaff(staff);
   const {results} = await db.prepare(`
@@ -87,17 +104,51 @@ export async function workshopStatus(db, staff, visitId, recipientId) {
       CASE WHEN accepted_at IS NOT NULL THEN 'accepted'
            WHEN offered_at IS NOT NULL THEN 'pending' ELSE 'ready' END AS state
     FROM js_available
-    WHERE workshop_id = ? AND visit_id = ? AND account_id = ?
+    WHERE workshop_id = ? AND visit_id = ? AND account_id = ? AND (cancelled_at IS NULL OR accepted_at IS NOT NULL)
     ORDER BY kind, grant_id`).bind(workshop, id(visitId), id(recipientId)).all();
+  return results;
+}
+
+export async function withdraw(db, staff, visitId, recipientId, grantId) {
+  const who = requireStaff(staff);
+  const now = Date.now();
+  const changed = await db.prepare(`
+    UPDATE js_grant SET revoked_at = ?, revoked_by = ?
+    WHERE grant_id = ? AND offered_at IS NOT NULL
+      AND accepted_at IS NULL AND revoked_at IS NULL
+      AND grant_id IN (SELECT grant_id FROM js_available
+        WHERE visit_id = ? AND workshop_id = ? AND account_id = ?)
+      AND EXISTS (SELECT 1 FROM js_session s JOIN js_person p USING(person_id)
+        WHERE s.token_hash = ? AND s.person_id = ? AND s.expires_at > ?
+          AND p.disabled_at IS NULL)
+    RETURNING grant_id`)
+    .bind(now,who.staff,id(grantId),id(visitId),who.workshop,id(recipientId),
+          staff.hash,who.staff,now).first();
+  if (!changed) throw new Conflict('Doklad už nelze vzít zpět.');
+}
+
+export async function vehicles(db, customer) {
+  const account = requireCustomer(customer);
+  const {results} = await db.prepare(`
+    SELECT vehicle_id, model, vin_end FROM js_vehicle WHERE vehicle_id IN (
+      SELECT vehicle_id FROM js_available WHERE account_id = ? AND offered_at IS NOT NULL
+        AND (cancelled_at IS NULL OR accepted_at IS NOT NULL)
+      UNION
+      SELECT v.vehicle_id FROM js_voice_visit h JOIN js_visit v USING(visit_id)
+        WHERE h.account_id = ? AND h.ended_at IS NULL
+          AND v.cancelled_at IS NULL AND v.completed_on <= ?
+    ) ORDER BY model, vehicle_id`).bind(account,account,calendarDate(Date.now())).all();
   return results;
 }
 
 export async function myDocuments(db, customer, vehicleId) {
   const account = requireCustomer(customer);
   const {results} = await db.prepare(`
-    SELECT grant_id, visit_id, kind, completed_on, offered_at, accepted_at
+    SELECT grant_id, visit_id, kind, label, amount_heller, mileage,
+           completed_on, offered_at, accepted_at
     FROM js_available
     WHERE account_id = ? AND vehicle_id = ? AND offered_at IS NOT NULL
+      AND (cancelled_at IS NULL OR accepted_at IS NOT NULL)
     ORDER BY completed_on DESC, offered_at DESC, grant_id`).bind(account, id(vehicleId)).all();
   const groups = {pending: [], serviceBook: [], invoices: []};
   for (const row of results) {
@@ -109,19 +160,23 @@ export async function myDocuments(db, customer, vehicleId) {
 }
 
 // Call for every open and download. Never return storage keys to the browser.
-export async function openDocument(db, bucket, customer, grantId) {
+export async function openDocument(db, bucket, customer, grantId, download = true) {
   const account = requireCustomer(customer);
   const row = await db.prepare(`
     SELECT object_key FROM js_available
     WHERE grant_id = ? AND account_id = ?
-      AND offered_at IS NOT NULL AND accepted_at IS NOT NULL`)
-    .bind(id(grantId), account).first();
+      AND offered_at IS NOT NULL AND accepted_at IS NOT NULL
+      AND EXISTS (SELECT 1 FROM js_session s WHERE s.person_id = account_id
+        AND s.token_hash = ? AND s.expires_at > ?)`)
+    .bind(id(grantId), account, customer.hash, Date.now()).first();
   const object = row ? await bucket.get(row.object_key) : null;
   const headers = {'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff'};
   if (!object) return new Response(null, {status: 404, headers});
   return new Response(object.body, {headers: {
     ...headers, 'Content-Type': 'application/pdf',
-    'Content-Disposition': 'attachment; filename="dokument.pdf"'
+    'Content-Disposition': (download ? 'attachment' : 'inline')+'; filename="dokument.pdf"',
+    'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'; sandbox",
+    'Referrer-Policy': 'no-referrer', 'X-Robots-Tag': 'noindex, nofollow'
   }});
 }
 
