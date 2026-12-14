@@ -2,7 +2,8 @@
 const ROOT = new URL(self.registration.scope);
 const HOME = ROOT.href;
 const CACHE_PREFIX = 'jasservis-pomoc-offline:' + ROOT.pathname + ':';
-const CACHE = CACHE_PREFIX + 'v1';
+const CACHE = CACHE_PREFIX + 'v2';
+const REVISION = 'data-help-revision="2"';
 const MARKER = 'data-help-mode="online"';
 const ASSETS = [
   'rychla-pomoc.webmanifest',
@@ -23,7 +24,7 @@ const options = {cache:'reload', credentials:'omit', redirect:'error'};
 async function currentShell(response) {
   return response.status === 200 && !response.redirected &&
     (response.headers.get('Content-Type') || '').toLowerCase().includes('text/html') &&
-    (await response.clone().text()).includes(MARKER);
+    (await response.clone().text()).includes(MARKER + ' ' + REVISION);
 }
 
 self.addEventListener('install', event => {
@@ -82,7 +83,7 @@ async function navigation(request) {
 
   if (!saved) return offlineFallback();
   const text = await saved.text();
-  if (!text.includes(MARKER)) return offlineFallback();
+  if (!text.includes(MARKER + ' ' + REVISION)) return offlineFallback();
   return new Response(text.replace(MARKER,'data-help-mode="offline"'),{
     headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}
   });
@@ -109,7 +110,7 @@ self.addEventListener('fetch', event => {
 });
 
 self.addEventListener('message', event => {
-  if (event.data !== 'pomoc-offline-ready' || !event.ports[0]) return;
+  if (!['pomoc-offline-ready','pomoc-offline-ready-v2'].includes(event.data) || !event.ports[0]) return;
   event.waitUntil((async () => {
     let ready = false;
     try {
