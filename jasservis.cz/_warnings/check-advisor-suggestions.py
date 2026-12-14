@@ -453,7 +453,7 @@ def check_activation(browser,origin):
     expect(box.locator('li')).to_have_count(4)
     expect(box).to_contain_text('Aktivace zatím není spuštěná')
     expect(box.locator('li strong')).to_have_text(['Servisní knížka','Faktury za opravy','Fotka vozu','Hlasový Asistent J&S.'])
-    expect(box.locator('.activation-benefits')).to_have_attribute('href',origin+'pomoc/#vyhody-aktivace')
+    expect(box.locator('.activation-benefits')).to_have_attribute('href',origin+'vyhody-aktivace/#vyhody-aktivace')
     expect(box.locator('.activation-help')).to_have_attribute('href',origin+'pomoc/')
     expect(box.locator('input[type=file]')).to_have_count(0)
     box.locator('input').fill('BAD')
@@ -481,7 +481,7 @@ def check_activation(browser,origin):
         entry=page.locator('.activation-note a')
         expect(entry).to_have_text('Co získáte po aktivaci?')
         entry.click()
-        expect(page).to_have_url(origin+'pomoc/#vyhody-aktivace')
+        expect(page).to_have_url(origin+'vyhody-aktivace/#vyhody-aktivace')
         section=page.locator('#vyhody-aktivace')
         expect(section.locator('h2')).to_be_in_viewport()
         expect(section.locator('li strong')).to_have_text([

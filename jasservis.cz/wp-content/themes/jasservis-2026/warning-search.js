@@ -8068,7 +8068,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       <button type="button" style="margin-top:8px;min-height:44px;padding:8px 14px;background:#163653;color:white;border-radius:8px">Aktivovat</button>
       <p aria-live="polite"></p>`;
     ask.before(box);
-    box.querySelector('.activation-benefits').href=new URL('../pomoc/#vyhody-aktivace',hub).href;
+    box.querySelector('.activation-benefits').href=new URL('../vyhody-aktivace/#vyhody-aktivace',hub).href;
     box.querySelector('.activation-help').href=new URL('../pomoc/',hub).href;
     const entry=box.querySelector('input'), btn=box.querySelector('button'), msg=box.lastElementChild;
     const enc=new TextEncoder();
