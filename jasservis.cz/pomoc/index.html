@@ -762,14 +762,19 @@ a.trip-check:hover,.trip-check summary:hover{background:#313031;border-radius:10
   }
   const unavailable = 'Offline uložení se zatím nepodařilo ověřit. Před cestou otevřete stránku znovu s internetem.';
   const ready = 'Základní rady jsou v tomto prohlížeči uložené i bez internetu.';
+  let latestCheck = 0;
   function check(worker) {
     if (!worker) return;
+    const requestId = ++latestCheck;
     const channel = new MessageChannel();
-    const timeout = setTimeout(() => { channel.port1.close(); show(unavailable); }, 4000);
+    const timeout = setTimeout(() => {
+      channel.port1.close();
+      if (requestId === latestCheck) show(unavailable);
+    }, 4000);
     channel.port1.onmessage = event => {
       clearTimeout(timeout);
       channel.port1.close();
-      show(event.data === true ? ready : unavailable);
+      if (requestId === latestCheck) show(event.data === true ? ready : unavailable);
     };
     worker.postMessage('pomoc-offline-ready-v2', [channel.port2]);
   }
