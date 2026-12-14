@@ -33,7 +33,7 @@ export async function issueCard(env,staff,account) {
   const matrix = cardMatrix(url);
   const until = Date.now()+7*day;
   const row = await env.DB.prepare(`
-    UPDATE js_activation SET card_hash=?, card_until=?, issued_by=?,
+    UPDATE js_activation SET card_hash=?, card_until=?, issued_by=?, card_attempts=0,
       challenge_hash=NULL, challenge_kind=NULL, otp_hash=NULL
     WHERE account_id=? AND workshop_id=? AND ${enabled}
       AND EXISTS (SELECT 1 FROM js_person p JOIN js_session s USING(person_id)
@@ -75,7 +75,7 @@ function screen(req,step,error='') {
     <label for="otp">Kód ze SMS</label><input id="otp" name="otp" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required>
     <button>Potvrdit přihlášení</button></form>
     <p><a href="./?nova=1">Zpět k žádosti o SMS</a></p>` :
-    `<p>Kartičku ze servisu můžete použít jednou během 7 dní. Novým přihlášením odhlásíte předchozí telefon.</p>
+    `<p>Kartičku ze servisu můžete použít jednou během 7 dní. Po pěti chybných zadáních kódu ze SMS kartička přestane platit. Novým přihlášením odhlásíte předchozí telefon.</p>
     ${getKey(req,renewName)?'<form id="renew" action="./" method="post"><button name="op" value="renew">Znovu ověřit tento telefon přes SMS</button></form>':''}
     <form action="./" method="post"><input type="hidden" name="op" value="start">
     <label for="card">Kód z kartičky</label><input id="card" name="card" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
@@ -103,7 +103,7 @@ async function begin(req,env,form,renew) {
   const raw=renew ? getKey(req,renewName) : (form.get('card')||'').toUpperCase().replace(/[\s-]/g,'');
   const valid=renew ? !!raw : /^[A-HJ-NP-Z2-9]{20}$/.test(raw);
   const key=randomKey(), code=pin(), now=Date.now();
-  const filter=renew?'renew_hash=? AND renew_until>?':'card_hash=? AND card_until>?';
+  const filter=renew?'renew_hash=? AND renew_until>?':'card_hash=? AND card_until>? AND card_attempts<5';
   const challenge=await digest(key);
   const row=valid && await env.DB.prepare(`
     UPDATE js_activation SET challenge_hash=?,challenge_kind=?,otp_hash=?,otp_until=min(?,${renew?"renew_until":"card_until"}),attempts=0,
@@ -146,8 +146,13 @@ async function verify(req,env,form) {
   // One transaction. Only the successful request can select its newly rotated
   // random renewal hash. A duplicate request cannot create or replace a login.
   const result=await env.DB.batch([
-    env.DB.prepare(`UPDATE js_activation SET attempts=attempts+1
-      WHERE challenge_hash=? AND otp_hash<>? AND otp_until>? AND attempts<5`).bind(hash,proof,now),
+    env.DB.prepare(`UPDATE js_activation SET
+        attempts=attempts+1,
+        card_attempts=card_attempts+CASE WHEN challenge_kind='card' THEN 1 ELSE 0 END,
+        card_hash=CASE WHEN challenge_kind='card' AND card_attempts=4 THEN NULL ELSE card_hash END,
+        otp_hash=CASE WHEN challenge_kind='card' AND card_attempts=4 THEN NULL ELSE otp_hash END
+      WHERE challenge_hash=? AND otp_hash<>? AND otp_until>? AND attempts<5
+      RETURNING challenge_kind,card_attempts`).bind(hash,proof,now),
     env.DB.prepare(`UPDATE js_activation SET activated_at=?, renew_hash=?, renew_until=?,
       card_hash=CASE WHEN challenge_kind='card' THEN NULL ELSE card_hash END,
       challenge_hash=NULL,challenge_kind=NULL,otp_hash=NULL
@@ -159,6 +164,12 @@ async function verify(req,env,form) {
         verified_at=excluded.verified_at,expires_at=excluded.expires_at RETURNING person_id`)
       .bind(await digest(raw),now,now+30*day,renewalHash)
   ]);
+  const failed=result[0].results[0];
+  if (failed?.challenge_kind==='card' && failed.card_attempts===5) {
+    const locked=screen(req,false,'Po pěti chybných pokusech už tato kartička neplatí. Požádejte servis o novou kartičku.');
+    locked.headers.append('Set-Cookie',cookie(challengeName,'',0));
+    return locked;
+  }
   if (!result[2].results.length) return fail();
   const res=new Response(null,{status:303,headers:{Location:'../','Cache-Control':'private, no-store'}});
   res.headers.append('Set-Cookie',sessionCookie(raw,30*86400));

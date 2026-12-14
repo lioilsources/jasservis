@@ -4,7 +4,7 @@ Pracovní zdrojový kód s místními zkouškami, bez nasazení. Složka zůstá
 
 ## Postup v připravených obrazovkách
 
-1. Účetní má pro každou kombinaci zakázky a příjemce samostatnou kartu. Vybere předem schválené dokumenty a potvrdí kontrolu příjemce a vozu. Do převzetí může konkrétní nabídku odvolat. Opětovné předání vyžaduje nové oprávnění.
+1. Účetní má pro každou kombinaci zakázky a příjemce samostatnou kartu. Vybere předem schválené dokumenty a potvrdí kontrolu příjemce a vozu. Do převzetí může konkrétní nabídku odvolat. Po převzetí může vybrat důvod a na samostatné obrazovce odebrat přístup konkrétnímu příjemci. Opětovné předání vyžaduje nové oprávnění.
 2. Zákazník uvidí po přihlášení a obnovení přehledu nové dokumenty nad dvěma dlaždicemi. Může přijmout jen některé. Tlačítko „Uložit do aplikace“ potvrdí převzetí na serveru. Nevytvoří místní kopii souboru.
 3. DSP se zařadí do „Servisní knížky“, faktura nebo dobropis do „Faktur za opravy“. Na každé otevření i stažení PDF se vyžaduje platná relace a přijaté oprávnění k souboru. Stažené kopie nelze z aplikace na dálku odebrat.
 4. Účetní po obnovení vidí čas převzetí. Ten nedokládá otevření PDF ani zaplacení. E-mail a SMS se neodesílají.
@@ -31,7 +31,7 @@ Pracovní zdrojový kód s místními zkouškami, bez nasazení. Složka zůstá
 
 Náhodný kód má 20 znaků, platí 7 dní a lze ho opsat. QR odkaz používá fragment, který formulář po načtení odstraní. Až po žádosti zákazníka volá server neveřejný adaptér SMS.send({contact,code}), který musí potvrdit úspěch hodnotou true. V repozitáři je pouze místní náhrada pro testy. Do izolovaného prostředí bude nutné nastavit samostatné náhodné tajemství OTP_SECRET o délce alespoň 32 znaků mimo zdrojové soubory. Bez adaptéru a tajemství nelze aktivaci dokončit.
 
-Pracovní nastavení dovoluje 5 pokusů o šestimístný kód během 5 minut, nejvýše do konce platnosti kartičky. Další žádost lze podat po minutě, nejvýše čtyři odeslání za půlhodinové okno na účet. Výzva patří prohlížeči, který si ji vyžádal. Při správném kódu společná transakce spotřebuje výzvu a kartičku a nahradí předchozí přihlášení. Po 30 dnech je třeba nové SMS ověření. Samostatný údaj pro opětovné vyžádání SMS platí pracovně 180 dní od potvrzení. Sám nepovolí čtení dokladů. Po jeho ztrátě je třeba ověřit identitu v servisu a získat novou kartičku. Změna kontaktu nebo nahlášená ztráta telefonu ruší i rozpracovanou aktivaci.
+Šestimístný kód platí nejvýše 5 minut a nejdéle do konce platnosti kartičky nebo možnosti obnovy. Pro jednu kartičku se sčítají chybná zadání platných výzev i po žádosti o další SMS. Pátá chyba zneplatní kartičku. Při obnově na stávajícím zařízení se počítá pět pokusů pro konkrétní výzvu. Další žádost lze podat po minutě, nejvýše čtyři odeslání za půlhodinové okno na účet. Výzva patří prohlížeči, který si ji vyžádal. Při správném kódu společná transakce spotřebuje výzvu a kartičku a nahradí předchozí přihlášení. Po 30 dnech je třeba nové SMS ověření. Samostatný údaj pro opětovné vyžádání SMS platí pracovně 180 dní od potvrzení. Sám nepovolí čtení dokladů. Po jeho ztrátě je třeba ověřit identitu v servisu a získat novou kartičku. Změna kontaktu nebo nahlášená ztráta telefonu ruší i rozpracovanou aktivaci.
 
 ## Místní zkoušky 14. 12. 2026
 
@@ -70,6 +70,14 @@ Přibylo 13 případů. V prvním průchodu nových testů se projevilo pět chy
 - Přehled ověřuje stav účtu a dokladů před sestavením i po něm. Na klientovi se při skrytí stránky přehled zakryje a při návratu se ověří jeho aktuálnost. Během zobrazení se kontrola vyžádá každých 20 sekund. Při neúspěchu je nutné načíst přehled znovu. Kontrola nemá vliv na již stažená PDF. Vyžaduje funkční JavaScript a běžící prohlížeč. Před nasazením ověřit náklady a odezvu s větší frontou účetní.
 - Při souběhu staré registrace s načtením QR původní zkouška mohla stisknout obnovu namísto aktivace. Reprodukováno třikrát. Po načtení platně formátovaného QR už obnova nekonkuruje nové kartičce. Test kontroluje také skutečně odeslaný typ žádosti.
 - Po úpravě prošly dva celé průchody místním prohlížečem a samostatná série 35 načtení QR se starou registrací až po žádost o simulovanou SMS. Série používala dočasný testovací přípravek se samostatně resetovanými limity. V celé zkoušce byly události skrytí a návratu stránky i výpadek spojení simulované. Odvolání faktury ověřil skutečný časovač v místním prohlížeči.
+
+## Kartička a odebrání přístupu po převzetí 14. 12. 2026
+
+- Nová sada se spouští příkazem `node --test *.test.mjs`. Vedle 67 původních zkoušek přibylo 13 zkoušek v access.test.mjs. V deseti závěrečných bězích prošlo všech 80 případů, bez vynechaných testů.
+- Pátá chyba kartičky ruší možnost vyžádat další SMS s danou kartičkou. Nefunkční kartička nezablokuje účet, původní přihlášení ani obnovu telefonu. Počítadlo se obnoví až při vydání nové kartičky. Při opětovné žádosti se zneplatněnou kartičkou se zobrazuje stejná obecná odpověď jako u neznámého kódu. Zvláštní SMS po třetí chybě zatím není zavedena.
+- Po převzetí dokumentu vybere obsluha důvod odebrání. Server vystaví potvrzení na pět minut vázané na přihlášení obsluhy, příjemce, důvod, vůz a konkrétní doklad. Zpět bez odebrání nemění žádná práva. Po potvrzení vznikne v js_revocation jeden záznam s časem, obsluhou, provozovnou, dokladem, příjemcem, oprávněním a důvodem. Trigger odebere toto jedno oprávnění ve stejném zápisu. Chyba zápisu znamená, že přístup zůstává aktivní a obsluha musí výsledek ověřit. Evidence otevření souborů a postup řešení incidentů zůstávají samostatným úkolem.
+- Zrušení přístupu nemění fakturu, nepřiděluje doklad novému účtu a nemaže již stažené soubory. Kontrola proběhla i se dvěma příjemci stejného PDF, souběžným potvrzením, přerušením načítání a simulovaným selháním evidence.
+- Všechny testy používají novou prázdnou databázi. Při přechodu ze staršího náhledu doplnit sloupec js_activation.card_attempts, tabulku js_revocation a trigger js_apply_revocation podle schema.sql. U starých rozpracovaných aktivací nelze z údajů poslední SMS zjistit celkový počet chyb. Před případným přechodem je nutné rozhodnout o jejich ukončení a opětovném vydání.
 
 ## Před zapojením
 

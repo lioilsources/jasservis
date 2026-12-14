@@ -1,9 +1,9 @@
 import {overviewStamp,protectedOverview} from './overview.mjs';
 import {activation,issueCard} from './activation.mjs';
 // Standalone entry point for an isolated preview. No route or binding is deployed.
-import {authenticate, signOut} from './session.mjs';
-import {accept, offer, withdraw, openDocument, voiceStatus, Conflict, id} from './handover.mjs';
-import {page, office, garage} from './screens.mjs';
+import {authenticate, signOut, digest} from './session.mjs';
+import {acceptedGrant, revokeAccepted, accept, offer, withdraw, openDocument, voiceStatus, Conflict, id} from './handover.mjs';
+import {reasons, revokeConfirmation, page, office, garage} from './screens.mjs';
 
 const headers = {
   'Content-Type':'text/html; charset=utf-8',
@@ -66,6 +66,24 @@ async function submit(req, env, actor, origin, activating) {
     if (!grants.length || grants.length > 20 || new Set(grants).size !== grants.length) return invalid();
     if (actor.role === 'staff') recipient = id(single('recipient'));
   } catch { return invalid(); }
+  if (actor.role==='staff' && (op==='review-revoke' || op==='revoke')) {
+    const reason=single('reason');
+    const review=op==='review-revoke';
+    if (grants.length!==1 || !reasons.has(reason) || (!review && single('confirm')!=='yes')) return invalid();
+    const before=review && await overviewStamp(db,actor);
+    const row=await acceptedGrant(db,actor,visit,recipient,grants[0]);
+    const until=review ? Date.now()+300000 : Number(single('until'));
+    if (!Number.isSafeInteger(until) || until<=Date.now()) throw new Conflict();
+    // Bind this short-lived confirmation to the session, displayed values and reason.
+    const proof=await digest(JSON.stringify(['revoke',actor.hash,actor.workshopId,row,reason,until]));
+    if (review) {
+      if (!before || await overviewStamp(db,actor)!==before) throw new Conflict();
+      return protectedOverview(revokeConfirmation(row,reason,until,proof),before,headers);
+    }
+    if (single('proof')!==proof) throw new Conflict();
+    await revokeAccepted(db,actor,row,reason,until);
+    return redirect();
+  }
   if (actor.role === 'staff' && op === 'offer') {
     if (single('confirm') !== 'yes') return invalid();
     await offer(db,actor,visit,recipient,grants);

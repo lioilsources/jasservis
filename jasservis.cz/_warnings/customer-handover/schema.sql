@@ -118,6 +118,7 @@ CREATE TABLE js_activation (
   workshop_id TEXT NOT NULL,
   contact_ref TEXT NOT NULL CHECK(length(trim(contact_ref)) > 0),
   card_hash TEXT UNIQUE,
+  card_attempts INTEGER NOT NULL DEFAULT 0 CHECK(card_attempts BETWEEN 0 AND 5),
   issued_by TEXT REFERENCES js_person(person_id),
   card_until INTEGER,
   renew_hash TEXT UNIQUE,
@@ -161,4 +162,23 @@ BEGIN
   DELETE FROM js_session WHERE person_id=NEW.person_id;
   UPDATE js_activation SET card_hash=NULL, renew_hash=NULL, challenge_hash=NULL,
     challenge_kind=NULL, otp_hash=NULL WHERE account_id=NEW.person_id;
+END;
+
+-- Only post-acceptance removals. Each row terminates exactly one grant in the
+-- same SQL statement and preserves the workshop's record of who acted and why.
+CREATE TABLE js_revocation (
+  grant_id TEXT PRIMARY KEY NOT NULL REFERENCES js_grant(grant_id),
+  account_id TEXT NOT NULL REFERENCES js_person(person_id),
+  document_id TEXT NOT NULL REFERENCES js_document(document_id),
+  workshop_id TEXT NOT NULL,
+  staff_id TEXT NOT NULL REFERENCES js_person(person_id),
+  reason TEXT NOT NULL CHECK(reason IN ('recipient','document','vehicle')),
+  revoked_at INTEGER NOT NULL
+);
+CREATE TRIGGER js_apply_revocation AFTER INSERT ON js_revocation
+BEGIN
+  UPDATE js_grant SET revoked_by=NEW.staff_id, revoked_at=NEW.revoked_at
+    WHERE grant_id=NEW.grant_id AND account_id=NEW.account_id
+      AND document_id=NEW.document_id AND accepted_at IS NOT NULL AND revoked_at IS NULL;
+  SELECT CASE WHEN changes()<>1 THEN RAISE(ABORT,'invalid revocation') END;
 END;

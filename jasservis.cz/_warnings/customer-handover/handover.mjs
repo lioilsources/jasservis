@@ -127,6 +127,45 @@ export async function withdraw(db, staff, visitId, recipientId, grantId) {
   if (!changed) throw new Conflict('Doklad už nelze vzít zpět.');
 }
 
+// A staff preview names one already accepted grant. Re-evaluate the exact
+// scope, the current workshop and the staff session on the final write.
+const acceptedScope = `
+  FROM js_available a JOIN js_person p ON p.workshop_id=a.workshop_id
+  JOIN js_session s ON s.person_id=p.person_id
+  WHERE a.grant_id=? AND a.account_id=? AND a.visit_id=? AND a.workshop_id=?
+    AND a.accepted_at IS NOT NULL AND p.person_id=? AND p.role='staff'
+    AND p.disabled_at IS NULL AND s.token_hash=? AND s.expires_at>?`;
+
+export async function acceptedGrant(db,actor,visit,recipient,grant) {
+  const who=requireStaff(actor);
+  const row=await db.prepare(`SELECT a.grant_id,a.account_id,a.document_id,a.visit_id,
+    a.visit_label,a.vehicle_id,a.model,a.vin_end,a.label,a.kind,a.amount_heller,
+    a.completed_on,a.mileage,a.recipient,a.accepted_at ${acceptedScope}`)
+    .bind(id(grant),id(recipient),id(visit),who.workshop,who.staff,actor.hash,Date.now()).first();
+  if (!row) throw new Conflict();
+  return row;
+}
+
+export async function revokeAccepted(db,actor,row,reason,until) {
+  const who=requireStaff(actor);
+  const now=Date.now();
+  if (now>=until) throw new Conflict();
+  // Inserting the event and closing the grant succeed or fail together.
+  const changed=await db.prepare(`
+    INSERT INTO js_revocation(grant_id,account_id,document_id,workshop_id,staff_id,reason,revoked_at)
+    SELECT a.grant_id,a.account_id,a.document_id,a.workshop_id,p.person_id,?,?
+    ${acceptedScope}
+      AND a.document_id=? AND a.vehicle_id=? AND a.accepted_at=?
+      AND a.label=? AND a.recipient=? AND a.amount_heller IS ? AND a.kind=?
+      AND a.visit_label=? AND a.completed_on=? AND a.mileage IS ?
+      AND a.model=? AND a.vin_end=?
+    RETURNING grant_id`).bind(reason,now,row.grant_id,row.account_id,row.visit_id,who.workshop,
+      who.staff,actor.hash,now,row.document_id,row.vehicle_id,row.accepted_at,
+      row.label,row.recipient,row.amount_heller,row.kind,row.visit_label,row.completed_on,
+      row.mileage,row.model,row.vin_end).first();
+  if (!changed) throw new Conflict();
+}
+
 export async function vehicles(db, customer) {
   const account = requireCustomer(customer);
   const {results} = await db.prepare(`

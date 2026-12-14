@@ -37,7 +37,7 @@ nav a,.voice a{color:#ffb37c}
 section{margin:1rem 0 2rem}article,details{color:#1c2429;background:white;border-radius:1rem;
 padding:1rem;margin:.75rem 0}
 details{border-left:.45rem solid #33bcaa}details+details{border-color:#68aafa}
-summary{cursor:pointer;font-size:1.15rem;font-weight:750;padding:.4rem 0}
+fieldset{min-width:0;margin-bottom:.75rem;border:1px solid #bbc1c6} .revoke summary{font-size:1rem} .revoke{border-color:#a72125} summary{cursor:pointer;font-size:1.15rem;font-weight:750;padding:.4rem 0}
 small{display:block;color:#4b5359;font-size:.92rem}
 button,a{font:inherit;font-weight:650;cursor:pointer;min-height:44px;
 display:inline-flex;align-items:center;justify-content:center}
@@ -86,12 +86,42 @@ function selection(rows,staff) {
   </form>`;
 }
 
+export const reasons=new Map([
+  ['recipient','Nesprávný příjemce'],['document','Nesprávný dokument'],['vehicle','Nesprávný vůz']
+]);
+
+const scope = r => tag('recipient',r.account_id)+tag('visit',r.visit_id)+tag('grant',r.grant_id);
+
+function revokeForm(row) {
+  return `<details class="revoke"><summary>Odebrat přístup příjemci</summary>
+    <form method="post" action="./">${op('review-revoke')}${scope(row)}
+    <fieldset><legend>Vyberte důvod</legend>
+      ${Array.from(reasons,([key,title])=>`<label><input type="radio" name="reason" value="${key}" required>${title}</label>`).join('')}
+    </fieldset><button class="quiet">Zkontrolovat před odebráním</button></form></details>`;
+}
+
+export function revokeConfirmation(row,reason,until,proof) {
+  return page('Potvrdit odebrání přístupu',`<article>
+    <h2>${escape(row.recipient)}</h2><p>Účet ${escape(row.account_id)} · zakázka ${escape(row.visit_label)}</p>
+    <p>${car(row)}</p>${description(row)}
+    <p>Důvod odebrání • <strong>${escape(reasons.get(reason))}</strong></p>
+    <p>Doklad zmizí tomuto příjemci z aplikace. Další otevření a stažení zablokujeme.
+    Dříve stažené kopie mohou zůstat v telefonu. Původní doklad zůstane beze změny.</p>
+    <form method="post" action="./">${op('revoke')}${scope(row)}${tag('reason',reason)}
+      ${tag('until',until)}${tag('proof',proof)}
+      <label class="check"><input type="checkbox" name="confirm" value="yes" required>
+        Zkontroloval/a jsem příjemce, vůz a doklad.</label>
+      <div class="links"><a href="./">Zpět bez odebrání</a>
+      <button style="background:#a72125;color:white">Potvrdit odebrání přístupu</button></div>
+    </form></article>`);
+}
+
 function status(row) {
   const taken = row.accepted_at != null;
   return `<div class="record">${description(row)}
     <p class="${taken?'ok':'wait'}">${taken?'Převzato':'Čeká na převzetí'} ·
     ${fmt.format(row.accepted_at ?? row.offered_at)}</p>
-    ${taken?'':`<form method="post" action="./">${op('withdraw')}
+    ${taken?revokeForm(row):`<form method="post" action="./">${op('withdraw')}
       ${tag('recipient',row.account_id)}${tag('visit',row.visit_id)}${tag('grant',row.grant_id)}
       <details><summary>Odvolat předání</summary>
       <p>Doklad zmizí z nabídky příjemce. Další předání vyžaduje nové schválení.</p>
