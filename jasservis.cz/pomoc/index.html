@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="cs" data-help-mode="online">
+<html lang="cs" data-help-mode="online" data-help-revision="2">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -271,6 +271,15 @@ a.trip-check:hover,.trip-check summary:hover{background:#313031;border-radius:10
 .warning-choice a,.warning-more{display:inline-flex;align-items:center;min-height:44px;padding:3px 8px}
 .warning-unknown{margin:7px 0 0}
 .warning-unknown summary{font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.roadside-actions{display:grid;gap:8px;margin:12px 0}
+.roadside-actions details{border:1px solid var(--tile-edge);border-radius:11px;background:#242527;color:var(--ink)}
+.roadside-actions .roadside-fire{border-color:#d55943;background:#30201f}
+.roadside-actions summary{min-height:44px;display:flex;align-items:center;gap:8px;padding:8px 12px;font-weight:750;cursor:pointer}
+.roadside-actions ol{margin:0;padding:0 12px 12px 38px}
+.roadside-actions li+li{margin-top:7px}
+.roadside-actions a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.roadside-article-links{display:flex;flex-wrap:wrap;gap:0 16px;padding:0 12px 4px}
+.roadside-article-links a{display:inline-flex;align-items:center;min-height:44px}
 [data-help-mode="online"] .offline-only{display:none!important}
 [data-help-mode="offline"] .requires-online,[data-help-mode="offline"] body.help-page > .js-assistant{display:none!important}
 .offline-notice{margin:8px 0;padding:8px 10px;border:1px solid var(--tile-edge);border-radius:8px;background:#242527;color:var(--ink);font-size:.86rem}
@@ -306,6 +315,27 @@ a.trip-check:hover,.trip-check summary:hover{background:#313031;border-radius:10
 <details class="emergency-links"><summary><svg class="expand-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 9 7 7 7-7"/></svg>Další tísňové linky v ČR</summary>
 <nav aria-label="Další tísňové linky v ČR"><a href="tel:155">155 Záchranka</a><a href="tel:158">158 Policie</a><a href="tel:150">150 Hasiči</a></nav></details>
 <p class="offline-notice offline-only" id="offline-copy"><strong>Uložené rady bez internetu.</strong> Základní postupy i šest kontrolek jsou níže. Podrobné články, mapy a Asistent vyžadují internet. Pro volání potřebujete dostupnou telefonní síť.</p>
+<section class="roadside-actions" aria-label="Rychlé postupy na cestě">
+<details id="pozar-auta" class="roadside-fire">
+<summary><svg class="expand-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 9 7 7 7-7"/></svg>Kouř nebo požár auta</summary>
+<ol>
+<li>Pokud ještě jedete, co nejdřív bezpečně zastavte. Motor vypněte po zastavení, jen pokud to nezdrží únik.</li>
+<li>Všichni ihned opusťte vůz a vzdalte se od něj i od kouře. Nevracejte se pro věci. Kapotu neotvírejte.</li>
+<li>V tunelu se řiďte únikovým značením. Z bezpečí volejte <a href="tel:112">112</a>.</li>
+</ol>
+<div class="roadside-article-links requires-online"><a href="../rady-pro-ridice/kour-nebo-pozar-auta/#article-now">Podrobný postup při požáru auta</a><a href="../rady-pro-ridice/porucha-nehoda-pozar-v-tunelu/#article-now">Požár v tunelu</a></div>
+</details>
+<details id="defekt-pneumatiky">
+<summary><svg class="expand-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 9 7 7 7-7"/></svg>Defekt pneumatiky</summary>
+<ol>
+<li>Držte pevně volant, nebrzděte prudce a plynule zpomalte. Jakmile je to bezpečné, zapněte výstražná světla a zastavte mimo provoz.</li>
+<li>Na dálnici kolo neměňte. Pokud lze bezpečně vystoupit, přesuňte posádku za svodidla, jsou-li dostupná. Při bezprostředním ohrožení volejte <a href="tel:112">112</a>, jinak v ČR asistenční službu nebo <a href="tel:1224">1224</a>.</li>
+<li>Tvoří-li vůz překážku, umístěte trojúhelník jen tehdy, když to zvládnete bezpečně: nejméně 50 m, na dálnici nejméně 100 m za vozidlem. V obci může být vzdálenost podle okolností kratší.</li>
+<li>Na bezpečném místě použijte rezervu nebo sadu jen podle návodu vozu. Při poškození bočnice na těsnicí sadu nespoléhejte.</li>
+</ol>
+<div class="roadside-article-links requires-online"><a href="../rady-pro-ridice/defekt-pneumatiky/#article-now">Podrobný postup při defektu</a></div>
+</details>
+</section>
 <section id="kontrolky-pomoc" class="help-warnings" aria-labelledby="help-warnings-title">
 <h2 id="help-warnings-title">Svítí kontrolka?</h2>
 <p class="warning-instructions">Vyberte symbol a pak stav podle displeje. Samotná barva nestačí.</p>
@@ -426,7 +456,7 @@ a.trip-check:hover,.trip-check summary:hover{background:#313031;border-radius:10
 <nav class="grid" aria-label="Situace na cestě">
 <details name="situace"><summary class="tile"><svg class="expand-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 9 7 7 7-7"/></svg><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M8 5h8l5 8v6H3v-6l5-8Zm-5 8h18m-14 3h3m4 0h3m-6-9 2 3"/></svg><span>Nehoda<span class="pick">Česko nebo zahraničí</span></span></summary>
 <p class="offline-step offline-only"><strong>Nehoda:</strong> Zapněte výstražná světla a dostaňte posádku z provozu, jakmile je to bezpečné. Při zranění, požáru nebo bezprostředním ohrožení volejte <a href="tel:112">112</a>.</p>
-<div class="country requires-online"><a href="../rady-pro-ridice/dopravni-nehoda-v-cesku/#article-now">V Česku</a><a href="../rady-pro-ridice/dopravni-nehoda-v-zahranici/#article-now">V zahraničí</a></div>
+<div class="country requires-online"><a href="../rady-pro-ridice/dopravni-nehoda-v-cesku/#article-now">Nehoda v ČR: kdy volat policii</a><a href="../rady-pro-ridice/dopravni-nehoda-v-zahranici/#article-now">V zahraničí</a></div>
 <fieldset class="crash-photos" id="fotky-pri-nehode">
 <legend>Co vyfotit při nehodě</legend>
 <p><strong>Až bude bezpečno.</strong> Kvůli snímkům nevstupujte do provozu a neodkládejte volání o pomoc.</p>
@@ -480,7 +510,8 @@ a.trip-check:hover,.trip-check summary:hover{background:#313031;border-radius:10
 <p>Chcete vůz přivézt k nám? Než operátorovi nahlásíte cíl odtahu, <strong>domluvte s námi převzetí vozu</strong>. Odtah a jeho úhradu si potvrďte s asistenční službou.</p>
 <address id="tow-address">J&amp;S SERVIS, Kralupská 90, 252 62 Statenice – Černý Vůl</address>
 <p><strong>Servis:</strong> <a class="tow-phone" href="tel:+420608313437">+420 608 313 437</a> · po–pá 9:00–18:00</p>
-<p>Mimo otevírací dobu domluvte odtah se svou asistenční službou. Vůz k nám nechte odvézt až po potvrzení převzetí.</p>
+<p><strong>Mimo otevírací dobu:</strong> Bez potvrzení servisu nenechávejte vůz před bránou. S asistencí si domluvte, kam vůz dočasně odvézt, a ověřte, co hradí vaše pojištění.</p>
+<p>Pokud nejde vyřadit z P nebo uvolnit parkovací brzda, nahlaste to asistenci předem. Způsob naložení závisí na konkrétním voze a jeho stavu.</p>
 <div class="tow-actions">
 <button id="copy-tow-address" type="button" hidden>Kopírovat adresu</button>
 <a class="requires-online" href="https://www.google.com/maps/dir/?api=1&amp;destination=J%26S+servis%2C+Kralupsk%C3%A1+90%2C+252+62+Statenice">Otevřít navigaci</a>
@@ -739,11 +770,12 @@ a.trip-check:hover,.trip-check summary:hover{background:#313031;border-radius:10
       channel.port1.close();
       show(event.data === true ? ready : unavailable);
     };
-    worker.postMessage('pomoc-offline-ready', [channel.port2]);
+    worker.postMessage('pomoc-offline-ready-v2', [channel.port2]);
   }
 
   status.textContent = 'Ověřuji uložení základních rad pro použití bez internetu…';
   timer = setTimeout(() => show(unavailable), 9000);
+  navigator.serviceWorker.addEventListener('controllerchange', () => check(navigator.serviceWorker.controller));
   navigator.serviceWorker.register('./offline-worker.js', {scope:'./', updateViaCache:'none'})
     .then(() => navigator.serviceWorker.ready)
     .then(registration => check(registration.active))
