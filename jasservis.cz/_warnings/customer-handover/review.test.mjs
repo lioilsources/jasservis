@@ -22,6 +22,7 @@ async function sale(t){
         ('old-dsp','old','service',NULL,'2026-12-04',1),
         ('old-credit','old','credit','old-party','2026-12-12',1);
   `);
+  f.sql.exec("UPDATE js_arrival SET decision='known',recorded_by='staff',recorded_at=1 WHERE visit_id='old'");
   f.sql.prepare("UPDATE js_source_review SET file_hash=? WHERE visit_id IN ('old','later')").run(await digest('%PDF-sample'));
   f.add=(recipient='a',sourceKey='old-invoice',kind='invoice',visitId='old')=>
     registerVerified(f.DB,f.env.DOCUMENTS,f.staff,{kind,visitId,sourceKey,label:'DEMO-SALE',
@@ -132,7 +133,9 @@ test('padesát souběžných předání téhož výběru se stejným klíčem vy
   const {f,cookie,params}=await delivery(t);
   const results=await Promise.all(Array.from({length:50},()=>f.call(cookie,params)));
   assert.ok(results.every(r=>r.status===303));
-  for (const table of ['js_event','js_delivery','js_notice'])
+  assert.deepEqual(f.sql.prepare('SELECT action FROM js_event ORDER BY event_id').all().map(r=>r.action),
+    ['arrival_checked','arrival_checked','arrival_checked','offered']);
+  for (const table of ['js_delivery','js_notice'])
     assert.equal(f.sql.prepare('SELECT count(*) n FROM '+table).get().n,1);
 });
 
@@ -193,8 +196,8 @@ test('evidence rozliší vydání k zobrazení a ke stažení, zamítnuté PDF n
   assert.equal((await f.call(a,null,url)).status,200);
   assert.equal((await f.call(a,null,url+'&download=1')).status,200);
   const log=f.sql.prepare('SELECT * FROM js_event ORDER BY event_id').all();
-  assert.deepEqual(log.map(r=>r.action),['offered','accepted','pdf_inline_authorized','pdf_download_authorized']);
-  assert.ok(log.every(r=>r.target_id===params.grant));
+  assert.deepEqual(log.map(r=>r.action),['arrival_checked','arrival_checked','arrival_checked','offered','accepted','pdf_inline_authorized','pdf_download_authorized']);
+  assert.ok(log.slice(3).every(r=>r.target_id===params.grant));
   assert.doesNotMatch(JSON.stringify(log),/TEST-OLD|DEMO-SALE|old-party|888888/);
 });
 

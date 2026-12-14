@@ -48,6 +48,8 @@ export async function fixture(){
   for (const [source,content] of [['invoice','fixture'],['service','fixture'],['credit','fixture'],['test-model','sample'],['second','second']]) {
     sql.prepare('UPDATE js_source_review SET file_hash=? WHERE source_key=?').run(await digest('%PDF-'+content),source);
   }
+  // Legacy examples are previously checked visits. New visits default to pending.
+  sql.exec("UPDATE js_arrival SET decision='known',recorded_by='staff',recorded_at=1");
   const objects=new Map(), sms=[];
   const env={MODE:'private-preview',APP_ORIGIN:'https://test.invalid',DB,OTP_SECRET:crypto.randomUUID(),
     DOCUMENTS:{put(k,v){objects.set(k,v);return true;},get(k){return objects.has(k)?{body:objects.get(k)}:null;}},

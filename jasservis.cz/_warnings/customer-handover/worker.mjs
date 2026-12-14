@@ -1,3 +1,4 @@
+import {caseOps,resolveAction} from './casework.mjs';
 import {transferCase,confirmTransfer} from './intake.mjs';
 import {overviewStamp,protectedOverview} from './overview.mjs';
 import {activation,issueCard} from './activation.mjs';
@@ -32,6 +33,12 @@ async function submit(req, env, actor, origin, activating) {
   if (!actor) return new Response(null,{status:401,headers});
   const single = key => form.getAll(key).length===1 ? form.get(key) : null;
   const op = single('op');
+  if(caseOps.includes(op)) {
+    if(actor.role!=='staff') return denied();
+    try { await resolveAction(db,actor,op,form); }
+    catch(e){if(e instanceof Conflict)return errorPage(409,'Zkontrolujte údaje a znovu otevřete aktuální přehled.');throw e;}
+    return redirect();
+  }
   if (op === 'delivery') {
     if(actor.role!=='staff' || !/^[a-f0-9-]{36}$/.test(single('request')||'')) return denied();
     const row=await deliveryStatus(db,actor,single('request'));

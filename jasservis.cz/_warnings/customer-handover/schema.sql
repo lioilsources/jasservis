@@ -79,6 +79,53 @@ CREATE TABLE js_import_hold (
   intended TEXT NOT NULL CHECK(json_valid(intended)),
   PRIMARY KEY(workshop_id,visit_id,source_key)
 );
+-- First workshop visit requires an explicit intake decision. Unknown is a hold.
+CREATE TABLE js_arrival (
+  visit_id TEXT PRIMARY KEY REFERENCES js_visit(visit_id),
+  decision TEXT CHECK(decision IN ('known','recent','uncertain')),
+  acquired_on TEXT CHECK(acquired_on IS NULL OR
+    (decision='recent' AND date(acquired_on,'+0 days') IS acquired_on)),
+  recorded_by TEXT REFERENCES js_person(person_id),recorded_at INTEGER
+);
+CREATE TRIGGER js_first_visit AFTER INSERT ON js_visit
+WHEN NOT EXISTS(SELECT 1 FROM js_visit WHERE vehicle_id=NEW.vehicle_id
+  AND workshop_id=NEW.workshop_id AND visit_id<>NEW.visit_id AND cancelled_at IS NULL)
+BEGIN
+  INSERT INTO js_arrival(visit_id) VALUES(NEW.visit_id);
+END;
+
+-- A company identity and its current financial representatives are provisioned
+-- by the trusted office. A historical vehicle role cannot extend a mandate.
+CREATE TABLE js_company (
+  workshop_id TEXT NOT NULL,party_id TEXT NOT NULL,PRIMARY KEY(workshop_id,party_id)
+);
+CREATE TABLE js_mandate (
+  mandate_id TEXT PRIMARY KEY NOT NULL,
+  workshop_id TEXT NOT NULL,party_id TEXT NOT NULL,
+  account_id TEXT NOT NULL REFERENCES js_person(person_id),
+  ended_at INTEGER, FOREIGN KEY(workshop_id,party_id) REFERENCES js_company
+);
+CREATE UNIQUE INDEX js_current_mandate ON js_mandate(workshop_id,party_id,account_id) WHERE ended_at IS NULL;
+CREATE TABLE js_credit_delegate (
+  credit_key TEXT NOT NULL REFERENCES js_source_review(source_key),
+  credit_hash TEXT NOT NULL,
+  invoice_grant TEXT NOT NULL REFERENCES js_grant(grant_id),
+  role_id TEXT NOT NULL REFERENCES js_vehicle_role(role_id),
+  mandate_id TEXT NOT NULL REFERENCES js_mandate(mandate_id),
+  PRIMARY KEY(credit_key,role_id)
+);
+CREATE TABLE js_file_stop (
+  stop_id TEXT PRIMARY KEY NOT NULL,
+  workshop_id TEXT NOT NULL,account_id TEXT NOT NULL REFERENCES js_person(person_id),
+  file_hash TEXT NOT NULL CHECK(length(file_hash)=64),source_key TEXT NOT NULL,
+  reason TEXT NOT NULL CHECK(reason IN ('recipient','document','vehicle','incomplete')),
+  note TEXT NOT NULL CHECK(length(trim(note)) BETWEEN 3 AND 240),
+  staff_id TEXT NOT NULL REFERENCES js_person(person_id),closed_at INTEGER NOT NULL,
+  UNIQUE(workshop_id,account_id,file_hash)
+);
+CREATE TRIGGER js_stop_fixed BEFORE UPDATE ON js_file_stop BEGIN SELECT RAISE(ABORT,'closed'); END;
+CREATE TRIGGER js_stop_kept BEFORE DELETE ON js_file_stop BEGIN SELECT RAISE(ABORT,'closed'); END;
+
 -- A change on the day of service can be recorded with no overlap at all.
 -- A trusted transfer date also works when earlier ownership data is missing.
 CREATE TABLE js_transfer_day (
@@ -89,6 +136,8 @@ CREATE TABLE js_transfer_day (
 );
 CREATE VIEW js_overlap AS
   SELECT v.visit_id,CASE
+    WHEN EXISTS(SELECT 1 FROM js_arrival ar WHERE ar.visit_id=v.visit_id
+      AND ar.decision IN ('recent','uncertain')) THEN 'intake'
     WHEN EXISTS(SELECT 1 FROM js_transfer_day t WHERE t.workshop_id=v.workshop_id
       AND t.vehicle_id=v.vehicle_id AND t.transfer_on=v.completed_on) THEN 'reported'
     WHEN count(DISTINCT r.party_id)>1 THEN 'overlap'
@@ -126,7 +175,16 @@ CREATE VIEW js_candidate AS
   JOIN js_vehicle_role r ON r.workshop_id=v.workshop_id AND r.vehicle_id=v.vehicle_id
   JOIN js_person p ON p.person_id=r.account_id AND p.role='customer' AND p.disabled_at IS NULL
   WHERE src.verified=1 AND src.file_hash IS NOT NULL AND r.revoked_at IS NULL
-    AND v.completed_on BETWEEN r.valid_from AND COALESCE(r.valid_to,'9999-12-31')
+    AND NOT EXISTS(SELECT 1 FROM js_arrival ar WHERE ar.visit_id=v.visit_id AND ar.decision IS NULL)
+    AND NOT EXISTS(SELECT 1 FROM js_file_stop x WHERE x.workshop_id=v.workshop_id
+      AND x.file_hash=src.file_hash AND x.account_id=r.account_id)
+    AND (src.kind='service' OR NOT EXISTS(SELECT 1 FROM js_company co
+      WHERE co.workshop_id=v.workshop_id AND co.party_id=src.party_id)
+      OR EXISTS(SELECT 1 FROM js_mandate m WHERE m.workshop_id=v.workshop_id AND m.party_id=src.party_id
+        AND m.account_id=r.account_id AND m.ended_at IS NULL))
+    AND (v.completed_on BETWEEN r.valid_from AND COALESCE(r.valid_to,'9999-12-31')
+      OR (src.kind='credit' AND r.valid_to IS NULL AND r.valid_from<=src.issued_on
+        AND EXISTS(SELECT 1 FROM js_credit_delegate dl WHERE dl.credit_key=src.source_key AND dl.role_id=r.role_id)))
     AND src.issued_on>=v.completed_on
     AND ((src.kind='service' AND r.service=1) OR
       (src.kind IN ('invoice','credit') AND r.billing=1 AND r.role IN ('owner','payer')
@@ -244,6 +302,23 @@ CREATE TABLE js_voice_visit (
 );
 CREATE INDEX js_vehicle_visits ON js_visit(vehicle_id, completed_on);
 
+CREATE TABLE js_supervisor (
+  person_id TEXT PRIMARY KEY REFERENCES js_person(person_id), workshop_id TEXT NOT NULL
+);
+CREATE TABLE js_frozen (
+  grant_id TEXT PRIMARY KEY REFERENCES js_grant(grant_id),
+  freeze_id TEXT NOT NULL UNIQUE DEFAULT (lower(hex(randomblob(16))))
+);
+CREATE TABLE js_restore_request (
+  request_id TEXT PRIMARY KEY NOT NULL,freeze_id TEXT NOT NULL,
+  case_id TEXT NOT NULL REFERENCES js_transfer_case(case_id),
+  proposed_by TEXT NOT NULL REFERENCES js_person(person_id),
+  proposed_at INTEGER NOT NULL,
+  reason TEXT NOT NULL CHECK(reason IN ('order','mandate')),
+  confirmed_by TEXT REFERENCES js_person(person_id),confirmed_at INTEGER,
+  UNIQUE(freeze_id,case_id),CHECK(confirmed_by IS NULL OR confirmed_by<>proposed_by)
+);
+
 -- Credit notes follow a particular accepted invoice grant. Re-granting the
 -- original later must not resurrect access to the correction automatically.
 CREATE VIEW js_invoice_recipient AS
@@ -254,19 +329,41 @@ CREATE VIEW js_invoice_recipient AS
     AND c.completed_on=d.service_on AND c.issued_on=d.issued_on AND c.file_hash=d.file_hash
     AND c.party_id=d.party_id AND c.account_id=g.account_id AND c.role_id=g.role_id
   WHERE d.kind='invoice' AND d.withdrawn_at IS NULL
-    AND g.revoked_at IS NULL AND g.accepted_at IS NOT NULL;
+    AND g.revoked_at IS NULL AND g.accepted_at IS NOT NULL
+    AND NOT EXISTS(SELECT 1 FROM js_frozen f WHERE f.grant_id=g.grant_id);
+
+-- Delegation requires an explicit, independently verified mapping to the
+-- exact corrective PDF. It never gives access to the predecessor's PDF.
+CREATE VIEW js_delegated_credit AS
+  SELECT c.source_key,c.role_id,g.grant_id
+  FROM js_candidate c JOIN js_credit_delegate dl ON dl.credit_key=c.source_key
+    AND dl.credit_hash=c.file_hash AND dl.role_id=c.role_id
+  JOIN js_mandate m ON m.mandate_id=dl.mandate_id AND m.account_id=c.account_id
+    AND m.workshop_id=c.workshop_id AND m.party_id=c.party_id AND m.ended_at IS NULL
+  JOIN js_vehicle_role r ON r.role_id=c.role_id AND r.valid_to IS NULL
+  JOIN js_grant g ON g.grant_id=dl.invoice_grant AND g.accepted_at IS NOT NULL AND g.revoked_at IS NULL
+  JOIN js_document d ON d.document_id=g.document_id AND d.source_key=c.original_source AND d.kind='invoice'
+    AND d.party_id=c.party_id AND d.visit_id=c.visit_id AND d.vehicle_at_review=c.vehicle_id
+    AND d.service_on=c.completed_on AND d.issued_on<=c.issued_on AND d.withdrawn_at IS NULL
+  JOIN js_source_review src ON src.source_key=d.source_key AND src.verified=1 AND src.file_hash=d.file_hash
+    AND src.visit_id=d.visit_id AND src.kind=d.kind AND src.party_id=d.party_id AND src.issued_on=d.issued_on
+  WHERE c.kind='credit' AND NOT EXISTS(SELECT 1 FROM js_frozen f WHERE f.grant_id=g.grant_id)
+    AND NOT EXISTS(SELECT 1 FROM js_overlap o WHERE o.visit_id=c.visit_id)
+    AND NOT EXISTS(SELECT 1 FROM js_file_stop x WHERE x.workshop_id=c.workshop_id
+      AND x.account_id=g.account_id AND x.file_hash=d.file_hash);
 
 CREATE VIEW js_eligible AS
-  SELECT c.*,i.grant_id AS invoice_grant,i.label AS invoice_label
+  SELECT c.*,coalesce(i.grant_id,dl.grant_id) AS invoice_grant,i.label AS invoice_label
   FROM js_checked c LEFT JOIN js_invoice_recipient i ON c.kind='credit'
     AND i.source_key=c.original_source AND i.account_id=c.account_id AND i.party_id=c.party_id
     AND i.visit_id=c.visit_id AND i.issued_on<=c.issued_on
-  WHERE c.kind<>'credit' OR i.grant_id IS NOT NULL;
+  LEFT JOIN js_delegated_credit dl ON dl.source_key=c.source_key AND dl.role_id=c.role_id
+  WHERE c.kind<>'credit' OR i.grant_id IS NOT NULL OR dl.grant_id IS NOT NULL;
 
 -- Only this view is used to discover, offer, accept and open files.
 CREATE VIEW js_available AS
   SELECT g.grant_id, g.account_id, g.offered_at, g.accepted_at,
-         g.invoice_grant,e.invoice_label,person.label AS sender,n.state AS notice,
+         CASE WHEN e.invoice_label IS NOT NULL THEN g.invoice_grant END AS invoice_grant,e.invoice_label,person.label AS sender,n.state AS notice,
          d.label, d.amount_heller, v.visit_label, v.mileage, p.label AS recipient,
          car.model, car.vin_end,
          d.document_id, d.kind, d.object_key, v.workshop_id,
@@ -283,6 +380,7 @@ CREATE VIEW js_available AS
   JOIN js_vehicle car ON car.vehicle_id = v.vehicle_id
   JOIN js_person p ON p.person_id = g.account_id AND p.role = 'customer' AND p.disabled_at IS NULL
   WHERE g.revoked_at IS NULL AND d.withdrawn_at IS NULL
+    AND NOT EXISTS(SELECT 1 FROM js_frozen f WHERE f.grant_id=g.grant_id)
     AND v.completed_on IS NOT NULL;
 
 -- A transfer can be reported after import. Keep the affected record visible
@@ -403,7 +501,7 @@ CREATE TABLE js_event (
   happened_at INTEGER NOT NULL,
   actor_id TEXT REFERENCES js_person(person_id),
   action TEXT NOT NULL CHECK(action IN ('offered','accepted','revoked','withdrawn',
-    'pdf_inline_authorized','pdf_download_authorized','card_blocked','transfer_checked')),
+    'pdf_inline_authorized','pdf_download_authorized','card_blocked','transfer_checked','arrival_checked','restore_requested','restored','file_closed','corrected_grant')),
   target_id TEXT NOT NULL
 );
 CREATE TRIGGER js_event_offered AFTER UPDATE OF offered_at ON js_grant
@@ -437,4 +535,122 @@ CREATE TRIGGER js_event_transfer AFTER INSERT ON js_transfer_review
 BEGIN
   INSERT INTO js_event(happened_at,actor_id,action,target_id)
     VALUES(NEW.checked_at,NEW.reviewer,'transfer_checked',NEW.case_id);
+END;
+
+CREATE TRIGGER js_arrival_record AFTER UPDATE OF decision ON js_arrival
+WHEN OLD.decision IS NULL AND NEW.decision IS NOT NULL
+BEGIN
+  INSERT INTO js_transfer_day SELECT workshop_id,vehicle_id,NEW.acquired_on
+    FROM js_visit WHERE visit_id=NEW.visit_id AND NEW.acquired_on IS NOT NULL
+    ON CONFLICT DO NOTHING;
+  INSERT INTO js_event(happened_at,actor_id,action,target_id)
+    VALUES(NEW.recorded_at,NEW.recorded_by,'arrival_checked',NEW.visit_id);
+END;
+
+-- Once a transfer disrupts an existing grant, editing a date back cannot
+-- release it. Record the freeze independently of the current role data.
+CREATE VIEW js_new_freeze AS
+  SELECT g.grant_id,v.workshop_id,v.vehicle_id,v.completed_on
+  FROM js_grant g JOIN js_document d USING(document_id)
+  JOIN js_visit v USING(visit_id) JOIN js_overlap o USING(visit_id)
+  WHERE g.revoked_at IS NULL AND d.withdrawn_at IS NULL
+    AND NOT EXISTS(SELECT 1 FROM js_checked c WHERE c.source_key=d.source_key
+      AND c.role_id=g.role_id AND c.account_id=g.account_id AND c.file_hash=d.file_hash);
+CREATE TRIGGER js_freeze_role_INSERT AFTER INSERT ON js_vehicle_role
+BEGIN
+  INSERT INTO js_frozen(grant_id) SELECT grant_id FROM js_new_freeze
+    WHERE (workshop_id=NEW.workshop_id AND vehicle_id=NEW.vehicle_id AND NEW.role='owner')
+    ON CONFLICT DO NOTHING;
+END;
+CREATE TRIGGER js_freeze_role_UPDATE AFTER UPDATE ON js_vehicle_role
+BEGIN
+  INSERT INTO js_frozen(grant_id) SELECT grant_id FROM js_new_freeze
+    WHERE (workshop_id=OLD.workshop_id AND vehicle_id=OLD.vehicle_id AND OLD.role='owner') OR (workshop_id=NEW.workshop_id AND vehicle_id=NEW.vehicle_id AND NEW.role='owner')
+    ON CONFLICT DO NOTHING;
+END;
+CREATE TRIGGER js_freeze_role_DELETE AFTER DELETE ON js_vehicle_role
+BEGIN
+  INSERT INTO js_frozen(grant_id) SELECT grant_id FROM js_new_freeze
+    WHERE (workshop_id=OLD.workshop_id AND vehicle_id=OLD.vehicle_id AND OLD.role='owner')
+    ON CONFLICT DO NOTHING;
+END;
+CREATE TRIGGER js_freeze_day AFTER INSERT ON js_transfer_day
+BEGIN
+  INSERT INTO js_frozen(grant_id) SELECT grant_id FROM js_new_freeze
+    WHERE workshop_id=NEW.workshop_id AND vehicle_id=NEW.vehicle_id AND completed_on=NEW.transfer_on
+    ON CONFLICT DO NOTHING;
+END;
+
+CREATE TRIGGER js_request_record AFTER INSERT ON js_restore_request
+BEGIN
+  INSERT INTO js_event(happened_at,actor_id,action,target_id)
+    VALUES(NEW.proposed_at,NEW.proposed_by,'restore_requested',NEW.request_id);
+END;
+CREATE TRIGGER js_restore_record AFTER UPDATE OF confirmed_by ON js_restore_request
+WHEN OLD.confirmed_by IS NULL AND NEW.confirmed_by IS NOT NULL
+BEGIN
+  INSERT INTO js_transfer_review(case_id,reviewer,checked_at)
+    VALUES(NEW.case_id,NEW.confirmed_by,NEW.confirmed_at) ON CONFLICT DO NOTHING;
+  DELETE FROM js_frozen WHERE freeze_id=NEW.freeze_id;
+  SELECT CASE WHEN changes()<>1 THEN RAISE(ABORT,'invalid freeze') END;
+  INSERT INTO js_event(happened_at,actor_id,action,target_id)
+    VALUES(NEW.confirmed_at,NEW.confirmed_by,'restored',NEW.request_id);
+END;
+
+CREATE TRIGGER js_close_file AFTER INSERT ON js_file_stop
+BEGIN
+  UPDATE js_grant SET revoked_at=NEW.closed_at,revoked_by=NEW.staff_id
+    WHERE account_id=NEW.account_id AND revoked_at IS NULL
+      AND document_id IN (SELECT d.document_id FROM js_document d JOIN js_visit v USING(visit_id)
+        WHERE d.file_hash=NEW.file_hash AND v.workshop_id=NEW.workshop_id);
+  DELETE FROM js_import_hold WHERE workshop_id=NEW.workshop_id AND file_hash=NEW.file_hash
+    AND json_array_length(intended)=1 AND json_extract(intended,'$[0]')=NEW.account_id;
+  UPDATE js_import_hold SET intended=(SELECT json_group_array(value) FROM json_each(intended)
+    WHERE value<>NEW.account_id) WHERE workshop_id=NEW.workshop_id AND file_hash=NEW.file_hash;
+  INSERT INTO js_event(happened_at,actor_id,action,target_id)
+    VALUES(NEW.closed_at,NEW.staff_id,'file_closed',NEW.stop_id);
+END;
+
+-- Per-account casework. Never returned to a customer. The frozen grant is
+-- kept even if role data later changes or a transfer date is corrected.
+CREATE VIEW js_office_file AS
+  SELECT v.workshop_id,v.visit_id,v.visit_label,v.completed_on,d.label,d.source_key,d.file_hash,
+    d.kind,g.account_id,p.label AS recipient,g.grant_id,g.accepted_at,g.offered_at,
+    f.freeze_id,k.case_id,req.request_id,req.proposed_by,req.reason,
+    car.model,car.vin_end, d.verified_at AS recorded,
+    EXISTS(SELECT 1 FROM js_event ev WHERE ev.target_id=g.grant_id
+      AND ev.action IN ('pdf_inline_authorized','pdf_download_authorized')) AS issued
+  FROM js_grant g JOIN js_document d USING(document_id) JOIN js_visit v USING(visit_id)
+  JOIN js_vehicle car USING(vehicle_id)
+  JOIN js_person p ON p.person_id=g.account_id JOIN js_person author ON author.person_id=g.approved_by
+  LEFT JOIN js_frozen f USING(grant_id)
+  LEFT JOIN js_transfer_basis b ON f.grant_id IS NOT NULL AND b.source_key=d.source_key
+    AND b.visit_id=d.visit_id AND b.vehicle_id=d.vehicle_at_review AND b.account_id=g.account_id
+    AND b.role_id=g.role_id AND b.completed_on=d.service_on AND b.file_hash=d.file_hash
+    AND b.kind=d.kind AND b.issued_on=d.issued_on AND b.party_id IS d.party_id
+  LEFT JOIN js_transfer_case k ON k.basis=b.basis
+  LEFT JOIN js_restore_request req ON req.freeze_id=f.freeze_id AND req.case_id=k.case_id
+  WHERE author.workshop_id=v.workshop_id AND d.vehicle_at_review=v.vehicle_id
+    AND g.revoked_at IS NULL AND d.withdrawn_at IS NULL AND v.cancelled_at IS NULL
+  UNION ALL
+  SELECT h.workshop_id,v.visit_id,v.visit_label,v.completed_on,h.label,h.source_key,h.file_hash,
+    h.held_kind,p.person_id,p.label,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,car.model,car.vin_end,h.held_at,0
+  FROM js_import_hold h JOIN js_visit v USING(workshop_id,visit_id) JOIN js_vehicle car USING(vehicle_id)
+  JOIN json_each(h.intended) item JOIN js_person p ON p.person_id=item.value AND p.role='customer'
+  WHERE v.cancelled_at IS NULL
+    AND (EXISTS(SELECT 1 FROM js_vehicle_role rel WHERE rel.workshop_id=h.workshop_id AND rel.account_id=p.person_id)
+      OR EXISTS(SELECT 1 FROM js_activation ar WHERE ar.workshop_id=h.workshop_id AND ar.account_id=p.person_id))
+    AND NOT EXISTS(SELECT 1 FROM js_file_stop x
+    WHERE x.account_id=p.person_id AND x.file_hash=h.file_hash AND x.workshop_id=h.workshop_id);
+CREATE VIEW js_intake_queue AS
+  SELECT v.workshop_id,v.visit_id,v.visit_label,v.vehicle_id,car.model,car.vin_end,v.completed_on
+  FROM js_arrival ar JOIN js_visit v USING(visit_id) JOIN js_vehicle car USING(vehicle_id)
+  WHERE ar.decision IS NULL AND v.cancelled_at IS NULL;
+
+CREATE TRIGGER js_record_correction AFTER INSERT ON js_grant
+WHEN EXISTS(SELECT 1 FROM js_file_stop x JOIN js_document d USING(source_key,file_hash)
+  WHERE d.document_id=NEW.document_id AND x.account_id<>NEW.account_id)
+BEGIN
+  INSERT INTO js_event(happened_at,actor_id,action,target_id)
+    VALUES(NEW.approved_at,NEW.approved_by,'corrected_grant',NEW.grant_id);
 END;

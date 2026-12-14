@@ -30,7 +30,6 @@ const sample=Buffer.from('%PDF-test-transfer');
 const hash=createHash('sha256').update(sample).digest('hex');
 const day=f.sql.prepare("SELECT completed_on FROM js_visit WHERE visit_id='v'").get().completed_on;
 f.sql.prepare("INSERT INTO js_visit VALUES('transfer','w','car2','ORDER-77',32100,?,NULL)").run(day);
-f.sql.prepare("INSERT INTO js_transfer_day VALUES('w','car2',?)").run(day);
 f.sql.prepare(`INSERT INTO js_source_review(source_key,visit_id,kind,issued_on,verified,file_hash)
   VALUES('case-dsp','transfer','service',?,1,?)`).run(day,hash);
 try {
@@ -40,14 +39,28 @@ try {
 } catch (e) {
   if (!e.message.includes('Čeká na kontrolu')) throw e;
 }
-await prepareTransfer(f.DB,staff,{checked:true,sourceKey:'case-dsp',visitId:'transfer',visitLabel:'ORDER-77',
+const order77={checked:true,sourceKey:'case-dsp',visitId:'transfer',visitLabel:'ORDER-77',
   vehicleId:'car2',accountId:'a',partyId:'test-party',roleId:'a2',kind:'service',fileHash:hash,
-  completedOn:day,issuedOn:day});
+  completedOn:day,issuedOn:day};
 await grantVisitVoice(f.DB,staff,'a','car','v');
 const staffCookie=await f.login('staff');
 const server=createServer({key:readFileSync(process.argv[2]),cert:readFileSync(process.argv[3])},async(req,res)=>{
   if(req.headers.authorization!==auth && !(req.headers.cookie||'').split('; ').includes('__Host-fixture='+auth)){res.writeHead(403);res.end();return;}
   if(req.url.startsWith('/test-') && req.headers.authorization!==auth){res.writeHead(403);res.end();return;}
+  if(req.url==='/test-intake'){
+    const actor={...staff,hash:f.sql.prepare("SELECT token_hash FROM js_session WHERE person_id='staff'").get().token_hash};
+    await prepareTransfer(f.DB,actor,order77);
+    res.end('ok');return;
+  }
+  if(req.url==='/test-late'){
+    f.sql.exec("INSERT INTO js_person(person_id,label,role,workshop_id) VALUES('lead','Vedoucí','staff','w'); INSERT INTO js_supervisor VALUES('lead','w')");
+    f.sql.prepare("INSERT INTO js_transfer_day VALUES('w','car',?)").run(day);
+    const actor={...staff,hash:f.sql.prepare("SELECT token_hash FROM js_session WHERE person_id='staff'").get().token_hash};
+    const fileHash=f.sql.prepare("SELECT file_hash FROM js_document WHERE kind='service'").get().file_hash;
+    await prepareTransfer(f.DB,actor,{...order77,sourceKey:'service',visitId:'v',visitLabel:'TEST-01',
+      vehicleId:'car',roleId:'a1',fileHash});
+    res.end(JSON.stringify({lead:await f.login('lead')}));return;
+  }
   if(req.url==='/test-fresh-staff'){
     res.end(JSON.stringify({staffCookie:await f.login('staff')}));return;
   }

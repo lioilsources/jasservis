@@ -1,3 +1,4 @@
+import {workStatements} from './casework.mjs';
 // Private overview only. A stamp can detect a stale screen, never authorize
 // a document or change a permission. Every action still checks its own rights.
 import {digest,randomKey} from './session.mjs';
@@ -14,6 +15,7 @@ export async function overviewStamp(db,actor) {
       AND (cancelled_at IS NULL OR accepted_at IS NOT NULL)
     ORDER BY grant_id`).bind(...(staff?[scope,day]:[scope]));
   const statements=[docs];
+  if(staff) statements.push(...workStatements(db,actor));
   if (staff) statements.push(db.prepare(`SELECT source_key,visit_id,visit_label,label,held_at,overlap,kind,recheck FROM js_office_checks
     WHERE workshop_id=? ORDER BY visit_id,held_at,source_key`).bind(scope));
   if (staff) statements.push(db.prepare(`SELECT case_id,basis,label,recipient,model,vin_end,held_at,checked_at FROM js_review_queue

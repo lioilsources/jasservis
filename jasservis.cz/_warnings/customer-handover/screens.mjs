@@ -1,3 +1,4 @@
+import {officeActions,restoreReasons,closeReasons} from './casework.mjs';
 import {calendarDate,workshopQueue, vehicles, myDocuments, voiceStatus} from './handover.mjs';
 
 const escape = value => String(value ?? '').replace(/[&<>"']/g,
@@ -46,6 +47,9 @@ a{color:#0e548e;text-underline-offset:.2em}
 button.quiet{background:transparent;color:inherit;border:1px solid currentColor;font-size:.94rem}
 label{display:flex;align-items:center;gap:.7rem;min-height:48px;padding:.5rem 0;cursor:pointer}
 input[type=text],input#card{display:block;width:100%;height:48px;margin:0 0 .8rem;font:inherit;padding:.45rem;border:1px solid #687077;border-radius:.5rem}input[type=checkbox]{width:1.3rem;height:1.3rem;flex:none;accent-color:#176456}
+details[class^=action-] label:has(input[type=text]){display:block}
+details[class^=action-] input[type=text]{min-width:0}
+.closure,.action-close{border-color:#a72125}
 .record,.check{border-top:1px solid #dce1e5;padding:.75rem 0;margin-top:.5rem}
 .wait{color:#8f4300}.ok{color:#096450}
 :focus-visible{outline:3px solid #599aff;outline-offset:3px}
@@ -154,6 +158,7 @@ function batch(rows) {
 }
 
 const transferWarnings={
+  intake:'Při prvním příjmu byl nahlášen převod nebo chybějí jisté údaje o vlastnictví.',
   overlap:'V den servisu evidujeme více vlastníků.',
   first_day:'Servis připadá na první den nového vlastníka. Pořadí událostí neznáme.',
   reported:'Na den servisu připadá nahlášený převod vozu.'
@@ -186,7 +191,44 @@ function checkActions(rows) {
         <button class="quiet">Ověřit podle zakázkového listu</button></form>`}`).join('');
 }
 
+function staffAction({row:r,op:action,until,proof}) {
+  const hidden=op(action)+tag('until',until)+tag('proof',proof);
+  const title=`Zakázka ${escape(r.visit_label)} · ${car(r)}`;
+  if(action==='arrival') return `<article><h2>První příjem vozu</h2><p>${title}</p>
+    <form method="post" action="./">${hidden}
+    <fieldset><legend>Změnil vůz majitele?</legend>
+      <label><input type="radio" name="decision" value="known" required>Podle ověřených podkladů bez čerstvého převodu</label>
+      <label><input type="radio" name="decision" value="recent" required>Čerstvý převod nebo nový majitel</label>
+      <label><input type="radio" name="decision" value="uncertain" required>Nelze ověřit</label>
+    </fieldset>
+    <label>Datum převodu, jen pokud je doložené <input type="date" name="acquired"></label>
+    <small>U čerstvého nebo nejasného převodu účetní prověří první doklady i při pozdějším dokončení opravy.</small>
+    <label><input type="checkbox" name="confirm" value="yes" required>Zkontroloval/a jsem údaje příjmu.</label>
+    <button>Uložit příjem</button></form></article>`;
+  const stop=action==='close',lead=action==='approve';
+  const label=stop?'Trvale uzavřít pro příjemce':lead?'Schválit obnovení':'Navrhnout obnovení';
+  const summary=escape(r.label)+' · '+escape(r.recipient)+' · '+escape(r.visit_label);
+  return `<details class="action-${action}"><summary>${label} · ${summary}</summary>
+    <p>${title}</p><p>Příjemce · ${escape(r.recipient)} · účet ${escape(r.account_id)}</p>
+    <p>${r.accepted_at!=null?'Převzato do aplikace':r.offered_at!=null?'Předáno k převzetí':'Bez předání'}
+      ${r.issued?' · Server v minulosti povolil vydání PDF.':''}</p>
+    ${r.request_id?`<p>Čeká na schválení druhým pracovníkem. Návrh podal účet ${escape(r.proposed_by)}.
+      ${escape(restoreReasons.get(r.reason))}</p>`:''}
+    ${stop?'<p class="wait">Tento příjemce už v naší provozovně nedostane stejný soubor ani po novém importu. Účetní doklad zůstane beze změny. Stažené kopie mohou zůstat v telefonu.</p>':
+      lead?'<p>Nezávisle zkontrolujte původní zakázku i oprávnění příjemce. Po schválení se může jeho přístup obnovit ihned.</p>':
+        '<p>Přístup zůstane pozastavený do schválení jiným vedoucím pracovníkem.</p>'}
+    <form method="post" action="./">${hidden}
+      ${lead?'':`<fieldset><legend>Důvod</legend>${Array.from(stop?closeReasons:restoreReasons,([key,text])=>
+        `<label><input type="radio" name="reason" value="${key}" required>${text}</label>`).join('')}</fieldset>`}
+      ${stop?'<label>Stručná poznámka bez osobních údajů <input type="text" name="note" minlength="3" maxlength="240" required></label>':''}
+      <label>Číslo zakázkového listu <input type="text" name="workOrder" required autocomplete="off"></label>
+      <label><input type="checkbox" name="confirm" value="yes" required>${stop?'Potvrzuji nevratné uzavření pro tohoto příjemce.':'Zkontroloval/a jsem zakázku a příjemce.'}</label>
+      <button ${stop?'style="background:#a72125;color:white"':''}>${label}</button></form></details>`;
+}
+
 export async function office(db,actor) {
+  const {actions,history}=await officeActions(db,actor);
+  const show=key=>actions.filter(item=>item.op===key).map(staffAction).join('');
   const groups = group(await workshopQueue(db,actor),r=>JSON.stringify([r.visit_id,r.account_id]));
   const {results:held}=await db.prepare(`SELECT source_key,visit_id,label,visit_label,overlap,kind,recheck FROM js_office_checks
     WHERE workshop_id=? ORDER BY held_at DESC,source_key`).bind(actor.workshopId).all();
@@ -203,8 +245,15 @@ export async function office(db,actor) {
       '<p>Chybí ověřené podklady pro potvrzení. Zkontrolujte zdroj a opakujte import.</p>'}</article>`).join('');
   return page('Předání dokumentů',`<p id="office-inbox">Každý příjemce má vlastní seznam. Dokumenty se mu objeví v aplikaci.
     E-mail ani SMS se v náhledu neposílají.</p>
+    ${show('arrival')}
     ${checks}
+    ${actions.some(a=>a.op==='close'&&a.row.request_id)?'<p>Čeká na schválení druhým pracovníkem. Přístup zůstává pozastavený.</p>':''}
+    ${show('propose')}${show('approve')}
     ${groups.map(batch).join('') || '<p>Zatím tu nejsou žádné schválené dokumenty.</p>'}
+    ${actions.some(a=>a.op==='close')?'<details class="closure"><summary>Chybné dokumenty a trvalé uzavření</summary>'+show('close')+'</details>':''}
+    ${history.length?`<details class="closed"><summary>Trvale uzavřená předání · posledních ${history.length}</summary>
+    ${history.map(r=>`<p><b>Uzavřeno bez možnosti obnovení</b><br>${fmt.format(r.closed_at)} · účet ${escape(r.account_id)}
+    <small>${escape(closeReasons.get(r.reason))} · uzavřel účet ${escape(r.staff_id)} · záznam ${escape(r.stop_id)}</small></p>`).join('')}</details>`:''}
     <p>Převzetí potvrzuje uložení do aplikace. Neprokazuje otevření PDF ani úhradu.</p>`,true);
 }
 

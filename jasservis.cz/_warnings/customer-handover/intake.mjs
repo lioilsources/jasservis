@@ -34,7 +34,9 @@ export async function attestTransfer(db,staff,order) {
     SELECT k.case_id,p.person_id,? FROM js_transfer_case k JOIN js_transfer_basis b USING(basis)
     JOIN js_person p ON p.workshop_id=b.workshop_id JOIN js_session s ON s.person_id=p.person_id
     JOIN js_visit v ON v.visit_id=b.visit_id
-    WHERE k.case_id=? AND v.cancelled_at IS NULL AND p.role='staff' AND p.disabled_at IS NULL
+    WHERE k.case_id=? AND v.cancelled_at IS NULL
+      AND NOT EXISTS(SELECT 1 FROM js_document d WHERE d.source_key=b.source_key)
+      AND p.role='staff' AND p.disabled_at IS NULL
       AND p.person_id=? AND p.workshop_id=? AND s.token_hash=? AND s.expires_at>?
     ON CONFLICT DO NOTHING RETURNING case_id`)
     .bind(now,key,staff.staffId,staff.workshopId,staff.hash,now).first();
@@ -94,6 +96,14 @@ export async function registerVerified(db,bucket,staff,review) {
   const reserveTime = Date.now();
   const source=sourceKey.trim();
   const recipientsSql=recipients.map(()=>'?').join(',');
+  const stopped=await db.prepare(`
+    SELECT x.closed_at FROM js_file_stop x JOIN js_person p USING(workshop_id)
+    JOIN js_session s ON s.person_id=p.person_id
+    WHERE x.workshop_id=? AND x.file_hash=? AND x.account_id IN (${recipientsSql})
+      AND p.person_id=? AND p.role='staff' AND p.disabled_at IS NULL AND s.token_hash=? AND s.expires_at>?
+    LIMIT 1`).bind(workshop,hash,...recipients,reviewer,staff.hash,reserveTime).first();
+  if (stopped) throw new Error('Předání tohoto souboru příjemci bylo trvale uzavřeno dne '+
+    calendarDate(stopped.closed_at).split('-').reverse().join('. ')+'.');
   const verified=await db.prepare(`
     SELECT e.vehicle_id,e.completed_on,e.issued_on,e.party_id,
       json_group_object(e.account_id,e.invoice_grant) AS original_grants FROM js_eligible e
@@ -170,4 +180,35 @@ export async function registerVerified(db,bucket,staff,review) {
     .bind(workshop,visit,source);
   await db.batch([insert,...grants,release,resolve]);
   return doc;
+}
+
+// Correct a misdirected assignment without creating a second copy of the
+// source. Only an independently checked back-office order may call this.
+// The new grant still requires the separate offer and acceptance steps.
+export async function correctRecipient(db,staff,order) {
+  if (staff?.role!=='staff'||order.checked!==true) throw new Conflict();
+  const now=Date.now(),grant=crypto.randomUUID();
+  const row=await db.prepare(`
+    INSERT INTO js_grant(grant_id,document_id,account_id,role_id,invoice_grant,approved_by,approved_at)
+    SELECT ?,d.document_id,e.account_id,e.role_id,e.invoice_grant,p.person_id,?
+    FROM js_document d JOIN js_eligible e ON e.source_key=d.source_key
+      AND e.visit_id=d.visit_id AND e.kind=d.kind AND e.file_hash=d.file_hash
+      AND e.party_id IS d.party_id AND e.vehicle_id=d.vehicle_at_review
+      AND e.completed_on=d.service_on AND e.issued_on=d.issued_on
+    JOIN js_visit v ON v.visit_id=d.visit_id
+    JOIN js_person p ON p.workshop_id=e.workshop_id JOIN js_session s ON s.person_id=p.person_id
+    WHERE d.withdrawn_at IS NULL AND v.cancelled_at IS NULL AND d.source_key=? AND d.file_hash=?
+      AND e.account_id=? AND e.role_id=? AND e.represented_party=? AND e.visit_id=? AND e.vehicle_id=?
+      AND e.kind=? AND v.visit_label=? AND e.issued_on<=? AND e.workshop_id=?
+      AND p.role='staff' AND p.disabled_at IS NULL AND p.person_id=? AND s.token_hash=? AND s.expires_at>?
+      AND EXISTS(SELECT 1 FROM js_file_stop x WHERE x.source_key=d.source_key AND x.file_hash=d.file_hash
+        AND x.workshop_id=v.workshop_id AND x.account_id<>e.account_id AND x.reason='recipient')
+      AND NOT EXISTS(SELECT 1 FROM js_grant old WHERE old.document_id=d.document_id
+        AND old.account_id=e.account_id)
+    ON CONFLICT DO NOTHING RETURNING grant_id`)
+    .bind(grant,now,order.sourceKey,order.fileHash,order.accountId,order.roleId,order.partyId,
+      order.visitId,order.vehicleId,order.kind,order.visitLabel,calendarDate(now),staff.workshopId,
+      staff.staffId,staff.hash,now).first();
+  if (!row) throw new Conflict();
+  return row.grant_id;
 }
