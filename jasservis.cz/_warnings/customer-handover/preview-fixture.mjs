@@ -30,6 +30,9 @@ const staffCookie=await f.login('staff');
 const server=createServer({key:readFileSync(process.argv[2]),cert:readFileSync(process.argv[3])},async(req,res)=>{
   if(req.headers.authorization!==auth && !(req.headers.cookie||'').split('; ').includes('__Host-fixture='+auth)){res.writeHead(403);res.end();return;}
   if(req.url.startsWith('/test-') && req.headers.authorization!==auth){res.writeHead(403);res.end();return;}
+  if(req.url==='/test-fresh-staff'){
+    res.end(JSON.stringify({staffCookie:await f.login('staff')}));return;
+  }
   if(req.url==='/test-fixture'){
     res.end(JSON.stringify({staffCookie,sms:f.sms}));return;
   }

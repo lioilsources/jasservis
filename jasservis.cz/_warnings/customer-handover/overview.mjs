@@ -8,13 +8,13 @@ export async function overviewStamp(db,actor) {
   const scope=staff?actor.workshopId:actor.accountId;
   const docs=db.prepare(`
     SELECT grant_id, account_id, visit_id, vehicle_id, recipient, model, vin_end,
-      visit_label, mileage, label, kind, amount_heller, completed_on, offered_at, accepted_at
+      visit_label, mileage, label, kind, amount_heller, completed_on, offered_at, accepted_at, invoice_grant, invoice_label ${staff?", sender, notice":""}
     FROM js_available
     WHERE ${staff?'workshop_id=? AND completed_on<=?':'account_id=? AND offered_at IS NOT NULL'}
       AND (cancelled_at IS NULL OR accepted_at IS NOT NULL)
     ORDER BY grant_id`).bind(...(staff?[scope,day]:[scope]));
   const statements=[docs];
-  if (staff) statements.push(db.prepare(`SELECT visit_id,label,held_at FROM js_import_hold
+  if (staff) statements.push(db.prepare(`SELECT visit_id,visit_label,label,held_at,overlap,kind,recheck FROM js_office_checks
     WHERE workshop_id=? ORDER BY visit_id,held_at,source_key`).bind(scope));
   if (!staff) statements.push(db.prepare(`
     SELECT v.vehicle_id, car.model, car.vin_end, MAX(v.completed_on) AS last_visit

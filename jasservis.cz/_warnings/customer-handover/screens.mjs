@@ -68,6 +68,7 @@ function description(row) {
   const km = row.mileage == null ? '' : ' · '+Number(row.mileage).toLocaleString('cs-CZ')+' km';
   const price = row.kind==='service' || row.amount_heller == null ? '' : ' · '+czk.format(row.amount_heller/100);
   return `<span><strong>${type} · ${escape(row.label)}</strong>
+    ${row.invoice_label?`<small>K faktuře ${escape(row.invoice_label)}</small>`:""}
     <small>${date(row.completed_on)}${km}${price}</small></span>`;
 }
 
@@ -116,11 +117,19 @@ export function revokeConfirmation(row,reason,until,proof) {
     </form></article>`);
 }
 
+const noticeTitles = {
+  queued:'SMS čeká na odeslání', submitted:'Brána SMS přijala. Doručení zatím nepotvrdila.',
+  unknown:'Stav SMS neověřen. Čekáme na potvrzení brány. Zprávu znovu neposílejte.',
+  confirmed:'Brána potvrdila doručení SMS.', failed:'Brána potvrdila neúspěch SMS.',
+  cancelled:'Upozornění zrušeno.'
+};
+
 function status(row) {
   const taken = row.accepted_at != null;
   return `<div class="record">${description(row)}
-    <p class="${taken?'ok':'wait'}">${taken?'Převzato':'Čeká na převzetí'} ·
-    ${fmt.format(row.accepted_at ?? row.offered_at)}</p>
+    <p class="${taken?'ok':'wait'}">${taken?'Převzato · '+fmt.format(row.accepted_at):'Čeká na převzetí'}</p>
+    <small>Předání · ${fmt.format(row.offered_at)} · ${escape(row.sender)}</small>
+    ${noticeTitles[row.notice]?'<small>'+noticeTitles[row.notice]+'</small>':''}
     ${taken?revokeForm(row):`<form method="post" action="./">${op('withdraw')}
       ${tag('recipient',row.account_id)}${tag('visit',row.visit_id)}${tag('grant',row.grant_id)}
       <details><summary>Odvolat předání</summary>
@@ -146,13 +155,14 @@ function batch(rows) {
 
 export async function office(db,actor) {
   const groups = group(await workshopQueue(db,actor),r=>JSON.stringify([r.visit_id,r.account_id]));
-  const {results:held}=await db.prepare(`SELECT h.label,v.visit_label FROM js_import_hold h
-    JOIN js_visit v USING(visit_id,workshop_id) WHERE h.workshop_id=?
-    ORDER BY h.held_at DESC,h.source_key`).bind(actor.workshopId).all();
+  const {results:held}=await db.prepare(`SELECT label,visit_label,overlap,kind,recheck FROM js_office_checks
+    WHERE workshop_id=? ORDER BY held_at DESC,source_key`).bind(actor.workshopId).all();
   const checks=held.map(r=>`<article><h2 class="wait">Čeká na kontrolu</h2>
     <p>Zakázka ${escape(r.visit_label)} · ${escape(r.label)}</p>
+    ${r.overlap?'<p>V den servisu evidujeme více vlastníků. Ověřte zakázkový list a odběratele.</p>':''}
+    ${r.kind==='credit'?'<p>Ověřte vazbu na původní fakturu a její převzetí stejným příjemcem.</p>':''}
     <p>Ověřte původní doklad, odběratele a oprávnění příjemce ke dni servisu.
-    Po opravě zopakujte kontrolu podkladů. Doklad nebyl předán.</p></article>`).join('');
+    ${r.recheck?'Přístup dotčeného příjemce byl pozastaven. Zkontrolujte i dřívější předání.':'Po opravě zopakujte kontrolu podkladů. Doklad nebyl předán.'}</p></article>`).join('');
   return page('Předání dokumentů',`<p id="office-inbox">Každý příjemce má vlastní seznam. Dokumenty se mu objeví v aplikaci.
     E-mail ani SMS se v náhledu neposílají.</p>
     ${checks}

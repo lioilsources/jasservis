@@ -64,6 +64,8 @@ CREATE TABLE js_source_review (
   issued_on TEXT NOT NULL CHECK(date(issued_on,'+0 days') IS issued_on),
   verified INTEGER NOT NULL DEFAULT 0 CHECK(verified IN (0,1)),
   file_hash TEXT CHECK(file_hash IS NULL OR length(file_hash)=64),
+  original_source TEXT REFERENCES js_source_review(source_key),
+  CHECK(original_source IS NULL OR (kind='credit' AND original_source<>source_key)),
   CHECK(kind='service' OR (party_id IS NOT NULL AND length(trim(party_id))>0))
 );
 CREATE TABLE js_import_hold (
@@ -74,9 +76,30 @@ CREATE TABLE js_import_hold (
   held_at INTEGER NOT NULL,
   PRIMARY KEY(workshop_id,visit_id,source_key)
 );
-CREATE VIEW js_eligible AS
+-- Day-level information cannot decide a same-day sale. Require a separate
+-- attestation from the trusted work-order check for each file and recipient.
+CREATE VIEW js_overlap AS
+  SELECT v.visit_id FROM js_visit v
+  JOIN js_vehicle_role r ON r.workshop_id=v.workshop_id AND r.vehicle_id=v.vehicle_id
+  WHERE r.role='owner' AND r.revoked_at IS NULL
+    AND v.completed_on BETWEEN r.valid_from AND COALESCE(r.valid_to,'9999-12-31')
+  GROUP BY v.visit_id HAVING count(DISTINCT r.party_id)>1;
+
+CREATE TABLE js_transfer_review (
+  source_key TEXT NOT NULL REFERENCES js_source_review(source_key),
+  role_id TEXT NOT NULL REFERENCES js_vehicle_role(role_id),
+  visit_id TEXT NOT NULL REFERENCES js_visit(visit_id),
+  workshop_id TEXT NOT NULL, vehicle_id TEXT NOT NULL, visit_label TEXT NOT NULL,
+  account_id TEXT NOT NULL, party_id TEXT NOT NULL, completed_on TEXT NOT NULL,
+  kind TEXT NOT NULL, file_hash TEXT NOT NULL, issued_on TEXT NOT NULL, original_source TEXT,
+  reviewer TEXT NOT NULL REFERENCES js_person(person_id), checked_at INTEGER NOT NULL,
+  PRIMARY KEY(source_key,role_id,file_hash,checked_at)
+);
+
+CREATE VIEW js_candidate AS
   SELECT src.source_key,src.kind,v.visit_id,v.workshop_id,v.vehicle_id,v.completed_on,
-    r.account_id,r.role_id,src.party_id,src.issued_on,src.file_hash
+    r.account_id,r.role_id,src.party_id,src.issued_on,src.file_hash,src.original_source,
+    r.party_id AS represented_party,v.visit_label
   FROM js_source_review src JOIN js_visit v USING(visit_id)
   JOIN js_vehicle_role r ON r.workshop_id=v.workshop_id AND r.vehicle_id=v.vehicle_id
   JOIN js_person p ON p.person_id=r.account_id AND p.role='customer' AND p.disabled_at IS NULL
@@ -86,6 +109,16 @@ CREATE VIEW js_eligible AS
     AND ((src.kind='service' AND r.service=1) OR
       (src.kind IN ('invoice','credit') AND r.billing=1 AND r.role IN ('owner','payer')
         AND src.party_id=r.party_id));
+
+CREATE VIEW js_checked AS
+  SELECT c.* FROM js_candidate c
+  WHERE NOT EXISTS(SELECT 1 FROM js_overlap o WHERE o.visit_id=c.visit_id)
+    OR EXISTS(SELECT 1 FROM js_transfer_review t WHERE t.source_key=c.source_key
+      AND t.role_id=c.role_id AND t.account_id=c.account_id AND t.party_id=c.represented_party
+      AND t.visit_id=c.visit_id AND t.workshop_id=c.workshop_id AND t.vehicle_id=c.vehicle_id
+      AND t.completed_on=c.completed_on AND t.visit_label=c.visit_label
+      AND t.file_hash=c.file_hash AND t.kind=c.kind AND t.issued_on=c.issued_on
+      AND t.original_source IS c.original_source);
 
 -- Reserve the immutable source key before sending bytes to private storage.
 -- If an upload is interrupted the stored object key allows reconciliation.
@@ -127,7 +160,9 @@ CREATE TABLE js_delivery (
 );
 CREATE TABLE js_notice (
   request_key TEXT PRIMARY KEY NOT NULL REFERENCES js_delivery(request_key),
-  state TEXT NOT NULL DEFAULT 'off' CHECK(state IN ('off','queued','confirmed','failed','unknown','cancelled'))
+  contact_ref TEXT,
+  message_id TEXT UNIQUE,
+  state TEXT NOT NULL DEFAULT 'off' CHECK(state IN ('off','queued','submitted','confirmed','failed','unknown','cancelled'))
 );
 
 -- Trusted back office grants access separately for each file.
@@ -137,6 +172,7 @@ CREATE TABLE js_grant (
   document_id TEXT NOT NULL REFERENCES js_document(document_id),
   account_id TEXT NOT NULL REFERENCES js_person(person_id),
   role_id TEXT NOT NULL REFERENCES js_vehicle_role(role_id),
+  invoice_grant TEXT REFERENCES js_grant(grant_id),
   approved_by TEXT NOT NULL REFERENCES js_person(person_id),
   approved_at INTEGER NOT NULL,
   delivery_key TEXT REFERENCES js_delivery(request_key),
@@ -171,9 +207,29 @@ CREATE TABLE js_voice_visit (
 );
 CREATE INDEX js_vehicle_visits ON js_visit(vehicle_id, completed_on);
 
+-- Credit notes follow a particular accepted invoice grant. Re-granting the
+-- original later must not resurrect access to the correction automatically.
+CREATE VIEW js_invoice_recipient AS
+  SELECT d.source_key,g.grant_id,d.label,d.issued_on,d.visit_id,g.account_id,d.party_id
+  FROM js_document d JOIN js_grant g USING(document_id)
+  JOIN js_checked c ON c.source_key=d.source_key AND c.kind='invoice'
+    AND c.visit_id=d.visit_id AND c.vehicle_id=d.vehicle_at_review
+    AND c.completed_on=d.service_on AND c.issued_on=d.issued_on AND c.file_hash=d.file_hash
+    AND c.party_id=d.party_id AND c.account_id=g.account_id AND c.role_id=g.role_id
+  WHERE d.kind='invoice' AND d.withdrawn_at IS NULL
+    AND g.revoked_at IS NULL AND g.accepted_at IS NOT NULL;
+
+CREATE VIEW js_eligible AS
+  SELECT c.*,i.grant_id AS invoice_grant,i.label AS invoice_label
+  FROM js_checked c LEFT JOIN js_invoice_recipient i ON c.kind='credit'
+    AND i.source_key=c.original_source AND i.account_id=c.account_id AND i.party_id=c.party_id
+    AND i.visit_id=c.visit_id AND i.issued_on<=c.issued_on
+  WHERE c.kind<>'credit' OR i.grant_id IS NOT NULL;
+
 -- Only this view is used to discover, offer, accept and open files.
 CREATE VIEW js_available AS
   SELECT g.grant_id, g.account_id, g.offered_at, g.accepted_at,
+         g.invoice_grant,e.invoice_label,person.label AS sender,n.state AS notice,
          d.label, d.amount_heller, v.visit_label, v.mileage, p.label AS recipient,
          car.model, car.vin_end,
          d.document_id, d.kind, d.object_key, v.workshop_id,
@@ -184,10 +240,29 @@ CREATE VIEW js_available AS
   JOIN js_eligible e ON e.source_key=d.source_key AND e.visit_id=d.visit_id AND e.kind=d.kind
     AND e.account_id=g.account_id AND e.role_id=g.role_id AND e.vehicle_id=d.vehicle_at_review
     AND e.completed_on=d.service_on AND e.issued_on=d.issued_on AND e.party_id IS d.party_id AND e.file_hash=d.file_hash
+    AND e.invoice_grant IS g.invoice_grant
+  LEFT JOIN js_person person ON person.person_id=g.offered_by
+  LEFT JOIN js_notice n ON n.request_key=g.delivery_key
   JOIN js_vehicle car ON car.vehicle_id = v.vehicle_id
   JOIN js_person p ON p.person_id = g.account_id AND p.role = 'customer' AND p.disabled_at IS NULL
   WHERE g.revoked_at IS NULL AND d.withdrawn_at IS NULL
     AND v.completed_on IS NOT NULL;
+
+-- A transfer can be reported after import. Keep the affected record visible
+-- to the workshop even while the affected customer grant is inaccessible.
+CREATE VIEW js_office_checks AS
+  SELECT h.workshop_id,h.visit_id,v.visit_label,h.label,h.held_at,h.source_key,
+    EXISTS(SELECT 1 FROM js_overlap o WHERE o.visit_id=h.visit_id) AS overlap,
+    (SELECT kind FROM js_source_review WHERE source_key=h.source_key AND visit_id=h.visit_id) AS kind,
+    0 AS recheck
+  FROM js_import_hold h JOIN js_visit v USING(visit_id,workshop_id)
+  UNION ALL
+  SELECT v.workshop_id,v.visit_id,v.visit_label,d.label,d.verified_at,d.source_key,1,d.kind,1
+  FROM js_document d JOIN js_visit v USING(visit_id) JOIN js_overlap o USING(visit_id)
+  WHERE d.withdrawn_at IS NULL AND v.vehicle_id=d.vehicle_at_review AND v.cancelled_at IS NULL
+    AND EXISTS(SELECT 1 FROM js_grant g JOIN js_person p ON p.person_id=g.approved_by
+      WHERE g.document_id=d.document_id AND g.revoked_at IS NULL AND p.workshop_id=v.workshop_id
+        AND NOT EXISTS(SELECT 1 FROM js_available a WHERE a.grant_id=g.grant_id));
 
 -- Provision the verified (opaque) SMS destination out of band. On a contact
 -- change the old credentials and any login must be invalidated first.

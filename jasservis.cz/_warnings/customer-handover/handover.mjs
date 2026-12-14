@@ -106,7 +106,7 @@ export async function workshopQueue(db, staff) {
   const {workshop} = requireStaff(staff);
   const {results} = await db.prepare(`
     SELECT grant_id, visit_id, account_id, recipient, model, vin_end, visit_label,
-      completed_on, mileage, label, kind, amount_heller, offered_at, accepted_at
+      completed_on, mileage, label, kind, amount_heller, offered_at, accepted_at, sender, notice, invoice_label
     FROM js_available
     WHERE workshop_id = ? AND completed_on <= ?
       AND (cancelled_at IS NULL OR accepted_at IS NOT NULL)
@@ -201,7 +201,7 @@ export async function vehicles(db, customer) {
 export async function myDocuments(db, customer, vehicleId) {
   const account = requireCustomer(customer);
   const {results} = await db.prepare(`
-    SELECT grant_id, visit_id, kind, label, amount_heller, mileage,
+    SELECT grant_id, visit_id, kind, label, amount_heller, mileage, invoice_grant, invoice_label,
            completed_on, offered_at, accepted_at
     FROM js_available
     WHERE account_id = ? AND vehicle_id = ? AND offered_at IS NOT NULL
@@ -213,6 +213,13 @@ export async function myDocuments(db, customer, vehicleId) {
     else if (row.kind === 'service') groups.serviceBook.push(row);
     else groups.invoices.push(row);
   }
+  const corrections=new Map();
+  for (const row of groups.invoices) if (row.invoice_grant) {
+    if (!corrections.has(row.invoice_grant)) corrections.set(row.invoice_grant,[]);
+    corrections.get(row.invoice_grant).push(row);
+  }
+  groups.invoices=groups.invoices.filter(r=>!r.invoice_grant)
+    .flatMap(row=>[row,...(corrections.get(row.grant_id)??[])]);
   return groups;
 }
 

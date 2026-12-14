@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {digest} from './session.mjs';
 import {fixture} from './fixture.test-kit.mjs';
-import {registerVerified} from './intake.mjs';
+import {queueNotice,dispatchNotice,checkNotice} from './notice.mjs';
+import {attestTransfer,registerVerified} from './intake.mjs';
 
 async function sale(t){
   t.mock.timers.enable({apis:['Date'],now:Date.parse('2026-12-14T12:00Z')});
@@ -211,4 +212,238 @@ test('doklad datovaný před servisním úkonem nebo do budoucna vyžaduje kontr
     await assert.rejects(f.add(),/Čeká na kontrolu/);
   }
   assert.equal(f.objects.size,0);
+});
+
+async function sameDay(t) {
+  const f=await sale(t);
+  f.sql.exec("UPDATE js_vehicle_role SET valid_from='2026-11-30' WHERE role_id='new-owner'");
+  const order={checked:true,sourceKey:'old-invoice',kind:'invoice',fileHash:await digest('%PDF-sample'),
+    vehicleId:'sold',visitId:'old',visitLabel:'TEST-OLD',partyId:'old-party',accountId:'a',
+    roleId:'old-owner',completedOn:'2026-11-30',issuedOn:'2026-12-03'};
+  return {f,order};
+}
+
+test('přepis v den opravy zastaví předání oběma vlastníkům až do ověření zakázky',async t=>{
+  const {f,order}=await sameDay(t);
+  for (const recipient of ['a','b']) await assert.rejects(f.add(recipient),/Čeká na kontrolu/);
+  assert.equal(f.objects.size,0);
+  assert.match(await (await f.call(await f.login('staff'))).text(),/více vlastníků/);
+  f.staff=await f.actor('staff');
+  await assert.rejects(attestTransfer(f.DB,f.staff,{...order,roleId:'new-owner',accountId:'b',partyId:'new-party'}));
+  await attestTransfer(f.DB,f.staff,order);
+  await assert.rejects(f.add('b'));
+  await f.add();
+  assert.equal(f.sql.prepare("SELECT account_id FROM js_available").get().account_id,'a');
+  assert.equal(f.objects.size,1);
+});
+
+test('potvrzení zakázky neprojde pro jinou dílnu, starou relaci ani změněný dokument',async t=>{
+  const {f,order}=await sameDay(t);
+  await assert.rejects(attestTransfer(f.DB,await f.actor('other'),order));
+  await f.login('staff');
+  await assert.rejects(attestTransfer(f.DB,f.staff,order));
+  const live=await f.actor('staff');
+  for(const patch of [{checked:false},{fileHash:'x'},{visitLabel:'TEST-NEW'},{vehicleId:'car'},{partyId:'new-party'}])
+    await assert.rejects(attestTransfer(f.DB,live,{...order,...patch}));
+  assert.equal(f.sql.prepare('SELECT COUNT(*) n FROM js_transfer_review').get().n,0);
+});
+
+test('schválení překryvu se nepřenáší na DSP ani na jiného příjemce',async t=>{
+  const {f,order}=await sameDay(t);
+  await attestTransfer(f.DB,f.staff,order);
+  for(const recipient of ['a','b']) await assert.rejects(f.add(recipient,'old-dsp','service'));
+  await attestTransfer(f.DB,f.staff,{...order,kind:'service',sourceKey:'old-dsp',issuedOn:'2026-12-04'});
+  await assert.rejects(f.add('b','old-dsp','service'));
+  await f.add('a','old-dsp','service');
+  assert.equal(f.sql.prepare('SELECT account_id FROM js_available').get().account_id,'a');
+});
+
+test('později zjištěný překryv vlastníků zabrání dalšímu otevření PDF',async t=>{
+  const {f,cookie,params}=await delivery(t);
+  const a=await f.login('a');
+  await f.call(cookie,params);
+  await f.call(a,{op:'accept',visit:'old',grant:params.grant});
+  assert.equal((await f.call(a,null,'?doc='+params.grant)).status,200);
+  f.sql.exec("UPDATE js_vehicle_role SET valid_from='2026-11-30' WHERE role_id='new-owner'");
+  assert.equal((await f.call(a,null,'?doc='+params.grant)).status,404);
+  assert.match(await (await f.call(cookie)).text(),/Přístup dotčeného příjemce byl pozastaven/);
+  assert.doesNotMatch(await (await f.call(await f.login('other'))).text(),/TEST-OLD|DEMO-SALE/);
+});
+
+async function correct(t){
+  const {f,cookie,params}=await delivery(t);
+  const a=await f.login('a'),b=await f.login('b');
+  f.sql.exec("UPDATE js_source_review SET original_source='old-invoice' WHERE source_key='old-credit'");
+  await f.call(cookie,params);
+  f.staff=await f.actor('staff');
+  const credit=(who='a')=>f.add(who,'old-credit','credit');
+  const take=async()=>assert.equal((await f.call(a,{op:'accept',visit:'old',grant:params.grant})).status,303);
+  return {f,params,a,b,credit,take};
+}
+
+test('dobropis po prodeji u původní faktury, kupující nemá přístup ani přes přímý odkaz',async t=>{
+  const {f,params,a,b,credit,take}=await correct(t);
+  await assert.rejects(credit());
+  await take();
+  await assert.rejects(credit('b'));
+  const doc=await credit();
+  const grant=f.sql.prepare("SELECT grant_id FROM js_grant WHERE document_id=?").get(doc).grant_id;
+  assert.equal((await f.call(await f.login('staff'),{...params,grant,request:crypto.randomUUID()})).status,303);
+  assert.equal((await f.call(a,{op:'accept',visit:'old',grant})).status,303);
+  assert.match(await (await f.call(a)).text(),/Faktura · DEMO-SALE[\s\S]+Dobropis · DEMO-SALE[\s\S]+K faktuře DEMO-SALE/);
+  assert.doesNotMatch(await (await f.call(b)).text(),/DEMO-SALE|TEST-OLD/);
+  assert.equal((await f.call(b,null,'?doc='+grant)).status,404);
+  assert.equal((await f.call(a,null,'?doc='+grant)).status,200);
+  f.sql.prepare("UPDATE js_grant SET revoked_at=?,revoked_by='staff' WHERE grant_id=?").run(Date.now(),params.grant);
+  assert.equal((await f.call(a,null,'?doc='+grant)).status,404);
+  assert.doesNotMatch(await (await f.call(a)).text(),/DEMO-SALE/);
+});
+
+test('chybná vazba, odběratel, datum či pozastavená originální faktura blokují dobropis',async t=>{
+  const {f,credit,take}=await correct(t);
+  await take();
+  for(const value of [null,'old-dsp','new-invoice']) {
+    f.sql.prepare("UPDATE js_source_review SET original_source=? WHERE source_key='old-credit'").run(value);
+    await assert.rejects(credit());
+  }
+  f.sql.exec("UPDATE js_source_review SET original_source='old-invoice',party_id='new-party' WHERE source_key='old-credit'");
+  await assert.rejects(credit());
+  f.sql.exec("UPDATE js_source_review SET party_id='old-party',issued_on='2026-12-02' WHERE source_key='old-credit'");
+  await assert.rejects(credit());
+  f.sql.exec("UPDATE js_source_review SET issued_on='2026-12-12' WHERE source_key='old-credit'; UPDATE js_source_review SET verified=0 WHERE source_key='old-invoice'");
+  await assert.rejects(credit());
+  assert.equal(f.objects.size,1);
+  assert.match(await (await f.call(await f.login('staff'))).text(),/vazbu na původní fakturu/);
+});
+
+test('samotné zastupování stejné firmy nedává právo k dobropisu',async t=>{
+  const {f,credit,take}=await correct(t);
+  await take();
+  f.sql.exec("UPDATE js_vehicle_role SET valid_from='2026-01-01',role='payer',party_id='old-party' WHERE role_id='new-owner'");
+  await assert.rejects(credit('b'));
+  await credit('a');
+});
+
+test('změna původní faktury během ukládání dobropisu zruší zápis oprávnění',async t=>{
+  const {f,credit,take}=await correct(t);
+  await take();
+  const put=f.env.DOCUMENTS.put;
+  f.env.DOCUMENTS.put=(key,bytes)=>{
+    f.sql.exec("UPDATE js_source_review SET original_source=NULL WHERE source_key='old-credit'");
+    return put(key,bytes);
+  };
+  await assert.rejects(credit());
+  assert.equal(f.sql.prepare('SELECT COUNT(*) n FROM js_grant').get().n,1);
+});
+
+test('nová relace bez paměti prvního PC vidí odesílatele a výsledek, nové ID nezopakuje předání',async t=>{
+  const {f,cookie,params}=await delivery(t);
+  await f.call(cookie,params); // discard response
+  const pc2=await f.login('staff');
+  const read=async()=> (await f.call(pc2)).text();
+  const html=await read();
+  assert.match(html,/Čeká na převzetí/);
+  assert.match(html,/Předání · [^<]+13:00 · Dílna/);
+  assert.doesNotMatch(html,/Předat vybrané dokumenty/);
+  assert.equal((await f.call(pc2,{...params,request:crypto.randomUUID()})).status,409);
+  t.mock.timers.tick(60000);
+  const customer=await f.login('a');
+  await f.call(customer,{op:'accept',visit:'old',grant:params.grant});
+  assert.match(await read(),/Převzato[^<]+13:01[\s\S]*Předání · [^<]+13:00/);
+  assert.doesNotMatch(await (await f.call(customer)).text(),/Předání ·|Dílna/);
+  assert.equal(f.sql.prepare('SELECT COUNT(*) n FROM js_delivery').get().n,1);
+});
+
+async function notice(t) {
+  const {f,cookie,params,status}=await delivery(t);
+  const key=params.request;
+  await f.call(cookie,params);
+  f.sql.prepare("UPDATE js_activation SET activated_at=? WHERE account_id='a'").run(Date.now());
+  const state=async()=> (await (await f.call(cookie,status)).json()).notice;
+  return {f,cookie,params,key,state};
+}
+
+test('bez aktivace a při vypnutých zprávách se upozornění neodesílá',async t=>{
+  const {f,key,state}=await notice(t);
+  let calls=0;
+  const gateway={send(){calls++;}};
+  await dispatchNotice(f.DB,key,gateway);
+  f.sql.exec('UPDATE js_activation SET activated_at=NULL');
+  assert.equal(await queueNotice(f.DB,key),null);
+  assert.equal(await state(),'off');
+  assert.equal(calls,0);
+  assert.equal(f.sms.length,0);
+});
+
+test('504 po přijetí u brány, bez opakování i po pěti minutách, pozdější potvrzení',async t=>{
+  const {f,cookie,params,key,state}=await notice(t);
+  const sent=[];
+  const gateway={async send(row){sent.push(row);throw new Error('HTTP 504');},
+    async status(messageId){return {messageId,state:'confirmed'};}};
+  const item=await queueNotice(f.DB,key);
+  await dispatchNotice(f.DB,key,gateway);
+  assert.equal(await state(),'unknown');
+  assert.match(await (await f.call(cookie)).text(),/Stav SMS neověřen/);
+  assert.doesNotMatch(await (await f.call(await f.login('a'))).text(),/Stav SMS neověřen/);
+  t.mock.timers.tick(301000);
+  await f.call(cookie,params);
+  assert.equal(await queueNotice(f.DB,key),null);
+  await dispatchNotice(f.DB,key,gateway);
+  assert.equal(sent.length,1);
+  assert.equal(sent[0].messageId,item.message_id);
+  assert.equal(sent[0].contact,'test-a');
+  assert.doesNotMatch(sent[0].text,/TEST-OLD|888888|http|Kč|DEMO-SALE/);
+  assert.equal(await state(),'unknown');
+  await checkNotice(f.DB,key,gateway);
+  assert.equal(await state(),'confirmed');
+  assert.match(await (await f.call(cookie)).text(),/potvrdila doručení SMS/);
+  assert.equal(sent.length,1);
+});
+
+test('50 pokusů o zařazení a odeslání spustí simulátor jen jednou, přijetí není doručení',async t=>{
+  const {f,key,state}=await notice(t);
+  let count=0;
+  const gateway={send({messageId}){count++;return {messageId,state:'submitted'};}};
+  const attempts=await Promise.all(Array.from({length:50},()=>queueNotice(f.DB,key)));
+  assert.equal(attempts.filter(Boolean).length,1);
+  await Promise.all(Array.from({length:50},()=>dispatchNotice(f.DB,key,gateway)));
+  assert.equal(count,1);
+  assert.equal(await state(),'submitted');
+  await checkNotice(f.DB,key,{status(){return {messageId:'other',state:'confirmed'};}});
+  await checkNotice(f.DB,key,{status(){throw new Error('timeout');}});
+  assert.equal(await state(),'submitted');
+  await checkNotice(f.DB,key,{status(messageId){return {messageId,state:'failed'};}});
+  assert.equal(await state(),'failed');
+  await dispatchNotice(f.DB,key,gateway);
+  assert.equal(count,1);
+});
+
+test('po změně kontaktu, převzetí, ztrátě oprávnění nebo odvolání neodejde čekající SMS',async t=>{
+  const {f,key,state}=await notice(t);
+  let count=0;
+  for (const change of ["UPDATE js_activation SET contact_ref='changed'",
+    "UPDATE js_grant SET accepted_at=offered_at","UPDATE js_vehicle_role SET billing=0",
+    "UPDATE js_grant SET revoked_at=offered_at,revoked_by='staff'"]){
+    f.sql.exec('SAVEPOINT beforeChange');
+    await queueNotice(f.DB,key);
+    f.sql.exec(change);
+    await dispatchNotice(f.DB,key,{send(){count++;}});
+    assert.equal(await state(),'cancelled');
+    f.sql.exec('ROLLBACK TO beforeChange; RELEASE beforeChange');
+  }
+  assert.equal(count,0);
+});
+
+test('opožděná odpověď o přijetí nezruší potvrzené doručení',async t=>{
+  const {f,key,state}=await notice(t);
+  await queueNotice(f.DB,key);
+  let finish;
+  const pending=dispatchNotice(f.DB,key,{send({messageId}){
+    return new Promise(resolve=>{finish=()=>resolve({messageId,state:'submitted'});});
+  }});
+  await Promise.resolve();
+  await checkNotice(f.DB,key,{status(messageId){return {messageId,state:'confirmed'};}});
+  finish();
+  await pending;
+  assert.equal(await state(),'confirmed');
 });

@@ -3,6 +3,29 @@
 // identifiers, the visit, and the subject entitled to this specific file.
 import {id,calendarDate} from './handover.mjs';
 
+// Internal only. Supply the verified work order and its independent recipient
+// decision, never values taken from the offer form. Cannot override js_candidate.
+export async function attestTransfer(db,staff,order) {
+  if (staff?.role!=='staff'||!staff.hash||order.checked!==true) throw new Error('Chybí ověření zakázky.');
+  const now=Date.now();
+  const added=await db.prepare(`
+    INSERT INTO js_transfer_review(source_key,role_id,visit_id,workshop_id,vehicle_id,visit_label,
+      account_id,party_id,completed_on,kind,file_hash,issued_on,original_source,reviewer,checked_at)
+    SELECT c.source_key,c.role_id,c.visit_id,c.workshop_id,c.vehicle_id,c.visit_label,
+      c.account_id,c.represented_party,c.completed_on,c.kind,c.file_hash,c.issued_on,c.original_source,p.person_id,?
+    FROM js_candidate c JOIN js_overlap o USING(visit_id)
+    JOIN js_person p ON p.workshop_id=c.workshop_id JOIN js_session s ON s.person_id=p.person_id
+    WHERE p.role='staff' AND p.disabled_at IS NULL AND p.person_id=? AND p.workshop_id=?
+      AND s.token_hash=? AND s.expires_at>? AND c.source_key=? AND c.visit_id=? AND c.visit_label=?
+      AND c.vehicle_id=? AND c.account_id=? AND c.role_id=? AND c.represented_party=?
+      AND c.completed_on=? AND c.file_hash=? AND c.issued_on=? AND c.kind=? AND c.original_source IS ?
+      AND EXISTS(SELECT 1 FROM js_visit v WHERE v.visit_id=c.visit_id AND v.cancelled_at IS NULL)
+    RETURNING role_id`).bind(now,staff.staffId,staff.workshopId,staff.hash,now,order.sourceKey,
+      order.visitId,order.visitLabel,order.vehicleId,order.accountId,order.roleId,order.partyId,
+      order.completedOn,order.fileHash,order.issuedOn,order.kind,order.originalSource??null).first();
+  if (!added) throw new Error('Čeká na kontrolu. Ověřte údaje na zakázkovém listu.');
+}
+
 export async function registerVerified(db,bucket,staff,review) {
   if (staff?.role !== 'staff' || !staff.hash) throw new Error('Chybí schválení servisem.');
   const {kind,label,sourceKey,amountHeller=null,bytes,recipientIds} = review;
@@ -31,7 +54,8 @@ export async function registerVerified(db,bucket,staff,review) {
   const source=sourceKey.trim();
   const recipientsSql=recipients.map(()=>'?').join(',');
   const verified=await db.prepare(`
-    SELECT e.vehicle_id,e.completed_on,e.issued_on,e.party_id FROM js_eligible e
+    SELECT e.vehicle_id,e.completed_on,e.issued_on,e.party_id,
+      json_group_object(e.account_id,e.invoice_grant) AS original_grants FROM js_eligible e
     WHERE e.source_key=? AND e.visit_id=? AND e.kind=? AND e.workshop_id=? AND e.file_hash=? AND e.issued_on<=?
       AND e.account_id IN (${recipientsSql})
     GROUP BY e.vehicle_id,e.completed_on,e.issued_on,e.party_id
@@ -90,14 +114,15 @@ export async function registerVerified(db,bucket,staff,review) {
       ?,?,?,?,?,?,?,?,?,?,?)`).bind(doc,visit,workshop,reviewer,staff.hash,now,
                           sourceKey.trim(),key,kind,label.trim(),amountHeller,source,key,now,
                           verified.vehicle_id,verified.completed_on,verified.issued_on,verified.party_id,hash);
+  const originals=JSON.parse(verified.original_grants);
   const grants = recipients.map(account=>db.prepare(`
-    INSERT INTO js_grant (grant_id,document_id,account_id,role_id,approved_by,approved_at)
+    INSERT INTO js_grant (grant_id,document_id,account_id,role_id,invoice_grant,approved_by,approved_at)
       VALUES (?,?,?,(SELECT e.role_id FROM js_eligible e WHERE e.source_key=? AND e.visit_id=?
         AND e.workshop_id=? AND e.kind=? AND e.account_id=? AND e.vehicle_id=?
-        AND e.completed_on=? AND e.issued_on=? AND e.party_id IS ? AND e.file_hash=?
-        ORDER BY e.role_id LIMIT 1),?,?)`)
+        AND e.completed_on=? AND e.issued_on=? AND e.party_id IS ? AND e.file_hash=? AND e.invoice_grant IS ?
+        ORDER BY e.role_id LIMIT 1),?,?,?)`)
       .bind(crypto.randomUUID(),doc,account,source,visit,workshop,kind,account,
-        verified.vehicle_id,verified.completed_on,verified.issued_on,verified.party_id,hash,reviewer,now));
+        verified.vehicle_id,verified.completed_on,verified.issued_on,verified.party_id,hash,originals[account],originals[account],reviewer,now));
   const resolve=db.prepare('DELETE FROM js_import_hold WHERE workshop_id=? AND visit_id=? AND source_key=?')
     .bind(workshop,visit,source);
   await db.batch([insert,...grants,release,resolve]);

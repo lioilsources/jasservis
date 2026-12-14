@@ -151,7 +151,11 @@ test('neplatný výběr nezmění ani jeden doklad',async t=>{
 });
 test('nárok patří jen přidělenému účtu a vozu, doklady jej neprodlužují',async t=>{
   const f=await setup(t),a=await f.login('a'),b=await f.login('b');
-  await grantVisitVoice(f.DB,f.staff,'a','car','v');await f.create('credit');
+  await grantVisitVoice(f.DB,f.staff,'a','car','v');await f.create();
+  f.sql.exec("UPDATE js_source_review SET original_source='invoice' WHERE source_key='credit'");
+  const grant=f.grant('invoice');
+  f.sql.prepare("UPDATE js_grant SET offered_at=?,accepted_at=?,offered_by='staff' WHERE grant_id=?").run(Date.now(),Date.now(),grant);
+  await f.create('credit');
   for(const [cookie,vehicle,status] of [[a,'car',200],[a,'car2',403],[b,'car',403]]){
     assert.equal((await f.call(cookie,{op:'voice',vehicle})).status,status);
   }
@@ -541,7 +545,7 @@ test('nová návštěva kupujícího neotevře staré doklady a prodávající v
   t.mock.timers.tick(86400000);
   f.staff=await f.actor('staff');
   f.sql.exec("INSERT INTO js_visit VALUES ('new','w','car','TEST-NEW',45999,'2026-12-15',NULL)");
-  f.sql.prepare("INSERT INTO js_source_review VALUES ('third','new','invoice','test-party','2026-12-15',1,?)").run(await digest('%PDF-new'));
+  f.sql.prepare("INSERT INTO js_source_review VALUES ('third','new','invoice','test-party','2026-12-15',1,?,NULL)").run(await digest('%PDF-new'));
   await registerVerified(f.DB,f.env.DOCUMENTS,f.staff,{kind:'invoice',label:'nová faktura',
     sourceKey:'third',visitId:'new',recipientIds:['b'],bytes:new TextEncoder().encode('%PDF-new')});
   assert.equal((await grantVisitVoice(f.DB,f.staff,'b','car','new')).created,true);

@@ -81,7 +81,7 @@ Přibylo 13 případů. V prvním průchodu nových testů se projevilo pět chy
 
 ## Příjemce, předání a evidence událostí 14. 12. 2026
 
-Pracovní schéma pro novou prázdnou databázi. Místní sada `node --test *.test.mjs` nyní obsahuje 97 případů. Všech 97 prošlo v každém z deseti běhů. Předchozí počty v textu jsou výsledky dřívějších etap.
+Pracovní schéma pro novou prázdnou databázi. Místní sada `node --test *.test.mjs` v této etapě obsahovala 97 případů. Všech 97 prošlo v každém z deseti běhů. Předchozí počty v textu jsou výsledky dřívějších etap.
 
 ### Kdo smí převzít doklad
 
@@ -97,6 +97,17 @@ Pracovní schéma pro novou prázdnou databázi. Místní sada `node --test *.te
 - `js_notice` má vlastní stav. Zprávy jsou vypnuté. Přijetí dokumentu se tím nemění. Stav unknown je rezerva pro nejistý výsledek budoucí brány. Zkouška nastavuje tento stav přímo, bez odesílání zpráv.
 - `js_event` zachycuje předání, přijetí, odvolání nabídky, odebrání přístupu, blokaci kartičky a povolení vydat PDF k zobrazení nebo stažení. U PDF není prokázáno dokončení přenosu, přečtení ani úhrada. Evidence v téže databázi není nezávislým neměnným archivem. Chybí pravidla uchování, oddělená kontrola a ochrana před zásahy správců.
 - Při případném převodu starších dat je potřeba připravit a ověřit samostatnou migraci. Staré vztahy ani oprávnění nelze doplnit z VIN nebo zvoleného příjemce. Ověřit i dostupnost použitých funkcí SQL, transakce, výkonnost a zotavení v oddělené D1 a R2.
+
+## Převod, opravný doklad a obnova přehledu 14. 12. 2026
+
+Následující změny doplňují předchozí etapu. Celkem 111 místních testů včetně 14 nových, deset běhů bez chyby. Zkoušky používají fiktivní účty, místní SQLite a simulátory. Schéma je stále jen pro prázdnou databázi.
+
+- Dva různé subjekty s rolí vlastníka ve stejné provozovně u téhož vozu v den dokončení služby zastaví automatické přiřazení. Při dodatečném zjištění překryvu se dotčené oprávnění skryje a účetní uvidí upozornění. Při příjmu údajů o prodeji v den servisu je nutné evidovat oba vlastníky včetně dne převodu. Bez tohoto údaje překryv nezjistíme. Časy servisu a přepisu ze samotného data nelze odvodit.
+- Interní funkce `attestTransfer` vyžaduje ověření proti zakázkovému listu, konkrétní roli, subjekt, účet a údaje souboru včetně otisku. Zaznamená pracovníka a čas potvrzení. Nemůže obejít pravidla role ani nesoulad odběratele na faktuře. Následuje opakování importu u dosud nezařazeného dokumentu. U dříve převzatého dokumentu může potvrzení obnovit dostupnost již existujícího oprávnění. Potvrzovat výhradně z důvěryhodného zdroje, po vyjasnění všech vztahů. Chybí napojení příjmu a samostatná obrazovka potvrzení.
+- U dobropisu požadujeme ověřený odkaz `original_source` na jednu původní fakturu stejné návštěvy a stejného odběratele. Datum opravy dokladu nesmí předcházet vystavení faktury. Konzervativně vyžadujeme, aby tentýž účet fakturu už převzal. Vazba vede na konkrétní oprávnění. Při jeho odebrání zmizí i navázaný dobropis. Změna majitele sama o sobě staré oprávnění neruší. Načtení odkazu ze zdroje, doklady k více fakturám a výjimky pro změny zastoupení firmy nejsou hotové.
+- Po novém přihlášení účetní se údaje o předaných dokladech včetně času a jména obsluhy získají z databáze. Jméno pochází z aktuálního profilu pracovníka. Nový požadavek nemůže zopakovat nabídku stejného oprávnění. Formulář či výběr, který se nikdy nedostal na server, se na druhém zařízení neobnovuje.
+- `notice.mjs` je interní prototyp pro samostatné zkoušky. Zprávy jsou ve výchozím stavu vypnuté. Fronta používá jeden náhodný identifikátor zprávy pro celé předání. Před odesláním znovu prověří příjemce, verzi kontaktu a čekající doklady. Při převzetí práce zapíše stav unknown ještě před voláním brány, proto ani pád těsně před voláním nepovolí opakované odeslání. V takovém případě může zpráva chybět. Zjištění výsledku probíhá jen dotazem na stav podle stejného identifikátoru. Stav submitted znamená přijetí bránou, confirmed potvrzené doručení, failed jednoznačný neúspěch. Neexistuje automatické opakování ani tlačítko pro ruční odeslání. Před zapojením vyřešit ověřování odpovědí, dohledání nejasných pokusů, pravidla pro nové odeslání a smlouvu s konkrétní bránou.
+- Pro audit připravit nezávislé úložiště s oddělenými oprávněními, kontrolou úplnosti exportu po pořadových číslech událostí a zkouškou obnovy. Určit dobu uchování a schválit rozsah záznamů. Export ani ochrana proti změně správcem nejsou v této verzi zavedené.
 
 ## Před zapojením
 

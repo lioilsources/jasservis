@@ -190,6 +190,16 @@ def check(ws,origin,cfg,fixture):
     assert len([p for p in posts if p and p.startswith('op=offer&')])==1
     print('OK lost reply after commit, 10s simulated outage, receipt without duplicate offer')
     print('OK office, both documents offered')
+    # Fresh staff session with no browser state from the form.
+    js("sessionStorage.clear();localStorage.clear();window.oldOffice=true")
+    name,value=json.loads(fixture('/test-fresh-staff'))['staffCookie'].split('=')
+    setcookie(name,value)
+    nav(origin+'/predani/')
+    wait("!window.oldOffice && document.querySelectorAll('.record .wait').length===2")
+    assert js("Array.from(document.querySelectorAll('.record')).every(r=>r.innerText.includes('Předání ·') && r.innerText.includes('Dílna'))")
+    assert not js("document.querySelector('input[value=offer]')")
+    width(320)
+    print('OK fresh staff session, sender and time without local receipt, no repeat action')
     cdp('Network.deleteCookies',name=name,url=origin+'/')
     # A previous registration can still be present on a replacement phone.
     setcookie('__Host-jas-renew','a'*64)
