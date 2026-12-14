@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#191a1c">
   <meta name="description" content="Ukázková karta vozu J&amp;S SERVIS s fiktivními záznamy a doklady.">
   <title>Můj vůz | J&amp;S SERVIS</title>
-  <link rel="stylesheet" href="vuz.css">
+  <link rel="stylesheet" href="vuz.css?v=2">
   <link rel="manifest" crossorigin="use-credentials" href="../app.webmanifest">
   <link rel="apple-touch-icon" href="../../pomoc/ikona-192.png">
   <meta name="apple-mobile-web-app-title" content="J&amp;S SERVIS">
@@ -27,7 +27,7 @@
       <ul>
         <li><strong>Servisní knížka</strong>Provedené opravy, plán údržby a platnost STK.</li>
         <li><strong>Faktury za opravy</strong>Doklady ke svému vozu si zobrazíte i stáhnete v PDF.</li>
-        <li><strong>Hlasový asistent J&amp;S</strong>V Radách pro řidiče můžete dotaz nadiktovat a odpověď si poslechnout, pokud to telefon podporuje.</li>
+        <li><strong>Hlasový asistent J&amp;S</strong>Na podporovaném telefonu můžete dotaz nadiktovat a odpověď si poslechnout. <a class="rules-link" href="#pravidla">Pravidla aktivace až na 24 měsíců</a></li>
       </ul>
       <button id="activate" type="button">Aktivovat Můj vůz</button>
       <p class="notice">Vyzkoušíte si ukázkový vůz. Skutečná aktivace zatím neprobíhá.</p>
@@ -53,6 +53,7 @@
             </div>
           </dl>
           <p class="vehicle-stk">Platnost STK do <strong><time datetime="2027-10-18">18. 10. 2027</time></strong></p>
+          <p class="voice-term">Hlasový asistent do <strong><time datetime="2028-12-12">12. 12. 2028</time></strong></p>
         </div>
       </section>
       <nav class="wrap tiles" aria-label="Dokumenty k vozu">
@@ -76,10 +77,50 @@
         </a>
       </nav>
       <div class="wrap demo-controls">
+        <a class="rules-link" href="#pravidla">Pravidla aktivace</a>
         <button id="demo-exit" type="button">Ukončit ukázku</button>
         <p role="status" id="exit-status"></p>
       </div>
     </div>
+    <section class="wrap access-help" id="pravidla" aria-labelledby="access-title">
+      <p class="proposal">Návrh pravidel pro zákazníky</p>
+      <h2 id="access-title">Platnost a změny přístupu</h2>
+      <p class="access-lead">Hlasový asistent J&amp;S by fungoval na <strong>jednom telefonu</strong> až <strong>24 měsíců</strong> od poslední dokončené zakázky pro váš vůz.</p>
+      <details id="ztrata-telefonu">
+        <summary>Co dělat při ztrátě nebo krádeži telefonu?</summary>
+        <p>Pokud je to možné, zamkněte telefon na dálku. Na Androidu použijte Pátrací centrum, u iPhonu službu Najít.</p>
+        <p>Co nejdřív nám zavolejte z jiného telefonu. Po ověření bychom zablokovali přístup ze ztraceného telefonu. Dříve stažená PDF tím z telefonu nezmizí.</p>
+        <a class="service-call" href="tel:+420608313437">J&amp;S SERVIS · +420 608 313 437</a>
+      </details>
+      <details>
+        <summary>Jak převedu přístup na nový telefon?</summary>
+        <p>Kontaktujte nás. Po ověření bychom odpojili starý telefon, zneplatnili původní kód a vydali vám nový. Přístup k dokladům by se obnovil. Datum konce platnosti hlasového asistenta by se nezměnilo.</p>
+        <p>Stejný postup by platil po vymazání dat prohlížeče nebo ztrátě aktivačního kódu. Samotný VIN k obnovení přístupu nestačí.</p>
+      </details>
+      <details>
+        <summary>Co když auto prodám?</summary>
+        <p>Oznamte nám prodej. Po ověření bychom vůz odpojili od vašeho účtu. Pro tento vůz by skončil přístup k hlasovému asistentovi. Nové zakázky kupujícího byste neviděli.</p>
+        <p>Vaše faktury a servisní záznamy by vám zůstaly. Kupující by po vlastní aktivaci neviděl vaše doklady ani osobní údaje. Svůj kód mu nepředávejte.</p>
+      </details>
+      <details>
+        <summary>Co když dva roky nepřijedu do servisu?</summary>
+        <p>V posledních 30 dnech platnosti byste při otevření aplikace viděli upozornění. Po 24 měsících by se vypnulo diktování a předčítání odpovědí. Rychlá pomoc, kontrolky, články i textové hledání zůstanou zdarma.</p>
+        <p>Po ověření byste si dál mohli prohlížet své dosavadní záznamy v servisní knížce a stahovat vystavené faktury. Kvůli dokladům byste nemuseli objednávat další servis.</p>
+      </details>
+      <details>
+        <summary>Kdy se platnost prodlouží?</summary>
+        <p>Po dokončení další zakázky pro stejný vůz by začalo nových 24 měsíců, i kdyby předchozí platnost už skončila. Zbývající měsíce se nepřičítají. Samotná rezervace termínu nestačí.</p>
+      </details>
+      <details>
+        <summary>Jak získám první aktivační kód?</summary>
+        <p>Po dokončení servisu bychom vám při předání vozu dali jednorázový QR kód nebo poslali aktivační odkaz e-mailem. Použili byste ho na telefonu, na kterém chcete mít kartu vozu.</p>
+      </details>
+      <details>
+        <summary>Mohu přístup sdílet s rodinou?</summary>
+        <p>Soukromá karta vozu by byla dostupná vždy jen na jednom aktivním telefonu. Ostatní řidiči mohou na svém telefonu využívat Rychlou pomoc a Rady pro řidiče bez aktivace.</p>
+      </details>
+      <p class="notice">Jde o návrh. V ukázce se přístup nepřevádí, neblokuje ani automaticky neprodlužuje. Upozornění zatím nejsou aktivní.</p>
+    </section>
   </main>
 </body>
 </html>
