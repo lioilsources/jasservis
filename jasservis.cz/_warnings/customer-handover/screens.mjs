@@ -30,7 +30,10 @@ header{border-bottom:1px solid #494d51;padding-bottom:.9rem}
 header b{font-style:italic;letter-spacing:.07em;color:#ff893d}
 h1{font-size:clamp(1.65rem,6vw,2.1rem);letter-spacing:-.03em}
 h2,h3,p{margin:.5rem 0}h2{font-size:1.28rem}h3{font-size:1.05rem}
-nav a{color:#ffb37c}
+nav a,.voice a{color:#ffb37c}
+.voice{margin:.65rem 0 1rem}
+.voice .start{background:#ff923f;color:#201910;border-radius:.7rem;padding:.7rem 1rem;text-decoration:none}
+.voice p{font-size:.95rem;color:#ddd}
 section{margin:1rem 0 2rem}article,details{color:#1c2429;background:white;border-radius:1rem;
 padding:1rem;margin:.75rem 0}
 details{border-left:.45rem solid #33bcaa}details+details{border-color:#68aafa}
@@ -129,8 +132,13 @@ async function vehicleCard(db,actor,v) {
   const docs = await myDocuments(db,actor,v.vehicle_id);
   const voice = await voiceStatus(db,actor,v.vehicle_id);
   return `<section><h2>${car(v)}</h2>
-    ${voice.until ? `<p>Hlasový asistent · ${voice.active?'nárok do':'nárok skončil'} ${date(voice.until)}
-      ${voice.remind?' · Platnost brzy končí.':''}</p>` : ''}
+    <div class="voice">
+      ${voice.active ? `<a class="start" href="../kontrolky-a-vystrazna-hlaseni/#hlas=${encodeURIComponent(v.vehicle_id)}">Hlasový asistent J&amp;S</a>
+        <p>Platí do ${date(voice.until)} včetně.${voice.remind?' Platnost brzy končí.':''}</p>` :
+        `<p>${voice.until ? 'Platnost hlasového asistenta skončila '+date(voice.until)+'.' :
+        'Hlasový asistent zatím není aktivní.'} Své dokumenty máte dál k dispozici.</p>
+        <a href="../kontrolky-a-vystrazna-hlaseni/">Rady pro řidiče a textové hledání</a>`}
+    </div>
     ${docs.pending.length ? `<article><h3>Nové dokumenty k převzetí</h3>
       <p>Vybrané dokumenty se zařadí k tomuto vozu. PDF si pak můžete stáhnout zvlášť.</p>
       ${group(docs.pending,r=>r.visit_id).map(rows=>selection(rows,false)).join('')}</article>`:''}

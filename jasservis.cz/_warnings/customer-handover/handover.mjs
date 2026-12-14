@@ -183,15 +183,70 @@ export async function openDocument(db, bucket, customer, grantId, download = tru
 // No PDF, QR, pricing or session events change the voice entitlement.
 export async function voiceStatus(db, customer, vehicleId) {
   const account = requireCustomer(customer);
-  const today = calendarDate(Date.now());
+  const now = Date.now();
+  const today = calendarDate(now);
   const row = await db.prepare(`
     SELECT MAX(v.completed_on) AS completed
     FROM js_visit v JOIN js_voice_visit h ON h.visit_id = v.visit_id
-    WHERE h.account_id = ? AND v.vehicle_id = ? AND h.ended_at IS NULL
+    JOIN js_person p ON p.person_id = h.account_id
+    JOIN js_session s ON s.person_id = p.person_id
+    WHERE p.role = 'customer' AND p.disabled_at IS NULL
+      AND s.token_hash = ? AND s.expires_at > ?
+      AND h.account_id = ? AND v.vehicle_id = ? AND h.ended_at IS NULL
       AND v.cancelled_at IS NULL AND v.completed_on <= ?`)
-    .bind(account, id(vehicleId), today).first();
+    .bind(customer.hash, now, account, id(vehicleId), today).first();
   if (!row?.completed) return {active:false, until:null, remind:false};
   const until = voiceEnd(row.completed);
   const left = (Date.parse(until) - Date.parse(today)) / dayMs;
   return {active: left >= 0, until, remind: left >= 0 && left <= 30};
+}
+
+// Trusted workshop integration only. The caller must independently verify the
+// customer/vehicle relationship at handover. Never infer it from an invoice,
+// the VIN, a QR scan, or a browser request. No public route grants voice.
+export async function grantVisitVoice(db,staff,customerId,vehicleId,visitId) {
+  const who = requireStaff(staff);
+  const now = Date.now();
+  const day = calendarDate(now);
+  const row = await db.prepare(`
+    INSERT INTO js_voice_visit (account_id,visit_id,approved_at,approved_by)
+      SELECT c.person_id,v.visit_id,?,p.person_id
+      FROM js_visit v JOIN js_person p ON p.workshop_id = v.workshop_id
+      JOIN js_session s ON s.person_id = p.person_id
+      JOIN js_person c ON c.person_id = ?
+      WHERE v.visit_id = ? AND v.vehicle_id = ? AND v.workshop_id = ?
+        AND v.completed_on <= ? AND v.cancelled_at IS NULL
+        AND p.person_id = ? AND p.role = 'staff' AND p.disabled_at IS NULL
+        AND s.token_hash = ? AND s.expires_at > ?
+        AND c.role = 'customer' AND c.disabled_at IS NULL
+        AND NOT EXISTS (
+          SELECT 1 FROM js_voice_visit old JOIN js_visit prior USING(visit_id)
+          WHERE old.account_id = c.person_id AND prior.vehicle_id = v.vehicle_id
+            AND prior.workshop_id = v.workshop_id AND old.ended_at IS NOT NULL
+            AND old.ended_on >= v.completed_on
+        )
+      ON CONFLICT(account_id,visit_id) DO NOTHING
+      RETURNING visit_id`)
+    .bind(now,id(customerId),id(visitId),id(vehicleId),who.workshop,day,
+          who.staff,staff.hash,now).first();
+  return {created:!!row};
+}
+
+// Close ALL visits of this workshop for the specified customer and vehicle.
+// Otherwise cancelling only the latest visit could reveal an earlier entitlement.
+// Does not grant access to the buyer or change invoice/document permissions.
+export async function endVehicleVoice(db,staff,customerId,vehicleId) {
+  const who = requireStaff(staff);
+  const now = Date.now();
+  const result = await db.prepare(`
+    UPDATE js_voice_visit SET ended_at = ?, ended_on = ?, ended_by = ?
+    WHERE account_id = ? AND ended_at IS NULL AND visit_id IN (
+      SELECT v.visit_id FROM js_visit v JOIN js_person p ON p.workshop_id = v.workshop_id
+      JOIN js_session s ON s.person_id = p.person_id
+      WHERE v.vehicle_id = ? AND v.workshop_id = ?
+        AND p.person_id = ? AND p.role = 'staff' AND p.disabled_at IS NULL
+        AND s.token_hash = ? AND s.expires_at > ?
+    )`).bind(now,calendarDate(now),who.staff,id(customerId),id(vehicleId),who.workshop,
+             who.staff,staff.hash,now).run();
+  return {ended:result.meta.changes};
 }

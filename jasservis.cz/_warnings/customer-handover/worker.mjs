@@ -1,6 +1,6 @@
 // Standalone entry point for an isolated preview. No route or binding is deployed.
 import {authenticate, signOut} from './session.mjs';
-import {accept, offer, withdraw, openDocument, Conflict, id} from './handover.mjs';
+import {accept, offer, withdraw, openDocument, voiceStatus, Conflict, id} from './handover.mjs';
 import {page, office, garage} from './screens.mjs';
 
 const headers = {
@@ -26,6 +26,19 @@ async function submit(req, db, actor, origin) {
   const form = new URLSearchParams(await req.text());
   const single = key => form.getAll(key).length===1 ? form.get(key) : null;
   const op = single('op');
+  // This action accepts only an opaque vehicle reference. It never needs a
+  // question, speech recording, VIN, document, account id or local demo flag.
+  if (op === 'voice') {
+    if (actor.role !== 'customer' || Array.from(form.keys()).length !== 2) return denied();
+    let vehicle;
+    try { vehicle = id(single('vehicle')); } catch { return denied(); }
+    const status = await voiceStatus(db,actor,vehicle);
+    if (!status.active) return denied();
+    return Response.json({active:true,until:status.until},{
+      headers:{'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff',
+               'X-Robots-Tag':'noindex, nofollow'}
+    });
+  }
   if (op === 'logout') {
     const cookie = await signOut(db,actor);
     return new Response(null,{status:303,headers:{...headers,Location:'./','Set-Cookie':cookie}});

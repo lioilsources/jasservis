@@ -77,7 +77,13 @@ CREATE INDEX js_inbox ON js_grant(account_id, accepted_at, offered_at);
 CREATE TABLE js_voice_visit (
   account_id TEXT NOT NULL REFERENCES js_person(person_id),
   visit_id TEXT NOT NULL REFERENCES js_visit(visit_id),
+  approved_at INTEGER NOT NULL,
+  approved_by TEXT NOT NULL REFERENCES js_person(person_id),
   ended_at INTEGER,
+  ended_on TEXT,
+  ended_by TEXT REFERENCES js_person(person_id),
+  CHECK ((ended_at IS NULL) = (ended_by IS NULL)),
+  CHECK ((ended_at IS NULL) = (ended_on IS NULL)),
   PRIMARY KEY (account_id, visit_id)
 );
 CREATE INDEX js_vehicle_visits ON js_visit(vehicle_id, completed_on);
