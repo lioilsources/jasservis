@@ -128,3 +128,163 @@ test('při nefunkční podmínce zápisu se nesmí potvrdit dva vítězové',asy
   await assert.rejects(compete(bucket,witness,keys));
   assert.equal((await restore()).status,503);
 });
+
+import {DatabaseSync} from 'node:sqlite';
+import {mkdtempSync,rmSync} from 'node:fs';
+import {join} from 'node:path';
+import {tmpdir} from 'node:os';
+import {runCoordinated,coordinator,reviewLoss,statement,unconfirmed} from './lab-sequence.mjs';
+
+// Minimal adapter for the SQL and synchronous transaction calls used by the DO.
+function disk(t,bucket){
+  const dir=mkdtempSync(join(tmpdir(),'js-coord-'));
+  let db;
+  t.after(()=>{db.close();rmSync(dir,{recursive:true,force:true});});
+  return ()=>{
+    db?.close();
+    db=new DatabaseSync(join(dir,'sequence.sqlite'));
+    return coordinator({
+      sql:{exec:(sql,...args)=>({toArray:()=>db.prepare(sql).all(...args)})},
+      transactionSync(fn){
+        db.exec('BEGIN IMMEDIATE');
+        try{const r=fn();db.exec('COMMIT');return r;}
+        catch(e){db.exec('ROLLBACK');throw e;}
+      }
+    },bucket);
+  };
+}
+async function sequenceLab(t,keep=false){
+  const f=await setup(t,keep);
+  const reopen=disk(t,f.bucket);
+  const seq=reopen();
+  seq.init(f.head);
+  const trust={keyId:f.keys.keyId,publicKey:f.keys.publicKey};
+  return {...f,reopen,seq,trust,
+    restore:(service=seq)=>restoreWithWitness(f.b.DB,f.bucket,scope,service,trust)};
+}
+test('dvě úlohy, ztracená A · pořadí 6, 7 přežije restart a souběh při zápisu',async t=>{
+  const f=await sequenceLab(t);
+  const change=async c=>f.seq.enqueue(c);
+  assert.deepEqual(await Promise.all([change(loss),change(dispute)]),[6,7]);
+  const seq=f.reopen();
+  assert.equal((await f.restore(seq)).status,503);
+  await Promise.all([seq.step(f.keys),seq.step(f.keys)]);
+  assert.equal((await f.restore(seq)).status,503);
+  await seq.step(f.keys);
+  assert.equal(seq.ready().max_seq,7);
+  const restored=await f.restore(f.reopen());
+  assert.equal(restored.status,200);
+  assert.equal(restored.applied,7);
+  assert.deepEqual((await readLog(f.b.DB)).slice(-2).map(r=>r.event.slice(1)),[loss,dispute]);
+});
+test('výpadek R2 po rezervaci · B zavřená, při návratu pokračuje stejná změna',async t=>{
+  const f=await sequenceLab(t);
+  f.bucket.down=true;
+  f.seq.enqueue(loss);
+  await assert.rejects(f.seq.step(f.keys));
+  const seq=f.reopen();
+  f.bucket.down=false;
+  assert.equal((await f.restore(seq)).status,503);
+  assert.throws(()=>seq.init(f.head));
+  assert.equal(seq.enqueue(loss),6);
+  await seq.step(f.keys);
+  assert.equal((await f.restore(seq)).seq,6);
+});
+test('po uložení do R2 vypadne čtení · čekající číslo přetrvá, zámek nepřepíše obsah',async t=>{
+  const f=await sequenceLab(t);
+  f.seq.enqueue(loss);
+  const put=f.bucket.put.bind(f.bucket);
+  f.bucket.put=async(...args)=>{await put(...args);f.bucket.down=true;};
+  await assert.rejects(f.seq.step(f.keys));
+  assert.equal(f.files.size,6);
+  f.bucket.put=put;f.bucket.down=false;f.bucket.locked=true;
+  const seq=f.reopen();
+  assert.throws(()=>seq.ready());
+  await seq.step(f.keys);
+  assert.equal(seq.ready().max_seq,6);
+  assert.equal(f.files.size,6);
+});
+test('platně podepsaná jiná událost na rezervovaném místě neodemkne obnovu',async t=>{
+  const f=await sequenceLab(t);
+  f.seq.enqueue(loss);
+  const other=await restrictionCandidate(f.bucket,f.head,f.keys,dispute);
+  f.files.set(other.key,other.text);
+  await assert.rejects(f.seq.step(f.keys));
+  assert.equal((await f.restore()).status,503);
+});
+test('opětovný pokus se stejným ID a změněným obsahem je odmítnut',async t=>{
+  const f=await sequenceLab(t);
+  f.seq.enqueue(loss);
+  f.bucket.lostReply=true;
+  await f.seq.step(f.keys);
+  assert.equal(f.seq.enqueue(loss),6);
+  assert.throws(()=>f.seq.enqueue([loss[0],...dispute.slice(1)]));
+  assert.equal(f.seq.ready().max_seq,6);
+});
+test('chybějící koordinátor ani starší řetěz se nesmí odvodit z posledního názvu souboru',async t=>{
+  const f=await sequenceLab(t);
+  assert.equal((await f.restore(disk(t,f.bucket)())).status,503);
+  f.files.delete([...f.files.keys()].at(-1));
+  assert.equal((await f.restore()).status,503);
+});
+
+async function disaster(t,reenter=true){
+  const f=await sequenceLab(t,true);
+  f.bucket.down=true;
+  await append(f.a.DB,...loss);
+  const auditOffline={async receive(){throw Error('offline');}};
+  await assert.rejects(auditOffline.receive(await f.notice()));
+  const reply=unconfirmed();
+  f.a.sql.close();
+  f.bucket.down=false;
+  if(reenter){f.seq.enqueue(loss);await f.seq.step(f.keys);}
+  const report={code:reply.code,from:100,to:200,log:'demo-book',orders:'demo-orders',changes:[loss]};
+  const pair=()=>crypto.subtle.generateKey('Ed25519',false,['sign','verify']);
+  const people=await Promise.all([pair(),pair()]);
+  const approvers=people.map((p,i)=>({key:p.publicKey,role:i?'lead':'admin',id:'demo-p'+i}));
+  const signatures=await Promise.all(people.map(async p=>new Uint8Array(
+    await crypto.subtle.sign('Ed25519',p.privateKey,statement(f.seq.ready(),report)))));
+  const incident=structuredClone(report);
+  const review=()=>reviewLoss(f.b.DB,f.bucket,f.seq,f.trust,incident,report,approvers,signatures);
+  return {...f,reply,report,approvers,signatures,review,incident};
+}
+test('bez potvrzení se hlásí incident bez identity zákazníka, dvě kontroly a opakované zadání obnoví zákaz',async t=>{
+  const f=await disaster(t);
+  assert.equal(f.reply.saved,false);
+  assert.ok(!JSON.stringify(f.reply).includes('demo-b'));
+  assert.equal((await f.review()).status,200);
+  assert.equal(await status(f.b.DB,{account:'demo-b',registration:'demo-original'}),401);
+  assert.equal(f.b.sql.prepare('SELECT count(*) n FROM lab_review').get().n,1);
+  assert.equal((await f.review()).status,503);
+});
+test('ani dva podpisy nenahrazují chybějící blokaci',async t=>{
+  const f=await disaster(t,false);
+  assert.equal((await f.review()).status,503);
+});
+for(const [reason,alter] of [
+  ['bez kódu',f=>delete f.report.code],
+  ['chybějící podpis',f=>f.signatures.pop()],
+  ['stejná osoba',f=>f.approvers[1].id=f.approvers[0].id],
+  ['stejný klíč pod jiným účtem',f=>{f.approvers[1].key=f.approvers[0].key;f.signatures[1]=f.signatures[0];}],
+  ['chybné oprávnění',f=>f.approvers[1].role='staff'],
+  ['změněné časové okno',f=>f.report.to++],
+  ['novější pořadí po schválení',async f=>{f.seq.enqueue(dispute);await f.seq.step(f.keys);}]
+])test('po havárii zůstává uzavřeno · '+reason,async t=>{
+  const f=await disaster(t);await alter(f);
+  assert.equal((await f.review()).status,503);
+  assert.equal(f.b.sql.prepare('SELECT count(*) n FROM lab_review').get().n,0);
+});
+test('nezávislý deník uvádí další omezení · dva platné podpisy nestačí',async t=>{
+  const f=await disaster(t);
+  f.incident.changes.push(dispute);
+  assert.equal((await f.review()).status,503);
+});
+test('samostatná zkouška pro vazbu Durable Object · čerstvá dvojice A a B',async t=>{
+  const {bucket,files}=await setup(t);
+  files.clear();
+  const a=await fixture(),b=await fixture();
+  for(const f of [a,b]){f.sql.exec(schema);t.after(()=>f.sql.close());}
+  const out=await runCoordinated(a.DB,b.DB,bucket,scope,disk(t,bucket)());
+  assert.deepEqual(out,{scope,initial:{before:503,replayed:4,after:200,repeated:0},
+    pending:503,numbers:[6,7],confirmed:7,applied:2});
+});

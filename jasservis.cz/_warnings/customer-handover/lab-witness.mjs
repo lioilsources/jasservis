@@ -69,7 +69,7 @@ export async function settle(bucket,witness,keys) {
 }
 export async function restoreWithWitness(b,bucket,scope,witness,trust) {
   return recover(b,bucket,scope,async()=>{
-    const head=witness.ready();
+    const head=await witness.ready();
     check(head.scope===scope);
     // Anything beyond the confirmed tip requires investigation. Walk cursors
     // forward, including pages shorter than the requested limit.
@@ -84,7 +84,7 @@ export async function restoreWithWitness(b,bucket,scope,witness,trust) {
       check(typeof page.truncated==='boolean'&&(!page.truncated||!!page.cursor));
       cursor=page.truncated?page.cursor:null;
     }while(cursor);
-    check(count===head.max_seq&&json(head)===json(witness.ready()));
+    check(count===head.max_seq&&json(head)===json(await witness.ready()));
     return head;
   },trust,true);
 }

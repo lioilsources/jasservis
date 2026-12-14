@@ -20,3 +20,6 @@ CREATE TRIGGER lab_keep BEFORE DELETE ON lab_event BEGIN SELECT RAISE(ABORT,'fix
 CREATE TRIGGER lab_fixed BEFORE UPDATE ON lab_event BEGIN SELECT RAISE(ABORT,'fixed'); END;
 CREATE TRIGGER lab_keep_ack BEFORE DELETE ON lab_receipt BEGIN SELECT RAISE(ABORT,'fixed'); END;
 CREATE TRIGGER lab_fixed_ack BEFORE UPDATE ON lab_receipt BEGIN SELECT RAISE(ABORT,'fixed'); END;
+
+-- Local rehearsal evidence. Must also be anchored independently before live use.
+CREATE TABLE lab_review(code TEXT PRIMARY KEY NOT NULL, evidence TEXT NOT NULL);

@@ -41,9 +41,9 @@ Vstupní metoda runSyntheticRecovery po prvních pěti změnách připraví dva 
 
 ## Firemní doklady a měření fragmentů PDF
 
-Lab-disclosure je pouze samostatná lokální zkouška nad testovací databází předávání. Zadané ID účtů a podkladů jsou smyšlené. Nelze touto cestou vydat PDF. Aplikace dosud nepoužívá laboratorní jednorázová povolení. Před nasazením by se musely ošetřit všechny cesty ke stažení i zobrazení, včetně starších odkazů, a sjednotit kontroly při samotném přenosu. Vyhodnocení klienta ani skryté tlačítko nenahrazuje serverovou kontrolu.
+Lab-disclosure je pouze samostatná lokální zkouška nad testovací databází předávání. Zadané ID účtů a podkladů jsou smyšlené. Zkouška čte pouze uměle vytvořený vzor a nemá veřejnou cestu. Aplikace dosud nepoužívá laboratorní jednorázová povolení. Před nasazením by se musely ošetřit všechny cesty ke stažení i zobrazení, včetně starších odkazů, a sjednotit kontroly při samotném přenosu. Vyhodnocení klienta ani skryté tlačítko nenahrazuje serverovou kontrolu.
 
-Zkouška ověřuje řidiče s podkladem k DSP a jiného zástupce s pověřením k faktuře. Rozhodnutí je vztažené na konkrétní přidělení dokumentu. Strukturované údaje obsahují druh, datum, nájezd a pouze u faktury částku. Chybí prověřený číselník provedených prací. Volný text se nepřebírá. Sporný převod skrývá i náhled. Hodnoty 24 hodin od registrace a 30 sekund na uplatnění jsou testovací parametry. Pravidla pro provoz musí vycházet ze skutečného způsobu předávání.
+Zkouška ověřuje řidiče s podkladem k DSP a jiného zástupce s pověřením k faktuře. Rozhodnutí je vztažené na konkrétní přidělení dokumentu. Strukturované údaje obsahují druh, datum, nájezd a pouze u finančních dokladů částku. Chybí prověřený číselník provedených prací. Volný text se nepřebírá. Sporný převod skrývá i náhled. Hodnoty 24 hodin od registrace a 30 sekund na uplatnění jsou testovací parametry. Pravidla pro provoz musí vycházet ze skutečného způsobu předávání.
 
 Pro zkoušky vytvořit tři prázdné výstupní složky mimo repozitář a spustit:
 - `BLOCK_MS=1000 node slow-pdf-check.mjs /tmp/js-slow`
@@ -59,3 +59,28 @@ Dokumentace
 - https://developers.cloudflare.com/r2/buckets/bucket-locks/
 - https://developers.cloudflare.com/rules/configuration-rules/settings/
 - https://developers.cloudflare.com/d1/platform/limits/
+
+## Obnova přes koordinátor a havarijní záznam
+
+Metodu `runCoordinatedRecovery()` spustit samostatně přes interní vazbu v nové zkušební sadě. Nepoužívat stejnou dvojici D1 jako pro `runSyntheticRecovery()`. Šablona přidává SQLite Durable Object LAB_SEQUENCE s vlastní migrací. Zachovat vypnuté HTTP i náhledy. Nasazení vyžaduje samostatné rozhodnutí a předchozí ověření zdrojů. Očekávaný výsledek má pending 503, numbers [6, 7], confirmed 7 a applied 2. Obě úlohy v tomto volání stále sdílejí jednu instanci. Zátěž ze dvou skutečných Workerů zbývá vyzkoušet.
+
+Koordinátor dostane důvěryhodný výchozí stav 5, dokud je A dostupná. Další změny uloží do pořadníku v synchronní transakci. Před zápisem do R2 uloží i otisk podepsaného obsahu. Po externím čekání ověří, že potvrzuje správnou rezervaci, a porovná obsah načtený z archivu s očekávaným podpisem a otiskem. Jakákoliv čekající položka blokuje obnovu. Nedoplňovat chybějící stav koordinátoru odhadem z R2. Zkouška restartu lokální SQLite zachovává testovací podpisové klíče mimo databázi. Interní volání na Cloudflare vytváří jednorázové klíče a po pádu je neumí obnovit. Provozní klíče, ochrana před společným návratem více úložišť do minulosti a nezávislé potvrzení mimo účet zůstávají otevřené.
+
+Při ztrátě A a neprokázané úplnosti vycházet z uzavřeného režimu. Při chybě ihned ponechat místní omezení, přerušit další vydávání dokladů v nejistém rozsahu, zapsat kód a věcný obsah hlášení do zabezpečeného deníku a informovat vedoucího. Při ztrátě odpovědi bez kódu založit nový incident mimo aplikaci. I prázdný seznam vyžaduje prošetření. Kód pomáhá hlášení najít, sám nedokládá jeho obsah ani uložení.
+
+Pro scénář s doloženým výpadkem používá místní zkouška reviewLoss nezávislý zkušební soupis a dva odlišné klíče. Správce a vedoucí podepisují stejný interval, číslo incidentu, odkazy na deník a zakázky, seznam omezení a konkrétní kontrolní bod po jejich opětovném zaznamenání. Ověřit přítomnost každé události a před skutečným spuštěním i její aktuální účinek. Bez úplných podkladů neotevírat. Tabulka lab_review je pouze místní záznam. Zkouška nenahrazuje nezávislý archiv, ověřený adresář osob, schvalovací obrazovku ani skutečnou bránu pro obnovení provozu.
+
+## Samostatné čtení částí PDF
+
+Podklad pro roli v demo_scope musí odpovídat zakázce, subjektu, účelu a platnosti. Výslovné oprávnění vlastníka či provozovatele se týká jen schváleného DSP dané zakázky. Řidič potřebuje podklad o převzetí. Finanční doklad navíc vyžaduje aktuální zastoupení odběratele. Při zavedení je třeba všechna oprávnění spravovat i odvolávat současně v celé aplikaci.
+
+Testovací import počítá SHA-256 celého vzoru i úseků po 65 536 bajtech. Funkce readPart vyžaduje před každým čtením čerstvě ověřenou relaci a nový jednorázový lístek. První lístek pochází z issue, další dostane klient v odpovědi X-Next-Ticket jen na přesně následující část. Tyto hodnoty nikdy nezapisovat do adres, protokolů ani mezipaměti. Chybný rozsah se do R2 nepředává. Při poruše klient začne po novém ověření od začátku. Po načtení se kontroluje délka, otisk i aktuální oprávnění. Mezi posledním rozhodnutím a doručením může nastat blokace. Počet současných nových stahování dosud není omezen. Vydané části mohou být čitelné. Starší cesta pro PDF zůstává samostatná.
+
+Před pokusem v síti ověřit použitelnou testovací doménu a účinnost příslušných pravidel. Neměnit plošně kontrolu obsahu ani pravidla pro ostatní cesty. U Response Body Buffering ověřit dostupnost a rozsah volby None. Porovnat režimy Standard a None se stejnou simulací, bez skutečných dokladů. Samostatně měřit zdroj, Worker a příjem na telefon. Ověřit přímé a souběžné žádosti, opakování starých lístků a všechny historické odkazy.
+
+- https://developers.cloudflare.com/durable-objects/api/sqlite-storage-api/
+- https://developers.cloudflare.com/durable-objects/best-practices/rules-of-durable-objects/
+
+### Čitelnost nedokončeného vzoru
+
+Samostatně spustit `python lab-fragment.py` s PyMuPDF. Skript porovná text i SHA-256 vykreslených pixelů první stránky originálu a jeho prvních 65 536 a 196 608 bajtů. Vzor má jednu jednoduchou stranu a výplň v komentářích. Výsledek neudává univerzální hranici čitelnosti skutečných faktur. Zkouška není součástí počtu testů Node.js.
