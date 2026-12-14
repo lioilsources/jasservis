@@ -345,3 +345,175 @@ test('neúspěšné uložení PDF nevytvoří nabídku bez souboru',async t=>{
   assert.equal(f.sql.prepare('SELECT count(*) n FROM js_document').get().n,0);
   assert.equal(f.sql.prepare('SELECT count(*) n FROM js_grant').get().n,0);
 });
+
+test('návrat do aplikace během ověřování nabídne zadání už doručené SMS',async t=>{
+  const f=await setup(t),key=await f.start(await f.issue());
+  t.mock.timers.tick(150000);
+  const html=await (await f.call(key,null,path)).text();
+  assert.ok(html.includes('id="otp"'),'Chybí pole pro doručenou SMS.');
+  assert.doesNotMatch(html,/Test A|Fabia|test-a/);
+  assert.equal(f.sms.length,1);
+  assert.equal((await f.confirm(key)).status,303);
+});
+
+test('při návratu po pěti minutách už pole staré SMS není dostupné',async t=>{
+  const f=await setup(t),key=await f.start(await f.issue());
+  t.mock.timers.tick(300000);
+  const page=await (await f.call(key,null,path)).text();
+  assert.doesNotMatch(page,/id="otp"/);assert.match(page,/id="card"/);
+  assert.equal(f.sms.length,1);
+});
+
+test('opožděné potvrzení odeslání předchozí SMS nenahradí nové ověření',async t=>{
+  const f=await setup(t),card=await f.issue(),sent=Promise.withResolvers(),release=Promise.withResolvers();
+  f.env.SMS.send=async msg=>{
+    f.sms.push(msg);
+    if(f.sms.length===1){sent.resolve();await release.promise;}
+    return true;
+  };
+  const earlier=f.start(card);await sent.promise;
+  t.mock.timers.tick(61000);
+  const latest=await f.start(card);
+  release.resolve();
+  assert.ok(!(await earlier),'Stará odpověď by přepsala údaj o novém ověřování.');
+  assert.equal((await f.confirm(latest)).status,303);
+});
+
+test('po pěti chybách se po návratu vyžaduje nová žádost',async t=>{
+  const f=await setup(t),key=await f.start(await f.issue());
+  const bad=f.sms[0].code==='222222'?'333333':'222222';
+  for(let n=0;n<5;n++)await f.confirm(key,bad);
+  const page=await (await f.call(key,null,path)).text();
+  assert.ok(!page.includes('id="otp"') && page.includes('id="card"'));
+});
+
+test('dvojí souběžné vložení faktury nezanechá druhý soubor',async t=>{
+  const f=await setup(t);
+  const calls=await Promise.allSettled([f.create(),f.create()]);
+  assert.equal(calls.filter(r=>r.status==='fulfilled').length,1);
+  assert.equal(f.sql.prepare('SELECT count(*) n FROM js_document').get().n,1);
+  assert.equal(f.objects.size,1);
+});
+
+async function pendingPdf(t){
+  const f=await setup(t);await f.create();
+  const a=await f.login('a'),staff=await f.login('staff'),grant=f.grant('invoice');
+  await f.call(staff,{op:'offer',grant,visit:'v',recipient:'a',confirm:'yes'});
+  await f.call(a,{op:'accept',visit:'v',grant});
+  const started=Promise.withResolvers(),release=Promise.withResolvers();
+  const get=f.env.DOCUMENTS.get;
+  f.env.DOCUMENTS.get=async k=>{started.resolve();await release.promise;return get(k);};
+  const loading=f.call(a,null,'?doc='+grant+'&download=1');
+  await started.promise;
+  return {f,a,loading,release,grant};
+}
+
+for (const reason of ['odhlášení','ztráta telefonu','vypršení přihlášení','stažení dokladu servisem','výměna telefonu']){
+  test('před vydáním pomalu načítaného PDF se zkontroluje změna oprávnění – '+reason,async t=>{
+    const {f,a,loading,release}=await pendingPdf(t);
+    if(reason==='odhlášení') await f.call(a,{op:'logout'});
+    if(reason==='ztráta telefonu') await blockLostDevice(f.DB,'a');
+    if(reason==='vypršení přihlášení') t.mock.timers.tick(30*86400000);
+    if(reason==='stažení dokladu servisem') f.sql.prepare('UPDATE js_document SET withdrawn_at=?').run(Date.now());
+    if(reason==='výměna telefonu') await f.login('a');
+    release.resolve();
+    const res=await loading;
+    assert.equal(res.status,404);
+    assert.equal((await res.arrayBuffer()).byteLength,0);
+  });
+}
+
+test('pomalé úložiště bez změny oprávnění vydá původní PDF',async t=>{
+  const {loading,release}=await pendingPdf(t);
+  t.mock.timers.tick(9000);release.resolve();
+  const res=await loading;
+  assert.equal(res.status,200);assert.equal(await res.text(),'%PDF-fixture');
+});
+
+test('po potvrzeném neuložení lze bez duplicit opakovat import',async t=>{
+  const f=await setup(t),put=f.env.DOCUMENTS.put;
+  f.env.DOCUMENTS.put=()=>null;
+  await assert.rejects(f.create());
+  assert.equal(f.sql.prepare('SELECT count(*) n FROM js_import_pending').get().n,0);
+  f.env.DOCUMENTS.put=put;
+  await f.create();
+  assert.equal(f.objects.size,1);
+  assert.equal(f.sql.prepare('SELECT count(*) n FROM js_import_pending').get().n,0);
+});
+
+test('výpadek po zápisu do úložiště ponechá dohledatelný soubor bez zveřejnění',async t=>{
+  const f=await setup(t),put=f.env.DOCUMENTS.put;
+  f.env.DOCUMENTS.put=(key,bytes)=>{put(key,bytes);throw Error('lost acknowledgement');};
+  await assert.rejects(f.create(),/lost acknowledgement/);
+  f.env.DOCUMENTS.put=put;
+  await assert.rejects(f.create());
+  const pending=f.sql.prepare("SELECT object_key FROM js_import_pending WHERE source_key='invoice'").get();
+  assert.ok(f.objects.has(pending.object_key));
+  assert.equal(f.objects.size,1);
+  assert.equal(f.sql.prepare('SELECT count(*) n FROM js_available').get().n,0);
+  assert.doesNotMatch(await (await f.call(await f.login('a'))).text(),/Fabia|invoice/);
+});
+
+test('selhání registrace oprávnění po uložení PDF nevytvoří poloviční nabídku',async t=>{
+  const f=await setup(t);
+  f.sql.exec("CREATE TRIGGER broken_grant BEFORE INSERT ON js_grant BEGIN SELECT RAISE(ABORT,'test grant'); END;");
+  await assert.rejects(f.create(),/test grant/);
+  assert.equal(f.sql.prepare('SELECT count(*) n FROM js_document').get().n,0);
+  assert.equal(f.sql.prepare('SELECT count(*) n FROM js_grant').get().n,0);
+  assert.ok(f.objects.has(f.sql.prepare('SELECT object_key FROM js_import_pending').get().object_key));
+  f.sql.exec('DROP TRIGGER broken_grant');
+  await assert.rejects(f.create());
+  assert.equal(f.objects.size,1);
+  await f.create('service');
+  assert.equal(f.sql.prepare('SELECT kind FROM js_available').get().kind,'service');
+});
+
+test('při ztrátě potvrzení již dokončené transakce zůstane právě jeden doklad',async t=>{
+  const f=await setup(t),batch=f.DB.batch;
+  f.DB.batch=stmts=>{batch(stmts);throw Error('already committed');};
+  await assert.rejects(f.create(),/already committed/);
+  f.DB.batch=batch;
+  await assert.rejects(f.create());
+  assert.equal(f.objects.size,1);
+  assert.equal(f.sql.prepare('SELECT count(*) n FROM js_import_pending').get().n,0);
+  assert.equal(f.sql.prepare('SELECT count(*) n FROM js_available').get().n,1);
+});
+
+test('při 50 souběžných požadavcích na jednu fakturu nastane jen jeden zápis',async t=>{
+  const f=await setup(t),put=f.env.DOCUMENTS.put;
+  let writes=0;
+  f.env.DOCUMENTS.put=async(k,bytes)=>{
+    writes++;await new Promise(resolve=>setImmediate(resolve));return put(k,bytes);
+  };
+  const results=await Promise.allSettled(Array.from({length:50},()=>f.create()));
+  assert.equal(results.filter(r=>r.status==='fulfilled').length,1);
+  assert.equal(writes,1);
+  assert.equal(f.sql.prepare('SELECT count(*) n FROM js_available').get().n,1);
+});
+
+test('přepnutí přihlášení účetní během přenosu nevydá neověřenou nabídku',async t=>{
+  const f=await setup(t),put=f.env.DOCUMENTS.put;
+  f.env.DOCUMENTS.put=async(k,bytes)=>{await f.login('staff');return put(k,bytes);};
+  await assert.rejects(f.create());
+  assert.equal(f.sql.prepare('SELECT count(*) n FROM js_available').get().n,0);
+  assert.equal(f.sql.prepare('SELECT count(*) n FROM js_import_pending').get().n,1);
+});
+
+test('zablokování telefonu během odesílání SMS ukončí probíhající ověřování',async t=>{
+  const f=await setup(t),card=await f.issue();
+  f.env.SMS.send=async msg=>{f.sms.push(msg);await blockLostDevice(f.DB,'a');return true;};
+  const key=await f.start(card);
+  assert.ok(!key,'Po zablokování se nesmí uložit probíhající ověření.');
+  assert.equal((await f.confirm(key)).status,400);
+  assert.equal(f.sql.prepare("SELECT count(*) n FROM js_session WHERE person_id='a'").get().n,0);
+});
+
+test('ruční přepis kartičky malými písmeny a s mezerami funguje jednou',async t=>{
+  const f=await setup(t);
+  const card=(await f.issue()).toLowerCase().match(/.{4}/g).join(' ');
+  const key=await f.start(card);
+  assert.equal((await f.confirm(key)).status,303);
+  t.mock.timers.tick(61000);
+  assert.ok(!(await f.start(card)));
+  assert.equal(f.sms.length,1);
+});

@@ -36,6 +36,14 @@ CREATE TABLE js_visit (
       AND date(completed_on, '+0 days') = completed_on))
 );
 
+-- Reserve the immutable source key before sending bytes to private storage.
+-- If an upload is interrupted the stored object key allows reconciliation.
+CREATE TABLE js_import_pending (
+  source_key TEXT PRIMARY KEY NOT NULL,
+  object_key TEXT NOT NULL UNIQUE,
+  started_at INTEGER NOT NULL
+);
+
 -- A visit may have several invoices. Later DSP is a new document.
 -- Number and VIN are not credentials or document identifiers.
 CREATE TABLE js_document (

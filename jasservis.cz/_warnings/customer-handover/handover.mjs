@@ -162,16 +162,28 @@ export async function myDocuments(db, customer, vehicleId) {
 // Call for every open and download. Never return storage keys to the browser.
 export async function openDocument(db, bucket, customer, grantId, download = true) {
   const account = requireCustomer(customer);
-  const row = await db.prepare(`
+  const lookup = () => db.prepare(`
     SELECT object_key FROM js_available
     WHERE grant_id = ? AND account_id = ?
       AND offered_at IS NOT NULL AND accepted_at IS NOT NULL
       AND EXISTS (SELECT 1 FROM js_session s WHERE s.person_id = account_id
         AND s.token_hash = ? AND s.expires_at > ?)`)
     .bind(id(grantId), account, customer.hash, Date.now()).first();
+  const row = await lookup();
   const object = row ? await bucket.get(row.object_key) : null;
   const headers = {'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff'};
   if (!object) return new Response(null, {status: 404, headers});
+  // Storage may have waited while access was revoked. Recheck before any
+  // response bytes leave the worker. Never reuse the first lookup's time.
+  let authorized = false;
+  try {
+    authorized = (await lookup())?.object_key === row.object_key;
+  } finally {
+    if (!authorized && typeof object.body?.cancel === 'function') {
+      try { await object.body.cancel(); } catch { /* No response will use it. */ }
+    }
+  }
+  if (!authorized) return new Response(null,{status:404,headers});
   return new Response(object.body, {headers: {
     ...headers, 'Content-Type': 'application/pdf',
     'Content-Disposition': (download ? 'attachment' : 'inline')+'; filename="dokument.pdf"',

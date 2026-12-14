@@ -20,24 +20,32 @@ export async function registerVerified(db,bucket,staff,review) {
     throw new Error('Neúplné podklady pro předání.');
   }
   const recipients = Array.from(recipientIds,id);
+  const doc = crypto.randomUUID();
+  const key = 'docs/'+crypto.randomUUID()+'.pdf';
+  const reserveTime = Date.now();
   const eligible = await db.prepare(`
-    SELECT 1 FROM js_visit v JOIN js_person p ON p.workshop_id = v.workshop_id
+    INSERT INTO js_import_pending(source_key,object_key,started_at)
+    SELECT ?,?,? FROM js_visit v JOIN js_person p ON p.workshop_id = v.workshop_id
     JOIN js_session s ON s.person_id = p.person_id
     WHERE v.visit_id = ? AND v.workshop_id = ? AND v.completed_on IS NOT NULL
       AND v.cancelled_at IS NULL AND p.person_id = ? AND p.role = 'staff'
       AND p.disabled_at IS NULL AND s.token_hash = ? AND s.expires_at > ?
       AND NOT EXISTS (SELECT 1 FROM js_document WHERE source_key = ?)
       AND (SELECT count(*) FROM js_person WHERE role = 'customer' AND disabled_at IS NULL
-        AND person_id IN (${recipients.map(()=>'?').join(',')})) = ?`)
-    .bind(visit,workshop,reviewer,staff.hash,Date.now(),sourceKey.trim(),
+        AND person_id IN (${recipients.map(()=>'?').join(',')})) = ?
+    ON CONFLICT(source_key) DO NOTHING RETURNING object_key`)
+    .bind(sourceKey.trim(),key,reserveTime,visit,workshop,reviewer,staff.hash,reserveTime,sourceKey.trim(),
           ...recipients,recipients.length).first();
   if (!eligible) throw new Error('Zkontrolujte zakázku, příjemce a případnou duplicitu.');
-  const doc = crypto.randomUUID();
-  const key = 'docs/'+crypto.randomUUID()+'.pdf';
-  // If the database outcome is unknown, leave this private object for later
-  // reconciliation. Never remove an object that might already be referenced.
+  // Release only our own reservation on a definite non-write. On timeout or
+  // database errors retain the key, so a retry cannot strand a second PDF.
+  const release = db.prepare('DELETE FROM js_import_pending WHERE source_key=? AND object_key=?')
+    .bind(sourceKey.trim(),key);
   const stored = await bucket.put(key,bytes,{httpMetadata:{contentType:'application/pdf'}});
-  if (!stored) throw new Error('Soubor se nepodařilo uložit.');
+  if (!stored) {
+    await release.run();
+    throw new Error('Soubor se nepodařilo uložit.');
+  }
   const now = Date.now();
   // Scalar lookups intentionally feed NOT NULL columns. Any missing or disabled
   // participant, wrong workshop, stale session or duplicate fails the batch.
@@ -49,14 +57,15 @@ export async function registerVerified(db,bucket,staff,review) {
       JOIN js_session s ON s.person_id = p.person_id
       WHERE v.visit_id = ? AND v.workshop_id = ? AND v.completed_on IS NOT NULL
         AND v.cancelled_at IS NULL AND p.person_id = ? AND p.role = 'staff'
-        AND p.disabled_at IS NULL AND s.token_hash = ? AND s.expires_at > ?),
+        AND p.disabled_at IS NULL AND s.token_hash = ? AND s.expires_at > ?
+        AND EXISTS(SELECT 1 FROM js_import_pending WHERE source_key=? AND object_key=?)),
       ?,?,?,?,?,?)`).bind(doc,visit,workshop,reviewer,staff.hash,now,
-                          kind,label.trim(),amountHeller,sourceKey.trim(),key,now);
+                          sourceKey.trim(),key,kind,label.trim(),amountHeller,sourceKey.trim(),key,now);
   const grants = recipients.map(account=>db.prepare(`
     INSERT INTO js_grant (grant_id,document_id,account_id,approved_by,approved_at)
       VALUES (?,?,(SELECT person_id FROM js_person
         WHERE person_id = ? AND role = 'customer' AND disabled_at IS NULL),?,?)`)
       .bind(crypto.randomUUID(),doc,account,reviewer,now));
-  await db.batch([insert,...grants]);
+  await db.batch([insert,...grants,release]);
   return doc;
 }

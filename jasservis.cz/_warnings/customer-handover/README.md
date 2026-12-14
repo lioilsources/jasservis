@@ -35,7 +35,7 @@ Pracovní nastavení dovoluje 5 pokusů o šestimístný kód během 5 minut, ne
 
 ## Místní zkoušky 14. 12. 2026
 
-- `node --test handover.test.mjs` s Node 24 a paměťovou SQLite. Po rozšíření prošlo všech 35 případů v deseti po sobě jdoucích bězích. Adaptér simuluje rozhraní D1 a úložiště v paměti. Dva souběžné požadavky v jednom procesu nejsou distribuovanou zkouškou Cloudflare.
+- `node --test handover.test.mjs` s Node 24 a paměťovou SQLite. Po rozšíření prošlo všech 54 případů v deseti po sobě jdoucích bězích. Adaptér simuluje rozhraní D1 a úložiště v paměti. Souběh se zkoušel v jednom procesu. Provoz ve více lokalitách Cloudflare zbývá ověřit.
 - `python browser-check.py` pro izolované místní Chromium s Pythonem, websockets, numpy, libzbar, OpenSSL a Node 24. Volitelný argument je cesta ke statické kopii webu. Zkouška proběhla přes místní Qt WebEngine s Chromium 83. Používá čtyři výslovně fiktivní vzory ze sprava-ukazka/import/vzory. Testovací server preview-fixture.mjs ani žádnou část testovacího prostředí nenasazovat.
 - Prošel výběr dokladů, dekódování kresby QR, přihlášení přes simulovanou SMS, převzetí, kontrola totožnosti obsahu obou PDF prostřednictvím odkazů a přihlášené relace, zobrazení stavu účetní a kontrola šířky karty při 320, 360, 414 a 1280 bodech.
 - Ve stejné poradně prošlo 11 vybraných dotazů včetně požáru v tunelu, filmu, olejničky, dvou míst defektu a táhnutí vozu. Ověřeny také tři další formulace defektu. Hlasové rozhraní dostalo simulovaný český přepis, test kontroluje mimo jiné úpravu, zrušení, zamítnutý mikrofon, ruční odeslání, zahájení a zastavení čtení, zrušení oprávnění během diktování a další použití textu.
@@ -51,6 +51,15 @@ Poslední dva průchody celým scénářem v místním prohlížeči prošly. B�
 - Obnova přihlášení na původním telefonu dříve zneplatnila čerstvě vystavenou kartičku pro nový telefon. Databáze nyní rozlišuje druh výzvy (challenge_kind). Obnova přes SMS zachová novou kartičku. Úspěšná aktivace přes kartičku odhlásí předchozí relaci. Zkoušky používají novou prázdnou databázi, případný starší náhled by potřeboval doplnění sloupce a zrušení rozpracovaných výzev.
 - Další zkoušky pokrývají oddělení dokladů a hlasu dvou vozů, postupné převzetí faktury a DSP, současný pokus o převzetí a odvolání, storno zakázky, výpadek úložiště, odhlášení a konec přihlášení účetní.
 - Samostatná kontrola importu ověřila 17 kombinací údajů včetně chybného VIN, příjemce, data, částky a stavu km a 4 záměny druhů souboru. Čtení čtyř ukázkových PDF proběhlo v Node, porovnání polí a XML v prohlížeči. Některé odchylky se simulovaly v paměti až po načtení. Ověření předání stále začíná již schválenou zakázkou. Propojení s účetnictvím a originály ostatních značek zůstává k ověření.
+
+## Přerušení přihlášení a předání dokumentů
+
+V tomto kole přibylo 19 případů. V místním prohlížeči prošly i tři opakované průchody s návratem k SMS.
+
+- Ve stejném prohlížeči lze po návratu zadat dosud platný SMS kód. Opětovné načtení kartičky samo další zprávu neobjedná. Testy pokrývají také vyčerpání pokusů, vypršení kódu a opožděné potvrzení odeslání při zablokování telefonu nebo novější žádosti.
+- Při pomalém načítání PDF proběhne před vydáním odpovědi druhá kontrola oprávnění. Přístup zastavilo odhlášení, nahlášení ztráty telefonu, konec relace, odvolání dokladu i aktivace jiného telefonu. Již vydané kopie tím nelze odvolat.
+- Při 50 souběžných pokusech o stejný doklad proběhl jediný zápis do úložiště. Před spuštěním na existující databázi je třeba přidat tabulku `js_import_pending` podle `schema.sql`. Každý zdrojový doklad musí mít stabilní jedinečný klíč i při opakovaném importu.
+- Po potvrzeném neuložení lze pokus zopakovat. Při výpadku ověřte, zda se zápis dokončil. Dokončená transakce už obsahuje jeden doklad a přidělená oprávnění. Dokud je rezervace otevřená, další import téhož dokladu je blokován. Před ručním uvolněním rezervace ověřte ukončení původní operace, stav dokladu, jeho oprávnění a přesný soubor v úložišti. Pro tuto kontrolu zatím chybí obslužná obrazovka.
 
 ## Před zapojením
 

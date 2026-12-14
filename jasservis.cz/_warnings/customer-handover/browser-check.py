@@ -176,6 +176,25 @@ def check(ws,origin,cfg,fixture):
     wait("document.querySelector('#otp')")
     sms=json.loads(fixture())['sms']
     assert len(sms)==1 and sms[0]['contact']=='test-a'
+    # Leave the form to read the incoming SMS. Reopening the application
+    # must neither expose vehicle details nor dispatch a second message.
+    nav(origin+'/predani/')
+    wait("document.querySelector('article a')?.getAttribute('href')==='./aktivace/'")
+    click('article a')
+    wait("document.querySelector('#otp')")
+    assert 'Škoda Fabia' not in js('document.body.innerText')
+    assert json.loads(fixture())['sms']==sms
+    # A QR scan while the previous challenge is active must still show
+    # the scanned card and wait for an explicit new request.
+    nav(origin+'/predani/')
+    wait("document.querySelector('article a')")
+    nav(url)
+    wait("document.querySelector('#card')?.value.length===20 && !location.hash")
+    assert js("document.querySelector('#card').value")==url.split('#')[1]
+    assert json.loads(fixture())['sms']==sms
+    nav(origin+'/predani/aktivace/')
+    wait("document.querySelector('#otp')")
+    print('OK leave and resume SMS, QR while pending, no duplicate send')
     wrong='000000' if sms[0]['code']!='000000' else '999999'
     js("document.querySelector('#otp').value="+json.dumps(wrong))
     click('form button')

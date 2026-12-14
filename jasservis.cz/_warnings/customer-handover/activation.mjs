@@ -55,31 +55,44 @@ export async function issueCard(env,staff,account) {
 }
 
 const script = `const m=location.hash.match(/^#([A-HJ-NP-Z2-9]{20})$/i);
-if(location.hash) history.replaceState(null,'',location.pathname);
-if(m) document.getElementById('card').value=m[1];`;
+const field=document.getElementById('card');
+if (m && !field) {
+  // A freshly scanned card takes precedence over a pending text message.
+  location.replace('./?nova=1'+location.hash);
+} else {
+  if(location.hash) history.replaceState(null,'',location.pathname);
+  if(m) field.value=m[1];
+}`;
 
 function screen(req,step,error='') {
   const nonce=randomKey();
   const prompt = step ? `<form action="./" method="post"><input type="hidden" name="op" value="verify">
     <p>Pokud je žádost platná, na ověřený telefon ze servisu přijde šestimístný kód. Platí 5 minut.</p>
-    <label for="otp">Kód z SMS</label><input id="otp" name="otp" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required>
+    <label for="otp">Kód ze SMS</label><input id="otp" name="otp" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required>
     <button>Potvrdit přihlášení</button></form>
-    <p><a href="./">Zpět k žádosti o SMS</a></p>` :
+    <p><a href="./?nova=1">Zpět k žádosti o SMS</a></p>` :
     `<p>Kartičku ze servisu můžete použít jednou během 7 dní. Novým přihlášením odhlásíte předchozí telefon.</p>
     ${getKey(req,renewName)?'<form action="./" method="post"><button name="op" value="renew">Znovu ověřit tento telefon přes SMS</button></form>':''}
     <form action="./" method="post"><input type="hidden" name="op" value="start">
     <label for="card">Kód z kartičky</label><input id="card" name="card" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
     <button>Vyžádat SMS</button></form>
-    <script nonce="${nonce}">${script}</script>`;
+    `;
   const body = page(step?'Ověření přes SMS':'Aktivace aplikace',`<article>
     ${error?`<p role="alert">${error}</p>`:''}${prompt}
     <p>Po 30 dnech se na stejném telefonu znovu ověříte přes SMS. Po 180 dnech bez ověření nebo při smazání dat prohlížeče požádejte servis o novou kartičku. Při ztrátě telefonu požádejte servis o zablokování přístupu.</p>
-    <a href="../../pomoc/">Rychlá pomoc bez aktivace</a></article>`);
+    <a href="../../pomoc/">Rychlá pomoc bez aktivace</a></article>
+    <script nonce="${nonce}">${script}</script>`);
   return new Response(body,{status:error?400:200,headers:{
     'Content-Type':'text/html; charset=utf-8','Cache-Control':'private, no-store',
     'Referrer-Policy':'same-origin','X-Robots-Tag':'noindex, nofollow',
     'Content-Security-Policy':"default-src 'none'; script-src 'nonce-"+nonce+"'; style-src 'unsafe-inline'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'"
   }});
+}
+
+async function pending(db,challenge) {
+  return db.prepare(`SELECT otp_until FROM js_activation WHERE challenge_hash=?
+    AND otp_until>? AND attempts<5 AND otp_hash IS NOT NULL AND ${enabled}`)
+    .bind(challenge,Date.now()).first();
 }
 
 async function begin(req,env,form,renew) {
@@ -106,7 +119,15 @@ async function begin(req,env,form,renew) {
   }
   const res=screen(req,true);
   // A double tap during the cooldown must not overwrite the valid challenge.
-  if (row) res.headers.append('Set-Cookie',cookie(challengeName,key,300));
+  if (row) {
+    // The SMS provider can finish out of order. An earlier delivery must
+    // never replace the cookie issued for a newer attempt.
+    const active=await pending(env.DB,challenge);
+    if (active) {
+      const remaining=Math.ceil((active.otp_until-Date.now())/1000);
+      if (remaining>0) res.headers.append('Set-Cookie',cookie(challengeName,key,remaining));
+    }
+  }
   return res;
 }
 
@@ -143,7 +164,12 @@ async function verify(req,env,form) {
 }
 
 export async function activation(req,env,form) {
-  if (req.method==='GET') return screen(req,false);
+  if (req.method==='GET') {
+    const key=getKey(req,challengeName);
+    const fresh=new URL(req.url).searchParams.get('nova')==='1';
+    const resume=key && !fresh && await pending(env.DB,await digest(key));
+    return screen(req,!!resume);
+  }
   if (!form || form.getAll('op').length!==1 || form.getAll('card').length>1 || form.getAll('otp').length>1) return new Response(null,{status:403});
   if (typeof env.OTP_SECRET!=='string' || env.OTP_SECRET.length<32 || !env.SMS?.send)
     return screen(req,false,'Ověřování přes SMS zatím není zapojené.');
