@@ -428,7 +428,87 @@ def run(origin, engine):
             page.close()
         if origin.startswith('http://127.0.0.1:'):
             check_release_alignment(browser, origin)
+            check_preview_voice(browser,origin,engine)
         browser.close()
+
+def check_preview_voice(browser,origin,engine):
+    page=browser.new_page(viewport={'width':390,'height':844},has_touch=True)
+    page.add_init_script("""
+      window.recCount=0; window.readCount=0; window.cancelCount=0;
+      Object.defineProperty(window,'SpeechRecognition',{value:class {
+        start(){ window.rec=this; recCount++; this.onstart(); }
+        stop(){ this.onend(); }
+        abort(){ this.aborted=true; }
+      }});
+      window.voiceResult=(...parts)=>rec.onresult({results:parts.map(transcript=>[{transcript}])});
+      Object.defineProperty(window,'SpeechSynthesisUtterance',{value:class {constructor(text){this.text=text}}});
+      Object.defineProperty(window,'speechSynthesis',{value:{
+        speak(u){window.lastRead=u;readCount++},cancel(){cancelCount++}
+      }});
+    """)
+    page.goto(origin+'kontrolky-a-vystrazna-hlaseni/?voice-test=1')
+    page.locator('.js-assistant').first.click()
+    d=page.locator('#advisor')
+    f=d.locator('#ask-text')
+    status=d.locator('[role=status]').first
+    def press(name): d.get_by_role('button',name=name,exact=True).click(timeout=4000)
+    def listen(): press('Diktovat')
+    assert page.evaluate('recCount')==0
+    f.fill('Moje auto')
+    listen()
+    page.evaluate("voiceResult('táhne','doprava')")
+    expect(f).to_have_value('Moje auto táhne doprava')
+    press('Zrušit')
+    page.evaluate("voiceResult('pozdní přepis')")
+    expect(f).to_have_value('Moje auto')
+    listen()
+    page.evaluate("rec.onerror({error:'not-allowed'})")
+    expect(f).to_have_value('Moje auto')
+    expect(d.locator('.js-voice')).to_contain_text('není povolen')
+    listen()
+    page.evaluate("voiceResult('ztrácí výkon');rec.onerror({error:'network'});rec.onend()")
+    expect(f).to_have_value('Moje auto ztrácí výkon')
+    expect(d.locator('.js-voice a')).to_have_attribute('href',origin+'pomoc/')
+    expect(d.locator('a[href="tel:112"]')).to_have_count(0)
+    for phrase,word in [
+        ('Pomoc auto nebrzdi.', 'dál nejeďte'),
+        ('Už stojím, svítí červená olejnička.', 'Zůstaňte stát'),
+        ('Jedu a rozsvítila se červená olejnička.', 'Bezpečně zastavte'),
+        ('Stojíme a z auta šlehají plameny.', 'Všichni ihned'),
+        ('Jedeme a zpod kapoty šlehají plameny.', 'Jakmile je to bezpečné'),
+        ('Hoří nám auto v tunelu.', 'únikové cestě'),
+        ('Měli jsme nehodu, spolujezdec je zraněný.', '112'),
+        ('Mám defekt, stojím bezpečně na parkovišti.', '1224'),
+        ('Z auta se nekouří, jen mi svítí žlutá kontrolka.', 'přesné hlášení'),
+        ('Brzdu prošlápnu až na podlahu.', 'dál nejeďte'),
+        ('… olejnička', 'Jakou barvu'),
+        ('Už stojíme v tunelu a hoří nám auto.', 'Všichni ihned'),
+        ('Auto najednou táhne ke straně.', 'Pevně držte volant')
+    ]:
+        if d.locator('.advisor-new').is_visible(): press('Nový dotaz')
+        f.fill('')
+        count=page.evaluate('readCount')
+        listen()
+        page.evaluate('phrase=>voiceResult(phrase)',phrase)
+        press('Zastavit')
+        expect(f).to_have_value(phrase)
+        expect(status).to_be_empty()
+        assert page.evaluate('readCount')==count
+        press('Poradit')
+        expect(status).to_contain_text(word)
+        expect(d.get_by_role('button',name='Zastavit čtení')).to_be_visible()
+        assert page.evaluate('readCount')==count+1
+        assert word in page.evaluate('lastRead.text') or word in ('112','1224')
+        press('Zastavit čtení')
+    press('Přečíst nahlas')
+    before=page.evaluate('cancelCount')
+    listen()
+    assert page.evaluate('cancelCount')==before+1
+    press('Zavřít')
+    expect(d).not_to_be_visible()
+    page.wait_for_function('rec.aborted===true')
+    page.close()
+    print(engine,'13 simulated Czech transcripts, cancellation, microphone denial, network error and speech controls OK',flush=True)
 
 def check_release_alignment(browser, origin):
     # The launcher is still the older page's code when the hub gets a new
