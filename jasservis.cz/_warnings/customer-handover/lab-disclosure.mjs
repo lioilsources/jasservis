@@ -33,15 +33,27 @@ export async function preview(db,actor,grant) {
     canRequest:r.hold===0&&r.registered_at<=now-DAY};
 }
 export async function issue(db,actor,grant){
+  return (await begin(db,actor,grant))?.ticket??null;
+}
+// Explicit replacement is compare-and-swap, never cancel by account alone.
+export async function begin(db,actor,grant,replace=null){
+  if(replace!==null&&(typeof replace!=='string'||!/^[a-f0-9-]{36}$/.test(replace)))return null;
   if(actor?.role!=='customer')return null;
   const raw=randomKey(),hash=await digest(raw),now=Date.now();
-  const added=await db.prepare(`INSERT INTO demo_ticket(token_hash,session_hash,owner,grant_id,expected_hash,expires_at)
-    SELECT ?,token_hash,account_id,grant_id,file_hash,min(expires_at,?) FROM demo_eligible WHERE ${full}
+  const transfer=crypto.randomUUID();
+  const added=await db.prepare(`INSERT INTO demo_ticket(token_hash,session_hash,owner,grant_id,expected_hash,expires_at,transfer_id)
+    SELECT ?,token_hash,account_id,grant_id,file_hash,min(expires_at,?),? FROM demo_eligible WHERE ${full}
+      AND (? IS NULL OR EXISTS(SELECT 1 FROM demo_ticket t WHERE t.transfer_id=?
+        AND t.owner=demo_eligible.account_id AND t.session_hash=demo_eligible.token_hash
+        AND t.grant_id=demo_eligible.grant_id))
     ON CONFLICT(owner) DO UPDATE SET token_hash=excluded.token_hash,session_hash=excluded.session_hash,
-      position=0,grant_id=excluded.grant_id,expected_hash=excluded.expected_hash,expires_at=excluded.expires_at
-      WHERE demo_ticket.busy=0 AND demo_ticket.expires_at<=?
-    RETURNING expires_at`).bind(hash,now+30000,...args(actor,grant,now),now-DAY,now).first();
-  return added?raw:null;
+      transfer_id=excluded.transfer_id,busy=0,lease_until=NULL,position=0,grant_id=excluded.grant_id,expected_hash=excluded.expected_hash,expires_at=excluded.expires_at
+      WHERE (? IS NULL AND ((demo_ticket.busy=0 AND demo_ticket.expires_at<=?)
+          OR (demo_ticket.busy=1 AND demo_ticket.lease_until<=? AND demo_ticket.grant_id<>excluded.grant_id)))
+        OR (demo_ticket.transfer_id=? AND demo_ticket.session_hash=excluded.session_hash
+          AND demo_ticket.grant_id=excluded.grant_id)
+    RETURNING expires_at`).bind(hash,now+30000,transfer,...args(actor,grant,now),now-DAY,replace,replace,replace,now,now,replace).first();
+  return added?{ticket:raw,transfer}:null;
 }
 export async function redeem(db,actor,grant,raw) {
   if(actor?.role!=='customer'||typeof raw!=='string'||!/^[a-f0-9]{64}$/.test(raw))return 403;
@@ -57,7 +69,7 @@ export async function redeem(db,actor,grant,raw) {
 const cache={'Cache-Control':'private, no-store, no-transform'};
 const deny=status=>new Response(null,{status,headers:cache});
 const hex=bytes=>Array.from(new Uint8Array(bytes),n=>n.toString(16).padStart(2,'0')).join('');
-export async function readPart(db,bucket,actor,grant,raw,range){
+export async function readPart(db,bucket,actor,grant,raw,range,transfer=null){
   if(actor?.role!=='customer'||typeof raw!=='string'||!/^[a-f0-9]{64}$/.test(raw))return deny(403);
   const match=typeof range==='string'&&/^bytes=(0|[1-9]\d{0,14})-([0-9]{1,15})$/.exec(range);
   if(!match)return deny(416);
@@ -71,9 +83,9 @@ export async function readPart(db,bucket,actor,grant,raw,range){
   let claimed;
   try {
     const hash=await digest(raw),now=Date.now();
-    const row=await primary().prepare(`UPDATE demo_ticket SET busy=1 WHERE busy=0 AND token_hash=? AND session_hash=?
+    const row=await primary().prepare(`UPDATE demo_ticket SET busy=1,lease_until=min(expires_at,?) WHERE busy=0 AND (? IS NULL OR transfer_id=?) AND token_hash=? AND session_hash=?
       AND grant_id=? AND position=? AND expires_at>? AND EXISTS (${query} AND e.file_hash=demo_ticket.expected_hash)
-      RETURNING expected_hash`).bind(hash,actor.hash,grant,offset,now,...params(now)).first();
+      RETURNING expected_hash,transfer_id,lease_until`).bind(now+15000,transfer,transfer,hash,actor.hash,grant,offset,now,...params(now)).first();
     if(!row)return deny(403);
     claimed=hash;
     const lookup=()=>primary().prepare(query).bind(...params(Date.now())).first();
@@ -91,14 +103,14 @@ export async function readPart(db,bucket,actor,grant,raw,range){
     const time=Date.now();
     const same=query+' AND e.object_key=? AND e.file_hash=? AND p.total=? AND p.part_hash=?';
     const check=[...params(time),part.object_key,part.file_hash,part.total,part.part_hash];
-    const finish=more?'UPDATE demo_ticket SET token_hash=?,position=?,expires_at=?,busy=0':'DELETE FROM demo_ticket';
+    const finish=more?'UPDATE demo_ticket SET token_hash=?,position=?,expires_at=?,busy=0,lease_until=NULL':'DELETE FROM demo_ticket';
     const write=more?[key,end+1,time+30000]:[];
-    const valid=await primary().prepare(finish+` WHERE token_hash=? AND busy=1 AND expires_at>?
-      AND EXISTS (${same}) RETURNING grant_id`).bind(...write,hash,time,...check).first();
+    const valid=await primary().prepare(finish+` WHERE token_hash=? AND busy=1 AND lease_until>? AND transfer_id=? AND position=? AND session_hash=? AND expires_at>?
+      AND EXISTS (${same}) RETURNING grant_id`).bind(...write,hash,time,row.transfer_id,offset,actor.hash,time,...check).first();
     if(!valid)return deny(403);
     claimed=null;
     return new Response(bytes,{status:206,headers:{...cache,'Content-Type':'application/pdf',
-      'Content-Range':range.replace('=',' ')+'/'+part.total,'Content-Length':String(length),
+      'X-Internal-Deadline':String(row.lease_until),'Content-Range':range.replace('=',' ')+'/'+part.total,'Content-Length':String(length),
       ...(more?{'X-Next-Ticket':next}:{})}});
   }catch{return deny(503);}
   finally{
@@ -141,6 +153,7 @@ export async function successor(db,actor,previous,mandate,reference){
       AND x.party=m.party_id AND x.evidence_ref=? AND x.valid_from<=? AND x.valid_until>?
     JOIN js_person p ON p.workshop_id=m.workshop_id JOIN js_session s ON s.person_id=p.person_id
     WHERE old.grant_id=? AND old.revoked_at=closed.at AND old.revoked_by=closed.actor
+      AND NOT EXISTS(SELECT 1 FROM demo_pending_end x WHERE x.party_id=m.party_id AND x.workshop_id=m.workshop_id)
       AND d.withdrawn_at IS NULL AND m.mandate_id=? AND m.workshop_id=?
       AND p.role='staff' AND p.person_id=? AND p.disabled_at IS NULL AND s.token_hash=? AND s.expires_at>?
       AND NOT EXISTS(SELECT 1 FROM js_grant g WHERE g.document_id=d.document_id AND g.account_id=m.account_id)
@@ -148,9 +161,14 @@ export async function successor(db,actor,previous,mandate,reference){
       actor.workshopId,actor.staffId,actor.hash,now).first();
   return added?.grant_id??null;
 }
+export async function mandateEvents(db){
+  const {results}=await db.prepare(`SELECT e.mandate_id,e.at,e.actor,m.workshop_id,m.party_id,m.account_id,m.ended_at,
+    (SELECT json_group_array(json_array(z.grant_id,z.revoked_at,z.revoked_by))
+      FROM (SELECT g.grant_id,g.revoked_at,g.revoked_by FROM demo_end_grant b
+        JOIN js_grant g USING(grant_id) WHERE b.mandate_id=e.mandate_id ORDER BY g.grant_id) z) AS revoked
+    FROM demo_mandate_end e JOIN js_mandate m USING(mandate_id) ORDER BY e.mandate_id`).all();
+  return results.map(r=>['REVOKE_MANDATE',r.mandate_id,r.at,r.actor,r.workshop_id,r.party_id,r.account_id,r.ended_at,JSON.parse(r.revoked)]);
+}
 export async function mandateSeal(db){
-  const {results}=await db.prepare(`SELECT e.mandate_id,e.at,e.actor,b.grant_id,g.revoked_at,g.revoked_by
-    FROM demo_mandate_end e LEFT JOIN demo_grant_mandate b ON b.mandate_id=e.mandate_id
-    LEFT JOIN js_grant g ON g.grant_id=b.grant_id ORDER BY e.mandate_id,b.grant_id`).all();
-  return digest(JSON.stringify(['mandate-v1',results.map(r=>[r.mandate_id,r.at,r.actor,r.grant_id,r.revoked_at,r.revoked_by])]));
+  return digest(JSON.stringify(['mandate-v2',await mandateEvents(db)]));
 }

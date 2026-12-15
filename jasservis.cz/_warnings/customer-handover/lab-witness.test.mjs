@@ -373,3 +373,83 @@ test('při nedostupném potvrzení nezávislé kopie nesmí koordinátor hlásit
   assert.deepEqual(seq.ready(),vault.tip());
   assert.equal(f.files.size,6);
 });
+
+import {propose,signReview,certify} from './lab-compromise.mjs';
+async function incident(t){
+  const f=await rollback(t);
+  const base=f.seq.ready();
+  await f.seq.repair(f.trust);
+  const pair=()=>crypto.subtle.generateKey('Ed25519',false,['sign','verify']);
+  const admin={...await pair(),role:'admin',id:'demo-admin'};
+  const lead={...await pair(),role:'lead',id:'demo-lead'};
+  const decisions=[9,10].map(n=>({at:n,hash:f.sql.prepare('SELECT digest FROM copies WHERE n=?').get(n).digest,
+    source:'demo-order-'+n,status:n===9?'confirmed':'replaced',event:n===9?[n,...f.c(n)]:[n,...loss]}));
+  const evidence={base,head:f.exact,scope,decisions,incident:'demo-case',reviewed:true};
+  let pinned;
+  const authority={first:f.first,second:f.second,admin,lead,evidence:()=>evidence,
+    reserve(m,h){assert.ok(!pinned||pinned===h);pinned=h;},
+    confirm(m,h){return h===pinned;}};
+  const sign=async m=>Promise.all([admin,lead,f.second].map(k=>signReview(m,k.privateKey)));
+  const proposal=await propose(f.bucket,authority);
+  const signatures=await sign(proposal);
+  const save=()=>certify(f.bucket,authority,proposal,signatures);
+  return {...f,save,evidence,authority,proposal,signatures,sign};
+}
+test('neznámý čas úniku · původní historie je zachována, oprava 11 váže fyzický bod 10 i ověřený 8',async t=>{
+  const f=await incident(t),old=new Map(f.files);
+  const r=await f.save();
+  assert.equal(r.seq,11);assert.equal(r.locked,true);
+  assert.equal(f.proposal.previous_sha256,f.exact.digest);
+  assert.equal(f.proposal.trusted_through,8);
+  assert.ok(r.state.lost.some(x=>x[0]==='demo-b'));
+  assert.ok(r.state.intake.some(x=>x[0]==='demo-visit-9'));
+  assert.ok(!r.state.intake.some(x=>x[0]==='demo-visit-10'));
+  assert.equal((await f.save()).hash,r.hash);
+  assert.equal(f.files.size,11);
+  for(const [k,v] of old)assert.equal(f.files.get(k),v);
+});
+test('přeskočení z 8 na 11 neprojde ani se třemi podpisy',async t=>{
+  const f=await incident(t);
+  f.proposal.previous_sha256=f.evidence.base.digest;
+  await assert.rejects(certify(f.bucket,f.authority,f.proposal,await f.sign(f.proposal)));
+  assert.equal(f.files.size,10);
+});
+test('čas nahrání sám neurčí důvěryhodný bod ani úplnost deníku',async t=>{
+  const f=await incident(t);
+  const get=f.bucket.get;
+  f.bucket.get=async k=>({...await get.call(f.bucket,k),uploaded:new Date(1)});
+  f.evidence.reviewed=false;
+  await assert.rejects(f.save());
+  f.evidence.reviewed=true;f.evidence.base.digest='0'.repeat(64);
+  await assert.rejects(f.save());
+});
+test('chybějící podklad, záměna omezení nebo uvolnění práv v opravě neprojdou',async t=>{
+  const f=await incident(t);
+  const last=f.evidence.decisions.pop();
+  await assert.rejects(f.save());
+  f.evidence.decisions.push(last);
+  last.event[3]='demo-other';
+  await assert.rejects(f.save());
+  last.event[2]='contact';
+  await assert.rejects(propose(f.bucket,f.authority));
+});
+test('K1 místo K2, jediný schvalovatel nebo záměna klíče po podpisu se odmítne',async t=>{
+  const f=await incident(t);
+  const good=f.signatures[2];
+  f.signatures[2]=await signReview(f.proposal,f.first.privateKey);
+  await assert.rejects(f.save());
+  f.signatures[2]=good;
+  f.authority.lead.publicKey=f.authority.admin.publicKey;
+  await assert.rejects(f.save());
+  assert.equal(f.files.size,10);
+});
+test('chybějící potvrzení nebo odlišný uložený certifikát neumožní převzetí opravy',async t=>{
+  const f=await incident(t);
+  f.authority.confirm=()=>false;
+  await assert.rejects(f.save());
+  const key='recovery/'+scope+'/11.json';
+  assert.ok(f.files.has(key));
+  f.files.set(key,'{}');f.authority.confirm=()=>true;
+  await assert.rejects(f.save());
+  assert.equal(f.files.get(key),'{}');
+});

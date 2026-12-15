@@ -43,7 +43,7 @@ test('povolení nelze přenést na jiné přihlášení či doklad, 10 souběžn
 });
 for(const [reason,change] of [
   ['konec 30 sekund',(_,t)=>t.mock.timers.tick(30000)],
-  ['odebrání pověření',f=>f.sql.exec('UPDATE js_mandate SET ended_at=1')],
+  ['odebrání pověření',f=>endMandate(f.DB,f.reviewer,'finance')],
   ['odvolání podkladu',f=>f.sql.exec('UPDATE demo_proof SET revoked_at=1')],
   ['rizikové zařízení',f=>f.sql.exec('UPDATE demo_device SET hold=1')],
   ['ztráta telefonu',f=>blockLostDevice(f.DB,'b',f.env.STOP_JOURNAL)],
@@ -114,7 +114,7 @@ test('blokace po třetím bloku · 196608 bajtů a čtvrtý dotaz bez čtení',a
 });
 test('pověření zanikne během čtení · jeden blok přečten, žádný vydán',async t=>{
   const f=await download(t);
-  f.bucket.hook=()=>f.sql.exec('UPDATE js_mandate SET ended_at=1');
+  f.bucket.hook=()=>endMandate(f.DB,f.reviewer,'finance');
   await rejected(await f.request(f.ticket));
   assert.equal(f.reads.length,1);
 });
@@ -186,7 +186,7 @@ test('dobropis navázaný na fakturu jen pověřené účetní, po odvolání ni
   await recordProof(f.DB,f.reviewer,grant,'contract','DEMO-SML-2026');
   assert.equal((await preview(f.DB,f.finance,grant)).kind,'credit');
   assert.equal(await preview(f.DB,f.driver,grant),null);
-  f.sql.exec('UPDATE js_mandate SET ended_at=1');
+  await endMandate(f.DB,f.reviewer,'finance');
   assert.equal(await preview(f.DB,f.finance,grant),null);
 });
 test('neshoda otisku v povolení zastaví čtení před úložištěm',async t=>{
@@ -198,6 +198,7 @@ test('neshoda otisku v povolení zastaví čtení před úložištěm',async t=>
 
 import worker from './worker.mjs';
 import {endMandate,successor,mandateSeal} from './lab-disclosure.mjs';
+import {witness,confirmEnds} from './lab-revocation.mjs';
 import {runInNewContext} from 'node:vm';
 test('bez nezávislého stavu nebo při výpadku služby zůstane vstup zavřený',async t=>{
   const {env,call}=await portal(t,false);
@@ -369,6 +370,9 @@ test('nová účetní má nový souhlas a jiné ID, návrat původní osoby star
         ('new-first','w','test-party','b',NULL);
     INSERT INTO demo_scope VALUES('n1','v','test-party','finance','DEMO-NEXT',1,2000000000000);`);
   assert.equal(await successor(f.DB,f.reviewer,grants.b,'second','DEMO-WRONG'),null);
+  assert.equal(await successor(f.DB,f.reviewer,grants.b,'second','DEMO-NEXT'),null);
+  const remote=await witness(t);
+  await confirmEnds(f.DB,remote,remote.key);
   const fresh=await successor(f.DB,f.reviewer,grants.b,'second','DEMO-NEXT');
   assert.ok(fresh&&fresh!==grants.b);
   assert.equal(await f.take(inv,'next'),fresh);
@@ -392,12 +396,17 @@ test('ukončené pověření a přidělení nelze přepsat ani znovu vložit pod
     assert.throws(()=>f.sql.exec(sql),/fixed/);
 });
 test('rozpor místní kopie a vnějšího otisku pověření vyžaduje uzavření',async t=>{
-  const {f,call,env}=await portal(t);
+  const {f,call,env,guard,unlock,login,review}=await portal(t);
   const staff=await f.actor('desk');
   assert.equal(await endMandate(f.DB,staff,'finance'),true);
   await rejected(await call('preview'),503);
   const seal=await mandateSeal(f.DB);
-  env.MANDATES={current:()=>seal};
+  env.MANDATES=await witness(t);
+  await confirmEnds(f.DB,env.MANDATES,env.MANDATES.key);
+  await rejected(await call('preview'),503);
+  review.mandates=seal;
+  await unlock(guard.close(100,200));
+  f.b=await login('b');
   await rejected(await call('preview'),404);
 });
 
@@ -431,4 +440,117 @@ test('při nedořešeném přenosu pozdější pokus začíná od nuly, starý l
   await rejected(await chunk(fresh.ticket,1));
   assert.equal((await chunk(fresh.ticket,0)).status,200);
   assert.deepEqual(f.reads.map(r=>r.offset),[0,0]);
+});
+
+test('pátý blok pozdržen 20 s · po 5 s nahrazen, žádná data ani lístek ze staré žádosti',async t=>{
+  const {f,call,start,chunk}=await portal(t);
+  const old=await (await start()).json();
+  let ticket=old.ticket;
+  for(let i=0;i<4;i++){
+    const response=await chunk(ticket,i,old.transfer);
+    assert.equal(response.status,200);
+    ticket=Buffer.from(await response.arrayBuffer()).subarray(block).toString();
+  }
+  let resume,entered;
+  const waiting=new Promise(r=>entered=r);
+  f.bucket.hook=()=>new Promise(r=>{resume=r;entered();});
+  const delayed=chunk(ticket,4,old.transfer);
+  await waiting;
+  t.mock.timers.tick(5000);
+  assert.ok((await (await call('preview')).text()).includes(old.transfer));
+  const attempts=await Promise.all(Array.from({length:5},()=>call('start',{confirm:true,replace:old.transfer})));
+  assert.deepEqual(attempts.map(x=>x.status).sort(),[200,403,403,403,403]);
+  const fresh=await attempts.find(x=>x.ok).json();
+  assert.notEqual(fresh.transfer,old.transfer);
+  delete f.bucket.hook;
+  const first=await chunk(fresh.ticket,0,fresh.transfer);
+  assert.equal(first.status,200);
+  const next=Buffer.from(await first.arrayBuffer()).subarray(block).toString();
+  t.mock.timers.tick(15000);
+  resume();
+  await rejected(await delayed);
+  await rejected(await chunk(ticket,4,old.transfer));
+  await rejected(await chunk(next,1,old.transfer));
+  assert.equal((await chunk(next,1,fresh.transfer)).status,200);
+  assert.deepEqual(f.reads.map(r=>r.offset/block),[0,1,2,3,4,0,1]);
+});
+test('už vydaný následující lístek po restartu nelze použít',async t=>{
+  const {start,call,chunk,f}=await portal(t);
+  const old=await (await start()).json();
+  const ticket=Buffer.from(await (await chunk(old.ticket)).arrayBuffer()).subarray(block).toString();
+  const fresh=await (await call('start',{confirm:true,replace:old.transfer})).json();
+  for(const id of [old.transfer,fresh.transfer])await rejected(await chunk(ticket,1,id));
+  assert.equal(f.reads.length,1);
+});
+test('při dosažení lhůty 15 s nelze vydat přečtená data',async t=>{
+  const {start,chunk,f}=await portal(t);
+  const old=await (await start()).json();
+  f.bucket.hook=()=>t.mock.timers.tick(15000);
+  await rejected(await chunk(old.ticket));
+  assert.equal((await start()).status,200);
+});
+test('bez správného ID přenosu nelze získat část ani nahradit cizí přenos',async t=>{
+  const {start,call,chunk,f}=await portal(t);
+  const old=await (await start()).json();
+  await rejected(await call('chunk',{ticket:old.ticket,range:rangeOf(0)}));
+  await rejected(await call('start',{confirm:true,replace:crypto.randomUUID()}));
+  await rejected(await call('start',{confirm:true,replace:old.transfer,grant:f.dsp},f.a));
+  assert.equal(f.reads.length,0);
+  assert.equal((await chunk(old.ticket)).status,200);
+});
+test('opuštěný zámek po pádu procesu lze nahradit z nového náhledu',async t=>{
+  const {start,call,chunk,f}=await portal(t);
+  const old=await (await start()).json();
+  f.sql.prepare('UPDATE demo_ticket SET busy=1,lease_until=?').run(Date.now()+15000);
+  t.mock.timers.tick(60000);
+  assert.ok((await (await call('preview')).text()).includes(old.transfer));
+  const fresh=await (await call('start',{confirm:true,replace:old.transfer})).json();
+  await rejected(await chunk(old.ticket,0,old.transfer));
+  assert.equal((await chunk(fresh.ticket)).status,200);
+});
+test('nahrazení během poslední kontroly po výměně lístku potlačí starou odpověď',async t=>{
+  const {start,call,chunk,f,env}=await portal(t);
+  const old=await (await start()).json();
+  const live=env.HISTORY;
+  let fresh;
+  env.HISTORY={async current(){
+    if(f.reads.length){
+      env.HISTORY=live;
+      fresh=await (await call('start',{confirm:true,replace:old.transfer})).json();
+    }
+    return live.current();
+  }};
+  await rejected(await chunk(old.ticket));
+  assert.equal((await chunk(fresh.ticket,0,fresh.transfer)).status,200);
+});
+test('prošlý opuštěný zámek jiného dokumentu nepřekáží novému přenosu',async t=>{
+  const {f,actors,grants}=await fleet(t);
+  assert.ok(await issue(f.DB,actors.b,grants.credit));
+  f.sql.prepare('UPDATE demo_ticket SET busy=1,lease_until=?').run(Date.now()+15000);
+  assert.equal(await issue(f.DB,actors.b,grants.b),null);
+  t.mock.timers.tick(15000);
+  assert.ok(await issue(f.DB,actors.b,grants.b));
+  assert.equal(f.sql.prepare('SELECT grant_id FROM demo_ticket').get().grant_id,grants.b);
+});
+test('po pádu v páté části obsluha v obnoveném náhledu dokončí nový přenos od nuly',async t=>{
+  const {f,call,start,chunk}=await portal(t);
+  const old=await (await start()).json();
+  let ticket=old.ticket;
+  for(let i=0;i<4;i++)ticket=Buffer.from(await (await chunk(ticket,i)).arrayBuffer()).subarray(block).toString();
+  f.sql.prepare("UPDATE demo_ticket SET busy=1,lease_until=?").run(Date.now()+15000);
+  t.mock.timers.tick(5000);
+  const html=await (await call('preview')).text();
+  const script=html.match(/<script nonce="[^"]+">([\s\S]+?)<\/script>/)[1];
+  let msg,blob;
+  const button={},output={};
+  runInNewContext(script,{TextDecoder,Blob,confirm:q=>{msg=q;return true;},
+    document:{querySelector:q=>q==='button'?button:output,createElement:()=>({click(){}})},
+    fetch:(path,r)=>call(path,JSON.parse(r.body)),setTimeout:()=>{},
+    URL:{createObjectURL:b=>{blob=b;return 'blob:test';}}});
+  await button.onclick();
+  assert.match(msg,/začít znovu/);
+  assert.equal(f.reads[4].offset,0);
+  assert.equal(f.reads.length,36);
+  assert.deepEqual(Buffer.from(await blob.arrayBuffer()),f.pdf);
+  await rejected(await chunk(ticket,4,old.transfer));
 });

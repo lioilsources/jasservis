@@ -16,12 +16,23 @@ CREATE TABLE demo_ticket(
   token_hash TEXT PRIMARY KEY,
   session_hash TEXT NOT NULL,
   owner TEXT UNIQUE NOT NULL REFERENCES js_person(person_id),
+  transfer_id TEXT UNIQUE NOT NULL,
+  lease_until INTEGER,
   busy INTEGER NOT NULL DEFAULT 0 CHECK(busy IN (0,1)),
   grant_id TEXT NOT NULL REFERENCES js_grant(grant_id),
   position INTEGER NOT NULL DEFAULT 0,
   expected_hash TEXT NOT NULL CHECK(length(expected_hash)=64),
   expires_at INTEGER NOT NULL
 );
+-- Survives successful deletion of the last ticket. Superseded as a unit.
+CREATE TABLE demo_generation(owner TEXT PRIMARY KEY, transfer_id TEXT NOT NULL);
+CREATE TRIGGER demo_first AFTER INSERT ON demo_ticket BEGIN
+  INSERT INTO demo_generation VALUES(NEW.owner,NEW.transfer_id)
+    ON CONFLICT(owner) DO UPDATE SET transfer_id=excluded.transfer_id;
+END;
+CREATE TRIGGER demo_restart AFTER UPDATE OF transfer_id ON demo_ticket BEGIN
+  UPDATE demo_generation SET transfer_id=NEW.transfer_id WHERE owner=NEW.owner;
+END;
 -- Trusted workshop input. One explicit purpose per role and work order.
 CREATE TABLE demo_scope(
   role_id TEXT NOT NULL REFERENCES js_vehicle_role(role_id),
@@ -116,16 +127,44 @@ CREATE TABLE demo_mandate_end(
   mandate_id TEXT PRIMARY KEY REFERENCES js_mandate(mandate_id),
   at INTEGER NOT NULL, actor TEXT NOT NULL REFERENCES js_person(person_id)
 );
+-- The immutable end row doubles as the local outbox. A receipt is separate.
+CREATE TABLE demo_ack(
+  mandate_id TEXT PRIMARY KEY REFERENCES demo_mandate_end(mandate_id),
+  seal TEXT NOT NULL CHECK(length(seal)=64), signature TEXT NOT NULL
+);
+CREATE VIEW demo_pending_end AS SELECT m.workshop_id,m.party_id,m.mandate_id
+  FROM demo_mandate_end e JOIN js_mandate m USING(mandate_id)
+  WHERE NOT EXISTS(SELECT 1 FROM demo_ack a WHERE a.mandate_id=e.mandate_id);
+CREATE TRIGGER demo_only_end BEFORE UPDATE OF ended_at ON js_mandate
+WHEN NOT EXISTS(SELECT 1 FROM demo_mandate_end WHERE mandate_id=OLD.mandate_id AND at=NEW.ended_at)
+BEGIN SELECT RAISE(ABORT,'fixed mandate'); END;
+CREATE TABLE demo_end_grant(
+  mandate_id TEXT NOT NULL REFERENCES demo_mandate_end(mandate_id),
+  grant_id TEXT PRIMARY KEY REFERENCES js_grant(grant_id)
+);
 CREATE TRIGGER demo_end AFTER INSERT ON demo_mandate_end
 BEGIN
   UPDATE js_mandate SET ended_at=NEW.at WHERE mandate_id=NEW.mandate_id AND ended_at IS NULL;
   SELECT CASE WHEN changes()<>1 THEN RAISE(ABORT,'inactive') END;
-  UPDATE js_grant SET revoked_by=NEW.actor,revoked_at=NEW.at
-    WHERE revoked_at IS NULL AND grant_id IN
-      (SELECT grant_id FROM demo_grant_mandate WHERE mandate_id=NEW.mandate_id);
-  DELETE FROM demo_ticket WHERE grant_id IN
-      (SELECT grant_id FROM demo_grant_mandate WHERE mandate_id=NEW.mandate_id);
+  -- Include assignments that were created but have not yet been accepted/proved.
+  INSERT INTO demo_end_grant SELECT NEW.mandate_id,grant_id FROM js_grant
+    WHERE revoked_at IS NULL AND EXISTS(
+      SELECT 1 FROM js_document d JOIN js_visit v USING(visit_id)
+      JOIN js_mandate m ON m.party_id=d.party_id AND m.workshop_id=v.workshop_id
+      WHERE m.mandate_id=NEW.mandate_id AND m.account_id=js_grant.account_id
+        AND d.kind IN ('invoice','credit') AND d.document_id=js_grant.document_id);
+  UPDATE js_grant SET revoked_by=NEW.actor,revoked_at=NEW.at WHERE grant_id IN
+    (SELECT grant_id FROM demo_end_grant WHERE mandate_id=NEW.mandate_id);
+  DELETE FROM demo_ticket WHERE grant_id IN (SELECT grant_id FROM demo_end_grant WHERE mandate_id=NEW.mandate_id);
 END;
+CREATE TRIGGER demo_freeze BEFORE INSERT ON js_grant
+WHEN NOT EXISTS(SELECT 1 FROM js_grant WHERE grant_id=NEW.grant_id)
+  AND EXISTS(SELECT 1 FROM js_document d JOIN js_visit v USING(visit_id)
+  JOIN demo_pending_end x ON x.workshop_id=v.workshop_id AND x.party_id=d.party_id
+  WHERE d.document_id=NEW.document_id AND d.kind IN ('invoice','credit'))
+BEGIN SELECT RAISE(ABORT,'pending mandate'); END;
+CREATE TRIGGER demo_keep_ack BEFORE DELETE ON demo_ack BEGIN SELECT RAISE(ABORT,'fixed receipt'); END;
+CREATE TRIGGER demo_fixed_ack BEFORE UPDATE ON demo_ack BEGIN SELECT RAISE(ABORT,'fixed receipt'); END;
 CREATE TRIGGER demo_keep_end BEFORE DELETE ON demo_mandate_end
 BEGIN SELECT RAISE(ABORT,'fixed revocation'); END;
 CREATE TRIGGER demo_fixed_end BEFORE UPDATE ON demo_mandate_end
@@ -156,3 +195,10 @@ BEGIN
   DELETE FROM demo_login WHERE token_hash=OLD.token_hash;
   DELETE FROM demo_ticket WHERE session_hash=OLD.token_hash;
 END;
+
+-- No default checkpoint. Installed by the trusted test setup, never on a read.
+CREATE TABLE demo_checkpoint(
+  singleton INTEGER PRIMARY KEY CHECK(singleton=1), seq INTEGER NOT NULL CHECK(seq>0),
+  hash TEXT NOT NULL CHECK(length(hash)=64)
+);
+CREATE TABLE demo_trip(singleton INTEGER PRIMARY KEY CHECK(singleton=1));

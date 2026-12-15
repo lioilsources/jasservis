@@ -4,7 +4,7 @@ Pracovní zdrojový kód s místními zkouškami, bez nasazení. Složka zůstá
 
 ## Rozšířená zkouška v odděleném prostředí
 
-[Zkoušky obnovy a přenosu](LAB.md) zahrnují 312 místních případů včetně starších regresních zkoušek. Samostatně se ověřuje skládání částí PDF v prohlížeči. Nový zkušební vstup dovoluje pouze omezený náhled, zahájení a čtení po částech. Obnova z původních podepsaných kopií, potvrzování podkladů a ochrana pověření využívají místní náhrady služeb. Skutečné Cloudflare ani telefony nebyly při místním ověření použity.
+[Zkoušky obnovy a přenosu](LAB.md) zahrnují 340 místních případů včetně starších regresních zkoušek. Samostatně se ověřuje skládání částí PDF v prohlížeči. Nový zkušební vstup dovoluje pouze omezený náhled, zahájení a čtení po částech. Obnova z původních podepsaných kopií, potvrzování podkladů a ochrana pověření využívají místní náhrady služeb. Skutečné služby Cloudflare ani telefony nebyly při místním ověření použity. Postup a podmínky budoucí zkoušky na skutečné infrastruktuře jsou v [plánu zkoušek](PILOT.md).
 
 ## Starší zkouška obnovy a přerušení přenosu PDF 14. 12. 2026
 

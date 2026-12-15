@@ -4,18 +4,24 @@ const check=x=>{if(!x)throw Error('Obnova vyžaduje kontrolu.');};
 const encode=x=>new TextEncoder().encode(JSON.stringify(x));
 export function approval(window,review){
   const {epoch,from,to}=window;
-  const {journal,orders,restrictions}=review;
+  const {journal,orders,restrictions,seq,hash,mandates}=review;
   check(Number.isSafeInteger(from)&&Number.isSafeInteger(to)&&from>0&&from<to);
   check([journal,orders].every(x=>typeof x==='string'&&/^demo-[a-z0-9-]{1,60}$/.test(x)));
   check(/^[0-9a-f]{64}$/.test(restrictions));
-  return encode(['release-v1',epoch,from,to,journal,orders,restrictions]);
+  check(Number.isSafeInteger(seq)&&seq>0&&[hash,mandates].every(v=>/^[a-f0-9]{64}$/.test(v)));
+  return encode(['release-v2',epoch,from,to,journal,orders,restrictions,seq,hash,mandates]);
 }
 export function lock(authority,people,verifyEvidence){
   authority.exec(`CREATE TABLE IF NOT EXISTS periods(
     n INTEGER PRIMARY KEY,epoch TEXT UNIQUE NOT NULL,start INTEGER NOT NULL,finish INTEGER NOT NULL,
-    approval TEXT)`);
+    approval TEXT);
+    CREATE TABLE IF NOT EXISTS tripped(n INTEGER PRIMARY KEY)`);
   const latest=()=>authority.prepare('SELECT epoch,start AS "from",finish AS "to",approval FROM periods ORDER BY n DESC LIMIT 1').get();
   return {
+    trip(){
+      // Repeated failed requests must not create new review periods.
+      authority.prepare('INSERT OR IGNORE INTO tripped SELECT n FROM periods WHERE approval IS NOT NULL AND n=(SELECT max(n) FROM periods)').run();
+    },
     close(from,to){
       const epoch=crypto.randomUUID();
       authority.prepare('INSERT INTO periods(epoch,start,finish) VALUES(?,?,?)').run(epoch,from,to);
@@ -35,15 +41,18 @@ export function lock(authority,people,verifyEvidence){
       check(await verifyEvidence(w,record)===true);
       check(latest().epoch===w.epoch);
       // A failure between these operations leaves the authority closed.
-      await db.prepare('INSERT INTO demo_epoch VALUES(1,?) ON CONFLICT(singleton) DO UPDATE SET epoch=excluded.epoch')
-        .bind(w.epoch).run();
+      await db.batch([
+        db.prepare('INSERT INTO demo_epoch VALUES(1,?) ON CONFLICT(singleton) DO UPDATE SET epoch=excluded.epoch').bind(w.epoch),
+        db.prepare('DELETE FROM demo_trip')
+      ]);
+      check(await verifyEvidence(w,record)===true);
       const evidence=JSON.stringify([Array.from(msg),[admin.id,lead.id],sigs.map(s=>Array.from(s))]);
       check(authority.prepare(`UPDATE periods SET approval=? WHERE epoch=? AND approval IS NULL
         AND n=(SELECT max(n) FROM periods)`).run(evidence,w.epoch).changes===1);
     },
     async current(){
       const w=latest();
-      check(w?.approval);
+      check(w?.approval&&!authority.prepare('SELECT 1 FROM tripped WHERE n=(SELECT max(n) FROM periods)').get());
       return w.epoch;
     }
   };

@@ -3,7 +3,7 @@ import {setup} from './casework.test-kit.mjs';
 import {recordProof,issue,mandateSeal} from './lab-disclosure.mjs';
 import {authenticate} from './session.mjs';
 import assert from 'node:assert/strict';
-import worker from './worker.mjs';
+import worker,{proof} from './worker.mjs';
 import {DatabaseSync} from 'node:sqlite';
 import {lock,approval,verifiedLogin} from './lab-lock.mjs';
 import {readPart} from './lab-disclosure.mjs';
@@ -56,13 +56,19 @@ async function portal(t,open=true){
   t.after(()=>external.close());
   const keys=await Promise.all([0,1].map(()=>crypto.subtle.generateKey('Ed25519',false,['sign','verify'])));
   const people=keys.map((k,i)=>({key:k.publicKey,role:i?'lead':'admin',id:'staff'+i}));
-  const review={journal:'demo-book',orders:'demo-orders',restrictions:f.env.STOP_JOURNAL.head().hash};
-  const guard=lock(external,people,async(w,r)=>w.from===100&&w.to===200&&r.journal==='demo-book'&&
-    r.orders==='demo-orders'&&r.restrictions===f.env.STOP_JOURNAL.head().hash);
+  const head={seq:10,hash:sha('demo-checkpoint-10')};
+  f.sql.prepare('INSERT INTO demo_checkpoint VALUES(1,?,?)').run(head.seq,head.hash);
+  const review={...head,mandates:await mandateSeal(f.DB),journal:'demo-book',orders:'demo-orders',restrictions:f.env.STOP_JOURNAL.head().hash};
+  const guard=lock(external,people,async(w,r)=>{
+    const verified=await proof(env);
+    return w.from===100&&w.to===200&&r.journal==='demo-book'&&r.orders==='demo-orders'&&
+      r.restrictions===f.env.STOP_JOURNAL.head().hash&&verified.seq===r.seq&&verified.hash===r.hash&&
+      verified.mandates===r.mandates;
+  });
   const sign=async window=>Promise.all(keys.map(async k=>new Uint8Array(
     await crypto.subtle.sign('Ed25519',k.privateKey,approval(window,review)))));
   const unlock=async w=>guard.release(f.DB,review,await sign(w));
-  const env={...f.env,MODE:'synthetic-only',RECOVERY:guard,DOCUMENTS:f.bucket};
+  const env={...f.env,MODE:'synthetic-only',HISTORY:{current:()=>({...head})},RECOVERY:guard,DOCUMENTS:f.bucket};
   const seal=await mandateSeal(f.DB);
   env.MANDATES={current:async()=>seal};
   const path='/api/v2/document/';
@@ -82,7 +88,8 @@ async function portal(t,open=true){
     for(const who of ['a','b','staff','desk'])f[who]=await login(who);
   }
   const start=()=>call('start',{confirm:true});
-  const chunk=(ticket,i=0)=>call('chunk',{ticket,range:rangeOf(i)});
+  const chunk=(ticket,i=0,transfer=f.sql.prepare("SELECT transfer_id FROM demo_ticket WHERE owner='b'").get()?.transfer_id)=>
+    call('chunk',{ticket,transfer,range:rangeOf(i)});
   return {f,env,call,guard,review,sign,unlock,start,chunk,login};
 }
 
