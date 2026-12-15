@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#191a1c">
+  <title>J&amp;S SERVIS | Aplikace pro řidiče</title>
+  <link rel="manifest" crossorigin="use-credentials" href="app.webmanifest">
+  <link rel="apple-touch-icon" href="../pomoc/ikona-192.png">
+  <meta name="apple-mobile-web-app-title" content="J&amp;S SERVIS">
+  <link rel="stylesheet" href="app.css?v=3">
+  <script defer src="app.js?v=3"></script>
+</head>
+<body>
+  <main id="start">
+    <div class="brand">
+      <img src="../wp-content/uploads/jasservis-2026/logo.svg?v=3" alt="J&amp;S SERVIS" width="112" height="50">
+      <span>Náhled aplikace</span>
+    </div>
+    <h1>Co potřebujete?</h1>
+    <nav aria-label="Hlavní nabídka">
+      <a class="choice urgent" href="#pomoc">
+        <img class="illustration" src="../wp-content/uploads/jasservis-2026/aplikace/pomoc.svg" alt="" width="140" height="116">
+        <span><small>Zdarma</small><strong>Rychlá pomoc</strong><span class="caption">Nehoda, porucha, poloha&nbsp;GPS a&nbsp;asistence</span></span>
+      </a>
+      <a class="choice advice" href="#rady">
+        <img class="illustration" src="../wp-content/uploads/jasservis-2026/aplikace/rady.svg" alt="" width="140" height="116">
+        <span>
+          <small>Kontrolky a články zdarma</small>
+          <strong>Rady pro řidiče</strong>
+          <span class="voice-label">Hlasový asistent&nbsp;J&amp;S <span id="voice-access">po&nbsp;aktivaci</span></span>
+        </span>
+      </a>
+      <a class="choice vehicle" href="muj-vuz/">
+        <img class="illustration" src="../wp-content/uploads/jasservis-2026/aplikace/auto.svg" alt="" width="164" height="116">
+        <span><small id="access">Po aktivaci</small><strong>Můj vůz</strong><span class="caption" id="summary">Servisní knížka a faktury za opravy</span></span>
+      </a>
+    </nav>
+    <p>Telefon používejte až po bezpečném zastavení.</p>
+    <noscript>Pro otevření ukázky zapněte JavaScript.</noscript>
+  </main>
+  <div id="reader" hidden>
+    <div class="top">
+      <a href="./">Úvod</a>
+      <strong id="section-title"></strong>
+    </div>
+    <div id="pending" role="status">
+      <p>Načítám…</p>
+      <div id="calls" hidden>
+        <a href="tel:112">Tísňová linka 112</a>
+        <a href="tel:1224">Asistence v ČR 1224</a>
+      </div>
+      <a href="./" id="retry" hidden>Zkusit znovu</a>
+    </div>
+  </div>
+</body>
+</html>

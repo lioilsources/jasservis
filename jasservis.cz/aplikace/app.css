@@ -1,0 +1,119 @@
+* { box-sizing:border-box }
+[hidden] { display:none !important }
+body {
+  margin:0;
+  background:#191a1c;
+  color:#fff;
+  font:1rem/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+}
+a { color:inherit; text-decoration:none }
+a:focus-visible { outline:3px solid #fff; outline-offset:4px }
+main { max-width:35rem; margin:auto; padding:clamp(16px,5vw,30px) }
+.brand, .top { display:flex; align-items:center; justify-content:space-between; gap:1rem }
+.brand { padding:4px 0 clamp(16px,3vh,28px); border-bottom:1px solid #ffffff25 }
+.brand img { width:7rem; height:auto }
+.brand span { color:#d5d8de; font-size:.8rem }
+h1 {
+  margin:clamp(20px,3.8vh,36px) 0 .76em;
+  font-size:clamp(1.7rem,7.3vw,2.1rem);
+  line-height:1.12;
+  letter-spacing:-.035em;
+}
+nav { display:grid; gap:clamp(12px,1.9vh,18px); grid-auto-rows:1fr }
+.choice {
+  position:relative;
+  isolation:isolate;
+  display:flex;
+  align-items:center;
+  min-height:clamp(8.35rem,18.3vh,9.65rem);
+  padding:1.1rem 34% 1.1rem clamp(16px,5vw,26px);
+  border-radius:1.25rem;
+  color:#fff;
+  font-size:clamp(.9375rem,3.85vw,1rem);
+  line-height:1.35;
+  overflow:hidden;
+  box-shadow:inset 0 1px 0 #ffffff38,0 6px 12px #0002;
+}
+.urgent { background:linear-gradient(112deg,#ae1527 0%,#c2202c 60%,#ef3d37) }
+.advice { background:linear-gradient(112deg,#114492 0%,#1557b1 60%,#2883e1) }
+.vehicle { background:linear-gradient(112deg,#ff9941 0%,#ff8324 60%,#ff7014); color:#1b1815 }
+.choice::before {
+  content:"";
+  position:absolute;
+  z-index:-1;
+  top:0; right:0; bottom:0; left:0;
+  background:linear-gradient(117deg,transparent 65%,#ffffff0d 65% 69%,transparent 69% 71%,#ffffff14 71% 76%,transparent 76% 78%,#ffffff17 78%);
+}
+.illustration {
+  position:absolute;
+  right:2.4%;
+  width:30%;
+  height:auto;
+  pointer-events:none;
+}
+.vehicle .illustration { width:35%; right:1.1% }
+.choice > span { min-width:0; overflow-wrap:anywhere }
+.caption { display:block; max-width:20ch; text-wrap:balance }
+.choice small {
+  display:block;
+  font-size:.745rem;
+  font-weight:700;
+  letter-spacing:.105em;
+  text-transform:uppercase;
+}
+.advice small { font-size:clamp(.65rem,2.7vw,.74rem); letter-spacing:.055em }
+#voice-access { display:block }
+.choice strong {
+  display:block;
+  margin:.25em 0;
+  font-size:clamp(1.3rem,5.7vw,1.65rem);
+  letter-spacing:-.03em;
+  line-height:1.18;
+}
+.choice strong::after, .top a::before {
+  content:"";
+  display:inline-block;
+  width:.36em;
+  height:.36em;
+  border:solid currentColor;
+  border-width:.105em .105em 0 0;
+  transform:rotate(45deg);
+  margin:0 .14em .125em .36em;
+}
+.vehicle.active small::before {
+  content:"";
+  display:inline-block;
+  width:.7em;
+  height:.34em;
+  margin-right:.6em;
+  vertical-align:.2em;
+  border:solid currentColor;
+  border-width:0 0 .18em .18em;
+  transform:rotate(-45deg);
+}
+main p { margin:1.65em auto .5em; text-align:center; font-size:.86rem; color:#c2c6cb; text-wrap:balance }
+@media (hover:hover) { .choice:hover { box-shadow:inset 0 0 0 2px #ffffff94,0 6px 12px #0002 } }
+.choice:active { transform:scale(.99) }
+#reader { display:flex; flex-direction:column; height:100vh; height:100dvh }
+.top { padding:5px 5%; border-bottom:2px solid #ff751f }
+.top a { display:inline-flex; gap:.3rem; min-height:44px; align-items:center; color:#ffb586; font-weight:650 }
+.top a::before { transform:rotate(-135deg); margin:0 }
+#app-reader { border:0; width:100%; min-height:0; flex:1; background:white }
+#pending { text-align:center; padding:1rem; position:absolute; top:4rem; width:100% }
+#pending a { display:block; min-height:48px; color:#ffbc91; text-decoration:underline; padding:.75rem }
+
+@media (max-width:359px), (max-height:680px) {
+  .brand { padding:0 0 12px }
+  .brand img { width:5.7rem }
+  .choice { padding:14px 32% 14px 14px; font-size:.875rem; min-height:6.9rem }
+  .choice strong { font-size:1.21rem }
+  .illustration { width:28% }
+  .vehicle .illustration { width:32% }
+  h1 { margin:16px 0 }
+  main p {margin-top:1rem}
+}
+
+@media (forced-colors:active) {
+  .choice { border:2px solid LinkText }
+  .choice:focus-visible { outline-color:Highlight }
+}

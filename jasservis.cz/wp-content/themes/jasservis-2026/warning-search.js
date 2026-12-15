@@ -9383,7 +9383,10 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     }
     let submitVoice;
     const unlock=()=>{submitVoice=setupVoicePreview(dialog,ask,field,feedback,fresh);};
-    if (czech && isSecureContext && (location.origin==='https://codex-aktivace-js.jasservis-vibe.pages.dev' ||
+    const demoFrame = (location.origin==='https://codex-aplikace-js.jasservis-vibe.pages.dev' ||
+      location.hostname==='127.0.0.1') && window.frameElement;
+    if (czech && isSecureContext && demoFrame?.id==='app-reader' && demoFrame.dataset.demo==='true') unlock();
+    else if (czech && isSecureContext && (location.origin==='https://codex-aktivace-js.jasservis-vibe.pages.dev' ||
         location.hostname==='127.0.0.1' && location.search==='?activation-test=1')) setupActivation(dialog,ask,unlock);
     else if(location.hostname==='127.0.0.1' && location.search==='?voice-test=1') unlock();
     field.addEventListener('input',e=>typing(e.isComposing));
