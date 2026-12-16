@@ -6881,6 +6881,171 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
           'Das Verfahren hängt vom Fahrzeug ab. Vor der Fahrt im Bordbuch die elektrische Parkbremse nachschlagen. Welches Modell, welche Karosserie und welche Bordbuchnummer haben Sie?')),
         noIntake:true,noTopicAI:true};
     }
+    // Q7: use the same published destination for search and the text assistant.
+    const q7Text = fold(original);
+    if (!safety.result?.emergency && czech && (!selectedBrand || selectedBrand === 'audi') &&
+        (/\bq ?7\b/.test(q7Text) || /my ?audi/.test(q7Text) && /park/.test(q7Text)) &&
+        !/\b(?:q[1-689]|a[1-8]|skoda|volkswagen|vw|seat|cupra|19\d\d|20\d\d|hori|kour\w*|doutna\w*|pozar|nehod\w*|nebrzdi\w*|brzd\w*|cervena|stop|tlak oleje|unik\w*|prehriva\w*|zapach\w*|nebezpec\w*)\b/.test(q7Text) &&
+        !faultCodes(raw).length && !vinInput(original)) {
+      const topics = [
+        [
+          "svah|asistent.*sjezd|sjezd.*kopce|offroad",
+          "Proč moje Audi Q7 při jízdě ze svahu samo nebrzdí?",
+          "../rady-pro-ridice/audi-q7-asistent-jizdy-ze-svahu/",
+          "U vybavené Q7 vyberte mimo veřejné komunikace offroad a tlačítko asistenta, případně offroad+. Pohotovost ještě neznamená aktivní brzdění. Rychlost hlídejte sami."
+        ],
+        [
+          "digital.*klic|klic.*telefon|mobil.*klic|ztrat.*telefon",
+          "Telefon jako klíč k Audi Q7. Co udělat při výměně nebo ztrátě?",
+          "../rady-pro-ridice/audi-q7-digitalni-klic/",
+          "Ve správě digitálních klíčů odeberte ztracenému zařízení přístup. Pokud se do správy nedostanete, kontaktujte partnera Audi."
+        ],
+        [
+          "palubni kamer|kamer.*nahr|dashcam|microsd",
+          "Palubní kamera Audi Q7 nenahrává. Kde hledat záznam?",
+          "../rady-pro-ridice/audi-q7-palubni-kamera/",
+          "U tovární palubní kamery ověřte galerii, režim nahrávání a kartu microSD. Pokud hledáte záznam po nehodě, kartu neformátujte ani nepřepisujte."
+        ],
+        [
+          "(?:park|vypark).*(?:mobil|telefon|dalk|aplik|my ?audi)|(?:mobil|telefon|dalk|aplik|my ?audi).*park",
+          "Jak zaparkovat a vyparkovat Audi Q7 přes myAudi",
+          "../rady-pro-ridice/audi-q7-parkovani-myaudi/",
+          "U vybavené Q7 zvolte dálkové parkování na displeji. Vystupte všichni, vezměte klíč i telefon. Hned otevřete myAudi. Při nejistotě pusťte tlačítko a ověřte zastavení. Podrobný postup najdete v článku."
+        ],
+        [
+          "(sedack|isofix|booster|i size|operna noh|detsk).*([3]|tret|vzadu)|([3]|tret).*rad.*(dit|sedac|isofix)",
+          "Dětská sedačka ve třetí řadě Audi Q7. Jak ověřit, že tam smí být?",
+          "../rady-pro-ridice/audi-q7-sedacka-treti-rada/",
+          "U provedení z dodatku 4MN012715HB nesmí do třetí řady sedačka s opěrnou nohou. Ověřte řádek pro přesnou sedačku a místo v návodu vlastního vozu i sedačky."
+        ],
+        [
+          "usb|(mobil|telefon|bezdrat).*nabij|nabij.*(telefon|mobil)",
+          "Mobil se v Audi Q7 nenabíjí. Jak poznat, kde je problém?",
+          "../rady-pro-ridice/audi-q7-nabijeni-telefonu/",
+          "Pokud se konektor nepřehřívá a není poškozený, vyzkoušejte ve stojícím autě jiný kabel a port. U bezdrátového nabíjení zkontrolujte polohu a teplotu telefonu."
+        ],
+        [
+          "neodem|nereaguje.*klic|klic.*nereag|nejde odem",
+          "Nereaguje ani druhý klíč?",
+          "../rady-pro-ridice/keyless-nereaguje-na-kliku/#q7-d01",
+          "Rozlište baterii klíčku a ztrátu napájení vozu. Pokud nereaguje ani druhý klíč, popište asistenci, zda na autě funguje osvětlení."
+        ],
+        [
+          "sterac.*(poloh|vymen)|(poloh|vymen).*sterac",
+          "Audi Q7 s nabídkou na displeji",
+          "../rady-pro-ridice/sterace-prestaly-stirat/#q7-d02",
+          "U zaparkované Q7 se zavřenou kapotou hledejte v nabídce Vozidlo, Více, Stěrače čelního skla, Změna polohy stěračů. Před návratem položte raménka na sklo."
+        ],
+        [
+          "nezavisl.*top|topeni.*vetra",
+          "Q7 po nastavení času jen větrá",
+          "../rady-pro-ridice/nezavisle-topeni-nefunguje/#q7-d03",
+          "Podle podmínek může vůz zvolit větrání. Při předčasném vypnutí zkontrolujte zásobu paliva a nabití baterie."
+        ],
+        [
+          "myc[ck]|myci lin",
+          "Audi Q7 může z neutrálu samo přejít do P",
+          "../rady-pro-ridice/auto-v-mycce/#q7-d04",
+          "U popsané verze může vůz po vypnutí pohonu sám přejít z N do P. Podmínky ověřte před vjezdem na pás."
+        ],
+        [
+          "podvozek.*(kles|sniz)|kles.*(roh|podvozek)|vzduchov.*(perov|odpruz)",
+          "Snížila se celá Q7, nebo jen jeden roh?",
+          "../rady-pro-ridice/auto-se-houpe-nebo-je-nestabilni/#q7-d05",
+          "Po volbě nejnižší polohy se může snížení dokončit v P. Opakované klesání jednoho rohu bez této volby nechte prověřit."
+        ],
+        [
+          "prives.*(vysk|podvozek|zved)|(vysk|podvozek).*prives",
+          "Po odpojení přívěsu nejde změnit výška Q7",
+          "../rady-pro-ridice/jizda-s-privesem-nebo-karavanem/#q7-d06",
+          "Po odpojení přívěsu ověřte režim přívěsu ve vzduchovém odpružení. Může omezit možnosti nastavení výšky."
+        ],
+        [
+          "rozptylen|pozornost ridice|unava ridice",
+          "Pozor na rozdíl mezi únavou a rozptýlením",
+          "../rady-pro-ridice/kontrolky-audi/#q7-d07",
+          "Věnujte se plně řízení. Při ospalosti bezpečně zastavte a odpočiňte si. Výzva k pozornosti a nedostupnost funkce jsou různá hlášení."
+        ],
+        [
+          "couv.*(brzd|samo)|zabrzd.*couv|pricn.*provoz",
+          "Proč auto zabrzdilo, i když přímo za mnou nic nebylo?",
+          "../rady-pro-ridice/infotainment-nefunguje-spravne/#q7-d08",
+          "Zastavte a zkontrolujte také oba směry po stranách. U vybavené Q7 může vůz reagovat na příčný provoz."
+        ],
+        [
+          "prodej|prodavam|pred prode",
+          "Co ještě ověřit v Audi před předáním klíčů",
+          "../rady-pro-ridice/prihlaseni-online-sluzby/#q7-d09",
+          "Zkontrolujte přístupy, telefony, navigaci i paměťovou kartu kamery. Potřebná data předem uchovejte."
+        ],
+        [
+          "aktualiz.*(soft|mmi|odjet)|instal.*aktualiz",
+          "Mohu během instalace s Audi odjet?",
+          "../rady-pro-ridice/prihlaseni-online-sluzby/#q7-d10",
+          "Během popsané instalace nelze auto zapnout. Spusťte ji až tam, kde vůz nemusíte přemísťovat."
+        ],
+        [
+          "adblue|ad blue",
+          "Co na displeji Audi znamenají dva různé údaje?",
+          "../rady-pro-ridice/adblue-a-odpocet-do-zakazu-startu/#q7-d11",
+          "Litry určují minimální doplnění, kilometry zbývající dojezd podle výzvy. U hlášení závady zajistěte odbornou kontrolu před koncem odpočtu."
+        ],
+        [
+          "snimac.*olej|olej.*snimac",
+          "Audi hlásí závadu snímače. Kterého?",
+          "../rady-pro-ridice/cervena-vystraha-tlaku-oleje/#q7-d12",
+          "Při výstraze tlaku nebo pokynu STOP bezpečně zastavte, vypněte motor, nestartujte a volejte asistenci. Závada měření hladiny sama neurčuje množství k dolití."
+        ],
+        [
+          "palubni sit|palubni elektrick",
+          "Audi píše „Palubní síť“. Co následuje za tím?",
+          "../rady-pro-ridice/kontrolka-dobijeni-za-jizdy/#q7-d13",
+          "Pokud displej žádá odstavení, bezpečně zastavte, nepokračujte a zajistěte pomoc. Při hlášení o nemožnosti opět nastartovat nezkoušejte restart. Rozhoduje celé znění výstrahy."
+        ],
+        [
+          "servisni interval|smart service|olej.*prohlid",
+          "Proč olej a prohlídka nevycházejí na stejný den?",
+          "../rady-pro-ridice/servisni-intervaly/#q7-d14",
+          "V nabídce Vozidlo ověřte datum a kilometry zvlášť pro olej a prohlídku. Pokud vůz žádá návštěvu dříve, nečekejte na připomínku."
+        ],
+        [
+          "tpms|pomlck.*tlak|tlak.*(cark|pomlck|prezut)|cark.*tlak",
+          "Q7 ukazuje místo tlaku i teploty „-.-“",
+          "../rady-pro-ridice/tlak-pneumatik/#q7-d15",
+          "Po bezpečném zastavení ověřte stav pneumatik i tlak měřidlem. Během načítání mohou být výstrahy omezené."
+        ],
+        [
+          "snehov.*retez|retez.*quattro",
+          "Sněhové řetězy u Q7 s pohonem quattro",
+          "../rady-pro-ridice/kontrola-auta-pred-delsi-cestou/#q7-d16",
+          "Návod 4MN012715AB uvádí jen zadní kola. Před montáží ověřte shodu příručky, rozměru pneumatik a ráfků. Samotné označení quattro nestačí."
+        ],
+        [
+          "run ?flat|dojezdov.*pneum",
+          "Kdy už nepomůže ani pneumatika pro nouzový dojezd?",
+          "../rady-pro-ridice/defekt-pneumatiky/#q7-d17",
+          "Při poškození bočnice nebo silných vibracích bezpečně zastavte a nejeďte dál ani na pneumatice pro nouzový dojezd. Volejte asistenci."
+        ],
+        [
+          "tazne oko|vlecne oko|zavit.*oko",
+          "U Q7 s továrním tažným zařízením chybí zadní závit",
+          "../rady-pro-ridice/odtah-nepojizdneho-vozu/#q7-d18",
+          "U popsané Q7 s tažným zařízením z výroby není samostatný zadní závit. Odtahové službě sdělte původ tažného zařízení."
+        ],
+        [
+          "pojistk|pojistek",
+          "Která pojistka patří k zásuvce nebo světlům přívěsu u Q7?",
+          "../rady-pro-ridice/pojistky/#q7-d19",
+          "Nejdřív ověřte provedení podle návodu vozu. V přehledu rozlišujte skříňku a pozici. Číslo pozice není proud v ampérech."
+        ]
+      ];
+      const hits = topics.filter(row => new RegExp(row[0]).test(q7Text));
+      const hit = hits.length === 1 ? hits[0] : hits.length === 2 && hits.includes(topics[5]) && hits.includes(topics[24]) ? topics[24] : null;
+      if (hit && (/\bq ?7\b/.test(q7Text) || hit === topics[3])) {
+        const [,title,path,message] = hit;
+        return {...answer(message,{title,href:guideHref(path,selectedBrand),description:ui.guide}),noIntake:true,noTopicAI:true};
+      }
+    }
     const manual=brakeHandbook(customer,selectedBrand,true);
     if (manual && /^(?:nouzove brzdeni|emergency braking|notbremsung|parkovaci brzda|parking brake|handbremse|epb)$/.test(manual.question)) {
       const p=manual.profile;
