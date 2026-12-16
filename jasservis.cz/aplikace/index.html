@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-title" content="J&amp;S SERVIS">
   <link rel="stylesheet" href="app.css?v=4">
   <script defer src="app.js?v=3"></script>
-</head>
+<style>.top{flex-wrap:wrap;gap:6px}.top #photo-link{font-size:.88rem;color:#fff;background:#12549d;padding:8px;border-radius:8px}.top #photo-link::before{display:none}</style></head>
 <body>
   <main id="start">
     <div class="brand">
@@ -36,13 +36,13 @@
         <img class="illustration" src="../wp-content/uploads/jasservis-2026/aplikace/auto.svg" alt="" width="164" height="116">
         <span><small id="access">Po aktivaci</small><strong>Můj vůz</strong><span class="caption" id="summary">Servisní knížka a faktury za opravy</span></span>
       </a>
-      <a class="choice camera" href="JS-Znacky-CZ-03.html#aplikace" id="camera-open">
+      <a class="choice camera" href="JS-Foto-CZ-04.html#aplikace" id="camera-open">
         <svg class="illustration" viewBox="0 0 140 116" aria-hidden="true">
           <path fill="#093b36" d="M8 42Q8 31 19 31H39L48 17H89L98 31H121Q132 31 132 42V93Q132 105 120 105H20Q8 105 8 93Z"/>
           <path fill="#fff" d="M8 36Q8 25 19 25H39L48 11H89L98 25H121Q132 25 132 36V87Q132 99 120 99H20Q8 99 8 87Z"/>
           <circle cx="69" cy="61" r="32" fill="#075b50"/><circle cx="69" cy="61" r="25" fill="#123836" stroke="#52d9b8" stroke-width="4"/><circle cx="62" cy="54" r="7" fill="#a5fae7"/><rect x="104" y="33" width="17" height="8" rx="3" fill="#008674"/>
         </svg>
-        <span><small>České dopravní značky</small><strong>Fotoaparát</strong><span class="caption">Vyfoťte značku nebo hledejte v katalogu. Význam a příklady postihů.</span></span>
+        <span><small>Značky a kontrolky</small><strong>Fotoaparát</strong><span class="caption">Vyfoťte značku nebo porovnejte kontrolku s poradnou J&S.</span></span>
       </a>
     </nav>
     <p>Telefon používejte až po bezpečném zastavení.</p>
@@ -50,7 +50,7 @@
   </main>
   <div id="reader" hidden>
     <div class="top">
-      <a href="./">Úvod</a>
+      <a href="./">Úvod</a><a href="JS-Foto-CZ-04.html#kontrolky" id="photo-link" hidden>Vyfotit kontrolku</a>
       <strong id="section-title"></strong>
     </div>
     <div id="pending" role="status">
@@ -63,5 +63,5 @@
     </div>
   </div>
 
-</body>
+<script>function photoLink(){document.getElementById('photo-link').hidden=location.hash!=='#rady'}photoLink();window.addEventListener('hashchange',photoLink)</script></body>
 </html>
