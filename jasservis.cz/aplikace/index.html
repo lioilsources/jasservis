@@ -36,14 +36,14 @@
         <img class="illustration" src="../wp-content/uploads/jasservis-2026/aplikace/auto.svg" alt="" width="164" height="116">
         <span><small id="access">Po aktivaci</small><strong>Můj vůz</strong><span class="caption" id="summary">Servisní knížka a faktury za opravy</span></span>
       </a>
-      <button type="button" class="choice camera" aria-haspopup="dialog" id="camera-open">
+      <a class="choice camera" href="JS-Znacky-CZ-03.html#aplikace" id="camera-open">
         <svg class="illustration" viewBox="0 0 140 116" aria-hidden="true">
           <path fill="#093b36" d="M8 42Q8 31 19 31H39L48 17H89L98 31H121Q132 31 132 42V93Q132 105 120 105H20Q8 105 8 93Z"/>
           <path fill="#fff" d="M8 36Q8 25 19 25H39L48 11H89L98 25H121Q132 25 132 36V87Q132 99 120 99H20Q8 99 8 87Z"/>
           <circle cx="69" cy="61" r="32" fill="#075b50"/><circle cx="69" cy="61" r="25" fill="#123836" stroke="#52d9b8" stroke-width="4"/><circle cx="62" cy="54" r="7" fill="#a5fae7"/><rect x="104" y="33" width="17" height="8" rx="3" fill="#008674"/>
         </svg>
-        <span><small>České dopravní značky</small><strong>Fotoaparát</strong><span class="caption">Vyfoťte značku. Zjistíte, co znamená, co říká zákon a co hrozí za přestupek.</span></span>
-      </button>
+        <span><small>České dopravní značky</small><strong>Fotoaparát</strong><span class="caption">Vyfoťte značku nebo hledejte v katalogu. Význam a příklady postihů.</span></span>
+      </a>
     </nav>
     <p>Telefon používejte až po bezpečném zastavení.</p>
     <noscript>Pro otevření ukázky zapněte JavaScript.</noscript>
@@ -62,14 +62,6 @@
       <a href="./" id="retry" hidden>Zkusit znovu</a>
     </div>
   </div>
-  <dialog id="camera-info" aria-labelledby="camera-title">
-    <form method="dialog"><button>← Zpět</button></form>
-    <h2 id="camera-title">Vyfoťte dopravní značku</h2>
-    <p>Nejdřív bezpečně zastavte. V tomto náhledu si můžete fotku prohlédnout. Připravujeme rozpoznání značky, vysvětlení pravidel a přehled možných postihů podle okolností přestupku. Odkaz na příslušný paragraf najdete v detailu značky.</p>
-    <label>Pořídit nebo vybrat fotku<input type="file" accept="image/*" capture="environment"></label>
-    <p role="status">Fotka zůstane v tomto zařízení.</p>
-    <img hidden alt="Náhled vybrané fotografie">
-  </dialog>
-  <script defer src="camera.js"></script>
+
 </body>
 </html>
