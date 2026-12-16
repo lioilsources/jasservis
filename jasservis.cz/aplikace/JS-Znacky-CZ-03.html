@@ -1,0 +1,156 @@
+<!doctype html><html lang="cs"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>J&S • České značky</title>
+<style>*{box-sizing:border-box}body{background:#121617;color:#fff;font:17px/1.45 Arial,sans-serif;margin:auto;max-width:640px;padding:16px}header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #444;padding-bottom:14px;color:#ff9145;font-weight:bold}small{font-size:14px;color:#c2cacc}h1{font-size:29px;letter-spacing:-.7px;line-height:1.15}button,input,select,.file,a{color:inherit;font:inherit;border:0;border-radius:12px;padding:12px;cursor:pointer;background:#293031}a{color:#ffac6e;display:inline-block;margin:4px 0}section,details{margin:12px 0;padding:16px;background:#202728;border-radius:16px}summary{cursor:pointer;font-weight:bold}section{background:#05584d}.file{position:relative;display:inline-block;background:white;color:#074035;font-weight:bold;margin:4px 0}.file input{position:absolute;inset:0;width:100%;opacity:0}.file:focus-within{outline:3px solid orange}#img{display:block;max-width:100%;max-height:30vh;margin:auto}#q,select,#rows button,#pick{width:100%;margin:4px 0;text-align:left}#rows button{display:flex;gap:12px;align-items:center}#rows b{color:#ffb079;min-width:55px}#rows canvas{width:42px;height:42px}#big{width:min(100%,52vh);display:block;margin:auto}#pick,#back{background:#ff954a;color:#161616;font-weight:bold}#pick{margin-top:12px}#back{position:sticky;top:6px}p{margin:10px 0}b{color:#ffb079}#answer{margin-top:12px}[hidden]{display:none!important}</style>
+<header><a id="home" hidden href="./">← Zpět</a> J&amp;S SERVIS <small>ČR • Zkušební verze 03</small></header>
+<main><h1>České dopravní značky</h1>
+<section><strong>Rozpoznat značku z fotky</strong><p>Nejdřív bezpečně zastavte. Vystřeďte jednu značku, celou a zblízka. Fotka zůstane v zařízení. Rozpoznáváme zatím 17 vzorů.</p>
+<label class="file">Vyfotit<input type="file" capture="environment" accept="image/*"></label> <label class="file">Vybrat fotku<input type="file" accept="image/*"></label>
+<img id="img" alt="Vaše fotografie" hidden><div id="answer" role="status"></div><button id="pick" hidden></button>
+<details><summary>17 zkušebních vzorů</summary>Rozpoznání porovnává barvy a tvar. Výsledek může být chybný. Nepozná dodatkové tabulky ani všechny varianty. Ověřte vždy celý symbol.<p id="supported"></p></details></section>
+<input type="search" id="q" placeholder="Např. STOP, přikázaný směr, B 28" aria-label="Kód nebo název">
+<select id="cat" aria-label="Skupina"><option value="">Všechny skupiny</option></select>
+<small id="count"></small><div id="rows"></div></main>
+<article hidden><button id="back">← Zpět</button><div id="detail"></div></article>
+<details id="pen"><summary>Přehled 16 příkladů postihů</summary></details>
+<footer><small>Podklady k 16. 12. 2026 • ČR • Orientační názvy a kresby. Pro konkrétní případ ověřte předpis k datu události.</small><br><a href="https://e-sbirka.gov.cz/sb/2015/294">Vyhláška 294/2015 Sb. ↗</a> <a href="https://e-sbirka.gov.cz/sb/2000/361">Zákon 361/2000 Sb. ↗</a></footer>
+<script>
+const signs={"A1a": "Pravá zatáčka", "A1b": "Levá zatáčka", "A2a": "Dvě zatáčky od pravé", "A2b": "Dvě zatáčky od levé", "A3": "Pozor na křižovatku", "A4": "Blíží se kruhový objezd", "A5a": "Prudký sjezd", "A5b": "Prudký výjezd", "A6a": "Zúžení z obou stran", "A6b": "Jednostranné zúžení", "A7a": "Nerovný povrch", "A7b": "Pozor na retardér", "A8": "Riziko smyku", "A9": "Protijedoucí provoz", "A10": "Pozor na semafor", "A11": "Blíží se přechod", "A12a": "Pozor na pěší", "A12b": "Pozor na děti", "A12c": "Lidé na osobních přepravnících", "A13": "Domácí zvířata", "A14": "Divoká zvěř", "A15": "Práce na vozovce", "A16": "Vítr z boku", "A17": "Odletující kamínky", "A18": "Riziko padajícího kamení", "A19": "Pozor na cyklisty", "A20": "Nízko letící letadla", "A21": "Před tunelem", "A22": "Další nebezpečí", "A23": "Riziko kolony", "A24": "Riziko náledí", "A25": "Pozor na tramvaj", "A26": "Snížená viditelnost v mlze", "A27": "Dopravní nehoda", "A28": "Nestabilní krajnice", "A29": "Přejezd se závorami", "A30": "Přejezd bez závor", "A31a": "Před přejezdem · 240 m", "A31b": "Před přejezdem · 160 m", "A31c": "Před přejezdem · 80 m", "A32a": "Výstražný kříž · jedna kolej", "A32b": "Výstražný kříž · více kolejí", "A33": "Zvedací či otočný most", "A34": "Nebezpečí pádu do vody", "P1": "Napojení vedlejší silnice", "P2": "Hlavní silnice", "P3": "Hlavní silnice končí", "P4": "Dej přednost", "P5": "Pusťte tramvaj", "P6": "STOP · Stůj, dej přednost v jízdě!", "P7": "Pusťte protijedoucí", "P8": "Máte přednost před protijedoucími", "B1": "Zákaz vjezdu z obou stran", "B2": "Zákaz vjezdu z této strany", "B3": "Motorová vozidla mimo motocykly bez sajdkáry", "B4": "Nákladní a další určená vozidla", "B5": "Autobusy", "B6": "Traktory", "B7": "Motocykly", "B8": "Jízdní kola", "B9": "Potahy", "B10": "Ruční vozíky širší než 600 mm", "B11": "Veškerá motorová vozidla", "B12": "Vozidla na obrázku", "B13": "Limit okamžité hmotnosti", "B14": "Limit zatížení nápravy", "B15": "Limit šířky", "B16": "Limit výšky", "B17": "Limit délky", "B18": "Nebezpečný náklad", "B19": "Náklad ohrožující vodu", "B20a": "Nejvyšší dovolená rychlost", "B20b": "Konec místního limitu rychlosti", "B21a": "Zákaz předjíždění", "B21b": "Konec omezení předjíždění", "B22a": "Zákaz předjíždění pro nákladní auta", "B22b": "Konec omezení předjíždění nákladních aut", "B23a": "Omezení troubení", "B23b": "Konec omezení troubení", "B24a": "Neodbočujte doprava", "B24b": "Neodbočujte doleva", "B25": "Neotáčejte se", "B26": "Konec vybraných zákazů", "B27": "Zastavte na kontrolním místě", "B28": "Zákaz zastavení", "B29": "Zákaz stání", "B30": "Zákaz pro pěší", "B30a": "Zákaz pro osobní přepravníky", "B31": "Zákaz pro jezdce na zvířatech", "B32": "Zákaz podle vyznačení", "B33": "Vozidla s přívěsem či návěsem", "B34": "Minimální odstup", "C1": "Kruhový objezd", "C2a": "Jeďte přímo", "C2b": "Odbočte vpravo", "C2c": "Odbočte vlevo", "C2d": "Přímo nebo vpravo", "C2e": "Přímo nebo vlevo", "C2f": "Vpravo nebo vlevo", "C3a": "Zde vpravo", "C3b": "Zde vlevo", "C4a": "Objeďte zprava", "C4b": "Objeďte zleva", "C4c": "Objeďte zprava nebo zleva", "C5a": "Povinné sněhové řetězy", "C5b": "Konec povinných řetězů", "C6a": "Minimální rychlost", "C6b": "Konec minima rychlosti", "C7a": "Stezka pro pěší", "C7b": "Pěší stezka končí", "C8a": "Cyklostezka", "C8b": "Cyklostezka končí", "C9a": "Společná stezka pro pěší a kola", "C9b": "Společná stezka končí", "C10a": "Oddělené části pro pěší a kola", "C10b": "Dělená stezka končí", "C11a": "Jezdecká stezka", "C11b": "Jezdecká stezka končí", "C12a": "Povinný pruh", "C12b": "Konec povinného pruhu", "C13a": "Zapněte světla", "C13b": "Konec místního příkazu svítit", "C14a": "Příkaz podle textu", "C14b": "Konec příkazu podle textu", "C15a": "Povinná zimní výbava", "C15b": "Konec příkazu zimní výbavy", "IZ1a": "Dálnice", "IZ1b": "Dálnice končí", "IZ2a": "Silnice pro motorová vozidla", "IZ2b": "Konec silnice pro motorová vozidla", "IZ3a": "Vjezd do tunelu", "IZ3b": "Výjezd z tunelu", "IZ4a": "Začátek obce", "IZ4b": "Konec obce", "IZ4c": "Název obce v menšinovém jazyce", "IZ4d": "Konec obce v menšinovém jazyce", "IZ5a": "Obytná zóna", "IZ5b": "Výjezd z obytné zóny", "IZ6a": "Pěší zóna", "IZ6b": "Výjezd z pěší zóny", "IZ7a": "Zóna s omezením emisí", "IZ7b": "Konec emisní zóny", "IZ8a": "Začátek zónového omezení", "IZ8b": "Konec zónového omezení", "IZ9a": "Cyklistická zóna", "IZ9b": "Výjezd z cyklistické zóny", "IZ10a": "Sdílená zóna", "IZ10b": "Konec sdílené zóny", "IP1": "Trasa okruhu", "IP2": "Retardér", "IP3": "Překonání silnice mimo vozovku", "IP4a": "Jednosměrka", "IP4b": "Jednosměrka", "IP4c": "Jednosměrka s koly v protisměru", "IP5": "Doporučení rychlosti", "IP6": "Přechod pro chodce", "IP7": "Přejezd pro kola", "IP9": "Nouzové stání", "IP10a": "Slepá ulice", "IP10b": "Před slepou ulicí", "IP11a": "Parkování", "IP11b": "Kolmé nebo šikmé parkování", "IP11c": "Podélné parkování", "IP11d": "Na chodníku kolmo či šikmo", "IP11e": "Na chodníku podélně", "IP11f": "Částečně na chodníku kolmo či šikmo", "IP11g": "Částečně na chodníku podélně", "IP12": "Vyhrazené parkování", "IP13a": "Parkování pod střechou", "IP13b": "Parkování s kotoučem", "IP13c": "Parkování s automatem", "IP13d": "P+R · přestup na veřejnou dopravu", "IP13e": "K+R · nástup a výstup", "IP13f": "P+D · spolujízda", "IP16": "Rozložení pruhů", "IP17": "Rozložení pruhů", "IP18a": "Přibývá pruh", "IP18b": "Ubývá pruh", "IP18c": "Pruh pro pomalá vozidla", "IP19": "Řazení před odbočením", "IP20a": "Vyhrazený pruh", "IP20b": "Vyhrazený pruh končí", "IP21": "Omezení pro konkrétní pruh", "IP22": "Změna provozu", "IP23a": "Jak objet tramvaj", "IP23b": "Jízda vedle tramvaje", "IP23c": "MHD opouští tramvajový pás", "IP24": "Únikový pruh", "IP28a": "Přehled poplatků", "IP28b": "Přehled rychlostních limitů", "IP29": "Pravidlo zipu", "IP30": "Hranice státu", "IP31a": "Kontrola rychlosti", "IP31b": "Konec kontroly rychlosti", "IP32": "Doporučený rozestup", "IS1a": "Směr k dálnici", "IS1b": "Směr k dálnici", "IS1c": "Směr k dálnici", "IS1d": "Nájezd na dálnici", "IS1e": "Nájezd na dálnici", "IS1f": "Nájezd na dálnici", "IS2a": "Směr k silnici pro motorová vozidla", "IS2b": "Směr k silnici pro motorová vozidla", "IS2c": "Směr k silnici pro motorová vozidla", "IS2d": "Nájezd na silnici pro motorová vozidla", "IS2e": "Nájezd na silnici pro motorová vozidla", "IS2f": "Nájezd na silnici pro motorová vozidla", "IS3a": "Směr k cíli", "IS3b": "Směr k cíli", "IS3c": "Směr k cíli", "IS4a": "Směr k místnímu cíli", "IS4b": "Směr k místnímu cíli", "IS4c": "Směr k místnímu cíli", "IS5": "Další cíl", "IS6a": "Identifikace křižovatky", "IS6b": "Cíle před křižovatkou", "IS6d": "Pruhy před křižovatkou", "IS6e": "Cíle přímo", "IS6f": "Blížící se odbočení", "IS6g": "Blížící se odbočení", "IS7a": "Směr odbočení", "IS7b": "Výjezd", "IS8a": "Vzdálený cíl se šipkou", "IS8b": "Vzdálenosti k cílům", "IS9a": "Schéma křižovatky", "IS9b": "Schéma kruhového objezdu", "IS9c": "Křižovatka s omezením", "IS9d": "Křižovatka s omezením", "IS9e": "Křižovatka s omezením", "IS10a": "Změna trasy", "IS10b": "Změna trasy", "IS10c": "Změna trasy před překážkou", "IS10d": "Změna trasy s omezením", "IS11a": "Před objížďkou", "IS11b": "Směr objížďky", "IS11c": "Směr objížďky", "IS11d": "Směr objížďky", "IS12a": "Alternativní cesta", "IS12b": "Alternativní cesta", "IS12c": "Alternativní cesta", "IS12d": "Náhradní směr", "IS13": "Blízký cíl", "IS14": "Správní hranice", "IS15a": "Název místa", "IS15b": "Název místa", "IS16a": "Označení dálnice", "IS16b": "Označení silnice", "IS17": "Mezinárodní trasa", "IS18a": "Kilometr trasy", "IS18b": "Kilometr trasy", "IS19a": "Směr cyklotrasy", "IS19b": "Směr cyklotrasy", "IS19c": "Směr cyklotrasy", "IS20": "Cyklotrasa před křižovatkou", "IS21a": "Šipka pro jízdní kola", "IS21b": "Šipka pro jízdní kola", "IS21c": "Šipka pro jízdní kola", "IS21d": "Cyklotrasa končí", "IS22a": "Ulice či veřejné prostranství", "IS22b": "Ulice či veřejné prostranství", "IS22c": "Ulice či veřejné prostranství", "IS22d": "Ulice či veřejné prostranství", "IS22e": "Ulice či veřejné prostranství", "IS22f": "Ulice či veřejné prostranství", "IS23": "Blížící se památka", "IS24a": "Turistické místo", "IS24b": "Směr k památce", "IS24c": "Komunální služba či cíl", "IJ1": "Policejní stanice", "IJ2": "Nemocniční péče", "IJ3": "Místo první pomoci", "IJ4a": "Zastávkový sloupek", "IJ4b": "Zastávkový sloupek", "IJ4c": "Autobusová zastávka", "IJ4d": "Tramvajová zastávka", "IJ4e": "Trolejbusová zastávka", "IJ5": "Informační místo", "IJ6": "Telefonní stanice", "IJ7": "Čerpání paliva", "IJ8": "Autoservis", "IJ9": "STK", "IJ10": "Ubytování", "IJ11a": "Stravování", "IJ11b": "Rychlé občerstvení", "IJ12": "Toalety", "IJ13": "Odpočinek", "IJ14a": "Kemp pro stany", "IJ14b": "Kemp pro karavany", "IJ14c": "Kemp pro obojí", "IJ15": "Sanitace obytných vozidel", "IJ16": "Kaple u silnice", "IJ17a": "Parkování kamionů", "IJ17b": "Před parkovištěm kamionů", "IJ18a": "Blíží se odpočívka", "IJ18b": "Před sjezdem na odpočívku", "IJ18c": "Sjezd na odpočívku", "E1": "Počet výskytů", "E2a": "Schéma křižovatky", "E2b": "Průběh hlavní silnice", "E2c": "Průběh hlavní silnice", "E2d": "Dvě navazující křižovatky", "E3a": "Vzdálenost k místu", "E3b": "Vzdálenost k místu", "E4": "Jak dlouho omezení platí", "E5": "Limit povolené hmotnosti", "E6": "Platí na mokré vozovce", "E7a": "Směr přímo", "E7b": "Směr při odbočení", "E8a": "Odtud začíná úsek", "E8b": "Úsek pokračuje", "E8c": "Zde úsek končí", "E8d": "Rozsah omezení", "E8e": "Rozsah omezení", "E9": "Kterých vozidel se týká", "E10": "Schéma křížení s dráhou", "E11a": "Bez dálniční známky", "E11b": "Časový poplatek", "E11c": "Bez mýta", "E11d": "Mýto", "E11e": "Bez obou poplatků", "E11f": "Oba poplatky", "E12a": "Pozor na cyklisty v protisměru", "E12b": "Kola mohou do protisměru", "E12c": "Směr pro kola", "E13": "Upřesnění textem nebo symbolem", "E14": "Průjezdná doprava", "E15": "Tunelová kategorie", "E16": "Další možnost tankování", "E17": "Omezený průjezd", "V1a": "Plná čára", "V1b": "Dvojitá plná", "V2a": "Přerušovaná čára", "V2b": "Přerušovaná čára", "V2c": "Dvojitá přerušovaná", "V3": "Plná a přerušovaná vedle sebe", "V4": "Vedení okraje vozovky", "V5": "Příčná plná", "V6a": "Příčná s trojúhelníkem", "V6b": "Příčná se STOP", "V7a": "Zebra pro chodce", "V7b": "Místo pro přecházení", "V8a": "Přejezd kol", "V8b": "Přejezd vedle zebry", "V8c": "Společný přechod a přejezd", "V9a": "Šipky pro řazení", "V9b": "Předběžná šipka", "V9c": "Předběžná šipka", "V10a": "Parkování podélně", "V10b": "Parkování kolmo", "V10c": "Parkování šikmo", "V10d": "Pás pro parkování", "V10e": "Rezervované místo", "V10f": "Místo pro vozidlo s parkovacím průkazem pro osoby se zdravotním postižením", "V10g": "Časově omezené parkování", "V11a": "Zastávka autobusu či trolejbusu", "V11b": "Zastávka tramvaje", "V12a": "Žlutá klikatice", "V12b": "Žlutá mřížka", "V12c": "Zákaz zastavení", "V12d": "Zákaz stání", "V12e": "Bílá klikatice", "V13": "Šrafování", "V14": "Cyklopruh", "V15": "Text na vozovce", "V16": "Odstup vozidel", "V17": "Trojúhelníkové značení", "V18": "Optické zpomalení", "V19": "Čekací prostor pro kola", "V20": "Koridor s obrázky kol"};const casesCZ=[
+['P1 P2 P4 P5 P6 P7 P8 C1 V6a V6b','Nedání přednosti',8,4,2],
+['P6','Pouhé nezastavení na STOP bez nedání přednosti, pokud jde pouze o písm. k)',0,0,0],
+['B20a IZ4a IZ5a IZ6a IZ8a IZ9a IZ10a','Rychlost o méně než 10 km/h nad limit (písm. k)',0,0,0],
+['B20a IZ4a IZ5a IZ6a IZ8a IZ9a IZ10a','Rychlost navíc v obci 10–19, mimo obec 10–29 km/h',4,2,1],
+['B20a IZ4a IZ5a IZ6a IZ8a IZ9a IZ10a','Rychlost navíc v obci 20–39, mimo obec 30–49 km/h',3,4,2],
+['B20a IZ4a IZ5a IZ6a IZ8a IZ9a IZ10a','Rychlost navíc v obci od 40, mimo obec od 50 km/h',2,6,4],
+['B21a B22a','Předjíždění tam, kde je zakázáno',7,6,3],
+['A29 A30 A31a A31b A31c A32a A32b','Zakázaný vjezd na železniční přejezd podle § 29 odst. 1',9,6,3],
+['IZ1a IZ2a','Protisměr, nedovolené couvání nebo otáčení na dálnici nebo silnici pro motorová vozidla',10,6,3],
+['B28 B29 V12c V12d','Běžné porušení zákazu bez překážky, pokud spadá pod písm. k)',0,0,0],
+['B28 B29 V12c V12d','Porušení zákazu zastavení či stání s vytvořením překážky provozu',17,0,2],
+['IP12 V10f','Neoprávněné stání na místě vyhrazeném pro vozidlo s parkovacím průkazem pro osoby se zdravotním postižením',11,2,2],
+['C2a C2b C2c C2d C2e C2f C3a C3b C4a C4b C4c B1 B2 B24a B24b B25','Pouhé nerespektování značky, pokud není naplněn zvláštní přestupek a použije se písm. k)',0,0,0],
+['A10','Nezastavení na červený signál Stůj na semaforu (nikoli samotná výstražná značka)',5,6,3],
+['IP6 V7a A11','Nezastavení před přechodem, když je to povinné podle § 5 odst. 2 písm. f)',6,2,2],
+['IP6 V7a A11','Ohrožení chodce na přechodu podle § 5 odst. 2 písm. f)',6,6,2]
+];
+const rates=[['do 1 500','2 000–5 000'],['1 500–2 000','2 000–5 000'],['2 500–3 500','4 000–10 000'],['4 500–5 500','7 000–25 000'],[null,'7 000–25 000']];
+const meaning={
+P6:'Na křižovatce úplně zastavte tam, odkud máte náležitý rozhled, a dejte přednost. U železničního přejezdu musí být z místa zastavení náležitý rozhled na trať.',
+P4:'Dejte přednost vozidlům na hlavní. Pokud to situace vyžaduje, zastavte.',
+P2:'Ověřte průběh hlavní podle dodatkové tabulky. Při odbočování dál platí pravidla pro odbočení.',
+B1:'Vjezd vozidel je zakázán z obou stran.',B2:'Z této strany nesmíte vjet.',B28:'Nezastavujte ani pro vystoupení spolujezdce. Zastavení vynucené provozem je jiná situace.',B29:'Pouze krátké zastavení na nezbytnou dobu k okamžitému nástupu, výstupu, naložení nebo vyložení, pokud tomu nic dalšího nebrání.',
+C2a:'Pokračujte rovně. Nesmíte odbočit.',C2b:'Musíte odbočit vpravo. Rovně ani vlevo jet nesmíte.',C2c:'Musíte odbočit vlevo. Rovně ani vpravo jet nesmíte.',C3a:'Odbočte doprava bezprostředně před značkou.',C3b:'Odbočte doleva bezprostředně před značkou.',C4a:'Překážku míjejte zprava.',C4b:'Překážku míjejte zleva.',B20a:'Číslo je horní mez v km/h. Podle podmínek můžete potřebovat jet pomaleji.',C1:'Jeďte ve směru šipek. Přednost při vjezdu posuzujte podle dalšího značení a situace.',IP5:'Jde o doporučení. Nadále dodržujte platné rychlostní limity.'};
+Object.assign(meaning,{
+ C2d:'Pokračujte rovně nebo odbočte vpravo. Vlevo odbočit nesmíte.',C2e:'Pokračujte rovně nebo odbočte vlevo. Vpravo odbočit nesmíte.',C2f:'Odbočte vpravo nebo vlevo. Rovně pokračovat nesmíte.',
+ B21a:'Nepředjíždějte vlevo motorové vozidlo. Výjimkou je předjíždění motocyklu bez postranního vozíku, pokud je jinak dovolené.',
+ B34:'Udržujte alespoň takový odstup, jaký udává značka. Za špatných podmínek můžete potřebovat větší.',
+ B6:'Zákaz se týká i jednonápravových traktorů, motorových ručních vozíků a samojízdných pracovních strojů.',
+ B10:'Zákaz pro ruční vozík širší než 60 cm. Počítá se skutečná šířka.',
+ E6:'Horní značka platí při mokré vozovce. Rozhoduje stav vozovky, ne jen to, zda právě prší.',
+ P7:'Když se nemůžete bezpečně minout, dejte přednost vozidlu v protisměru.',
+ P8:'V úzkém místě máte přednost. Nevyžadujte ji, pokud by hrozila srážka.',
+ B20b:'Končí vyznačené omezení. Ověřte další značky a obecný limit pro vozidlo a typ komunikace.',
+ IP4c:'V jednosměrce mohou proti vám jet cyklisté. Počítejte s nimi při odbočování.',
+ A10:'Výstraha před světelnou signalizací. O zastavení rozhoduje skutečný signál.',
+ A29:'Blížíte se k přejezdu se závorami. Ani zdvižené závory samy nezaručují bezpečný průjezd.',
+ A30:'Před vámi je přejezd bez závor. Přesvědčte se, zda bezpečně přejedete.'
+});
+const templates={};
+function paint(id,c){
+ let g=c.getContext('2d');c.width=c.height=300;g.scale(3,3);
+ const r='#d21928',b='#0958ab',w='white';
+ function path(d,k){g.fillStyle=k;g.fill(new Path2D(d))}
+ function dot(a,k){g.beginPath();g.arc(50,50,a,0,Math.PI*2);g.fillStyle=k;g.fill()}
+ if(id==='P2'){path('M50 0L100 50 50 100 0 50Z','#111');path('M50 2L98 50 50 98 2 50Z',w);path('M50 13L87 50 50 87 13 50Z','#ffd007')}
+ else if(id==='P4'){path('M1 7H99L50 93Z',r);path('M17 16H83L50 74Z',w)}
+ else if(id==='P6'){path('M30 0H70L100 30V70L70 100H30L0 70V30Z',w);path('M31 3H69L97 31V69L69 97H31L3 69V31Z',r);g.fillStyle=w;g.font='bold 30px sans-serif';g.textAlign='center';g.fillText('STOP',50,61,83)}
+ else if(id[0]==='B'){dot(49,r);if(id==='B1')dot(38,w);else if(id==='B2')path('M14 41H86V59H14Z',w);else{dot(40,b);path('M18 25L25 18 82 75 75 82Z',r);if(id==='B28')path('M18 75L25 82 82 25 75 18Z',r)}}
+ else{dot(49,w);dot(47,b);g.translate(50,50);
+ if(['C2d','C2e','C2f'].includes(id)){
+ if(id==='C2e')g.scale(-1,1);
+ if(id!=='C2f')path('M-6 34V-11H-22L0 -35L22 -11H6V34Z',w);
+ path('M-6 34V-5H12V-19L37 1L12 21V7H6V34Z',w);
+ if(id==='C2f'){g.scale(-1,1);path('M-6 34V-5H12V-19L37 1L12 21V7H6V34Z',w)}
+ }else if(['C2b','C2c'].includes(id)){if(id==='C2c')g.scale(-1,1);path('M-25 31V-17H6V-32L33 -11L6 10V-5H-12V31Z',w)}
+ else{g.rotate(({C2a:0,C3a:90,C3b:-90,C4a:135,C4b:-135})[id]*Math.PI/180);path('M-7 35V-10H-25L0 -37L25 -10H7V35Z',w)}}
+}
+function vector(img){
+ const c=document.createElement('canvas'),g=c.getContext('2d');c.width=c.height=96;
+ const w=img.naturalWidth||img.width,h=img.naturalHeight||img.height,m=Math.min(w,h);
+ g.drawImage(img,(w-m)/2,(h-m)/2,m,m,0,0,96,96);
+ const pixels=g.getImageData(0,0,96,96).data;
+ let l=96,t=96,r=0,b=0;
+ const a=new Uint8Array(9216);
+ for(let i=0;i<a.length;i++){
+ const j=4*i,R=pixels[j],G=pixels[j+1],B=pixels[j+2],x=i%96,y=i/96|0;
+ if(pixels[j+3]<120)continue;
+ a[i]=R>75&&R>G*1.45&&R>B*1.35?1:B>70&&B>R*1.4&&B>G*1.13?2:R>105&&G>85&&B<.65*Math.min(R,G)?3:Math.max(R,G,B)<95?4:0;
+ if(a[i]&&a[i]<4){l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y)}
+ }
+ if(r-l<43||b-t<40||Math.abs(r-l-b+t)>18)return null;
+ return Array.from({length:1600},(_,i)=>a[Math.round(t+((i/40|0)+.5)*(b-t)/40)*96+Math.round(l+(i%40+.5)*(r-l)/40)])
+}
+for(const id of 'B1 B2 B28 B29 P2 P4 P6 C2a C2b C2c C2d C2e C2f C3a C3b C4a C4b'.split(' ')){
+ const c=document.createElement('canvas');paint(id,c);templates[id]=vector(c)
+}
+function match(img){
+ const a=vector(img);if(!a)return null;
+ const scores=Object.keys(templates).map(id=>[id,templates[id].reduce((n,k,i)=>n+((k===4?0:k)!==(a[i]===4?0:a[i])),0)/1600]).sort((a,b)=>a[1]-b[1]);
+ const [id,d]=scores[0];
+ if(['B1','P4','B2'].includes(id)&&a.some((k,i)=>k===4&&Math.hypot(i%40-19.5,(i/40|0)-19.5)<14))return null;
+ return d<.105&&scores[1][1]-d>.038?id:null
+}
+const $=q=>document.querySelector(q),q=$('#q'),cat=$('#cat'),list=$('#rows'),detail=$('#detail'),pick=$('#pick'),img=$('#img'),msg=$('#answer');
+const groups={A:['Výstrahy',1,'Přizpůsobte rychlost vyznačenému nebezpečí.'],P:['Přednost',2,'Zkontrolujte také tvar křižovatky a případné řízení provozu.'],B:['Zákazy',3,'Zohledněte vyznačené hodnoty, výjimky a rozsah zákazu.'],C:['Příkazy',4,'Ověřte, pro koho příkaz platí a kde končí.'],IZ:['Zóny',5,'Sledujte rozsah oblasti a platná omezení.'],IP:['Provozní informace',5,'Zkontrolujte šipky, symboly a text na značce.'],IS:['Směrové informace',5,'Řiďte se vyznačeným cílem a směrem.'],IJ:['Služby a místa',5,'Symbol pomáhá najít uvedené místo nebo službu.'],E:['Dodatkové tabulky',6,'Význam posuzujte společně se značkou nad tabulkou.'],V:['Vodorovné značení',8,'Posuzujte také svislé a přechodné značení.']};
+for(const id in signs){
+ if(/^B(?:[3-9]|1[01289]|33)$/.test(id))signs[id]='Zákaz vjezdu · '+signs[id];
+ if(/^C2/.test(id))signs[id]='Přikázaný směr · '+signs[id];
+}
+const group=id=>id.match(/^[A-Z]+/)[0];
+for(const k in groups)cat.add(new Option(k+' · '+groups[k][0],k));
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
+const info='<p>Základní sazby pro řidiče motorového vozidla bez nehody a dalších okolností. Při nehodě či zranění se mohou změnit i následky včetně zákazu řízení. Body se vztahují ke skutku, nikoli k fotce značky.</p><small>§ 125c odst. 1, 5–9 zákona 361/2000 Sb. a bodová příloha</small>';
+function penalty([codes,name,n,pts,t]){
+ const [m,a]=rates[t];return '<details><summary>'+name+'</summary><p>Na místě '+(m?m+' Kč':'nelze projednat')+'<br>Správní řízení '+a+' Kč<br><b>Body: '+pts+'</b>'+(t===4?'<br>Zákaz řízení 6–18 měsíců':'')+'</p><small>§ 125c odst. 1 písm. '+(n?'f) bod '+n:'k)')+'</small></details>'
+}
+$('#pen').insertAdjacentHTML('beforeend',info+casesCZ.map(penalty).join(''));
+function icon(id){const c=document.createElement('canvas');paint(id,c);c.setAttribute('aria-label',signs[id]);return c}
+let pos=0,prev;
+function openSign(id){
+ pos=scrollY;prev=document.activeElement;
+ const [name,ann,hint]=groups[group(id)],cs=casesCZ.filter(x=>x[0].split(' ').includes(id));
+ $('main').hidden=true;$('article').hidden=false;
+ detail.innerHTML='<h1>'+id+' · '+signs[id]+'</h1><p>'+(meaning[id]||hint)+'</p><small>'+name+' · § '+(ann===8?12:ann+3)+', příloha '+ann+' vyhlášky 294/2015 Sb. · § 4 písm. c) zákona 361/2000 Sb.</small><h2>Možné přestupky</h2>'+(cs.length?info+cs.map(penalty).join(''):'Konkrétní postih zde není ověřen. To neznamená nulovou pokutu. Rozhoduje skutečné jednání řidiče.');
+ if(templates[id]){const c=icon(id);c.id='big';detail.prepend(c)}
+ $('#back').focus();window.scrollTo(0,0)
+}
+$('#back').onclick=()=>{$('article').hidden=true;$('main').hidden=false;prev?.focus();window.scrollTo(0,pos)};
+function search(){
+ let key=norm(q.value).replace(/^ukazmi/,'').replace(/^(dopravni)?znack[au]/,'').replace(/znacka$/,'');
+ if(key==='stop'||key==='stopka')key='p6';
+ const exact=Object.keys(signs).some(k=>k.toLowerCase()===key);
+ let n=0;list.textContent='';
+ for(const [id,title] of Object.entries(signs)){
+ const g=group(id),alias=id.startsWith('C2')?'prikazanysmerjizdy'+['','primo rovne','vpravo doprava','vlevo doleva','primo vpravo','primo vlevo','vpravo vlevo'][id.charCodeAt(2)-96]:id==='P6'?'stopka stujdejprednostvjizde':id==='P2'?'hlavni pozemni komunikace':id==='B20a'?'omezení rychlosti':'';
+ if(cat.value&&g!==cat.value)continue;
+ if(key&&!(exact?id.toLowerCase()===key:norm(title).includes(key)||id.toLowerCase().startsWith(key)||norm(alias).includes(key)||(/^prikazanysmer/.test(key)&&id.startsWith('C2')&&norm(alias).includes(key.replace('prikazanysmer','')))))continue;
+ const b=document.createElement('button');b.innerHTML='<b>'+id+'</b><span>'+title+'</span>';if(templates[id])b.prepend(icon(id));b.onclick=()=>openSign(id);list.append(b);n++
+ }
+ $('#count').textContent=n?'Nalezeno '+n+' z '+Object.keys(signs).length+' kódů':'Bez shody. Zkuste kratší název nebo kód.';
+}
+if(location.hash==='#aplikace')$('#home').hidden=false;
+q.oninput=cat.onchange=search;search();
+$('#supported').textContent=Object.keys(templates).join(', ');
+let url='',seq=0;
+function reset(){seq++;if(url)URL.revokeObjectURL(url);url='';img.hidden=true;img.removeAttribute('src');msg.textContent='';pick.hidden=true;pick.onclick=null}
+for(const input of document.querySelectorAll('input[type=file]'))input.onchange=async()=>{
+ const file=input.files[0];input.value='';if(!file)return;reset();const current=seq;
+ if(file.size>20*1024*1024||!/^image\/(jpeg|png|webp|heic|heif)$/i.test(file.type)){msg.textContent='Použijte fotku JPG, PNG, WebP či HEIC do 20 MB.';return}
+ try{
+ const photo=new Image();url=URL.createObjectURL(file);photo.src=url;await photo.decode();if(current!==seq)return;
+ img.src=url;img.hidden=false;const id=match(photo);
+ if(!id){msg.textContent='Značku nedokážu spolehlivě určit. Zkuste jiný snímek nebo vyhledejte kód níže.';return}
+ msg.textContent='Možná shoda. Porovnejte celý symbol s fotografií.';const c=icon(id);c.style.cssText='width:90px;display:block;margin:auto';msg.append(c);
+ pick.textContent='Souhlasí • '+id+' · '+signs[id];pick.hidden=false;pick.onclick=()=>openSign(id);
+ }catch(e){if(current===seq){reset();msg.textContent='Fotku nelze přečíst. Zkuste JPG.'}}
+};
+window.addEventListener('pagehide',reset);
+</script></html>
