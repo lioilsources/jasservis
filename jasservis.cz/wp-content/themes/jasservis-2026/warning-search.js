@@ -6920,6 +6920,11 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     if (/\b(?:hori|pozar|doutna|kour|nehoda|nebrzdi|selhaly brzdy|stop|cervena olejnicka|tlak oleje|zhasl motor|motor zhasl|uvizl\w* ve vode)\b/.test(q)) return;
     q = q.replace(/\b(?:neni|nebyla|nehrozi|nemam|nejde o|bez) (?:zadn\w* |hust\w* )?(?:mlh\w*|ledovk\w*|naledi|vanic\w*|krup\w*|louz\w*|aquaplan\w*|bocniho vetru)\b/g,' ');
     const rain = /\b(?:prsi\w*|prselo|dest(?:e|em|i|u)?|lijak\w*|leje|slejvak\w*|prutrz|lije|privalovy dest)\b/.test(q);
+    const otherVehicle = /\b(?:prede? ?(?:mnou|nami)|pred mym autem|pred nasim autem|auto vpredu|ridic vpredu|jine auto|vedle me|za mnou|ten vpredu|vozidlo vpredu|ridic kamionu|ridic auta)\b/.test(q);
+    const unstable = /\b(?:klicku\w*|mota se|mota po|jede cik cak|jede cikcak|jezdi ze strany|prejizdi (?:z pruhu|mezi pruhy|caru)|nedrzi (?:se v )?pruh|vybocuje|prejizdi do protismeru|vln[iy] se|prudce meni rychlost)\b|(?:pomalu|zpomaluje|brzdi).{0,46}(?:rychle|zrychluje|prida)|(?:rychle|zrychluje).{0,46}(?:pomalu|zpomaluje|brzdi)/.test(q);
+    if (unstable && (otherVehicle || /\b(?:kamion|dodavka|ridic|autobus|auto) klickuje\b/.test(q)) &&
+        !/\b(?:moje auto|me auto|muj vuz|ja klickuji|neklickuje|ve filmu|na videu|cvicisti|srazka|narazil|nehoda)\b/.test(q))
+      return reply('dopravni-nehoda-v-cesku/#article-erratic','Jiné auto kličkuje nebo náhle mění rychlost','Zvětšete odstup, nepředjíždějte a nesnažte se auto zastavit ani sledovat. Pokud ohrožuje provoz v Česku, ať spolujezdec ihned volá 158. Sami volejte bezpečně přes handsfree nebo po bezpečném zastavení. Popište místo, směr, auto a jeho jízdu.');
     if (!/\b(?:nevybrzd\w*|nelepi|nelepil|nevybrzu\w*|ve filmu|neni pravda|netvrdim)\b/.test(q)) {
       if (/\b(?:vybrzd\w*|vybrzuj\w*|vytlacuje me ze silnice|vytlacuje z pruhu)\b/.test(q) ||
           /(?:prede mnou|predemnou|ridic|auto).*(?:schvalne|naschval|bezduvodne|opakovane).*brzdi|vytlacuje.*(?:silnice|pruhu)/.test(q))
