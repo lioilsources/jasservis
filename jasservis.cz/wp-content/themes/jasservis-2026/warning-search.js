@@ -8698,6 +8698,16 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         ['P6',/^(?:p ?6|stopka|stuj dej prednost v jizde|cerveny osmiuhelnik|stop)$/,'Stůj, dej přednost v jízdě. Před vjezdem do křižovatky zastavte tam, odkud máte náležitý rozhled, a dejte přednost.'],
         ...['primo','vpravo','vlevo'].map((v,i)=>['C2'+'abc'[i],new RegExp('^(?:c ?2 ?'+'abc'[i]+'|prikazany smer jizdy '+v+'|modry kruh s bilou sipkou '+v+')$'),'Přikázaný směr jízdy '+['přímo','vpravo','vlevo'][i]+'.'])
       ];
+      const direction=value.replace(/ (?:dopravni )?znack[au]$/,'').replace(/^(?:prikazany smer(?: jizdy)?|prikazane smery(?: jizdy)?|prikaz smeru(?: jizdy)?)(?= |$)/,'').trim();
+      if(direction!==value && !direction && /^prikaz/.test(value)){
+        return {ids:['C2a','C2b','C2c'],msg:'Kam ukazuje šipka? Klepněte na značku pro zvětšení. Pokud má značka více šipek, tyto tři ukázky jí neodpovídají.'};
+      }
+      if((direction!==value && /^prikaz/.test(value)) || prior==='direction'){
+        const arrow=direction.replace(/^sipka /,'');
+        if(/^(?:rovne|primo|nahoru)$/.test(arrow))return traffic('c2a');
+        if(/^(?:doprava|vpravo)$/.test(arrow))return traffic('c2b');
+        if(/^(?:doleva|vlevo)$/.test(arrow))return traffic('c2c');
+      }
       if(q==='stop')return;
       if(prior==='speed'&&/^(?:5|[1-9]0|1[0-5]0)$/.test(q))return traffic('omezeni rychlosti '+q);
       const speed=value.match(/^(?:nejvyssi dovolena rychlost|omezeni rychlosti|cerveny kruh s cislem) (5|[1-9]0|1[0-5]0)$/);
@@ -8794,7 +8804,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         const title=id.split('-')[0];
         const explanation=ids.length===1?description:traffic(title.toLowerCase()).msg;
         item.onclick=()=>largeSign(svg,title,explanation);
-        item.append(svg);if(ids.length>1)item.append(id+' ');row.append(item);
+        item.append(svg);if(ids.length>1)item.append(({C2a:'Přímo',C2b:'Vpravo',C2c:'Vlevo'})[id]||id);row.append(item);
       }
       if(ids.length)box.prepend(row);
       if(expand&&ids.length===1)row.firstChild.click();
@@ -9143,7 +9153,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         if(result.signIds){
           drawSigns(feedback,result.signIds,result.message);
           if(result.signIds.length!==1){
-            signQuestion=result.signIds.length===2?'sign':'speed';
+            signQuestion=result.signIds.length===3?'direction':result.signIds.length===2?'sign':'speed';
             signUntil=performance.now()+120000;
           }
         }
