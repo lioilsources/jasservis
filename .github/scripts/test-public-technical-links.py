@@ -63,6 +63,31 @@ class GateTests(unittest.TestCase):
         self.assertEqual(result.returncode, 1)
         self.assertNotIn(marker, result.stdout + result.stderr)
 
+    def test_scheme_relative_and_bare_links(self):
+        for link in (
+            "//drive.google.com/file/d/synthetic-private-test-id",
+            "docs.google.com/document/d/synthetic-private-test-id",
+            r"\/\/drive.google.com\/file\/d\/synthetic-private-test-id",
+            "&#47;&#47;docs.google.com/document/d/synthetic-private-test-id",
+            "//static.nhtsa.gov/odi/tsbs/2019/MC-10158729-0001.pdf",
+            "static.nhtsa.gov/odi/tsbs/2019/MC-10158729-0001.pdf",
+        ):
+            with self.subTest(link=link):
+                result = self.run_gate({"ua/data.json": link}, "--enforce")
+                self.assertEqual(result.returncode, 1)
+                self.assertIn("Blocked references: 1", result.stdout)
+                self.assertNotIn("synthetic-private-test-id", result.stdout + result.stderr)
+
+    def test_known_hosts_not_confused_with_lookalikes(self):
+        result = self.run_gate({"vi/app.js": "https://drive.google.com.example.org/file/d/test https://example.org/docs.google.com/document/d/test"}, "--enforce")
+        self.assertEqual(result.returncode, 0)
+        self.assertIn("Blocked references: 0", result.stdout)
+
+    def test_public_bulletin_review_still_nonblocking(self):
+        result = self.run_gate({"en/page.html": "//static.nhtsa.gov/odi/tsbs/2023/MC-00000000-0001.pdf"}, "--enforce")
+        self.assertEqual(result.returncode, 0)
+        self.assertIn("review references: 1", result.stdout)
+
     def test_report_only(self):
         result = self.run_gate({"vi/app.js": "https://docs.google.com/document/d/synthetic-private-test-id"})
         self.assertEqual(result.returncode, 0)
