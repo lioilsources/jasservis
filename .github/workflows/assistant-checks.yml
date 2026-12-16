@@ -35,6 +35,8 @@ jobs:
           python -m playwright install --with-deps ${{ matrix.engine }}
       - name: Build customer-only site
         run: bash .github/scripts/build-public-site.sh jasservis.cz .assistant-dist
+      - name: Inventory public technical references (report only)
+        run: python .github/scripts/audit-public-technical-links.py .assistant-dist
       - name: Check published content and customer journeys
         env:
           ADVISOR_WEBROOT: ${{ github.workspace }}/.assistant-dist
