@@ -62,3 +62,8 @@ fi
 
 test -f "$output_dir/kontrolky-a-vystrazna-hlaseni/index.html"
 test -f "$output_dir/wp-content/themes/theme53985/js/warning-lights.js"
+
+# Reject known restricted technical references before any artifact upload.
+# Remaining NHTSA bulletins are review-only until individually classified.
+script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+python3 "$script_dir/audit-public-technical-links.py" "$output_dir" --enforce

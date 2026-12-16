@@ -1,0 +1,30 @@
+#!/usr/bin/env python3
+"""Inventory external technical references in the customer-facing build."""
+import argparse
+import html
+import re
+from pathlib import Path
+
+p = argparse.ArgumentParser()
+p.add_argument("root", type=Path)
+p.add_argument("--enforce", action="store_true")
+a = p.parse_args()
+if not a.root.is_dir():
+    p.error("Build directory does not exist")
+blocked = set("MC-10122274-9999 MC-10074003-2280 MC-10120233-9999 MC-10073289-2280 MC-10144683-9999 MC-10190946-0001 MC-10150759-9999 MC-10158729-0001 MC-10241182-0001 MC-10168773-0001 MC-10172896-0001 MC-10239843-9999".lower().split())
+pattern = re.compile(r'https?://[^\s<>"\x27]+', re.I)
+bad = review = 0
+for f in sorted(a.root.rglob("*")):
+    if not f.is_file() or f.suffix.lower() not in {".html", ".htm", ".json", ".js", ".xml", ".txt", ".md", ".csv", ".webmanifest"}:
+        continue
+    s = html.unescape(f.read_text(encoding="utf-8", errors="replace")).replace(r"\/", "/")
+    for url in sorted(set(pattern.findall(s))):
+        u = url.lower()
+        if re.search(r'^https?://(?:drive|docs)\.google\.com(?:/|$)', u) or any(x in u for x in blocked):
+            bad += 1
+            print(f"BLOCK {f.relative_to(a.root)} [restricted reference redacted]")
+        elif "static.nhtsa.gov/odi/tsbs/" in u:
+            review += 1
+            print(f"REVIEW {f.relative_to(a.root)} {url}")
+print(f"Blocked references: {bad}; review references: {review}")
+raise SystemExit(1 if a.enforce and bad else 0)

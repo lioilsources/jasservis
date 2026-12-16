@@ -1,0 +1,44 @@
+#!/usr/bin/env python3
+"""Regression checks for the public technical reference gate."""
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+SCRIPT = Path(__file__).with_name("audit-public-technical-links.py")
+
+class GateTests(unittest.TestCase):
+    def run_gate(self, contents, *args):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for name, value in contents.items():
+                target = root / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_text(value, encoding="utf-8")
+            return subprocess.run([sys.executable, str(SCRIPT), tmp, *args],
+                                  capture_output=True, text=True)
+
+    def test_clean_and_review(self):
+        result = self.run_gate({"index.html": "https://erwin.vwgroup-datahub.com/ https://static.nhtsa.gov/odi/tsbs/2023/MC-00000000-0001.pdf"}, "--enforce")
+        self.assertEqual(result.returncode, 0)
+        self.assertIn("review references: 1", result.stdout)
+
+    def test_known_restricted_document(self):
+        result = self.run_gate({"en/page.html": "https://static.nhtsa.gov/odi/tsbs/2019/MC-10158729-0001.pdf#page=6"}, "--enforce")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("Blocked references: 1", result.stdout)
+
+    def test_private_link_redacted(self):
+        marker = "synthetic-private-test-id"
+        result = self.run_gate({"uk/data.json": r'https:\/\/drive.google.com\/file\/d\/' + marker}, "--enforce")
+        self.assertEqual(result.returncode, 1)
+        self.assertNotIn(marker, result.stdout + result.stderr)
+
+    def test_report_only(self):
+        result = self.run_gate({"vi/app.js": "https://docs.google.com/document/d/synthetic-private-test-id"})
+        self.assertEqual(result.returncode, 0)
+        self.assertIn("Blocked references: 1", result.stdout)
+
+if __name__ == "__main__":
+    unittest.main()

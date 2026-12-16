@@ -33,6 +33,8 @@ jobs:
         run: |
           python -m pip install -r jasservis.cz/_warnings/requirements-advisor.txt
           python -m playwright install --with-deps ${{ matrix.engine }}
+      - name: Test technical reference gate
+        run: python .github/scripts/test-public-technical-links.py
       - name: Build customer-only site
         run: bash .github/scripts/build-public-site.sh jasservis.cz .assistant-dist
       - name: Check published content and customer journeys
