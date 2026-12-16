@@ -64,6 +64,20 @@ class GateTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 1)
                 self.assertIn("Blocked references: 1", result.stdout)
 
+    def test_dpf_and_door_workshop_documents(self):
+        for doc in ("2015/MC-10123762-9999.pdf", "2022/MC-10208280-0001.pdf"):
+            with self.subTest(doc=doc):
+                result = self.run_gate({"de/page.html": "https://static.nhtsa.gov/odi/tsbs/" + doc + "#page=1"}, "--enforce")
+                self.assertEqual(result.returncode, 1)
+                self.assertIn("Blocked references: 1", result.stdout)
+
+    def test_retained_informational_bulletins(self):
+        for doc in ("2017/MC-10127752-9999.pdf", "2020/MC-10172604-0001.pdf"):
+            with self.subTest(doc=doc):
+                result = self.run_gate({"en/page.html": "https://static.nhtsa.gov/odi/tsbs/" + doc}, "--enforce")
+                self.assertEqual(result.returncode, 0)
+                self.assertIn("review references: 1", result.stdout)
+
     def test_private_link_redacted(self):
         marker = "synthetic-private-test-id"
         result = self.run_gate({"uk/data.json": r'https:\/\/drive.google.com\/file\/d\/' + marker}, "--enforce")
