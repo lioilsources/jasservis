@@ -8045,6 +8045,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     }
   }
 
+  let showRoadSign;
   function setupAssistant() {
     const dialog = document.getElementById('advisor');
     const toggle = document.querySelector('.ask-js');
@@ -8749,10 +8750,10 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         closeSign();
         if(dialog.open)field.focus({preventScroll:true});
       };
-      dialog.append(view);
+      (dialog.open ? dialog : document.body).append(view);
       view.showModal();
     }
-    function drawSigns(box,ids,description){
+    function drawSigns(box,ids,description,expand=true){
       const row=document.createElement('span');
 
       row.style.cssText='display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin:12px auto';
@@ -8796,7 +8797,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         item.append(svg);if(ids.length>1)item.append(id+' ');row.append(item);
       }
       if(ids.length)box.prepend(row);
-      if(ids.length===1)row.firstChild.click();
+      if(expand&&ids.length===1)row.firstChild.click();
     }
     let signQuestion,signUntil=0;
     function clearCase() {
@@ -9234,6 +9235,20 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         if (current === turn) feedback.textContent = ui.error;
       }
     }
+    if(czech && !outsideHub){
+      toggle.style.background='#ff913f';
+      toggle.style.color='#151515';
+      toggle.style.borderColor='#ff913f';
+      toggle.style.fontWeight='750';
+      showRoadSign=(open)=>{
+        const sign=traffic(fold(input.value));
+        if(!sign)return false;
+        setStatus(sign.msg);
+        if(open)toggle.click();
+        else drawSigns(status,sign.ids,sign.msg,false);
+        return true;
+      };
+    }
     toggle.hidden = false;
     toggle.onclick = () => {
       signQuestion=undefined;
@@ -9285,7 +9300,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     }
   }
 
-  async function refresh(delay, submittedVin = '') {
+  async function refresh(delay, submittedVin = '', submitted = false) {
     clearTimeout(timer);
     const requestedRevision = ++revision;
     results.replaceChildren();
@@ -9298,6 +9313,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const query = foldSearchInput(input.value);
     if (query.length < 2) return;
 
+    if (!submittedVin && showRoadSign?.(submitted)) return;
     if (submittedVin) return search(query, brand.value, requestedRevision, submittedVin);
     timer = setTimeout(() => search(query, brand.value, requestedRevision), delay);
   }
@@ -9350,7 +9366,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       location.assign(guideHref(vinGuide.getAttribute('href'), brand.value));
       return;
     }
-    refresh(0);
+    refresh(0,'',true);
   });
   panel.hidden = false;
   setupAssistant();
