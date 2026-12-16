@@ -3,6 +3,7 @@
 import argparse
 import html
 import re
+from urllib.parse import urlsplit, unquote
 from pathlib import Path
 
 p = argparse.ArgumentParser()
@@ -12,7 +13,14 @@ a = p.parse_args()
 if not a.root.is_dir():
     p.error("Build directory does not exist")
 blocked = set("MC-10122274-9999 MC-10074003-2280 MC-10120233-9999 MC-10073289-2280 MC-10144683-9999 MC-10190946-0001 MC-10150759-9999 MC-10158729-0001 MC-10241182-0001 MC-10168773-0001 MC-10172896-0001 MC-10239843-9999 MC-11009928-0001 MC-10194495-0001 MC-10162897-0001 MC-10198575-0001 MC-10188560-0001 MC-10230646-0001 MC-10119938-9999 MC-10208283-0001 MC-10157577-9999 MC-10198232-0001 MC-10204722-0001 MC-10236096-0001".lower().split())
-pattern = re.compile(r'https?://[^\s<>"\x27]+', re.I)
+# Accept explicit, scheme-relative and bare known-host links.
+pattern = re.compile(
+    r'https?://[^\s<>"\x27]+'
+    r'|(?<![:/\w])//[^\s<>"\x27]+'
+    r'|(?<![\w.@/-])(?:drive\.google\.com|docs\.google\.com|static\.nhtsa\.gov)'
+    r'(?=[/:?#\s<>"\x27]|$)[^\s<>"\x27]*',
+    re.I,
+)
 bad = review = 0
 for f in sorted(a.root.rglob("*")):
     if not f.is_file() or f.suffix.lower() not in {".html", ".htm", ".json", ".js", ".xml", ".txt", ".md", ".csv", ".webmanifest"}:
@@ -20,10 +28,16 @@ for f in sorted(a.root.rglob("*")):
     s = html.unescape(f.read_text(encoding="utf-8", errors="replace")).replace(r"\/", "/")
     for url in sorted(set(pattern.findall(s))):
         u = url.lower()
-        if re.search(r'^https?://(?:drive|docs)\.google\.com(?:/|$)', u) or any(x in u for x in blocked):
+        normalized = u if u.startswith(("http://", "https://", "//")) else "//" + u
+        try:
+            host = (urlsplit(normalized).hostname or "").rstrip(".")
+        except ValueError:
+            host = ""
+        decoded = unquote(u)
+        if host in {"drive.google.com", "docs.google.com"} or any(x in decoded for x in blocked):
             bad += 1
             print(f"BLOCK {f.relative_to(a.root)} [restricted reference redacted]")
-        elif "static.nhtsa.gov/odi/tsbs/" in u:
+        elif host == "static.nhtsa.gov" and "/odi/tsbs/" in decoded:
             review += 1
             print(f"REVIEW {f.relative_to(a.root)} {url}")
 print(f"Blocked references: {bad}; review references: {review}")
