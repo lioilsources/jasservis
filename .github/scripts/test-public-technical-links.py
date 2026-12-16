@@ -71,8 +71,15 @@ class GateTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 1)
                 self.assertIn("Blocked references: 1", result.stdout)
 
+    def test_tailgate_misfire_and_timing_service_documents(self):
+        for doc in ("2021/MC-10199782-0001.pdf", "2023/MC-10238297-0001.pdf", "2016/SB-10093541-0699.pdf"):
+            with self.subTest(doc=doc):
+                result = self.run_gate({"de/page.html": "https://static.nhtsa.gov/odi/tsbs/" + doc}, "--enforce")
+                self.assertEqual(result.returncode, 1)
+                self.assertIn("Blocked references: 1", result.stdout)
+
     def test_retained_informational_bulletins(self):
-        for doc in ("2017/MC-10127752-9999.pdf", "2020/MC-10172604-0001.pdf"):
+        for doc in ("2017/MC-10127752-9999.pdf", "2020/MC-10172604-0001.pdf", "2022/MC-10208466-0001.pdf"):
             with self.subTest(doc=doc):
                 result = self.run_gate({"en/page.html": "https://static.nhtsa.gov/odi/tsbs/" + doc}, "--enforce")
                 self.assertEqual(result.returncode, 0)
