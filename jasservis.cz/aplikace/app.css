@@ -117,3 +117,13 @@ main p { margin:1.65em auto .5em; text-align:center; font-size:.86rem; color:#c2
   .choice { border:2px solid LinkText }
   .choice:focus-visible { outline-color:Highlight }
 }
+
+.camera{background:linear-gradient(112deg,#03594f,#007464 65%,#0b9983);border:0;text-align:left;font-family:inherit;cursor:pointer;width:100%}
+.camera small{letter-spacing:.04em;font-size:.68rem}
+.camera .caption{max-width:23ch}
+#camera-info{background:#191a1c;color:white;width:min(94vw,28rem);border:1px solid #34796c;border-radius:20px;max-height:92vh;overflow:auto}
+#camera-info::backdrop{background:#000c}
+#camera-info button,#camera-info label{display:block;color:white;background:#026254;padding:12px;border:0;border-radius:12px;font:bold 16px system-ui;cursor:pointer}
+#camera-info input{display:block;margin-top:8px;max-width:100%}
+#camera-info img{max-width:100%;max-height:38vh}
+@media(min-height:681px){nav{gap:14px}.choice{min-height:clamp(120px,16vh,150px);padding-top:13px;padding-bottom:13px}h1{margin:20px 0}.brand{padding-bottom:16px}}
