@@ -643,7 +643,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     ['fire_garage', /\b(?:auto hori v (?:podzemni )?garazi|car (?:is )?on fire in (?:an? )?(?:underground )?garage|auto brennt in der (?:tief)?garage)\b/],
     ['burn', /\b(?:kouri|dymi|smoking|smoke|raucht|rauch)\b/, /\b(?:pri nabijeni|while charging|beim laden)\b/],
     ['burn', /\b(?:(?:pri nabijeni|while charging|beim laden).{0,32}(?:horet|hori|fire|brennt)|(?:hori|fire|brennt).{0,32}(?:pri nabijeni|while charging|beim laden))\b/],
-    ['ev_smoke', /\b(?:(?:bater\w*|akku\w*|battery|hochvoltbatterie).{0,40}(?:kouri|dymi|smoking|rauch[t]?)|(?:kouri|dymi|smoke from|rauch aus).{0,25}(?:bater\w*|battery|akku\w*|hochvoltbatterie))\b/, /\b(?:trakcni|elektroaut\w*|traction|ev|hv|hochvoltbatterie|antriebsbatterie)\b/],
+    ['ev_smoke', /\b(?:(?:bater\w*|akku\w*|battery|hochvoltbatterie).{0,40}\b(?:kouri|dymi|smoking|rauch[t]?)|(?:kouri|dymi|smoke from|rauch aus).{0,25}(?:bater\w*|battery|akku\w*|hochvoltbatterie))\b/, /\b(?:trakcni|elektroaut\w*|traction|ev|hv|hochvoltbatterie|antriebsbatterie)\b/],
     ['fire_smoke', /\b(?:kouri (?:se )?z baterie|baterie kouri|battery is smoking|akku raucht)\b/],
     ['sinking', /\b(?:auto se potapi|vuz se potapi|(?:car|vehicle) (?:is )?sinking|auto (?:versinkt|geht unter))\b/],
     ['shock', /\b(?:zasah elektrickym proudem|zasahl \w+ (?:elektricky )?proud|(?:received|got|had) an electric shock|stromschlag (?:bekommen|erlitten))\b/],
@@ -6865,6 +6865,47 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const wipers = 'sterace-prestaly-stirat/';
     const lights = 'svetlomety-sviti-nizko-nebo-oslnuji/';
     const winter = 'kontrola-auta-pred-delsi-cestou/';
+    const ev = /\b(?:elektro ?(?:aut|mobil|vuz|vozidlo)\w*|elektrick\w* (?:auto|voz|vuz)\w*|elektriku|ev|enyaq\w*|elroq\w*|id ?[3457]|e tron|etron|cupra born|tesl[auy]|trakcni|vysokonapet\w*|hv bater\w*)\b/.test(q);
+    const motorway = /\b(?:dalnic\w*|d ?\d{1,2})\b/.test(q);
+    const wrongWay = /\b(?:proti ?smer\w*|v opacnem smeru)\b/.test(q);
+    if ((wrongWay && (motorway || /\b(?:vjel|najel|jedu|nekdo jede|auto jede|ridic jede|vozidlo jede)\b/.test(q)) ||
+        motorway && /(?:jede|jelo|riti se) (?:auto |vozidlo )?proti (?:mne|nam|me)\b|proti (?:mne|me|nam) (?:jede|jelo|se riti)/.test(q)) &&
+        !/\b(?:nevjel\w*|nejedu|nevidel|nejel|nejede|nikdo|neni|ve filmu|znack\w*|prednost|v protismeru oslnuje|osln\w*|nehoda|srazil|srazka|predjizdeni)\b/.test(q)) {
+      const road='dopravni-nehoda-v-cesku/';
+      if (/\b(?:vjel|najel|zajel|nacouval|odbocil)a? jsem\b|\b(?:sam|sama|omylem|ja) (?:jsem )?(?:vjel|najel|jedu)|\bjsem (?:omylem )?(?:vjel|najel|zajel)\w*\b|^jsem (?:na dalnici )?v protismeru|\bjedu (?:na dalnici |po dalnici |po d ?\d+ )?v protismeru/.test(q) &&
+          !/\b(?:videl|potkal|mijel|minul|spatril)\w* jsem|\bauto prede mnou/.test(q))
+        return reply(road+'#article-wrong-way-self','Sám jedu v protisměru','Co nejdřív bezpečně zastavte u nejbližšího okraje mimo jízdní pruh. Zapněte výstražná světla. Neotáčejte se, necouvejte ani nepřejíždějte přes pruhy. Pokud to lze bezpečně, ve vestě přejděte za svodidla. V Česku ihned volejte 158.');
+      if (/\b(?:auto|ridic\w*|jelo|jede|vozidlo|kamion|nekdo|potkal\w*|videl\w*|minul\w*|hlasi|hlasili|varovani)\b/.test(q))
+        return reply(road+'#article-wrong-way','Jiné auto jede po dálnici v protisměru','Zpomalte a nepředjíždějte. Pokud je to bezpečné a pruh je volný, držte se vpravo. Nepronásledujte auto. V Česku ihned bezpečně volejte 158, i když už vás minulo. Uveďte dálnici, směr, kilometr a popis vozu.');
+      return reply(road+'#article-wrong-way','Kdo jede v protisměru?','Pokud jste v protisměru vy, bezpečně zastavte u nejbližšího okraje mimo jízdní pruh. Neotáčejte se ani necouvejte. Pokud je to jiné auto, zpomalte a nepředjíždějte. V Česku ihned bezpečně volejte 158.');
+    }
+    if (ev && /\b(?:bater\w*|akumulator\w*|elektromobil\w*)\b/.test(q) &&
+        /\b(?:kour|kouri|doutna|dymi|hori|syci|syceni|jiskri|plameny|silne se zahriva)\b/.test(q) &&
+        !/\b(?:bez koure|bez plamenu|zadny kour|nejde kour|neni kour|neni videt kour|nejde o pozar|ve filmu|na videu|vyfuk\w*|v pneumatice|z pneumatiky|klimatizace)\b/.test(q)) {
+      const tunnel = /\btunel\w*/.test(q);
+      return {...reply(tunnel ? 'porucha-nehoda-pozar-v-tunelu/#article-now' : 'kour-nebo-pozar-auta/#article-now','Nebezpečí u baterie elektromobilu',
+        'Pokud jedete, bezpečně zastavte. Všichni okamžitě opusťte vůz a vzdalte se od něj i od kouře. '+(tunnel?'V tunelu sledujte únikové značení. ':'')+'Z bezpečí volejte 112 a řekněte, že jde o elektromobil. K vozu se nevracejte.'),emergency:true};
+    }
+    const tow = 'odtah-nepojizdneho-vozu/';
+    const flat = /dosl|dosel|vybit|vybil|prazdn|bez energie|bez elektriny|dojezd (?:je )?(?:0|nul)|(?:0|nulovy) (?:km|dojezd|procent)|nula procent|vycerpa/.test(q);
+    const cable = /\b(?:lan[eoau]|vlec\w*|odtah\w*|tahn\w*|tazeni\w*|tazenim|odtaz\w*|tahat|roztah\w*|tazn\w* tyc\w*)\b/.test(q);
+    const hazard = /kour|doutn|hori|pozar|plamen|dymi|syci|unik\w* (?:paliv|benzin|naft)|zapach|smrdi|citim benzin|nebrzdi|olejnick|v tunelu|prejezdu|nehod|nabour|po narazu|poskoz|prehriv|horka bater|bater\w* se hreje/.test(q);
+    if (!hazard && !/spatn\w* (?:palivo|natank)|mist[o]|zamen|natankoval|do dieselu|do benzinu/.test(q)) {
+      if (/\b(?:benzin\w*|naft\w*|paliv\w*|pohonn\w* hmot\w*|nadrz\w*)\b/.test(q) &&
+          /dosel|dosl[aoiy]|dochazi|prazdn\w* nadrz|bez paliva|nemam (?:uz )?(?:benzin|naft|paliv)/.test(q))
+        return reply(tow+'#article-fuel','Došel benzín nebo nafta','Zapněte výstražná světla a bezpečně odstavte vůz mimo jízdní pruh. Pokud to jde bezpečně, ve vestě odejděte s posádkou za svodidla. Při ohrožení volejte 112. Po dálnici nechoďte pro palivo. V Česku volejte z bezpečí asistenci nebo 1224.');
+      if (ev && !/bater\w* (?:v )?(?:klic|mobil|telefon)|klicek|vybit\w* (?:mobil|telefon|klic)|powerbank|cena odtahu/.test(q)) {
+        const low = /\b12 ?v\b/.test(q) && !/trakcni|vysokonapet/.test(q);
+        if (low && flat && motorway)
+          return reply(tow+'#article-locked-tow-12v','Vybitá 12V baterie na dálnici','Pokud to jde, zapněte výstražná světla a dostaňte posádku bezpečně za svodidla. Při ohrožení volejte 112. Asistenci nahlaste problém s 12V baterií a zda lze uvolnit brzdu. Vůz neuvolňujte násilím.');
+        if ((flat && !low || motorway && cable) && !/dojezd [1-9][0-9]+ km|nevybil|neni vybit/.test(q))
+          return reply(tow+'#article-ev-empty','Elektromobil bez energie','Zapněte výstražná světla. Pokud to jde bezpečně, odstavte vůz a na dálnici přejděte ve vestě s posádkou za svodidla. Při ohrožení volejte 112. Na laně nedobíjejte. Kola mohou roztáčet motor jako generátor a poškodit pohon. Z bezpečí žádejte asistenci o mobilní dobití nebo plošinu k nabíječce.');
+        if (cable)
+          return reply(tow+'#article-ev-rope','Proč netáhnout elektromobil na laně?','Bez ověření v návodu elektromobil na laně netáhněte. Kola mohou roztáčet elektromotor, který pak vyrábí elektřinu. Hrozí přehřátí nebo poškození pohonu. Ani poloha N není zárukou. Žádejte plošinu se všemi koly mimo vozovku.');
+        if (/^(?:co (?:s )?)?(?:vysokonapet\w*|trakcni|hv) bater\w*$/.test(q))
+          return reply(tow+'#article-ev-empty','Vysokonapěťová baterie','Myslíte nulový dojezd, nebo výstrahu závady? Při poškození, kouři nebo zahřívání nenabíjejte, vzdalte se od auta a při ohrožení volejte 112. Vybitou trakční baterii startovacími kabely pro 12 V nedobijete.');
+      }
+    }
     const glass = /\b(?:skl[oaue]|okn[oaue]|celnak|celniho skla)\b/.test(q);
     const broken = /rozbi|rozby|roztri|rozmla|prask|poskod|zasah|trefi|vysyp|rozflak|vyskl/.test(q);
     if (glass && broken && /\b(?:upadl|spadl|vypadl|odpadl|uletel|odletel|vyletel|sletel|naklad|predmet|kus ledu|zebrik|kolo)\w*/.test(q) &&
@@ -9098,6 +9139,12 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     function caseReply(q) {
       if(czech && /^(?:souhrn|souhrn pro servis|prehled pro servis|shrn pripad)$/.test(q))
         return {...answer(caseSummary()),noTopicAI:true,noIntake:true};
+      if (czech && locked?.items?.[0]?.href?.includes('#article-ev-empty') &&
+          /\b(?:lan[eoau]|tazenim|odtahnout|tahnout|vlect|tahat)\b/.test(q) &&
+          !/dosl|vybit|vybil|nulovy dojezd|kour|doutn|hori|pozar|zran|nehod|nabour|nebrzd|poskoz|prehriv|syci|unik|tunelu/.test(q)) {
+        const rope = roadHazardAdvice('elektromobil na lane',brand.value);
+        return {...rope,message:'Pokud jste stále v ohrožení, volejte 112. '+rope.message};
+      }
       if (locked && serviceRequest(q)) return locked;
       if (locked && /^(?:a )?(?:(?:muzu|mohu|smim|lze|da se|dojedu|jet)\b.*|kolik (?:to stoji|s tim jeste ujedu)|cena|co ted|objednat se|jak dlouho to trva)$/.test(q)) return locked;
       if (!czech) return;
