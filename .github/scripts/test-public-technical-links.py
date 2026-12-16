@@ -43,6 +43,13 @@ class GateTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 1)
                 self.assertIn("Blocked references: 1", result.stdout)
 
+    def test_heating_and_tdi_service_procedures(self):
+        for doc in ("2023/MC-10230646-0001.pdf", "2015/MC-10119938-9999.pdf", "2022/MC-10208283-0001.pdf"):
+            with self.subTest(doc=doc):
+                result = self.run_gate({"de/page.html": "https://static.nhtsa.gov/odi/tsbs/" + doc + "#page=2"}, "--enforce")
+                self.assertEqual(result.returncode, 1)
+                self.assertIn("Blocked references: 1", result.stdout)
+
     def test_private_link_redacted(self):
         marker = "synthetic-private-test-id"
         result = self.run_gate({"uk/data.json": r'https:\/\/drive.google.com\/file\/d\/' + marker}, "--enforce")
