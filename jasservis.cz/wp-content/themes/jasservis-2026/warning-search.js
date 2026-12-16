@@ -8696,11 +8696,11 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         ['P2',/^(?:p ?2|hlavni (?:silnice|pozemni komunikace)|zluty kosoctverec)$/,'Hlavní pozemní komunikace. Průběh hlavní silnice může upřesnit dodatková tabulka.'],
         ['P4',/^(?:p ?4|dej prednost(?: v jizde)?|trojuhelnik spickou dolu)$/,'Dej přednost v jízdě. Samotná značka nevyžaduje vždy zastavení.'],
         ['P6',/^(?:p ?6|stopka|stuj dej prednost v jizde|cerveny osmiuhelnik|stop)$/,'Stůj, dej přednost v jízdě. Před vjezdem do křižovatky zastavte tam, odkud máte náležitý rozhled, a dejte přednost.'],
-        ...['primo','vpravo','vlevo'].map((v,i)=>['C2'+'abc'[i],new RegExp('^(?:c ?2 ?'+'abc'[i]+'|prikazany smer jizdy '+v+'|modry kruh s bilou sipkou '+v+')$'),'Přikázaný směr jízdy '+['přímo','vpravo','vlevo'][i]+'.'])
+        ...['primo','vpravo','vlevo'].map((v,i)=>['C2'+'abc'[i],new RegExp('^(?:c ?2 ?'+'abc'[i]+'|prikazany smer jizdy '+v+'|modry kruh s bilou sipkou '+v+')$'),'Přikázaný směr jízdy '+['přímo','vpravo','vlevo'][i]+'. '+['Pokračujte rovně. Nesmíte odbočit vpravo ani vlevo.','Musíte odbočit vpravo. Rovně ani vlevo jet nesmíte.','Musíte odbočit vlevo. Rovně ani vpravo jet nesmíte.'][i]])
       ];
       const direction=value.replace(/ (?:dopravni )?znack[au]$/,'').replace(/^(?:prikazany smer(?: jizdy)?|prikazane smery(?: jizdy)?|prikaz smeru(?: jizdy)?)(?= |$)/,'').trim();
       if(direction!==value && !direction && /^prikaz/.test(value)){
-        return {ids:['C2a','C2b','C2c'],msg:'Kam ukazuje šipka? Klepněte na značku pro zvětšení. Pokud má značka více šipek, tyto tři ukázky jí neodpovídají.'};
+        return {ids:['C2a','C2b','C2c'],msg:'Musíte jet ve směru šipky. Kam ukazuje? Klepněte na značku pro zvětšení. Pokud má značka více šipek, tyto tři ukázky jí neodpovídají.'};
       }
       if((direction!==value && /^prikaz/.test(value)) || prior==='direction'){
         const arrow=direction.replace(/^sipka /,'');
@@ -8804,7 +8804,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         const title=id.split('-')[0];
         const explanation=ids.length===1?description:traffic(title.toLowerCase()).msg;
         item.onclick=()=>largeSign(svg,title,explanation);
-        item.append(svg);if(ids.length>1)item.append(({C2a:'Přímo',C2b:'Vpravo',C2c:'Vlevo'})[id]||id);row.append(item);
+        item.append(svg);if(ids.length>1)item.append(({C2a:'Přímo',C2b:'Vpravo',C2c:'Vlevo'})[id]||id+' ');row.append(item);
       }
       if(ids.length)box.prepend(row);
       if(expand&&ids.length===1)row.firstChild.click();
