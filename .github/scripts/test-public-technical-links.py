@@ -280,5 +280,17 @@ class GateTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0)
         self.assertIn("review references: 1", result.stdout)
 
+    def test_confirmed_fuel_intake_charge_air_and_svm_documents(self):
+        for doc in ("2014/MC-10121291-9999.pdf", "2015/MC-10123051-9999.pdf",
+                    "2021/MC-10201483-0001.pdf", "2024/MC-10251639-0001.pdf",
+                    "2023/MC-10238301-0001.pdf"):
+            with self.subTest(doc=doc):
+                result = self.run_gate({"index.html": "https://static.nhtsa.gov/odi/tsbs/" + doc + "#page=1"}, "--enforce")
+                self.assertEqual(result.returncode, 1)
+                self.assertIn("Blocked references: 1", result.stdout)
+        result = self.run_gate({"index.html": "https://static.nhtsa.gov/odi/tsbs/2019/MC-10168645-0001.pdf#page=2"}, "--enforce")
+        self.assertEqual(result.returncode, 0)
+        self.assertIn("review references: 1", result.stdout)
+
 if __name__ == "__main__":
     unittest.main()
