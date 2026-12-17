@@ -167,5 +167,12 @@ class GateTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0)
         self.assertIn("review references: 1", result.stdout)
 
+    def test_selector_and_oil_workshop_documents(self):
+        for doc in ("2020/MC-10172599-0001.pdf", "2020/MC-10171808-0001.pdf", "2013/MC-10242669-9999.pdf", "2014/MC-10125536-9999.pdf"):
+            with self.subTest(doc=doc):
+                result = self.run_gate({"de/page.html": "https://static.nhtsa.gov/odi/tsbs/" + doc + "#page=2"}, "--enforce")
+                self.assertEqual(result.returncode, 1)
+                self.assertIn("Blocked references: 1", result.stdout)
+
 if __name__ == "__main__":
     unittest.main()
