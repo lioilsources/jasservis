@@ -6881,6 +6881,171 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
           'Das Verfahren hängt vom Fahrzeug ab. Vor der Fahrt im Bordbuch die elektrische Parkbremse nachschlagen. Welches Modell, welche Karosserie und welche Bordbuchnummer haben Sie?')),
         noIntake:true,noTopicAI:true};
     }
+    // Q7: use the same published destination for search and the text assistant.
+    const q7Text = fold(original);
+    if (!safety.result?.emergency && czech && (!selectedBrand || selectedBrand === 'audi') &&
+        (/\bq ?7\b/.test(q7Text) || /my ?audi/.test(q7Text) && /park/.test(q7Text)) &&
+        !/\b(?:q[1-689]|a[1-8]|skoda|volkswagen|vw|seat|cupra|19\d\d|20\d\d|hori|kour\w*|doutna\w*|pozar|nehod\w*|nebrzdi\w*|brzd\w*|cervena|stop|tlak oleje|unik\w*|prehriva\w*|zapach\w*|nebezpec\w*)\b/.test(q7Text) &&
+        !faultCodes(raw).length && !vinInput(original)) {
+      const topics = [
+        [
+          "svah|asistent.*sjezd|sjezd.*kopce|offroad",
+          "Proč moje Audi Q7 při jízdě ze svahu samo nebrzdí?",
+          "../rady-pro-ridice/audi-q7-asistent-jizdy-ze-svahu/",
+          "U vybavené Q7 vyberte mimo veřejné komunikace offroad a tlačítko asistenta, případně offroad+. Pohotovost ještě neznamená aktivní brzdění. Rychlost hlídejte sami."
+        ],
+        [
+          "digital.*klic|klic.*telefon|mobil.*klic|ztrat.*telefon",
+          "Telefon jako klíč k Audi Q7. Co udělat při výměně nebo ztrátě?",
+          "../rady-pro-ridice/audi-q7-digitalni-klic/",
+          "Ve správě digitálních klíčů odeberte ztracenému zařízení přístup. Pokud se do správy nedostanete, kontaktujte partnera Audi."
+        ],
+        [
+          "palubni kamer|kamer.*nahr|dashcam|microsd",
+          "Palubní kamera Audi Q7 nenahrává. Kde hledat záznam?",
+          "../rady-pro-ridice/audi-q7-palubni-kamera/",
+          "U tovární palubní kamery ověřte galerii, režim nahrávání a kartu microSD. Pokud hledáte záznam po nehodě, kartu neformátujte ani nepřepisujte."
+        ],
+        [
+          "(?:park|vypark).*(?:mobil|telefon|dalk|aplik|my ?audi)|(?:mobil|telefon|dalk|aplik|my ?audi).*park",
+          "Jak zaparkovat a vyparkovat Audi Q7 přes myAudi",
+          "../rady-pro-ridice/audi-q7-parkovani-myaudi/",
+          "U vybavené Q7 zvolte dálkové parkování na displeji. Vystupte všichni, vezměte klíč i telefon. Hned otevřete myAudi. Při nejistotě pusťte tlačítko a ověřte zastavení. Podrobný postup najdete v článku."
+        ],
+        [
+          "(sedack|isofix|booster|i size|operna noh|detsk).*([3]|tret|vzadu)|([3]|tret).*rad.*(dit|sedac|isofix)",
+          "Dětská sedačka ve třetí řadě Audi Q7. Jak ověřit, že tam smí být?",
+          "../rady-pro-ridice/audi-q7-sedacka-treti-rada/",
+          "U provedení z dodatku 4MN012715HB nesmí do třetí řady sedačka s opěrnou nohou. Ověřte řádek pro přesnou sedačku a místo v návodu vlastního vozu i sedačky."
+        ],
+        [
+          "usb|(mobil|telefon|bezdrat).*nabij|nabij.*(telefon|mobil)",
+          "Mobil se v Audi Q7 nenabíjí. Jak poznat, kde je problém?",
+          "../rady-pro-ridice/audi-q7-nabijeni-telefonu/",
+          "Pokud se konektor nepřehřívá a není poškozený, vyzkoušejte ve stojícím autě jiný kabel a port. U bezdrátového nabíjení zkontrolujte polohu a teplotu telefonu."
+        ],
+        [
+          "neodem|nereaguje.*klic|klic.*nereag|nejde odem",
+          "Nereaguje ani druhý klíč?",
+          "../rady-pro-ridice/keyless-nereaguje-na-kliku/#q7-d01",
+          "Rozlište baterii klíčku a ztrátu napájení vozu. Pokud nereaguje ani druhý klíč, popište asistenci, zda na autě funguje osvětlení."
+        ],
+        [
+          "sterac.*(poloh|vymen)|(poloh|vymen).*sterac",
+          "Audi Q7 s nabídkou na displeji",
+          "../rady-pro-ridice/sterace-prestaly-stirat/#q7-d02",
+          "U zaparkované Q7 se zavřenou kapotou hledejte v nabídce Vozidlo, Více, Stěrače čelního skla, Změna polohy stěračů. Před návratem položte raménka na sklo."
+        ],
+        [
+          "nezavisl.*top|topeni.*vetra",
+          "Q7 po nastavení času jen větrá",
+          "../rady-pro-ridice/nezavisle-topeni-nefunguje/#q7-d03",
+          "Podle podmínek může vůz zvolit větrání. Při předčasném vypnutí zkontrolujte zásobu paliva a nabití baterie."
+        ],
+        [
+          "myc[ck]|myci lin",
+          "Audi Q7 může z neutrálu samo přejít do P",
+          "../rady-pro-ridice/auto-v-mycce/#q7-d04",
+          "U popsané verze může vůz po vypnutí pohonu sám přejít z N do P. Podmínky ověřte před vjezdem na pás."
+        ],
+        [
+          "podvozek.*(kles|sniz)|kles.*(roh|podvozek)|vzduchov.*(perov|odpruz)",
+          "Snížila se celá Q7, nebo jen jeden roh?",
+          "../rady-pro-ridice/auto-se-houpe-nebo-je-nestabilni/#q7-d05",
+          "Po volbě nejnižší polohy se může snížení dokončit v P. Opakované klesání jednoho rohu bez této volby nechte prověřit."
+        ],
+        [
+          "prives.*(vysk|podvozek|zved)|(vysk|podvozek).*prives",
+          "Po odpojení přívěsu nejde změnit výška Q7",
+          "../rady-pro-ridice/jizda-s-privesem-nebo-karavanem/#q7-d06",
+          "Po odpojení přívěsu ověřte režim přívěsu ve vzduchovém odpružení. Může omezit možnosti nastavení výšky."
+        ],
+        [
+          "rozptylen|pozornost ridice|unava ridice",
+          "Pozor na rozdíl mezi únavou a rozptýlením",
+          "../rady-pro-ridice/kontrolky-audi/#q7-d07",
+          "Věnujte se plně řízení. Při ospalosti bezpečně zastavte a odpočiňte si. Výzva k pozornosti a nedostupnost funkce jsou různá hlášení."
+        ],
+        [
+          "couv.*(brzd|samo)|zabrzd.*couv|pricn.*provoz",
+          "Proč auto zabrzdilo, i když přímo za mnou nic nebylo?",
+          "../rady-pro-ridice/infotainment-nefunguje-spravne/#q7-d08",
+          "Zastavte a zkontrolujte také oba směry po stranách. U vybavené Q7 může vůz reagovat na příčný provoz."
+        ],
+        [
+          "prodej|prodavam|pred prode",
+          "Co ještě ověřit v Audi před předáním klíčů",
+          "../rady-pro-ridice/prihlaseni-online-sluzby/#q7-d09",
+          "Zkontrolujte přístupy, telefony, navigaci i paměťovou kartu kamery. Potřebná data předem uchovejte."
+        ],
+        [
+          "aktualiz.*(soft|mmi|odjet)|instal.*aktualiz",
+          "Mohu během instalace s Audi odjet?",
+          "../rady-pro-ridice/prihlaseni-online-sluzby/#q7-d10",
+          "Během popsané instalace nelze auto zapnout. Spusťte ji až tam, kde vůz nemusíte přemísťovat."
+        ],
+        [
+          "adblue|ad blue",
+          "Co na displeji Audi znamenají dva různé údaje?",
+          "../rady-pro-ridice/adblue-a-odpocet-do-zakazu-startu/#q7-d11",
+          "Litry určují minimální doplnění, kilometry zbývající dojezd podle výzvy. U hlášení závady zajistěte odbornou kontrolu před koncem odpočtu."
+        ],
+        [
+          "snimac.*olej|olej.*snimac",
+          "Audi hlásí závadu snímače. Kterého?",
+          "../rady-pro-ridice/cervena-vystraha-tlaku-oleje/#q7-d12",
+          "Při výstraze tlaku nebo pokynu STOP bezpečně zastavte, vypněte motor, nestartujte a volejte asistenci. Závada měření hladiny sama neurčuje množství k dolití."
+        ],
+        [
+          "palubni sit|palubni elektrick",
+          "Audi píše „Palubní síť“. Co následuje za tím?",
+          "../rady-pro-ridice/kontrolka-dobijeni-za-jizdy/#q7-d13",
+          "Pokud displej žádá odstavení, bezpečně zastavte, nepokračujte a zajistěte pomoc. Při hlášení o nemožnosti opět nastartovat nezkoušejte restart. Rozhoduje celé znění výstrahy."
+        ],
+        [
+          "servisni interval|smart service|olej.*prohlid",
+          "Proč olej a prohlídka nevycházejí na stejný den?",
+          "../rady-pro-ridice/servisni-intervaly/#q7-d14",
+          "V nabídce Vozidlo ověřte datum a kilometry zvlášť pro olej a prohlídku. Pokud vůz žádá návštěvu dříve, nečekejte na připomínku."
+        ],
+        [
+          "tpms|pomlck.*tlak|tlak.*(cark|pomlck|prezut)|cark.*tlak",
+          "Q7 ukazuje místo tlaku i teploty „-.-“",
+          "../rady-pro-ridice/tlak-pneumatik/#q7-d15",
+          "Po bezpečném zastavení ověřte stav pneumatik i tlak měřidlem. Během načítání mohou být výstrahy omezené."
+        ],
+        [
+          "snehov.*retez|retez.*quattro",
+          "Sněhové řetězy u Q7 s pohonem quattro",
+          "../rady-pro-ridice/kontrola-auta-pred-delsi-cestou/#q7-d16",
+          "Návod 4MN012715AB uvádí jen zadní kola. Před montáží ověřte shodu příručky, rozměru pneumatik a ráfků. Samotné označení quattro nestačí."
+        ],
+        [
+          "run ?flat|dojezdov.*pneum",
+          "Kdy už nepomůže ani pneumatika pro nouzový dojezd?",
+          "../rady-pro-ridice/defekt-pneumatiky/#q7-d17",
+          "Při poškození bočnice nebo silných vibracích bezpečně zastavte a nejeďte dál ani na pneumatice pro nouzový dojezd. Volejte asistenci."
+        ],
+        [
+          "tazne oko|vlecne oko|zavit.*oko",
+          "U Q7 s továrním tažným zařízením chybí zadní závit",
+          "../rady-pro-ridice/odtah-nepojizdneho-vozu/#q7-d18",
+          "U popsané Q7 s tažným zařízením z výroby není samostatný zadní závit. Odtahové službě sdělte původ tažného zařízení."
+        ],
+        [
+          "pojistk|pojistek",
+          "Která pojistka patří k zásuvce nebo světlům přívěsu u Q7?",
+          "../rady-pro-ridice/pojistky/#q7-d19",
+          "Nejdřív ověřte provedení podle návodu vozu. V přehledu rozlišujte skříňku a pozici. Číslo pozice není proud v ampérech."
+        ]
+      ];
+      const hits = topics.filter(row => new RegExp(row[0]).test(q7Text));
+      const hit = hits.length === 1 ? hits[0] : hits.length === 2 && hits.includes(topics[5]) && hits.includes(topics[24]) ? topics[24] : null;
+      if (hit && (/\bq ?7\b/.test(q7Text) || hit === topics[3])) {
+        const [,title,path,message] = hit;
+        return {...answer(message,{title,href:guideHref(path,selectedBrand),description:ui.guide}),noIntake:true,noTopicAI:true};
+      }
+    }
     const manual=brakeHandbook(customer,selectedBrand,true);
     if (manual && /^(?:nouzove brzdeni|emergency braking|notbremsung|parkovaci brzda|parking brake|handbremse|epb)$/.test(manual.question)) {
       const p=manual.profile;
@@ -8045,6 +8210,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     }
   }
 
+  let showRoadSign;
   function setupAssistant() {
     const dialog = document.getElementById('advisor');
     const toggle = document.querySelector('.ask-js');
@@ -8685,7 +8851,132 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       (key==='helpful'?helpful:unhelpful).textContent=shopText('Děkujeme','Thank you','Danke');
       dialog.dispatchEvent(new CustomEvent('advisor-counts',{detail:{...stats},bubbles:true}));
     }
+    function traffic(q,prior){
+      const value=q.replace(/^(?:co znamena|co je|jak vypada|ukaz mi|je tam|vidim|mam tam) /,'').replace(/^(?:dopravni )?znack[au] /,'').replace(/ jaka je to znacka$/,'');
+      const rules=[
+        ['B2',/^(?:b ?2|(?:cerveny kruh|cervene kolecko) s bilym (?:vodorovnym )?(?:pruhem|pasem)|zakaz vjezdu s bilym pruhem)$/,'Zákaz vjezdu všech vozidel. Z tohoto směru byste vjeli do jednosměrky proti provozu.'],
+        ['B1',/^(?:b ?1|zakaz vjezdu (?:vsech vozidel )?v obou smerech|bily kruh s cervenym okrajem)$/,'Zákaz vjezdu všech vozidel v obou směrech.'],
+        ['B28',/^(?:b ?28|zakaz zastaveni|modry kruh s cervenym krizem)$/,'Zákaz zastavení. Nesmíte ani krátce zastavit pro cestující. Zastavení vynucené provozem je výjimkou.'],
+        ['B29',/^(?:b ?29|zakaz stani|modry kruh s jednou cervenou carou)$/,'Zákaz stání. Zastavit smíte jen na nezbytnou dobu pro okamžitý nástup, výstup, naložení nebo vyložení, pokud tomu nic dalšího nebrání.'],
+        ['P2',/^(?:p ?2|hlavni (?:silnice|pozemni komunikace)|zluty kosoctverec)$/,'Hlavní pozemní komunikace. Průběh hlavní silnice může upřesnit dodatková tabulka.'],
+        ['P4',/^(?:p ?4|dej prednost(?: v jizde)?|trojuhelnik spickou dolu)$/,'Dej přednost v jízdě. Samotná značka nevyžaduje vždy zastavení.'],
+        ['P6',/^(?:p ?6|stopka|stuj dej prednost v jizde|cerveny osmiuhelnik|stop)$/,'Stůj, dej přednost v jízdě. Před vjezdem do křižovatky zastavte tam, odkud máte náležitý rozhled, a dejte přednost.'],
+        ...['primo','vpravo','vlevo'].map((v,i)=>['C2'+'abc'[i],new RegExp('^(?:c ?2 ?'+'abc'[i]+'|prikazany smer jizdy '+v+'|modry kruh s bilou sipkou '+v+')$'),'Přikázaný směr jízdy '+['přímo','vpravo','vlevo'][i]+'. '+['Pokračujte rovně. Nesmíte odbočit vpravo ani vlevo.','Musíte odbočit vpravo. Rovně ani vlevo jet nesmíte.','Musíte odbočit vlevo. Rovně ani vpravo jet nesmíte.'][i]])
+      ];
+      const direction=value.replace(/ (?:dopravni )?znack[au]$/,'').replace(/^(?:prikazany smer(?: jizdy)?|prikazane smery(?: jizdy)?|prikaz smeru(?: jizdy)?)(?= |$)/,'').trim();
+      if(direction!==value && !direction && /^prikaz/.test(value)){
+        return {ids:['C2a','C2b','C2c'],msg:'Musíte jet ve směru šipky. Kam ukazuje? Klepněte na značku pro zvětšení. Pokud má značka více šipek, tyto tři ukázky jí neodpovídají.'};
+      }
+      if((direction!==value && /^prikaz/.test(value)) || prior==='direction'){
+        const arrow=direction.replace(/^sipka /,'');
+        if(/^(?:rovne|primo|nahoru)$/.test(arrow))return traffic('c2a');
+        if(/^(?:doprava|vpravo)$/.test(arrow))return traffic('c2b');
+        if(/^(?:doleva|vlevo)$/.test(arrow))return traffic('c2c');
+      }
+      if(q==='stop')return;
+      if(prior==='speed'&&/^(?:5|[1-9]0|1[0-5]0)$/.test(q))return traffic('omezeni rychlosti '+q);
+      const speed=value.match(/^(?:nejvyssi dovolena rychlost|omezeni rychlosti|cerveny kruh s cislem) (5|[1-9]0|1[0-5]0)$/);
+      if(speed)return {ids:['B20a-'+speed[1]],msg:'B 20a. Nejvyšší dovolená rychlost je '+speed[1]+' kilometrů za hodinu.'};
+      if(/^(?:b ?20 ?a|nejvyssi dovolena rychlost)$/.test(value))return {ids:[],msg:'B 20a označuje nejvyšší dovolenou rychlost. Jaké číslo je v kruhu?'};
+      let ids;
+      const rule=rules.find(r=>r[1].test(value));
+      if(rule)ids=[rule[0]];
+      else if(/^(?:zakaz vjezdu(?: vsech vozidel)?)$/.test(value))ids=['B2','B1'];
+      else if(prior==='sign'){
+        if(/^(?:je tam |ma )?(?:bily |s bilym )?(?:vodorovny |vodorovnym )?(?:pruh|pruhem|pas|pasem)$/.test(q))ids=['B2'];
+        if(/^(?:bez pruhu|bily stred|bile kolecko|cerveny okraj)$/.test(q))ids=['B1'];
+      }
+      if(!ids)return;
+      const msg=ids.length===2?'Do zákazu nevjíždějte. Je uprostřed bílý vodorovný pruh, nebo je celý střed bílý?':ids[0]+'. '+rules.find(r=>r[0]===ids[0])[2];
+      return {ids,msg};
+    }
+    let signView;
+    function closeSign(){
+      if(!signView)return;
+      const view=signView;
+      signView=undefined;
+      if(view.open)view.close();
+      view.remove();
+    }
+    function largeSign(svg,title,description){
+      closeSign();
+      const view=document.createElement('dialog');
+      signView=view;
+      view.setAttribute('aria-label','Dopravní značka '+title);
+      view.style.cssText='position:fixed;inset:0;box-sizing:border-box;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;margin:0;border:0;border-radius:0;color:white;background:#141414;padding:calc(6px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(8px + env(safe-area-inset-left));display:flex;flex-direction:column;gap:6px;overflow:auto;font:18px/1.35 system-ui,sans-serif';
+      const bar=document.createElement('div');
+      bar.style.cssText='display:flex;gap:15px;align-items:center;flex:none;color:white';
+      const exit=document.createElement('button');
+      exit.type='button';
+      exit.textContent='← Zpět';
+      exit.style.cssText='position:static;width:auto;min-height:48px;color:#171717;background:#ff862c;font:bold 20px system-ui;padding:6px 16px;border:0;border-radius:10px';
+      exit.onclick=()=>view.close();
+      bar.append(exit,title);
+      const note=document.createElement('div');
+      note.style.cssText='text-align:center;flex:none;max-height:30%;overflow:auto;color:white;font:18px/1.35 system-ui,sans-serif';
+      note.textContent=description;
+      const picture=svg.cloneNode(true);
+      picture.style.cssText='width:100%;height:0;min-height:90px;max-width:none;max-height:none;flex:1 1 0;display:block';
+      picture.setAttribute('preserveAspectRatio','xMidYMid meet');
+      picture.removeAttribute('data-sign');
+      view.append(bar,picture,note);
+      view.onclose=()=>{
+        if(signView!==view)return;
+        closeSign();
+        if(dialog.open)field.focus({preventScroll:true});
+      };
+      (dialog.open ? dialog : document.body).append(view);
+      view.showModal();
+    }
+    function drawSigns(box,ids,description,expand=true){
+      const row=document.createElement('span');
+
+      row.style.cssText='display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin:12px auto';
+      for(const id of ids){
+        const item=document.createElement('button');
+        item.type='button';
+        item.setAttribute('aria-label','Zvětšit značku '+id.split('-')[0]);
+        item.style.cssText='display:grid;justify-items:center;gap:5px;background:#171717;color:white;border:0;border-radius:8px;padding:4px;width:auto;cursor:pointer;font:bold 17px sans-serif';
+        const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+        svg.setAttribute('viewBox','0 0 100 100');
+        svg.setAttribute('role','img');
+        svg.setAttribute('aria-label',id==='B2'?'Červený kruh s bílým vodorovným pruhem':id==='B1'?'Bílý kruh s červeným okrajem':id);
+        svg.setAttribute('data-sign',id);
+        svg.style.cssText='width:min(30vw,130px);height:min(30vw,130px);display:block';
+        function shape(tag,attrs){
+          const n=document.createElementNS(svg.namespaceURI,tag);
+          for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);
+          svg.append(n);
+        }
+        const red='#cd1022',blue='#064ca2',white='#fff';
+        const circle=(r,fill)=>shape('circle',{cx:50,cy:50,r,fill});
+        function label(t,size,color){shape('text',{x:50,y:51+size*.33,'text-anchor':'middle','font-size':size,'font-weight':900,'font-family':'sans-serif',fill:color});svg.lastChild.textContent=t}
+        if(id==='P2'||id==='P4'||id==='P6'){
+          const pts={P2:'50,2 98,50 50,98 2,50',P4:'2,9 98,9 50,93',P6:'30,2 70,2 98,30 98,70 70,98 30,98 2,70 2,30'}[id];
+          shape('polygon',{points:pts,fill:id==='P2'?white:red,stroke:id==='P2'?'black':white,'stroke-width':2});
+          if(id==='P6')label('STOP',29,white);
+          else shape('polygon',{points:id==='P2'?'50,14 86,50 50,86 14,50':'19,19 81,19 50,73',fill:id==='P2'?'#ffcd00':white});
+        }else if(id[0]==='C'){
+          circle(49,white);circle(47,blue);
+          shape('path',{d:'M43 85 V40 H25 L50 12 L75 40 H57 V85Z',fill:white,transform:'rotate('+({C2a:0,C2b:90,C2c:-90}[id])+' 50 50)'});
+        }else{
+          circle(50,white);circle(49,red);
+          if(id==='B2')shape('rect',{x:14,y:40,width:72,height:20,fill:white});
+          else if(id==='B28'||id==='B29'){
+            circle(39,blue);shape('path',{d:'M20 20L80 80'+(id==='B28'?' M80 20L20 80':''),stroke:red,'stroke-width':9});
+          }else{circle(37,white);if(id.includes('-'))label(id.split('-')[1],id.length>7?32:43,'black')}
+        }
+        const title=id.split('-')[0];
+        const explanation=ids.length===1?description:traffic(title.toLowerCase()).msg;
+        item.onclick=()=>largeSign(svg,title,explanation);
+        item.append(svg);if(ids.length>1)item.append(({C2a:'Přímo',C2b:'Vpravo',C2c:'Vlevo'})[id]||id+' ');row.append(item);
+      }
+      if(ids.length)box.prepend(row);
+      if(expand&&ids.length===1)row.firstChild.click();
+    }
+    let signQuestion,signUntil=0;
     function clearCase() {
+      signQuestion=undefined;
       facts.clear(); locked=previous=lastGuide=undefined; tools.open=false;
       actions.hidden=true;
     }
@@ -8840,6 +9131,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
 
     let turn = 0;
     function reset() {
+      closeSign();
       dialog.querySelector('.case-alert')?.remove();
       actions.hidden=true; tools.hidden=false;
       turn++;
@@ -8857,6 +9149,8 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     }
     async function respond(fromButton = false, pickedAnswer) {
       if (topic?.choices?.length && !field.value.trim() && feedback.textContent) { field.focus(); return; }
+      const priorSign=performance.now()<signUntil ? signQuestion : undefined;
+      signQuestion=undefined;
       const before=lastGuide;
       tools.open=false;
       reset();
@@ -8885,7 +9179,9 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         if (query.includes('couvani') && query.includes('za tepla')) facts.add('při couvání za tepla');
       }
       const brakeQuery = brakeFollowup(topic,customer);
-      const priority = incidentPriority(field.value,brand.value) || separateWarning(field.value,brand.value) || (topic || pickedAnswer || locked ?
+      const sign=czech&&!pickedAnswer ? traffic(fold(field.value),fromButton?undefined:priorSign) : undefined;
+      const signReply=sign ? {...answer(sign.msg),noTopicAI:true,noIntake:true,signIds:sign.ids} : undefined;
+      const priority = incidentPriority(field.value,brand.value) || signReply || separateWarning(field.value,brand.value) || (topic || pickedAnswer || locked ?
         drivingPriority(customer, brand.value, criticalDrivingWarning(customer, brand.value)) ||
           (brakeQuery ? criticalDrivingWarning(fold(brakeQuery),brand.value).result : undefined) : undefined);
       const follow=priority ? undefined : caseReply(query);
@@ -9019,6 +9315,13 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
             feedback.append(info);
           }
         }
+        if(result.signIds){
+          drawSigns(feedback,result.signIds,result.message);
+          if(result.signIds.length!==1){
+            signQuestion=result.signIds.length===3?'direction':result.signIds.length===2?'sign':'speed';
+            signUntil=performance.now()+120000;
+          }
+        }
         lastGuide=topic?.guideTurn ? {topic,message:feedback.textContent} : undefined;
         if (ordinaryMiss && czech) {
           const nextStep=guided(flows.get('-'));
@@ -9107,8 +9410,23 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         if (current === turn) feedback.textContent = ui.error;
       }
     }
+    if(czech && !outsideHub){
+      toggle.style.background='#ff913f';
+      toggle.style.color='#151515';
+      toggle.style.borderColor='#ff913f';
+      toggle.style.fontWeight='750';
+      showRoadSign=(open)=>{
+        const sign=traffic(fold(input.value));
+        if(!sign)return false;
+        setStatus(sign.msg);
+        if(open)toggle.click();
+        else drawSigns(status,sign.ids,sign.msg,false);
+        return true;
+      };
+    }
     toggle.hidden = false;
     toggle.onclick = () => {
+      signQuestion=undefined;
       reset();
       selectBrand();
       field.value = input.value;
@@ -9157,7 +9475,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     }
   }
 
-  async function refresh(delay, submittedVin = '') {
+  async function refresh(delay, submittedVin = '', submitted = false) {
     clearTimeout(timer);
     const requestedRevision = ++revision;
     results.replaceChildren();
@@ -9170,6 +9488,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const query = foldSearchInput(input.value);
     if (query.length < 2) return;
 
+    if (!submittedVin && showRoadSign?.(submitted)) return;
     if (submittedVin) return search(query, brand.value, requestedRevision, submittedVin);
     timer = setTimeout(() => search(query, brand.value, requestedRevision), delay);
   }
@@ -9222,7 +9541,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       location.assign(guideHref(vinGuide.getAttribute('href'), brand.value));
       return;
     }
-    refresh(0);
+    refresh(0,'',true);
   });
   panel.hidden = false;
   setupAssistant();
