@@ -14,6 +14,11 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - name: Install and verify PDF text extractor
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends poppler-utils
+          command -v pdftotext >/dev/null
       - name: Inventory reachable objects without publishing source data
         shell: bash
         run: |
@@ -75,6 +80,8 @@ jobs:
           c['unique_reachable_blobs'] = len(blobs)
           pdf_tool = shutil.which('pdftotext')
           c['pdf_text_tool_available'] = int(bool(pdf_tool))
+          if not pdf_tool:
+              raise RuntimeError('PDF text extractor missing')
           candidate_hashes = {k: [] for k in patterns}
           proc = subprocess.Popen(['git','cat-file','--batch'],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL)
           try:
