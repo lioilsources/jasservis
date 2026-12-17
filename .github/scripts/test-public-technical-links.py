@@ -85,6 +85,13 @@ class GateTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 1)
                 self.assertIn("Blocked references: 1", result.stdout)
 
+    def test_hvac_and_crankcase_workshop_documents(self):
+        for doc in ("2019/MC-10165516-0001.pdf", "2019/MC-10168364-0001.pdf", "2015/MC-10119856-9999.pdf", "2018/MC-10145089-9999.pdf"):
+            with self.subTest(doc=doc):
+                result = self.run_gate({"de/page.html": "https://static.nhtsa.gov/odi/tsbs/" + doc}, "--enforce")
+                self.assertEqual(result.returncode, 1)
+                self.assertIn("Blocked references: 1", result.stdout)
+
     def test_retained_informational_bulletins(self):
         for doc in ("2017/MC-10127752-9999.pdf", "2020/MC-10172604-0001.pdf", "2022/MC-10208466-0001.pdf"):
             with self.subTest(doc=doc):
