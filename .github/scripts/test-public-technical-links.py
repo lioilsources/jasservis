@@ -254,5 +254,20 @@ class GateTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 0)
                 self.assertIn("review references: 1", result.stdout)
 
+
+    def test_drive_download_host_redacted(self):
+        marker = "synthetic-private-download-test"
+        for prefix in ("https://", "//", ""):
+            with self.subTest(prefix=prefix):
+                url = prefix + "drive.usercontent.google.com/download?id=" + marker
+                result = self.run_gate({"index.html": url}, "--enforce")
+                self.assertEqual(result.returncode, 1)
+                self.assertIn("Blocked references: 1", result.stdout)
+                self.assertNotIn(marker, result.stdout)
+                self.assertNotIn(marker, result.stderr)
+        result = self.run_gate({"index.html": "https://drive.usercontent.google.com.example.invalid/download?id=" + marker}, "--enforce")
+        self.assertEqual(result.returncode, 0)
+        self.assertIn("Blocked references: 0", result.stdout)
+
 if __name__ == "__main__":
     unittest.main()

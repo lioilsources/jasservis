@@ -17,7 +17,7 @@ blocked = set("MC-10122274-9999 MC-10074003-2280 MC-10120233-9999 MC-10073289-22
 pattern = re.compile(
     r'https?://[^\s<>"\x27]+'
     r'|(?<![:/\w])//[^\s<>"\x27]+'
-    r'|(?<![\w.@/-])(?:drive\.google\.com|docs\.google\.com|static\.nhtsa\.gov)'
+    r'|(?<![\w.@/-])(?:drive\.google\.com|docs\.google\.com|drive\.usercontent\.google\.com|static\.nhtsa\.gov)'
     r'(?=[/:?#\s<>"\x27]|$)[^\s<>"\x27]*',
     re.I,
 )
@@ -34,7 +34,7 @@ for f in sorted(a.root.rglob("*")):
         except ValueError:
             host = ""
         decoded = unquote(u)
-        if host in {"drive.google.com", "docs.google.com"} or any(x in decoded for x in blocked):
+        if host in {"drive.google.com", "docs.google.com", "drive.usercontent.google.com"} or any(x in decoded for x in blocked):
             bad += 1
             print(f"BLOCK {f.relative_to(a.root)} [restricted reference redacted]")
         elif host == "static.nhtsa.gov" and "/odi/tsbs/" in decoded:
