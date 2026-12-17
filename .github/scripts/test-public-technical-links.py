@@ -196,5 +196,23 @@ class GateTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0)
         self.assertIn("review references: 1", result.stdout)
 
+    def test_confirmed_legacy_evap_fuel_boost_intake_brake_documents(self):
+        for doc in ("2013/SB-10067176-5290.pdf", "2015/MC-10123100-9999.pdf", "2015/MC-10122981-9999.pdf", "2015/MC-10123028-9999.pdf", "2022/MC-10217691-0001.pdf"):
+            with self.subTest(doc=doc):
+                result = self.run_gate({"de/page.html": "https://static.nhtsa.gov/odi/tsbs/" + doc}, "--enforce")
+                self.assertEqual(result.returncode, 1)
+                self.assertIn("Blocked references: 1", result.stdout)
+
+    def test_additional_source_and_asset_extensions(self):
+        for suffix in (".mjs", ".cjs", ".py", ".css", ".svg", ".yaml", ".yml", ".ts", ".tsx", ".jsx"):
+            with self.subTest(suffix=suffix):
+                result = self.run_gate({"ua/data" + suffix: "https://drive.google.com/file/d/synthetic-private-test-id"}, "--enforce")
+                self.assertEqual(result.returncode, 1)
+                self.assertIn("Blocked references: 1", result.stdout)
+                self.assertNotIn("synthetic-private-test-id", result.stdout + result.stderr)
+                result = self.run_gate({"vi/data" + suffix: "https://erwin.vwgroup-datahub.com/"}, "--enforce")
+                self.assertEqual(result.returncode, 0)
+                self.assertIn("Blocked references: 0", result.stdout)
+
 if __name__ == "__main__":
     unittest.main()
