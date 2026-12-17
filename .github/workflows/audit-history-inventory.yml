@@ -1,0 +1,137 @@
+name: Read-only public history inventory
+on:
+  push:
+    branches: [audit-history-inventory-20261217]
+    paths: ['.github/workflows/audit-history-inventory.yml']
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Inventory reachable objects without publishing source data
+        shell: bash
+        run: |
+          python3 -I - <<'PY'
+          import collections, hashlib, html, json, re, shutil, subprocess
+          from urllib.parse import unquote
+          from pathlib import Path
+
+          LIMIT = 32 * 1024 * 1024
+          def git(*args, input=None):
+              return subprocess.run(['git', *args], input=input, stdout=subprocess.PIPE,
+                                    stderr=subprocess.DEVNULL, check=True).stdout
+          def normalized(data):
+              text = data.decode('utf-8', 'replace')
+              if data.startswith((b'\xff\xfe', b'\xfe\xff')):
+                  text += '\n' + data.decode('utf-16', 'replace')
+              elif b'\x00' in data[:4096]:
+                  text += '\n' + data.replace(b'\x00', b'').decode('utf-8', 'replace')
+              for _ in range(2):
+                  text = html.unescape(unquote(text)).replace(r'\/', '/')
+                  text = re.sub(r'\\u00(2[eEfF]|3[aA]|26)', lambda m: chr(int(m.group(1),16)), text)
+              return text
+          patterns = {
+              'drive_or_docs_domain': re.compile(r'(?:drive|docs)\.google\.com|drive\.(?:usercontent\.google|googleusercontent)\.com', re.I),
+              'nhtsa_domain': re.compile(r'static\.nhtsa\.gov', re.I),
+              'nhtsa_document_id': re.compile(r'\b(?:MC|SB)-\d{8}-\d{4}\b', re.I),
+              'ssp_number': re.compile(r'\b(?:SSP|Selbststudienprogramm|self[ -]study[ -]program(?:me)?)\s*[-:#]?\s*\d{2,6}\b', re.I),
+          }
+          assert patterns['drive_or_docs_domain'].search(normalized(b'https%3A%2F%2Fdrive%2Egoogle%2Ecom'))
+          assert patterns['nhtsa_document_id'].search('MC-' + '00000000-0000')
+          assert not any(p.search('ordinary driver safety guidance') for p in patterns.values())
+          c = collections.Counter()
+          # Fetch public pull-request heads separately. Failure is reported, not ignored.
+          try:
+              c['pull_ref_fetch_ok'] = int(subprocess.run(
+                  ['git','fetch','--quiet','--no-tags','origin','+refs/pull/*/head:refs/audit/pulls/*'],
+                  stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=180).returncode == 0)
+          except subprocess.TimeoutExpired:
+              c['pull_ref_fetch_ok'] = 0
+          c['local_remote_heads'] = sum(1 for line in git('for-each-ref','--format=%(refname)','refs/remotes/origin').splitlines() if not line.endswith(b'/HEAD'))
+          c['local_tags'] = len(git('for-each-ref','--format=%(refname)','refs/tags').splitlines())
+          c['local_pull_heads'] = len(git('for-each-ref','--format=%(refname)','refs/audit/pulls').splitlines())
+          for label, args in [('advertised_heads',['--heads']),('advertised_pull_heads',['--refs'])]:
+              try:
+                  lines = git('ls-remote', *args, 'origin', *(['refs/pull/*/head'] if label=='advertised_pull_heads' else [])).splitlines()
+                  c[label] = len(lines)
+              except subprocess.CalledProcessError:
+                  c[label] = -1
+          c['reachable_commits'] = int(git('rev-list','--all','--count'))
+          objects = sorted(set(git('rev-list','--objects','--all','--no-object-names').splitlines()))
+          rows = git('cat-file','--batch-check=%(objectname) %(objecttype) %(objectsize)',input=b'\n'.join(objects)+b'\n').splitlines()
+          blobs = []
+          for row in rows:
+              fields = row.split()
+              if len(fields) != 3:
+                  c['object_metadata_errors'] += 1
+              elif fields[1] == b'blob':
+                  blobs.append((fields[0],int(fields[2])))
+          c['unique_reachable_blobs'] = len(blobs)
+          pdf_tool = shutil.which('pdftotext')
+          c['pdf_text_tool_available'] = int(bool(pdf_tool))
+          candidate_hashes = {k: [] for k in patterns}
+          proc = subprocess.Popen(['git','cat-file','--batch'],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL)
+          try:
+              for oid,size in blobs:
+                  if size > LIMIT:
+                      c['oversize_unscanned'] += 1
+                      continue
+                  proc.stdin.write(oid+b'\n'); proc.stdin.flush()
+                  header = proc.stdout.readline().split()
+                  if len(header)!=3 or header[0]!=oid or header[1]!=b'blob' or int(header[2])!=size:
+                      raise RuntimeError('invalid object header')
+                  raw = proc.stdout.read(size)
+                  if len(raw)!=size or proc.stdout.read(1)!=b'\n':
+                      raise RuntimeError('short object read')
+                  c['raw_blobs_scanned'] += 1
+                  c['raw_bytes_scanned'] += size
+                  if raw.startswith(b'version https://git-lfs.github.com/spec/v1'):
+                      c['lfs_pointers_not_resolved'] += 1
+                  if raw.startswith((b'PK\x03\x04', b'\x1f\x8b', b'7z\xbc\xaf\x27\x1c', b'Rar!')):
+                      c['archives_not_unpacked'] += 1
+                  if raw.startswith((b'\x89PNG',b'\xff\xd8\xff',b'GIF8',b'RIFF')):
+                      c['image_or_riff_raw_only'] += 1
+                  text = normalized(raw)
+                  if raw.startswith(b'%PDF-'):
+                      c['pdf_blobs'] += 1
+                      if re.search(rb'/EmbeddedFiles?\b',raw):
+                          c['pdf_attachment_marker'] += 1
+                      if pdf_tool:
+                          try:
+                              p = subprocess.run([pdf_tool,'-','-'],input=raw,stdout=subprocess.PIPE,
+                                                 stderr=subprocess.DEVNULL,timeout=20)
+                              if p.returncode==0:
+                                  c['pdf_text_extracted'] += 1
+                                  c['pdf_text_empty'] += int(not p.stdout.strip())
+                                  text += '\n'+normalized(p.stdout)
+                              else:
+                                  c['pdf_text_failed'] += 1
+                          except subprocess.TimeoutExpired:
+                              c['pdf_text_failed'] += 1
+                      else:
+                          c['pdf_text_unavailable'] += 1
+                  for kind,pattern in patterns.items():
+                      if pattern.search(text):
+                          c[kind+'_candidate_blobs'] += 1
+                          # Non-reversible-in-practice audit key, not an actual blob URL or its contents.
+                          candidate_hashes[kind].append(hashlib.sha256(oid).hexdigest())
+          finally:
+              proc.stdin.close()
+              proc.stdout.close()
+              proc.wait()
+          for kind in patterns:
+              c.setdefault(kind+'_candidate_blobs',0)
+          # Only aggregate counts and hashes of candidate-set identifiers; no path, link,
+          # raw text, PDF bytes, names, credentials or per-object identifiers in public logs.
+          report = {'schema':1,'limits':{'raw_blob_bytes':LIMIT,'images':'raw bytes only','pdf':'text extraction only; no visual verification','archives':'not unpacked'},
+                    'counts':dict(sorted(c.items())),
+                    'blob_set_digest':hashlib.sha256(b'\n'.join(oid for oid,_ in blobs)).hexdigest(),
+                    'candidate_set_digests':{k:hashlib.sha256('\n'.join(sorted(v)).encode()).hexdigest() for k,v in candidate_hashes.items()}}
+          print('AUDIT_HISTORY_REPORT '+json.dumps(report,sort_keys=True))
+          PY
