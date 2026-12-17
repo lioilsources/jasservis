@@ -269,5 +269,16 @@ class GateTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0)
         self.assertIn("Blocked references: 0", result.stdout)
 
+    def test_confirmed_scr_fuel_and_turbo_workshop_documents(self):
+        for doc in ("2022/MC-10208298-0001.pdf", "2016/MC-10121170-9999.pdf", "2013/SB-10052519-6931.pdf"):
+            with self.subTest(doc=doc):
+                result = self.run_gate({"index.html": "https://static.nhtsa.gov/odi/tsbs/" + doc}, "--enforce")
+                self.assertEqual(result.returncode, 1)
+                self.assertIn("Blocked references: 1", result.stdout)
+        # Driver-operable jacking mode information remains review-only.
+        result = self.run_gate({"index.html": "https://static.nhtsa.gov/odi/tsbs/2019/MC-10165537-0001.pdf#page=4"}, "--enforce")
+        self.assertEqual(result.returncode, 0)
+        self.assertIn("review references: 1", result.stdout)
+
 if __name__ == "__main__":
     unittest.main()
