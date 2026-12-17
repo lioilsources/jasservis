@@ -174,5 +174,15 @@ class GateTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 1)
                 self.assertIn("Blocked references: 1", result.stdout)
 
+    def test_timing_glow_plug_blower_and_alltrack_information(self):
+        for doc in ("2017/MC-10118409-9999.pdf", "2014/MC-10120324-9999.pdf", "2016/MC-10126863-9999.pdf"):
+            with self.subTest(doc=doc):
+                result = self.run_gate({"de/page.html": "https://static.nhtsa.gov/odi/tsbs/" + doc + "#page=1"}, "--enforce")
+                self.assertEqual(result.returncode, 1)
+                self.assertIn("Blocked references: 1", result.stdout)
+        result = self.run_gate({"index.html": "https://static.nhtsa.gov/odi/tsbs/2016/MC-10130166-9999.pdf#page=1"}, "--enforce")
+        self.assertEqual(result.returncode, 0)
+        self.assertIn("review references: 1", result.stdout)
+
 if __name__ == "__main__":
     unittest.main()
