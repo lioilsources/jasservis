@@ -214,5 +214,31 @@ class GateTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 0)
                 self.assertIn("Blocked references: 0", result.stdout)
 
+    def test_confirmed_legacy_workshop_and_training_documents(self):
+        for doc in (
+            "2014/MC-10238023-9999.pdf",
+            "2012/SB-10045560-1452.pdf",
+            "2021/MC-10190516-0001.pdf",
+            "2013/MC-10073838-2280.pdf",
+            "2021/MC-10187508-0001.pdf",
+            "2022/MC-10208920-0001.pdf",
+            "2022/MC-10224370-0001.pdf",
+            "2021/MC-10205518-0001.pdf",
+            "2014/MC-10241738-9999.pdf",
+            "2020/MC-10181436-0001.pdf",
+            "2016/MC-10130027-9999.pdf",
+            "2014/SB-10067763-2280.pdf",
+            "2014/MC-10122336-9999.pdf",
+            "2022/MC-10228180-0001.pdf",
+        ):
+            with self.subTest(doc=doc):
+                result = self.run_gate({"de/page.html": "https://static.nhtsa.gov/odi/tsbs/" + doc + "#page=1"}, "--enforce")
+                self.assertEqual(result.returncode, 1)
+                self.assertIn("Blocked references: 1", result.stdout)
+        # Public informational oil approval list, not a workshop procedure.
+        result = self.run_gate({"index.html": "https://static.nhtsa.gov/odi/tsbs/2023/MC-10237427-0001.pdf"}, "--enforce")
+        self.assertEqual(result.returncode, 0)
+        self.assertIn("review references: 1", result.stdout)
+
 if __name__ == "__main__":
     unittest.main()
