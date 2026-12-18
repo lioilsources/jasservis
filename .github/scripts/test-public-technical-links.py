@@ -334,5 +334,19 @@ class GateTests(unittest.TestCase):
                 self.assertNotIn("synthetic-private-test-id", result.stdout + result.stderr)
 
 
+    def test_removed_cooling_reference_provisional_hold(self):
+        for prefix in ("", "en/", "de/"):
+            with self.subTest(prefix=prefix):
+                result = self.run_gate({
+                    prefix + "page.html": "https://static.nhtsa.gov/odi/tsbs/2026/MC-11032141-0001.pdf#page=1"
+                }, "--enforce")
+                self.assertEqual(result.returncode, 1)
+                self.assertIn("Blocked references: 1", result.stdout)
+                self.assertNotIn("MC-11032141-0001", result.stdout + result.stderr)
+        result = self.run_gate({"index.html": "https://erwin.vwgroup-datahub.com/"}, "--enforce")
+        self.assertEqual(result.returncode, 0)
+        self.assertIn("Blocked references: 0", result.stdout)
+
+
 if __name__ == "__main__":
     unittest.main()
