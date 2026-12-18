@@ -23,7 +23,7 @@ jobs:
         shell: bash
         run: |
           python3 -I - <<'PY'
-          import collections, hashlib, html, json, re, shutil, subprocess
+          import collections, gzip, hashlib, html, io, json, re, shutil, subprocess, zipfile
           from urllib.parse import unquote
           from pathlib import Path
 
@@ -50,6 +50,54 @@ jobs:
           assert patterns['drive_or_docs_domain'].search(normalized(b'https%3A%2F%2Fdrive%2Egoogle%2Ecom'))
           assert patterns['nhtsa_document_id'].search('MC-' + '00000000-0000')
           assert not any(p.search('ordinary driver safety guidance') for p in patterns.values())
+          # Structural triage only; never output or resolve a discovered Drive target.
+          drive_target = re.compile(r'(?:drive|docs)\.google\.com/(?:[^\s"<>]{0,80}/)?(?:d|folders)/[A-Za-z0-9_-]{10,}|(?:drive|docs)\.google\.com/[^\s"<>]{0,200}[?&]id=[A-Za-z0-9_-]{10,}', re.I)
+          assert drive_target.search('https://drive.'+'google.com/file/d/'+'synthetic_only_123456/view')
+          assert not drive_target.search('drive.'+'google.com')
+          ARCHIVE_LIMIT = 64 * 1024 * 1024
+          MEMBER_LIMIT = 8 * 1024 * 1024
+          ENTRY_LIMIT = 1000
+          def archive_members(raw, c):
+              # Read in memory, never extract to filesystem or execute content.
+              try:
+                  if raw.startswith(b'PK\x03\x04'):
+                      with zipfile.ZipFile(io.BytesIO(raw)) as z:
+                          entries = [e for e in z.infolist() if not e.is_dir()]
+                          budget = ARCHIVE_LIMIT
+                          for e in entries[:ENTRY_LIMIT]:
+                              if e.file_size > min(MEMBER_LIMIT, budget):
+                                  c['archive_members_skipped_limit'] += 1
+                                  continue
+                              try:
+                                  with z.open(e) as fp:
+                                      data = fp.read(min(MEMBER_LIMIT, budget)+1)
+                                  if len(data) != e.file_size or len(data) > min(MEMBER_LIMIT, budget):
+                                      c['archive_members_read_error'] += 1
+                                      continue
+                                  budget -= len(data)
+                                  c['archive_members_scanned'] += 1
+                                  yield data
+                              except Exception:
+                                  c['archive_members_read_error'] += 1
+                          c['archive_members_skipped_limit'] += max(0,len(entries)-ENTRY_LIMIT)
+                  elif raw.startswith(b'\x1f\x8b'):
+                      with gzip.GzipFile(fileobj=io.BytesIO(raw)) as fp:
+                          data = fp.read(MEMBER_LIMIT+1)
+                      if len(data) > MEMBER_LIMIT:
+                          c['archive_members_skipped_limit'] += 1
+                      else:
+                          c['archive_members_scanned'] += 1
+                          yield data
+                  else:
+                      c['archive_formats_unsupported'] += 1
+              except Exception:
+                  c['archive_container_read_error'] += 1
+          # Synthetic smoke tests for the two supported archive formats.
+          test_zip = io.BytesIO()
+          with zipfile.ZipFile(test_zip, 'w', compression=zipfile.ZIP_DEFLATED) as z:
+              z.writestr('sample.txt', b'ordinary sample')
+          assert list(archive_members(test_zip.getvalue(),collections.Counter())) == [b'ordinary sample']
+          assert list(archive_members(gzip.compress(b'ordinary sample'),collections.Counter())) == [b'ordinary sample']
           c = collections.Counter()
           # Fetch public pull-request heads separately. Failure is reported, not ignored.
           try:
@@ -67,6 +115,19 @@ jobs:
                   c[label] = len(lines)
               except subprocess.CalledProcessError:
                   c[label] = -1
+          def tree_blobs(ref):
+              rows = git('ls-tree','-r','-z',ref).split(b'\0')
+              out = set()
+              for row in rows:
+                  meta, sep, path = row.partition(b'\t')
+                  fields = meta.split()
+                  if sep and len(fields) == 3 and fields[1] == b'blob':
+                      out.add(fields[2])
+              return out
+          master_blobs = tree_blobs('refs/remotes/origin/master')
+          draft_blobs = tree_blobs('refs/remotes/origin/audit-consolidated-642-660')
+          c['master_tree_unique_blobs'] = len(master_blobs)
+          c['draft_tree_unique_blobs'] = len(draft_blobs)
           c['reachable_commits'] = int(git('rev-list','--all','--count'))
           objects = sorted(set(git('rev-list','--objects','--all','--no-object-names').splitlines()))
           rows = git('cat-file','--batch-check=%(objectname) %(objecttype) %(objectsize)',input=b'\n'.join(objects)+b'\n').splitlines()
@@ -101,7 +162,7 @@ jobs:
                   if raw.startswith(b'version https://git-lfs.github.com/spec/v1'):
                       c['lfs_pointers_not_resolved'] += 1
                   if raw.startswith((b'PK\x03\x04', b'\x1f\x8b', b'7z\xbc\xaf\x27\x1c', b'Rar!')):
-                      c['archives_not_unpacked'] += 1
+                      c['archive_magic_detected'] += 1
                   if raw.startswith((b'\x89PNG',b'\xff\xd8\xff',b'GIF8',b'RIFF')):
                       c['image_or_riff_raw_only'] += 1
                   text = normalized(raw)
@@ -123,6 +184,31 @@ jobs:
                               c['pdf_text_failed'] += 1
                       else:
                           c['pdf_text_unavailable'] += 1
+                  if patterns['drive_or_docs_domain'].search(text):
+                      c['drive_domain_raw_or_pdf_candidate'] += 1
+                      c['drive_target_shaped_raw_or_pdf' if drive_target.search(text) else 'drive_domain_without_recognized_target'] += 1
+                      if oid in master_blobs:
+                          c['drive_domain_in_master_tree'] += 1
+                      if oid in draft_blobs:
+                          c['drive_domain_in_draft_tree'] += 1
+                      if oid not in master_blobs and oid not in draft_blobs:
+                          c['drive_domain_outside_both_current_trees'] += 1
+                  if raw.startswith((b'PK\x03\x04',b'\x1f\x8b',b'7z\xbc\xaf\x27\x1c',b'Rar!')):
+                      c['archive_containers_attempted'] += 1
+                      archive_hits = set()
+                      for member in archive_members(raw,c):
+                          if member.startswith((b'PK\x03\x04',b'\x1f\x8b',b'7z\xbc\xaf\x27\x1c',b'Rar!')):
+                              c['nested_archives_not_unpacked'] += 1
+                          if member.startswith(b'%PDF-'):
+                              c['archive_pdf_members_raw_only'] += 1
+                          member_text = normalized(member)
+                          for kind, pattern in patterns.items():
+                              if pattern.search(member_text):
+                                  archive_hits.add(kind)
+                          if drive_target.search(member_text):
+                              archive_hits.add('drive_target_shaped')
+                      for kind in archive_hits:
+                          c['archive_member_'+kind+'_candidate_containers'] += 1
                   for kind,pattern in patterns.items():
                       if pattern.search(text):
                           c[kind+'_candidate_blobs'] += 1
@@ -136,7 +222,7 @@ jobs:
               c.setdefault(kind+'_candidate_blobs',0)
           # Only aggregate counts and hashes of candidate-set identifiers; no path, link,
           # raw text, PDF bytes, names, credentials or per-object identifiers in public logs.
-          report = {'schema':1,'limits':{'raw_blob_bytes':LIMIT,'images':'raw bytes only','pdf':'text extraction only; no visual verification','archives':'not unpacked'},
+          report = {'schema':2,'limits':{'raw_blob_bytes':LIMIT,'images':'raw bytes only','pdf':'text extraction only; no visual verification','archives':'bounded ZIP/gzip first level, no nested extraction; archive PDF raw only'},
                     'counts':dict(sorted(c.items())),
                     'blob_set_digest':hashlib.sha256(b'\n'.join(oid for oid,_ in blobs)).hexdigest(),
                     'candidate_set_digests':{k:hashlib.sha256('\n'.join(sorted(v)).encode()).hexdigest() for k,v in candidate_hashes.items()}}
