@@ -405,5 +405,23 @@ class GateTests(unittest.TestCase):
         self.assertIn("retained-information=0; unclassified=1", result.stdout)
 
 
+    def test_new_unclassified_pair_gate(self):
+        old = "https://static.nhtsa.gov/odi/tsbs/2024/MC-11005904-0001.pdf#page=2"
+        path = "rady-pro-ridice/keyless-nereaguje-na-kliku/index.html"
+        flags = ("--enforce", "--enforce-new")
+        result = self.run_gate({path: old + " " + old}, *flags)
+        self.assertEqual(result.returncode, 0)
+        self.assertIn("New unclassified file-URL pairs: 0", result.stdout)
+        for contents in ({"vi/new.json": old}, {path: old.replace("#page=2", "#page=1")},
+                         {path: "https://static.nhtsa.gov/odi/tsbs/2025/MC-00000000-0001.pdf"}):
+            with self.subTest(contents=contents):
+                result = self.run_gate(contents, *flags)
+                self.assertEqual(result.returncode, 1)
+                self.assertIn("New unclassified file-URL pairs: 1", result.stdout)
+        result = self.run_gate({"index.html": "https://static.nhtsa.gov/odi/tsbs/2019/MC-10168645-0001.pdf"}, *flags)
+        self.assertEqual(result.returncode, 0)
+        result = self.run_gate({"index.html": "https://erwin.vwgroup-datahub.com/ https://www.nhtsa.gov/recalls"}, *flags)
+        self.assertEqual(result.returncode, 0)
+
 if __name__ == "__main__":
     unittest.main()

@@ -64,6 +64,7 @@ test -f "$output_dir/kontrolky-a-vystrazna-hlaseni/index.html"
 test -f "$output_dir/wp-content/themes/theme53985/js/warning-lights.js"
 
 # Reject known restricted technical references before any artifact upload.
-# Remaining NHTSA bulletins are review-only until individually classified.
+# Existing pending NHTSA references remain under review; new unclassified
+# file-URL pairs must be reviewed before a customer artifact can be uploaded.
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-python3 "$script_dir/audit-public-technical-links.py" "$output_dir" --enforce
+python3 "$script_dir/audit-public-technical-links.py" "$output_dir" --enforce --enforce-new

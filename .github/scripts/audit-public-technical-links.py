@@ -9,6 +9,7 @@ from pathlib import Path
 p = argparse.ArgumentParser()
 p.add_argument("root", type=Path)
 p.add_argument("--enforce", action="store_true")
+p.add_argument("--enforce-new", action="store_true", help="Reject new unclassified NHTSA file-URL pairs; existing pending review remains explicit")
 a = p.parse_args()
 if not a.root.is_dir():
     p.error("Build directory does not exist")
@@ -52,7 +53,44 @@ retained_information = {
     "/odi/tsbs/2022/mc-10208466-0001.pdf",  # VW 2022548/9 coolant compatibility
     "/odi/tsbs/2021/mc-10190993-0001.pdf",  # Audi US MY2022 maintenance schedule
 }
-bad = review = retained = unresolved = 0
+# Temporary baseline of unresolved references, from successful run 50319713755.
+# Exact build-relative file and URL; NOT an approval of the document content.
+# Remove entries as references are classified or replaced; do not auto-refresh.
+pending_review = {
+    ("de/kompletni-diagnostika-vaseho-vozu/index.html", "https://static.nhtsa.gov/odi/tsbs/2025/MC-11012508-0001.pdf#page=2"),
+    ("de/rady-pro-ridice/acc-front-assist-nedostupny/index.html", "https://static.nhtsa.gov/odi/tsbs/2024/MC-11007395-0001.pdf#page=2"),
+    ("de/rady-pro-ridice/co-znamena-chybovy-kod/index.html", "https://static.nhtsa.gov/odi/tsbs/2024/MC-11008853-0001.pdf#page=2"),
+    ("de/rady-pro-ridice/huceni-od-kola-za-jizdy/index.html", "https://static.nhtsa.gov/odi/tsbs/2025/MC-11025439-0001.pdf#page=2"),
+    ("de/rady-pro-ridice/infotainment-nefunguje-spravne/index.html", "https://static.nhtsa.gov/odi/tsbs/2024/MC-11008866-0001.pdf#page=2"),
+    ("de/rady-pro-ridice/keyless-nereaguje-na-kliku/index.html", "https://static.nhtsa.gov/odi/tsbs/2024/MC-11005904-0001.pdf#page=2"),
+    ("de/rady-pro-ridice/motor-spotrebovava-olej/index.html", "https://static.nhtsa.gov/odi/tsbs/2024/MC-11008857-0001.pdf"),
+    ("de/rady-pro-ridice/udrzba-dsg-s-tronic/index.html", "https://static.nhtsa.gov/odi/tsbs/2024/MC-11007224-0001.pdf#page=2"),
+    ("de/rady-pro-ridice/udrzba-pohonu-4x4/index.html", "https://static.nhtsa.gov/odi/tsbs/2026/MC-11036901-0001.pdf#page=1"),
+    ("de/rady-pro-ridice/voda-v-interieru-a-elektricke-zavady/index.html", "https://static.nhtsa.gov/odi/tsbs/2025/MC-11012496-0001.pdf#page=1"),
+    ("en/complete-vehicle-diagnostics/index.html", "https://static.nhtsa.gov/odi/tsbs/2025/MC-11012508-0001.pdf#page=2"),
+    ("en/rady-pro-ridice/acc-front-assist-nedostupny/index.html", "https://static.nhtsa.gov/odi/tsbs/2024/MC-11007395-0001.pdf#page=2"),
+    ("en/rady-pro-ridice/co-znamena-chybovy-kod/index.html", "https://static.nhtsa.gov/odi/tsbs/2024/MC-11008853-0001.pdf#page=2"),
+    ("en/rady-pro-ridice/huceni-od-kola-za-jizdy/index.html", "https://static.nhtsa.gov/odi/tsbs/2025/MC-11025439-0001.pdf#page=2"),
+    ("en/rady-pro-ridice/infotainment-nefunguje-spravne/index.html", "https://static.nhtsa.gov/odi/tsbs/2024/MC-11008866-0001.pdf#page=2"),
+    ("en/rady-pro-ridice/keyless-nereaguje-na-kliku/index.html", "https://static.nhtsa.gov/odi/tsbs/2024/MC-11005904-0001.pdf#page=2"),
+    ("en/rady-pro-ridice/motor-spotrebovava-olej/index.html", "https://static.nhtsa.gov/odi/tsbs/2024/MC-11008857-0001.pdf"),
+    ("en/rady-pro-ridice/udrzba-dsg-s-tronic/index.html", "https://static.nhtsa.gov/odi/tsbs/2024/MC-11007224-0001.pdf#page=2"),
+    ("en/rady-pro-ridice/udrzba-pohonu-4x4/index.html", "https://static.nhtsa.gov/odi/tsbs/2026/MC-11036901-0001.pdf#page=1"),
+    ("en/rady-pro-ridice/voda-v-interieru-a-elektricke-zavady/index.html", "https://static.nhtsa.gov/odi/tsbs/2025/MC-11012496-0001.pdf#page=1"),
+    ("kompletni-diagnostika-vaseho-vozu/index.html", "https://static.nhtsa.gov/odi/tsbs/2025/MC-11012508-0001.pdf#page=2"),
+    ("rady-pro-ridice/acc-front-assist-nedostupny/index.html", "https://static.nhtsa.gov/odi/tsbs/2024/MC-11007395-0001.pdf#page=2"),
+    ("rady-pro-ridice/co-znamena-chybovy-kod/index.html", "https://static.nhtsa.gov/odi/tsbs/2024/MC-11008853-0001.pdf#page=2"),
+    ("rady-pro-ridice/huceni-od-kola-za-jizdy/index.html", "https://static.nhtsa.gov/odi/tsbs/2025/MC-11025439-0001.pdf#page=2"),
+    ("rady-pro-ridice/infotainment-nefunguje-spravne/index.html", "https://static.nhtsa.gov/odi/tsbs/2024/MC-11008866-0001.pdf"),
+    ("rady-pro-ridice/infotainment-nefunguje-spravne/index.html", "https://static.nhtsa.gov/odi/tsbs/2024/MC-11008866-0001.pdf#page=2"),
+    ("rady-pro-ridice/keyless-nereaguje-na-kliku/index.html", "https://static.nhtsa.gov/odi/tsbs/2024/MC-11005904-0001.pdf#page=2"),
+    ("rady-pro-ridice/motor-spotrebovava-olej/index.html", "https://static.nhtsa.gov/odi/tsbs/2024/MC-11008857-0001.pdf"),
+    ("rady-pro-ridice/prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/index.html", "https://static.nhtsa.gov/odi/tsbs/2024/MC-11005872-0001.pdf#page=2"),
+    ("rady-pro-ridice/udrzba-dsg-s-tronic/index.html", "https://static.nhtsa.gov/odi/tsbs/2024/MC-11007224-0001.pdf#page=2"),
+    ("rady-pro-ridice/udrzba-pohonu-4x4/index.html", "https://static.nhtsa.gov/odi/tsbs/2026/MC-11036901-0001.pdf#page=1"),
+    ("rady-pro-ridice/voda-v-interieru-a-elektricke-zavady/index.html", "https://static.nhtsa.gov/odi/tsbs/2025/MC-11012496-0001.pdf#page=1"),
+}
+bad = review = retained = unresolved = new_unresolved = 0
 review_documents = set()
 retained_documents = set()
 unresolved_documents = set()
@@ -85,9 +123,12 @@ for f in sorted(a.root.rglob("*")):
             else:
                 unresolved += 1
                 unresolved_documents.add(doc_path)
+                if (f.relative_to(a.root).as_posix(), url) not in pending_review:
+                    new_unresolved += 1
             print(f"REVIEW {f.relative_to(a.root)} {url}")
 print(f"Blocked references: {bad}; review references: {review}")
 # Preserve the legacy summary and REVIEW rows for baseline comparisons.
 print(f"Review classification (unique file-URL pairs): retained-information={retained}; unclassified={unresolved}")
 print(f"Review document paths: total={len(review_documents)}; retained-information={len(retained_documents)}; unclassified={len(unresolved_documents)}")
-raise SystemExit(1 if a.enforce and bad else 0)
+print(f"New unclassified file-URL pairs: {new_unresolved}")
+raise SystemExit(1 if (a.enforce and bad) or (a.enforce_new and new_unresolved) else 0)
