@@ -104,7 +104,8 @@ unresolved_documents = set()
 backup_suffixes = {".bak", ".backup", ".old", ".orig", ".swp", ".swo", ".tmp", ".save"}
 archive_suffixes = {".zip", ".7z", ".rar", ".tar", ".tgz", ".gz", ".bz2", ".xz"}
 archive_magic = (b"PK\x03\x04", b"PK\x05\x06", b"PK\x07\x08",
-                 b"7z\xbc\xaf\x27\x1c", b"Rar!\x1a\x07", b"\x1f\x8b")
+                 b"7z\xbc\xaf\x27\x1c", b"Rar!\x1a\x07", b"\x1f\x8b",
+                 b"\xfd7zXZ\x00") + tuple(b"BZh" + bytes([level]) for level in range(49, 58))
 # Exact-path and exact-content pins for the three reviewed customer search
 # catalogues. Evidence: audit jobs 155408732355 and 155450335905. A new
 # catalogue must be regenerated, inspected and explicitly re-pinned.
