@@ -17,6 +17,9 @@ blocked = set("MC-10122274-9999 MC-10074003-2280 MC-10120233-9999 MC-10073289-22
 # URLs in PR #661. Prevent reintroduction while original PDF is unavailable.
 # This is a publishing-policy hold, not a finding of private-document leakage.
 blocked.add("MC-11032141-0001".lower())
+# Public NHTSA bulletins containing workshop measurement or diagnostic details;
+# publishing-policy replacement with erWin, not a private-document leak.
+blocked.update("MC-10216016-0001 MC-10244467-0001".lower().split())
 # Accept explicit, scheme-relative and bare known-host links.
 pattern = re.compile(
     r'https?://[^\s<>"\x27]+'
