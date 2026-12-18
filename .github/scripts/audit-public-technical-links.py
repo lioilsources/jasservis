@@ -17,15 +17,19 @@ blocked = set("MC-10122274-9999 MC-10074003-2280 MC-10120233-9999 MC-10073289-22
 pattern = re.compile(
     r'https?://[^\s<>"\x27]+'
     r'|(?<![:/\w])//[^\s<>"\x27]+'
-    r'|(?<![\w.@/-])(?:drive\.google\.com|docs\.google\.com|drive\.usercontent\.google\.com|static\.nhtsa\.gov)'
+    r'|(?<![\w.@/-])(?:drive\.google\.com|docs\.google\.com|drive\.usercontent\.google\.com|drive\.googleusercontent\.com|static\.nhtsa\.gov)\.?'
     r'(?=[/:?#\s<>"\x27]|$)[^\s<>"\x27]*',
     re.I,
 )
 bad = review = 0
 for f in sorted(a.root.rglob("*")):
-    if not f.is_file() or f.suffix.lower() not in {".html", ".htm", ".json", ".js", ".xml", ".txt", ".md", ".csv", ".webmanifest", ".mjs", ".cjs", ".py", ".css", ".svg", ".yaml", ".yml", ".ts", ".tsx", ".jsx"}:
+    if not f.is_file() or (f.name not in {"_redirects", "_headers"} and f.suffix.lower() not in {".html", ".htm", ".json", ".js", ".xml", ".txt", ".md", ".csv", ".webmanifest", ".mjs", ".cjs", ".py", ".css", ".svg", ".yaml", ".yml", ".ts", ".tsx", ".jsx", ".jsonl", ".ndjson"}):
         continue
-    s = html.unescape(f.read_text(encoding="utf-8", errors="replace")).replace(r"\/", "/")
+    s = f.read_text(encoding="utf-8", errors="replace")
+    # Normalize encoded separators before extracting URLs, not only after.
+    for _ in range(2):
+        s = html.unescape(unquote(s)).replace(r"\/", "/")
+        s = re.sub(r"\\u00(2[eEfF]|3[aA]|26)", lambda m: chr(int(m.group(1), 16)), s)
     for url in sorted(set(pattern.findall(s))):
         u = url.lower()
         normalized = u if u.startswith(("http://", "https://", "//")) else "//" + u
@@ -34,7 +38,7 @@ for f in sorted(a.root.rglob("*")):
         except ValueError:
             host = ""
         decoded = unquote(u)
-        if host in {"drive.google.com", "docs.google.com", "drive.usercontent.google.com"} or any(x in decoded for x in blocked):
+        if host in {"drive.google.com", "docs.google.com", "drive.usercontent.google.com", "drive.googleusercontent.com"} or any(x in decoded for x in blocked):
             bad += 1
             print(f"BLOCK {f.relative_to(a.root)} [restricted reference redacted]")
         elif host == "static.nhtsa.gov" and "/odi/tsbs/" in decoded:
