@@ -24,6 +24,9 @@ blocked.update("MC-10216016-0001 MC-10244467-0001".lower().split())
 # secondary metadata indicates a technician-only HV measurement bulletin.
 # Not a verified original-content classification or a private-data leak.
 blocked.add("MC-11001507-0001".lower())
+# Public service action 38G3 includes workshop repair instructions. Preserve
+# the customer campaign lookup separately; this is not a private-data leak.
+blocked.add("MC-11016571-0001".lower())
 # Accept explicit, scheme-relative and bare known-host links.
 pattern = re.compile(
     r'https?://[^\s<>"\x27]+'

@@ -373,5 +373,17 @@ class GateTests(unittest.TestCase):
         self.assertIn("Blocked references: 0", result.stdout)
 
 
+    def test_38g3_workshop_document_and_public_owner_lookup(self):
+        for prefix in ("", "en/", "de/", "uk/", "vi/"):
+            with self.subTest(prefix=prefix):
+                result = self.run_gate({prefix + "page.html": "https://static.nhtsa.gov/odi/tsbs/2025/MC-11016571-0001.pdf"}, "--enforce")
+                self.assertEqual(result.returncode, 1)
+                self.assertIn("Blocked references: 1", result.stdout)
+                self.assertNotIn("MC-11016571-0001", result.stdout + result.stderr)
+        result = self.run_gate({"index.html": "https://erwin.vwgroup-datahub.com/ https://www.vw.com/en/owners-and-services/about-my-vehicle/recalls.html"}, "--enforce")
+        self.assertEqual(result.returncode, 0)
+        self.assertIn("Blocked references: 0", result.stdout)
+
+
 if __name__ == "__main__":
     unittest.main()
