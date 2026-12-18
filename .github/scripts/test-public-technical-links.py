@@ -510,5 +510,17 @@ class GateTests(unittest.TestCase):
             self.assertNotIn("link.txt", result.stdout + result.stderr)
             self.assertNotIn("outside.txt", result.stdout + result.stderr)
 
+    def test_audi_roof_and_gearbox_workshop_documents(self):
+        for doc in ("2025/MC-11012496-0001.pdf", "2024/MC-11005872-0001.pdf"):
+            for prefix in ("", "en/", "de/", "uk/", "vi/"):
+                with self.subTest(doc=doc, prefix=prefix):
+                    result = self.run_gate({prefix + "page.html": "https://static.nhtsa.gov/odi/tsbs/" + doc + "#page=1"}, "--enforce", "--enforce-new")
+                    self.assertEqual(result.returncode, 1)
+                    self.assertIn("Blocked references: 1", result.stdout)
+                    self.assertNotIn(doc, result.stdout)
+        result = self.run_gate({"index.html": "https://erwin.vwgroup-datahub.com/"}, "--enforce", "--enforce-new")
+        self.assertEqual(result.returncode, 0)
+        self.assertIn("Blocked references: 0", result.stdout)
+
 if __name__ == "__main__":
     unittest.main()
