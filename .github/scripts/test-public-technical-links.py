@@ -385,5 +385,25 @@ class GateTests(unittest.TestCase):
         self.assertIn("Blocked references: 0", result.stdout)
 
 
+    def test_review_classification_is_separate_from_enforcement(self):
+        info = "https://static.nhtsa.gov/odi/tsbs/2019/MC-10168645-0001.pdf"
+        unknown = "https://static.nhtsa.gov/odi/tsbs/2025/MC-00000000-0001.pdf"
+        result = self.run_gate({"index.html": info + "#page=2 " + info + "#page=2 " + unknown,
+                                "en/index.html": info + "#page=1",
+                                "de/index.html": unknown}, "--enforce")
+        self.assertEqual(result.returncode, 0)
+        self.assertIn("review references: 4", result.stdout)
+        self.assertIn("retained-information=2; unclassified=2", result.stdout)
+        self.assertIn("Review document paths: total=2; retained-information=1; unclassified=1", result.stdout)
+        result = self.run_gate({"index.html": info + " https://drive.google.com/file/d/synthetic-private-test-id"}, "--enforce")
+        self.assertEqual(result.returncode, 1)
+        self.assertNotIn("synthetic-private-test-id", result.stdout + result.stderr)
+
+    def test_retained_information_exact_document_path(self):
+        result = self.run_gate({"index.html": "https://static.nhtsa.gov/odi/tsbs/2099/MC-10168645-0001.pdf"}, "--enforce")
+        self.assertEqual(result.returncode, 0)
+        self.assertIn("retained-information=0; unclassified=1", result.stdout)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -35,7 +35,27 @@ pattern = re.compile(
     r'(?=[/:?#\s<>"\x27]|$)[^\s<>"\x27]*',
     re.I,
 )
-bad = review = 0
+# Evidence register (original NHTSA PDFs checked 2026-12-18; relevant pages
+# visually inspected). Exact document paths, not a bypass of the blocking rule.
+# Retention is limited to informational, model/market-specific context;
+# current VIN-specific service data and instructions remain authoritative.
+retained_information = {
+    "/odi/tsbs/2016/mc-10130166-9999.pdf",  # Golf Alltrack MY2017 capacity chart
+    "/odi/tsbs/2015/mc-10127716-9999.pdf",  # e-Golf MY2015 capacity chart
+    "/odi/tsbs/2019/mc-10168645-0001.pdf",  # VW US MY2019 maintenance schedule
+    "/odi/tsbs/2020/mc-10171998-0001.pdf",  # VW oil approval list, 2012855/29
+    "/odi/tsbs/2017/mc-10127752-9999.pdf",  # Audi 2047830/1, brake-fluid information
+    "/odi/tsbs/2012/sb-10063888-7690.pdf",  # Audi 2031722/1, specific A3 noise
+    "/odi/tsbs/2016/mc-10236438-9999.pdf",  # VW 2022549, fan after-run
+    "/odi/tsbs/2019/mc-10165537-0001.pdf",  # Audi jacking mode, driver safety
+    "/odi/tsbs/2020/mc-10172604-0001.pdf",  # Audi RS3 Dynamic Package tire info
+    "/odi/tsbs/2022/mc-10208466-0001.pdf",  # VW 2022548/9 coolant compatibility
+    "/odi/tsbs/2021/mc-10190993-0001.pdf",  # Audi US MY2022 maintenance schedule
+}
+bad = review = retained = unresolved = 0
+review_documents = set()
+retained_documents = set()
+unresolved_documents = set()
 for f in sorted(a.root.rglob("*")):
     if not f.is_file() or (f.name not in {"_redirects", "_headers"} and f.suffix.lower() not in {".html", ".htm", ".json", ".js", ".xml", ".txt", ".md", ".csv", ".webmanifest", ".mjs", ".cjs", ".py", ".css", ".svg", ".yaml", ".yml", ".ts", ".tsx", ".jsx", ".jsonl", ".ndjson"}):
         continue
@@ -57,6 +77,17 @@ for f in sorted(a.root.rglob("*")):
             print(f"BLOCK {f.relative_to(a.root)} [restricted reference redacted]")
         elif host == "static.nhtsa.gov" and "/odi/tsbs/" in decoded:
             review += 1
+            doc_path = urlsplit(normalized).path
+            review_documents.add(doc_path)
+            if doc_path in retained_information:
+                retained += 1
+                retained_documents.add(doc_path)
+            else:
+                unresolved += 1
+                unresolved_documents.add(doc_path)
             print(f"REVIEW {f.relative_to(a.root)} {url}")
 print(f"Blocked references: {bad}; review references: {review}")
+# Preserve the legacy summary and REVIEW rows for baseline comparisons.
+print(f"Review classification (unique file-URL pairs): retained-information={retained}; unclassified={unresolved}")
+print(f"Review document paths: total={len(review_documents)}; retained-information={len(retained_documents)}; unclassified={len(unresolved_documents)}")
 raise SystemExit(1 if a.enforce and bad else 0)
