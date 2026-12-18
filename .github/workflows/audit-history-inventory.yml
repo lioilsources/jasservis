@@ -8,26 +8,35 @@ permissions:
 jobs:
   inventory:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Install and verify PDF text extractor
+      - name: Install and verify bounded PDF and OCR extractors
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends poppler-utils
+          sudo apt-get install -y --no-install-recommends poppler-utils python3-pil tesseract-ocr tesseract-ocr-ces tesseract-ocr-deu tesseract-ocr-ukr tesseract-ocr-vie
           command -v pdftotext >/dev/null
           command -v pdfdetach >/dev/null
           command -v pdfinfo >/dev/null
+          command -v pdftoppm >/dev/null
+          command -v tesseract >/dev/null
+          /usr/bin/python3 -I -c 'from PIL import Image'
+          for lang in eng ces deu ukr vie; do
+            tesseract --list-langs 2>/dev/null | grep -Fx "$lang" >/dev/null
+          done
       - name: Inventory reachable objects without publishing source data
         shell: bash
         run: |
-          python3 -I - <<'PY'
+          /usr/bin/python3 -I - <<'PY'
           import collections, gzip, hashlib, html, io, json, re, resource, shutil, subprocess, tempfile, zipfile
           from urllib.parse import unquote
           from pathlib import Path
+          from html.parser import HTMLParser
+          import os, time, warnings, xml.etree.ElementTree as ET
+          from PIL import Image, ImageOps
 
           LIMIT = 32 * 1024 * 1024
           def git(*args, input=None):
@@ -88,6 +97,140 @@ jobs:
                   c[prefix+'_unverified_target_'+scope] += 1
               else:
                   c[prefix+'_exact_fixture_only_'+scope] += 1
+          OCR_SECONDS = 1100
+          OCR_DEADLINE = time.monotonic() + OCR_SECONDS
+          OCR_LANG = 'eng+ces+deu+ukr+vie'
+          Image.MAX_IMAGE_PIXELS = 25_000_000
+          warnings.simplefilter('error', Image.DecompressionBombWarning)
+          def scan_extra_text(text,scope,prefix,c):
+              for kind,pattern in patterns.items():
+                  if pattern.search(text):
+                      c[prefix+'_'+kind+'_candidate_'+scope] += 1
+              triage_target(text,scope,prefix,c)
+          def inspect_xml_metadata(raw,scope,c):
+              # Reject DTDs/entities; never follow links or emit extracted text.
+              if re.search(r'<!\s*(?:DOCTYPE|ENTITY)\b',normalized(raw),re.I):
+                  c['attachment_xml_dtd_skipped'] += 1
+                  return
+              try:
+                  root = ET.fromstring(raw)
+                  c['attachment_xml_parsed'] += 1
+                  if root.tag in ('{adobe:ns:meta/}xmpmeta','{http://www.w3.org/1999/02/22-rdf-syntax-ns#}RDF'):
+                      c['attachment_xml_xmp_or_rdf_root'] += 1
+                  else:
+                      c['attachment_xml_other_root'] += 1
+                  value = '\n'.join(list(root.itertext())+[v for e in root.iter() for v in e.attrib.values()])
+                  scan_extra_text(normalized(value.encode('utf-8')),scope,'attachment_xml',c)
+              except (ET.ParseError,ValueError,RecursionError):
+                  c['attachment_xml_parse_failed'] += 1
+          class ReferenceParser(HTMLParser):
+              def __init__(self):
+                  super().__init__(convert_charrefs=True)
+                  self.href = None
+                  self.label = []
+                  self.matches = set()
+              def handle_starttag(self,tag,attrs):
+                  if tag == 'a':
+                      self.href = dict(attrs).get('href')
+                      self.label = []
+              def handle_data(self,data):
+                  if self.href:
+                      self.label.append(data)
+              def handle_endtag(self,tag):
+                  if tag != 'a':
+                      return
+                  if self.href and re.match(r'^https://static\.nhtsa\.gov/odi/(?:tsbs|rcl)/',self.href,re.I) and patterns['nhtsa_document_id'].search(self.href):
+                      self.matches.update(m.group().lower() for m in patterns['ssp_number'].finditer(' '.join(self.label)))
+                  self.href = None
+                  self.label = []
+          def inspect_ssp_reference(text,c):
+              matches = {m.group().lower() for m in patterns['ssp_number'].finditer(text)}
+              try:
+                  parser = ReferenceParser()
+                  parser.feed(text)
+                  if matches and matches <= parser.matches:
+                      c['ssp_candidate_all_distinct_labels_in_nhtsa_anchors'] += 1
+                  else:
+                      c['ssp_candidate_anchor_context_requires_review'] += 1
+              except Exception:
+                  c['ssp_candidate_anchor_parse_failed'] += 1
+          def run_ocr(path,scope,prefix,c):
+              if time.monotonic() >= OCR_DEADLINE:
+                  c[prefix+'_units_deferred_time_limit'] += 1
+                  return
+              try:
+                  p = subprocess.run(['tesseract',str(path),'stdout','-l',OCR_LANG,'--psm','11'],
+                      stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,timeout=18,env={**os.environ,'OMP_THREAD_LIMIT':'1'})
+                  if p.returncode:
+                      c[prefix+'_units_failed'] += 1
+                      return
+                  c[prefix+'_units_scanned'] += 1
+                  c[prefix+'_units_empty'] += int(not p.stdout.strip())
+                  scan_extra_text(normalized(p.stdout),scope,prefix,c)
+              except (OSError,subprocess.TimeoutExpired):
+                  c[prefix+'_units_failed'] += 1
+          def inspect_image(raw,scope,c):
+              c['image_ocr_blobs_attempted'] += 1
+              if time.monotonic() >= OCR_DEADLINE:
+                  c['image_ocr_blobs_deferred_time_limit'] += 1
+                  return
+              try:
+                  with Image.open(io.BytesIO(raw)) as im, tempfile.TemporaryDirectory() as td:
+                      n = min(getattr(im,'n_frames',1),4)
+                      c['image_ocr_frames_omitted_limit'] += max(0,getattr(im,'n_frames',1)-n)
+                      for i in range(n):
+                          im.seek(i)
+                          frame=ImageOps.exif_transpose(im).convert('RGB')
+                          frame.thumbnail((2000,2000))
+                          dst=Path(td)/'frame.png'
+                          frame.save(dst)
+                          run_ocr(dst,scope,'image_ocr',c)
+              except (OSError,ValueError,EOFError,Image.DecompressionBombError,Image.DecompressionBombWarning):
+                  c['image_ocr_decode_failed_or_limited'] += 1
+          def inspect_empty_pdf(raw,scope,c):
+              c['empty_pdf_ocr_attempted'] += 1
+              if time.monotonic() >= OCR_DEADLINE:
+                  c['empty_pdf_ocr_deferred_time_limit'] += 1
+                  return
+              try:
+                  with tempfile.TemporaryDirectory() as td:
+                      src=Path(td)/'input.pdf'
+                      src.write_bytes(raw)
+                      p=subprocess.run(['pdfinfo',str(src)],stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,timeout=15)
+                      m=re.search(rb'^Pages:\s*(\d+)\s*$',p.stdout,re.M)
+                      if p.returncode or not m:
+                          c['empty_pdf_ocr_page_count_failed'] += 1
+                          return
+                      pages=int(m.group(1))
+                      c['empty_pdf_ocr_pages_omitted_limit'] += max(0,pages-20)
+                      for i in range(1,min(pages,20)+1):
+                          if time.monotonic() >= OCR_DEADLINE:
+                              c['empty_pdf_ocr_units_deferred_time_limit'] += min(pages,20)-i+1
+                              break
+                          out=Path(td)/'page'
+                          dst=Path(str(out)+'.png')
+                          dst.unlink(missing_ok=True)
+                          try:
+                              p=subprocess.run(['pdftoppm','-f',str(i),'-l',str(i),'-scale-to','2000','-png','-singlefile',str(src),str(out)],
+                                  stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=20)
+                              if p.returncode or not dst.is_file():
+                                  c['empty_pdf_ocr_render_failed'] += 1
+                              else:
+                                  run_ocr(dst,scope,'empty_pdf_ocr',c)
+                          except (OSError,subprocess.TimeoutExpired):
+                              c['empty_pdf_ocr_render_failed'] += 1
+              except (OSError,subprocess.TimeoutExpired):
+                  c['empty_pdf_ocr_init_failed'] += 1
+          test_c=collections.Counter()
+          inspect_xml_metadata(b'<x:xmpmeta xmlns:x="adobe:ns:meta/"><value>sample</value></x:xmpmeta>','test',test_c)
+          assert test_c['attachment_xml_parsed']==1 and test_c['attachment_xml_xmp_or_rdf_root']==1
+          inspect_xml_metadata(b'<!DOCTYPE x [<!ENTITY z "test">]><x>&z;</x>','test',test_c)
+          assert test_c['attachment_xml_dtd_skipped']==1
+          inspect_ssp_reference('<a href="https://static.nhtsa.gov/odi/tsbs/test/MC-00000000-0000.pdf">SSP 123</a>',test_c)
+          assert test_c['ssp_candidate_all_distinct_labels_in_nhtsa_anchors']==1
+          inspect_ssp_reference('<p>SSP 123</p>',test_c)
+          assert test_c['ssp_candidate_anchor_context_requires_review']==1
+          test_c.clear()
           ARCHIVE_LIMIT = 64 * 1024 * 1024
           MEMBER_LIMIT = 8 * 1024 * 1024
           ENTRY_LIMIT = 1000
@@ -212,6 +355,7 @@ jobs:
                               lead = raw.lstrip()
                               if lead.startswith((b'<?xml',b'<x:xmpmeta',b'<rdf:RDF')):
                                   c['attachment_other_xml_indicator'] += 1
+                                  inspect_xml_metadata(raw,scope,c)
                               elif lead.startswith((b'{',b'[')):
                                   try:
                                       json.loads(lead)
@@ -250,9 +394,11 @@ jobs:
                   if raw.startswith((b'PK\x03\x04', b'\x1f\x8b', b'7z\xbc\xaf\x27\x1c', b'Rar!')):
                       c['archive_magic_detected'] += 1
                   if raw.startswith((b'\x89PNG',b'\xff\xd8\xff',b'GIF8',b'RIFF')):
-                      c['image_or_riff_raw_only'] += 1
+                      c['image_or_riff_magic_detected'] += 1
                   text = normalized(raw)
                   scope = ('both' if oid in master_blobs and oid in draft_blobs else 'master_only' if oid in master_blobs else 'draft_only' if oid in draft_blobs else 'history_only')
+                  if raw.startswith((b'\x89PNG',b'\xff\xd8\xff',b'GIF8',b'RIFF')):
+                      inspect_image(raw,scope,c)
                   if raw.startswith(b'%PDF-'):
                       c['pdf_blobs'] += 1
                       if re.search(rb'/EmbeddedFiles?\b',raw):
@@ -304,6 +450,8 @@ jobs:
                               if p.returncode==0:
                                   c['pdf_text_extracted'] += 1
                                   c['pdf_text_empty'] += int(not p.stdout.strip())
+                                  if not p.stdout.strip():
+                                      inspect_empty_pdf(raw,scope,c)
                                   text += '\n'+normalized(p.stdout)
                               else:
                                   c['pdf_text_failed'] += 1
@@ -316,6 +464,8 @@ jobs:
                       c['ssp_number_'+scope] += 1
                       # Signals, not a document classification: distinguish a reference from a PDF blob.
                       c['ssp_candidate_pdf' if raw.startswith(b'%PDF-') else 'ssp_candidate_non_pdf'] += 1
+                      if not raw.startswith(b'%PDF-'):
+                          inspect_ssp_reference(text,c)
                       if patterns['nhtsa_document_id'].search(text):
                           c['ssp_candidate_with_nhtsa_id'] += 1
                       if patterns['drive_or_docs_domain'].search(text):
@@ -360,7 +510,7 @@ jobs:
           # Only aggregate counts and hashes of candidate-set identifiers; no path, link,
           # raw text, PDF bytes, names, credentials or per-object identifiers in public logs.
           c['strict_distinct_unverified_target_ids'] = len(unknown_ids)
-          report = {'schema':5,'limits':{'raw_blob_bytes':LIMIT,'images':'raw bytes only','pdf':'text and PDF URL annotations, bounded attachment byte scan and format indicators, no visual verification or manifest signature validation','archives':'bounded ZIP/gzip first level, no nested extraction; archive PDF raw only'},
+          report = {'schema':6,'limits':{'raw_blob_bytes':LIMIT,'images':'raw bytes plus bounded OCR for recognized image magic; up to four frames, 25M pixels, 2000px; incomplete if skipped, error or deadline','pdf':'text and PDF URL annotations, bounded attachment byte scan, safe XML parsing, OCR for empty text PDFs up to 20 pages; no manual visual verification or manifest signature validation','archives':'bounded ZIP/gzip first level, no nested extraction; archive PDF raw only'},
                     'counts':dict(sorted(c.items())),
                     'blob_set_digest':hashlib.sha256(b'\n'.join(oid for oid,_ in blobs)).hexdigest(),
                     'candidate_set_digests':{k:hashlib.sha256('\n'.join(sorted(v)).encode()).hexdigest() for k,v in candidate_hashes.items()}}
