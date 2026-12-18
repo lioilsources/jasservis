@@ -441,7 +441,7 @@ class GateTests(unittest.TestCase):
 
     def test_backup_archive_filenames_fail_closed(self):
         for name in ("page.HTML.BAK", "data.json.old", "private~",
-                     "copy.zip", "copy.7z", "copy.tar.gz", "copy.rar"):
+                     "copy.zip", "copy.7z", "copy.tar.gz", "copy.rar", "copy.bz2", "copy.xz"):
             with self.subTest(name=name):
                 result = self.run_gate({"vi/" + name: "synthetic-only"}, "--enforce")
                 self.assertEqual(result.returncode, 1)
@@ -450,7 +450,8 @@ class GateTests(unittest.TestCase):
 
     def test_renamed_archive_signatures_fail_closed(self):
         for signature in (b"PK\x03\x04", b"PK\x05\x06", b"7z\xbc\xaf\x27\x1c",
-                          b"Rar!\x1a\x07", b"\x1f\x8b", b"\x00" * 257 + b"ustar"):
+                          b"Rar!\x1a\x07", b"\x1f\x8b", b"\x00" * 257 + b"ustar",
+                          b"\xfd7zXZ\x00", b"BZh1", b"BZh9"):
             with self.subTest(signature=signature):
                 result = self.run_gate({"asset.bin": signature + b"synthetic-only"}, "--enforce")
                 self.assertEqual(result.returncode, 1)
