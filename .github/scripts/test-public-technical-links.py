@@ -423,5 +423,17 @@ class GateTests(unittest.TestCase):
         result = self.run_gate({"index.html": "https://erwin.vwgroup-datahub.com/ https://www.nhtsa.gov/recalls"}, *flags)
         self.assertEqual(result.returncode, 0)
 
+    def test_a3_cockpit_software_update_workshop_source(self):
+        for prefix in ("", "en/", "de/", "uk/", "vi/"):
+            with self.subTest(prefix=prefix):
+                result = self.run_gate({prefix + "page.html":
+                    "https://static.nhtsa.gov/odi/tsbs/2025/MC-11012508-0001.pdf#page=2"}, "--enforce", "--enforce-new")
+                self.assertEqual(result.returncode, 1)
+                self.assertIn("Blocked references: 1", result.stdout)
+                self.assertNotIn("MC-11012508-0001", result.stdout + result.stderr)
+        result = self.run_gate({"index.html": "https://erwin.vwgroup-datahub.com/"}, "--enforce", "--enforce-new")
+        self.assertEqual(result.returncode, 0)
+        self.assertIn("Blocked references: 0", result.stdout)
+
 if __name__ == "__main__":
     unittest.main()

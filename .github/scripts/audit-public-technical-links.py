@@ -28,6 +28,10 @@ blocked.add("MC-11001507-0001".lower())
 # Public service action 38G3 includes workshop repair instructions. Preserve
 # the customer campaign lookup separately; this is not a private-data leak.
 blocked.add("MC-11016571-0001".lower())
+# Audi of America TSB 2074984/2, dated 2024-12-16: manufacturer PDF text indexed
+# at NHTSA confirms workshop software-update instructions (2026-12-18 review).
+# PDF image rendering unavailable; this is a public-document policy decision, not a private leak.
+blocked.add("MC-11012508-0001".lower())
 # Accept explicit, scheme-relative and bare known-host links.
 pattern = re.compile(
     r'https?://[^\s<>"\x27]+'
@@ -57,7 +61,6 @@ retained_information = {
 # Exact build-relative file and URL; NOT an approval of the document content.
 # Remove entries as references are classified or replaced; do not auto-refresh.
 pending_review = {
-    ("de/kompletni-diagnostika-vaseho-vozu/index.html", "https://static.nhtsa.gov/odi/tsbs/2025/MC-11012508-0001.pdf#page=2"),
     ("de/rady-pro-ridice/acc-front-assist-nedostupny/index.html", "https://static.nhtsa.gov/odi/tsbs/2024/MC-11007395-0001.pdf#page=2"),
     ("de/rady-pro-ridice/co-znamena-chybovy-kod/index.html", "https://static.nhtsa.gov/odi/tsbs/2024/MC-11008853-0001.pdf#page=2"),
     ("de/rady-pro-ridice/huceni-od-kola-za-jizdy/index.html", "https://static.nhtsa.gov/odi/tsbs/2025/MC-11025439-0001.pdf#page=2"),
@@ -67,7 +70,6 @@ pending_review = {
     ("de/rady-pro-ridice/udrzba-dsg-s-tronic/index.html", "https://static.nhtsa.gov/odi/tsbs/2024/MC-11007224-0001.pdf#page=2"),
     ("de/rady-pro-ridice/udrzba-pohonu-4x4/index.html", "https://static.nhtsa.gov/odi/tsbs/2026/MC-11036901-0001.pdf#page=1"),
     ("de/rady-pro-ridice/voda-v-interieru-a-elektricke-zavady/index.html", "https://static.nhtsa.gov/odi/tsbs/2025/MC-11012496-0001.pdf#page=1"),
-    ("en/complete-vehicle-diagnostics/index.html", "https://static.nhtsa.gov/odi/tsbs/2025/MC-11012508-0001.pdf#page=2"),
     ("en/rady-pro-ridice/acc-front-assist-nedostupny/index.html", "https://static.nhtsa.gov/odi/tsbs/2024/MC-11007395-0001.pdf#page=2"),
     ("en/rady-pro-ridice/co-znamena-chybovy-kod/index.html", "https://static.nhtsa.gov/odi/tsbs/2024/MC-11008853-0001.pdf#page=2"),
     ("en/rady-pro-ridice/huceni-od-kola-za-jizdy/index.html", "https://static.nhtsa.gov/odi/tsbs/2025/MC-11025439-0001.pdf#page=2"),
@@ -77,7 +79,6 @@ pending_review = {
     ("en/rady-pro-ridice/udrzba-dsg-s-tronic/index.html", "https://static.nhtsa.gov/odi/tsbs/2024/MC-11007224-0001.pdf#page=2"),
     ("en/rady-pro-ridice/udrzba-pohonu-4x4/index.html", "https://static.nhtsa.gov/odi/tsbs/2026/MC-11036901-0001.pdf#page=1"),
     ("en/rady-pro-ridice/voda-v-interieru-a-elektricke-zavady/index.html", "https://static.nhtsa.gov/odi/tsbs/2025/MC-11012496-0001.pdf#page=1"),
-    ("kompletni-diagnostika-vaseho-vozu/index.html", "https://static.nhtsa.gov/odi/tsbs/2025/MC-11012508-0001.pdf#page=2"),
     ("rady-pro-ridice/acc-front-assist-nedostupny/index.html", "https://static.nhtsa.gov/odi/tsbs/2024/MC-11007395-0001.pdf#page=2"),
     ("rady-pro-ridice/co-znamena-chybovy-kod/index.html", "https://static.nhtsa.gov/odi/tsbs/2024/MC-11008853-0001.pdf#page=2"),
     ("rady-pro-ridice/huceni-od-kola-za-jizdy/index.html", "https://static.nhtsa.gov/odi/tsbs/2025/MC-11025439-0001.pdf#page=2"),
