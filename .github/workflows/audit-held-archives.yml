@@ -145,3 +145,68 @@ jobs:
                   candidates.append(row)
               print('ARTIFACT_TRIAGE '+json.dumps({'schema':1,'pinned_head':'b3fb2485a71187f29dcf8b984517cb99a3770009','base':base,'count':len(candidates),'objects':candidates,'limits':'bounded ZIP/gzip first-level byte scan; structural categories not a final content classification; no OCR or signature validation; paths redacted'},sort_keys=True))
           PY
+      - name: Verify the three known public topic-search catalogues
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -I - <<'PY'
+          import hashlib, json, re, zlib
+          from pathlib import Path
+          root=Path('jasservis.cz')
+          approved={
+              'kontrolky-a-vystrazna-hlaseni/tema-v1.bin':'dabb050c420b0e2334ed5c92caf3fa8898d7820dbac4a8824ee88f621b743b85',
+              'en/kontrolky-a-vystrazna-hlaseni/tema-v1.bin':'5230183de53e4753ba04dc52d6f40a9a34ad87631b4a1c05cd988569486342a9',
+              'de/kontrolky-a-vystrazna-hlaseni/tema-v1.bin':'ff18d04c1dc77cb2208d1719180ec977879ec600ebf46a8d98effc5612ba3b26',
+          }
+          def unique_pairs(pairs):
+              out={}
+              for k,v in pairs:
+                  if k in out: raise ValueError('duplicate key')
+                  out[k]=v
+              return out
+          out=[]
+          for path,sha in approved.items():
+              f=root/path
+              row={'path':path,'expected_digest_matches':False}
+              try:
+                  raw=f.read_bytes()
+                  row['expected_digest_matches']=hashlib.sha256(raw).hexdigest()==sha
+                  assert row['expected_digest_matches']
+                  assert len(raw)<=2*1024*1024 and raw[:4]==b'\x1f\x8b\x08\x00'
+                  d=zlib.decompressobj(31)
+                  payload=d.decompress(raw,8*1024*1024+1)
+                  assert len(payload)<=8*1024*1024 and d.eof and not d.unused_data and not d.unconsumed_tail
+                  c=json.loads(payload.decode('utf-8'),object_pairs_hook=unique_pairs)
+                  assert set(c)=={'version','records','words','hits','exact'}
+                  records,words,hits,exact=(c[k] for k in ('records','words','hits','exact'))
+                  assert isinstance(records,list) and isinstance(words,list) and isinstance(hits,list) and isinstance(exact,dict)
+                  assert re.fullmatch('[a-f0-9]{16}',c['version'])
+                  assert all(type(r) is dict and set(r)=={'path','title'} and type(r['path']) is str and type(r['title']) is str and r['title'] and re.fullmatch(r'(?:[a-z0-9-]+/)*(?:#[a-z0-9-]+)?',r['path']) for r in records)
+                  assert len({r['path'] for r in records})==len(records)
+                  assert all(type(w) is str and re.fullmatch(r'[a-z0-9]{2,35}',w) and re.search('[a-z]',w) for w in words)
+                  assert words==sorted(set(words)) and len(words)==len(hits)
+                  assert all(type(h) is list and len(h)%2==0 and all(type(n) is int for n in h) and all(0<=n<len(records) for n in h[::2]) and all(n>=70 for n in h[1::2]) for h in hits)
+                  assert all(re.fullmatch(r'\d+(?:,\d+)*',k) and all(0<=int(x)<len(words) for x in k.split(',')) and type(v) is list and all(type(x) is int and 0<=x<len(records) for x in v) for k,v in exact.items())
+                  digest=hashlib.sha256(json.dumps([records,words,hits,exact],ensure_ascii=False,separators=(',',':')).encode()).hexdigest()[:16]
+                  # JSON.stringify orders integer-like object keys first, in increasing order.
+                  # Python preserves their order from the original serialization.
+                  assert digest==c['version']
+                  language=path.split('/')[0] if path.startswith(('en/','de/')) else ''
+                  base=root/language
+                  missing=0; missing_anchor=0
+                  for r in records:
+                      rel,_,anchor=r['path'].partition('#')
+                      h=base/rel/'index.html'
+                      if not h.is_file(): missing+=1
+                      elif anchor and not re.search(r'\bid=["\x27]'+re.escape(anchor)+r'["\x27]',h.read_text(encoding='utf-8',errors='replace')): missing_anchor+=1
+                  row.update(schema_ok=True,records=len(records),words=len(words),missing_pages=missing,missing_anchors=missing_anchor,uncompressed_bytes=len(payload))
+              except (AssertionError,ValueError,TypeError,KeyError,OSError,zlib.error,RecursionError):
+                  row['schema_ok']=False
+              out.append(row)
+          print('CATALOG_SCHEMA '+json.dumps(out,sort_keys=True))
+          PY
+          if node jasservis.cz/_warnings/compile-topic-search.mjs --check >/dev/null 2>&1; then
+            echo 'CATALOG_REGENERATION exact_match=yes'
+          else
+            echo 'CATALOG_REGENERATION exact_match=no_or_generator_failed'
+          fi
