@@ -1,4 +1,4 @@
-name: Read-only held archive triage
+name: Read-only held archive catalogue diagnostics
 on:
   push:
     branches: [audit-history-inventory-20261217]
@@ -15,198 +15,92 @@ jobs:
           ref: b3fb2485a71187f29dcf8b984517cb99a3770009
           fetch-depth: 0
           persist-credentials: false
-      - name: Reproduce copy boundary and inspect archive signatures without publication
+      - name: Diagnose catalogue structure and regeneration without publishing
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD)" = "b3fb2485a71187f29dcf8b984517cb99a3770009"
-          git cat-file -e "0b14ff604e1d32e22fda02688f0aec9420db2201^{commit}"
+          test "$(git rev-parse HEAD)" = b3fb2485a71187f29dcf8b984517cb99a3770009
           python3 -I - <<'PY'
-          import collections, gzip, hashlib, html, io, json, re, subprocess, zipfile
-          from pathlib import Path
-          from urllib.parse import unquote
-          import tempfile
-          
-          # Copy rule matches build-public-site.sh at the pinned draft revision.
-          # Never execute any customer artifact or emit filenames, URLs, member names,
-          # raw bytes or extracted text to the public Actions log.
-          root = Path('jasservis.cz')
-          base = '0b14ff604e1d32e22fda02688f0aec9420db2201'
-          LIMIT = 32 * 1024 * 1024
-          MEMBER_LIMIT = 8 * 1024 * 1024
-          TOTAL_LIMIT = 64 * 1024 * 1024
-          ENTRY_LIMIT = 1000
-          magic = (b'PK\x03\x04', b'PK\x05\x06', b'PK\x07\x08',
-                   b'7z\xbc\xaf\x27\x1c', b'Rar!\x1a\x07', b'\x1f\x8b')
-          patterns = {
-              'drive_domain': re.compile(r'(?:drive|docs)\.google\.com|drive\.(?:usercontent\.google|googleusercontent)\.com', re.I),
-              'ssp_label': re.compile(r'\b(?:SSP|Selbststudienprogramm|self[ -]study[ -]program(?:me)?)\s*[-:#]?\s*\d{2,6}\b', re.I),
-              'nhtsa_domain': re.compile(r'static\.nhtsa\.gov', re.I),
-          }
-          def normalize(raw):
-              s = raw.decode('utf-8','replace')
-              if b'\x00' in raw[:4096]:
-                  s += '\n' + raw.replace(b'\x00',b'').decode('utf-8','replace')
-              for _ in range(2):
-                  s = html.unescape(unquote(s)).replace(r'\/','/')
-                  s = re.sub(r'\\u00(2[eEfF]|3[aA]|26)',lambda m:chr(int(m.group(1),16)),s)
-              return s
-          def signature(raw):
-              if raw.startswith(magic[:3]): return 'zip'
-              if raw.startswith(magic[3]): return '7z'
-              if raw.startswith(magic[4]): return 'rar'
-              if raw.startswith(magic[5]): return 'gzip'
-              if raw[257:262] == b'ustar': return 'tar'
-              return None
-          def inspect_bytes(raw,c):
-              c['scanned_units'] += 1
-              s=normalize(raw)
-              for k,p in patterns.items():
-                  if p.search(s): c[k+'_candidate_units'] += 1
-              if raw.startswith(b'%PDF-'): c['embedded_pdf_raw_only'] += 1
-              if signature(raw): c['nested_archive_raw_only'] += 1
-              if raw.startswith((b'\x89PNG',b'\xff\xd8\xff',b'GIF8',b'RIFF')):
-                  c['image_raw_only'] += 1
-          def classify(raw,kind,c):
-              result='unclassified'
-              if kind=='zip':
-                  try:
-                      with zipfile.ZipFile(io.BytesIO(raw)) as z:
-                          entries=[e for e in z.infolist() if not e.is_dir()]
-                          names={e.filename for e in entries}
-                          if '[Content_Types].xml' in names and 'word/document.xml' in names: result='ooxml_word'
-                          elif '[Content_Types].xml' in names and 'xl/workbook.xml' in names: result='ooxml_spreadsheet'
-                          elif '[Content_Types].xml' in names and 'ppt/presentation.xml' in names: result='ooxml_presentation'
-                          elif 'mimetype' in names and 'content.xml' in names: result='odf_candidate'
-                          else: result='generic_zip'
-                          c['members_total']=len(entries)
-                          c['members_skipped']=max(0,len(entries)-ENTRY_LIMIT)
-                          c['office_embedded_objects']=sum('/embeddings/' in e.filename.lower() for e in entries)
-                          c['macro_indicators']=sum(e.filename.lower().endswith('vbaproject.bin') for e in entries)
-                          budget=TOTAL_LIMIT
-                          for e in entries[:ENTRY_LIMIT]:
-                              allowed=min(MEMBER_LIMIT,budget)
-                              if e.file_size>allowed or e.flag_bits&1:
-                                  c['members_skipped']+=1
-                                  continue
-                              try:
-                                  with z.open(e) as fp: b=fp.read(allowed+1)
-                                  if len(b)!=e.file_size or len(b)>allowed:
-                                      c['members_failed']+=1
-                                      continue
-                                  budget-=len(b)
-                                  c['members_scanned']+=1
-                                  inspect_bytes(b,c)
-                              except Exception: c['members_failed']+=1
-                  except Exception: c['container_parse_failed']+=1
-              elif kind=='gzip':
-                  result='gzip_stream'
-                  try:
-                      with gzip.GzipFile(fileobj=io.BytesIO(raw)) as fp: b=fp.read(MEMBER_LIMIT+1)
-                      if len(b)>MEMBER_LIMIT: c['members_skipped']+=1
-                      else:
-                          c['members_scanned']+=1
-                          inspect_bytes(b,c)
-                          if b.lstrip().startswith(b'<svg') or b'<svg' in b[:512]: result='gzip_svg_candidate'
-                  except Exception: c['container_parse_failed']+=1
-              else: c['unsupported_archive_format']+=1
-              return result
-          with tempfile.TemporaryDirectory() as tmp:
-              dist=Path(tmp)/'dist'
-              dist.mkdir()
-              args=['tar','--exclude=./_warnings','--exclude=./_media','--exclude=*.zip']
-              for n in ('revize.html','revize-kapitol.html','druha-kontrola.html','zdroje.html','evidence.json'):
-                  args.append('--exclude=*/kontrolky-a-vystrazna-hlaseni/'+n)
-              a=subprocess.Popen(args+['-C',str(root),'-cf','-','.'],stdout=subprocess.PIPE,stderr=subprocess.DEVNULL)
-              b=subprocess.run(['tar','-C',str(dist),'-xf','-'],stdin=a.stdout,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
-              a.stdout.close()
-              if a.wait() or b.returncode: raise RuntimeError('copy boundary failed')
-              candidates=[]
-              safe_ext={'.docx','.xlsx','.pptx','.odt','.ods','.odp','.bin','.pdf','.svgz','.woff','.woff2','.html','.js','.json','.png','.jpg','.webp','.gif','.dat','.txt','.xml','.css'}
-              for f in sorted(dist.rglob('*')):
-                  if f.is_symlink() or not f.is_file(): continue
-                  with f.open('rb') as fp: prefix=fp.read(512)
-                  kind=signature(prefix)
-                  if not kind: continue
-                  rel=f.relative_to(dist).as_posix()
-                  c=collections.Counter()
-                  row={'path_digest_sha256':hashlib.sha256(rel.encode()).hexdigest(),
-                       'suffix':f.suffix.lower() if f.suffix.lower() in safe_ext else 'other',
-                       'signature':kind,'size_bytes':f.stat().st_size}
-                  if row['size_bytes']<=LIMIT:
-                      raw=f.read_bytes()
-                      row['content_sha256']=hashlib.sha256(raw).hexdigest()
-                      row['structural_class']=classify(raw,kind,c)
-                      old=subprocess.run(['git','show',base+':jasservis.cz/'+rel],stdout=subprocess.PIPE,stderr=subprocess.DEVNULL)
-                      row['same_bytes_in_master']=old.returncode==0 and old.stdout==raw
-                      row['path_in_master']=old.returncode==0
-                  else: c['oversize_unscanned']+=1
-                  row['counts']=dict(c)
-                  candidates.append(row)
-              print('ARTIFACT_TRIAGE '+json.dumps({'schema':1,'pinned_head':'b3fb2485a71187f29dcf8b984517cb99a3770009','base':base,'count':len(candidates),'objects':candidates,'limits':'bounded ZIP/gzip first-level byte scan; structural categories not a final content classification; no OCR or signature validation; paths redacted'},sort_keys=True))
-          PY
-      - name: Verify the three known public topic-search catalogues
-        shell: bash
-        run: |
-          set -euo pipefail
-          python3 -I - <<'PY'
-          import hashlib, json, re, zlib
+          import hashlib, json, re, subprocess, tempfile, zlib
           from pathlib import Path
           root=Path('jasservis.cz')
-          approved={
-              'kontrolky-a-vystrazna-hlaseni/tema-v1.bin':'dabb050c420b0e2334ed5c92caf3fa8898d7820dbac4a8824ee88f621b743b85',
-              'en/kontrolky-a-vystrazna-hlaseni/tema-v1.bin':'5230183de53e4753ba04dc52d6f40a9a34ad87631b4a1c05cd988569486342a9',
-              'de/kontrolky-a-vystrazna-hlaseni/tema-v1.bin':'ff18d04c1dc77cb2208d1719180ec977879ec600ebf46a8d98effc5612ba3b26',
-          }
+          langs=['','en','de']
           def unique_pairs(pairs):
               out={}
               for k,v in pairs:
                   if k in out: raise ValueError('duplicate key')
                   out[k]=v
               return out
-          out=[]
-          for path,sha in approved.items():
-              f=root/path
-              row={'path':path,'expected_digest_matches':False}
+          def inspect(f,base):
+              raw=f.read_bytes()
+              row={'sha256':hashlib.sha256(raw).hexdigest(),'bytes':len(raw)}
               try:
-                  raw=f.read_bytes()
-                  row['expected_digest_matches']=hashlib.sha256(raw).hexdigest()==sha
-                  assert row['expected_digest_matches']
-                  assert len(raw)<=2*1024*1024 and raw[:4]==b'\x1f\x8b\x08\x00'
                   d=zlib.decompressobj(31)
                   payload=d.decompress(raw,8*1024*1024+1)
-                  assert len(payload)<=8*1024*1024 and d.eof and not d.unused_data and not d.unconsumed_tail
+                  row['bounded_stream']=len(raw)<=2*1024*1024 and len(payload)<=8*1024*1024 and d.eof and not d.unused_data and not d.unconsumed_tail
+                  if not row['bounded_stream']: return row
                   c=json.loads(payload.decode('utf-8'),object_pairs_hook=unique_pairs)
-                  assert set(c)=={'version','records','words','hits','exact'}
+                  row['utf8_unique_json']=True
+                  row['expected_keys']=type(c) is dict and set(c)=={'version','records','words','hits','exact'}
+                  if not row['expected_keys']: return row
                   records,words,hits,exact=(c[k] for k in ('records','words','hits','exact'))
-                  assert isinstance(records,list) and isinstance(words,list) and isinstance(hits,list) and isinstance(exact,dict)
-                  assert re.fullmatch('[a-f0-9]{16}',c['version'])
-                  assert all(type(r) is dict and set(r)=={'path','title'} and type(r['path']) is str and type(r['title']) is str and r['title'] and re.fullmatch(r'(?:[a-z0-9-]+/)*(?:#[a-z0-9-]+)?',r['path']) for r in records)
-                  assert len({r['path'] for r in records})==len(records)
-                  assert all(type(w) is str and re.fullmatch(r'[a-z0-9]{2,35}',w) and re.search('[a-z]',w) for w in words)
-                  assert words==sorted(set(words)) and len(words)==len(hits)
-                  assert all(type(h) is list and len(h)%2==0 and all(type(n) is int for n in h) and all(0<=n<len(records) for n in h[::2]) and all(n>=70 for n in h[1::2]) for h in hits)
-                  assert all(re.fullmatch(r'\d+(?:,\d+)*',k) and all(0<=int(x)<len(words) for x in k.split(',')) and type(v) is list and all(type(x) is int and 0<=x<len(records) for x in v) for k,v in exact.items())
-                  digest=hashlib.sha256(json.dumps([records,words,hits,exact],ensure_ascii=False,separators=(',',':')).encode()).hexdigest()[:16]
-                  # JSON.stringify orders integer-like object keys first, in increasing order.
-                  # Python preserves their order from the original serialization.
-                  assert digest==c['version']
-                  language=path.split('/')[0] if path.startswith(('en/','de/')) else ''
-                  base=root/language
-                  missing=0; missing_anchor=0
-                  for r in records:
-                      rel,_,anchor=r['path'].partition('#')
-                      h=base/rel/'index.html'
-                      if not h.is_file(): missing+=1
-                      elif anchor and not re.search(r'\bid=["\x27]'+re.escape(anchor)+r'["\x27]',h.read_text(encoding='utf-8',errors='replace')): missing_anchor+=1
-                  row.update(schema_ok=True,records=len(records),words=len(words),missing_pages=missing,missing_anchors=missing_anchor,uncompressed_bytes=len(payload))
-              except (AssertionError,ValueError,TypeError,KeyError,OSError,zlib.error,RecursionError):
-                  row['schema_ok']=False
-              out.append(row)
-          print('CATALOG_SCHEMA '+json.dumps(out,sort_keys=True))
+                  row['types']=type(records) is list and type(words) is list and type(hits) is list and type(exact) is dict
+                  if not row['types']: return row
+                  row['version_format']=type(c['version']) is str and bool(re.fullmatch('[a-f0-9]{16}',c['version']))
+                  row['record_count']=len(records)
+                  row['word_count']=len(words)
+                  row['invalid_record_count']=sum(not(type(r) is dict and set(r)=={'path','title'} and type(r['path']) is str and type(r['title']) is str and r['title'] and re.fullmatch(r'(?:[a-z0-9-]+/)*(?:#[a-z0-9-]+)?',r['path'])) for r in records)
+                  row['duplicate_path_count']=len(records)-len({r['path'] for r in records if type(r) is dict and type(r.get('path')) is str})
+                  row['invalid_word_count']=sum(not(type(w) is str and re.fullmatch(r'[a-z0-9]{2,35}',w) and re.search('[a-z]',w)) for w in words)
+                  row['sorted_unique_words']=all(type(w) is str for w in words) and words==sorted(set(words))
+                  row['word_hits_length_match']=len(words)==len(hits)
+                  row['invalid_hits_count']=sum(not(type(h) is list and len(h)%2==0 and all(type(n) is int for n in h) and all(0<=n<len(records) for n in h[::2]) and all(n>=70 for n in h[1::2])) for h in hits)
+                  row['invalid_exact_count']=sum(not(re.fullmatch(r'\d+(?:,\d+)*',k) and all(0<=int(x)<len(words) for x in k.split(',')) and type(v) is list and all(type(x) is int and 0<=x<len(records) for x in v)) for k,v in exact.items())
+                  row['version_matches']=hashlib.sha256(json.dumps([records,words,hits,exact],ensure_ascii=False,separators=(',',':')).encode()).hexdigest()[:16]==c['version']
+                  row['missing_pages']=0
+                  row['missing_anchors']=0
+                  if not row['invalid_record_count']:
+                      for r in records:
+                          rel,_,anchor=r['path'].partition('#')
+                          h=base/rel/'index.html'
+                          if not h.is_file(): row['missing_pages']+=1
+                          elif anchor and not re.search(r'\bid=["\x27]'+re.escape(anchor)+r'["\x27]',h.read_text(encoding='utf-8',errors='replace')): row['missing_anchors']+=1
+                  else: row['path_check_skipped']=True
+                  row['indicator_counts']={k:len(re.findall(p,payload.decode('utf-8'),re.I)) for k,p in {
+                      'drive':r'(?:drive|docs)\.google\.com|drive\.(?:usercontent\.google|googleusercontent)\.com',
+                      'ssp':r'\b(?:SSP|Selbststudienprogramm|self[ -]study[ -]program(?:me)?)\s*[-:#]?\s*\d{2,6}\b',
+                      'nhtsa':r'static\.nhtsa\.gov'}.items()}
+              except Exception as e:
+                  row['error_type']=type(e).__name__
+              return row
+          def paths(r):
+              return [r/l/'kontrolky-a-vystrazna-hlaseni/tema-v1.bin' for l in langs]
+          def report(r,revision,phase):
+              out=[]
+              for lang,f in zip(langs,paths(r)):
+                  row=inspect(f,r/lang)
+                  row.update(lang=lang or 'cs',revision=revision,phase=phase)
+                  out.append(row)
+              print('CATALOG_DIAGNOSTICS '+json.dumps(out,sort_keys=True))
+          def regenerate(r,revision):
+              before=[f.read_bytes() for f in paths(r)]
+              p=subprocess.run(['node',str(r/'_warnings/compile-topic-search.mjs')],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=120)
+              if p.returncode!=0:
+                  print('REGENERATION '+json.dumps({'revision':revision,'exit':p.returncode}))
+                  return
+              after=[f.read_bytes() for f in paths(r)]
+              print('REGENERATION '+json.dumps({'revision':revision,'exit':0,'raw_equal':[a==b for a,b in zip(before,after)],'payload_equal':[zlib.decompress(a,31)==zlib.decompress(b,31) for a,b in zip(before,after)]}))
+              report(r,revision,'regenerated')
+              p=subprocess.run(['node',str(r/'_warnings/compile-topic-search.mjs'),'--check'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=120)
+              print('REGEN_CHECK '+json.dumps({'revision':revision,'exit':p.returncode}))
+          report(root,'draft','original')
+          regenerate(root,'draft')
+          with tempfile.TemporaryDirectory() as t:
+              worktree=Path(t)/'master'
+              subprocess.run(['git','worktree','add','--detach',str(worktree),'0b14ff604e1d32e22fda02688f0aec9420db2201'],check=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+              try:
+                  report(worktree/'jasservis.cz','master','original')
+                  regenerate(worktree/'jasservis.cz','master')
+              finally:
+                  subprocess.run(['git','worktree','remove','--force',str(worktree)],check=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
           PY
-          if node jasservis.cz/_warnings/compile-topic-search.mjs --check >/dev/null 2>&1; then
-            echo 'CATALOG_REGENERATION exact_match=yes'
-          else
-            echo 'CATALOG_REGENERATION exact_match=no_or_generator_failed'
-          fi
