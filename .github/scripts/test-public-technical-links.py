@@ -457,6 +457,33 @@ class GateTests(unittest.TestCase):
                 self.assertIn("Artifact holds: 1", result.stdout)
                 self.assertNotIn("asset.bin", result.stdout + result.stderr)
 
+    def test_reviewed_catalogues_only_at_exact_paths(self):
+        site = Path(__file__).resolve().parents[2] / "jasservis.cz"
+        for lang in ("", "en/", "de/"):
+            path = lang + "kontrolky-a-vystrazna-hlaseni/tema-v1.bin"
+            data = (site / path).read_bytes()
+            with self.subTest(path=path):
+                result = self.run_gate({path: data}, "--enforce", "--enforce-new")
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertIn("Artifact holds: 0", result.stdout)
+                result = self.run_gate({"vi/" + path: data}, "--enforce")
+                self.assertEqual(result.returncode, 1)
+                self.assertIn("Artifact holds: 1", result.stdout)
+
+    def test_reviewed_catalogue_mutation_and_wrong_language_fail_closed(self):
+        site = Path(__file__).resolve().parents[2] / "jasservis.cz"
+        path = "kontrolky-a-vystrazna-hlaseni/tema-v1.bin"
+        data = (site / path).read_bytes()
+        for bad in (data + b"\x00", b"not-gzip", b"\x1f\x8bsynthetic-only"):
+            with self.subTest(kind=bad[:8]):
+                result = self.run_gate({path: bad}, "--enforce")
+                self.assertEqual(result.returncode, 1)
+                self.assertIn("Artifact holds: 1", result.stdout)
+                self.assertNotIn(path, result.stdout + result.stderr)
+        result = self.run_gate({"en/" + path: data}, "--enforce")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("Artifact holds: 1", result.stdout)
+
     def test_source_maps_scanned_for_private_links(self):
         marker = "synthetic-private-test-id"
         result = self.run_gate({"app.js.map": '{"sourcesContent":["https://drive.google.com/file/d/' + marker + '"]}'}, "--enforce")

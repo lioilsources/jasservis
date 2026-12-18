@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Inventory external technical references in the customer-facing build."""
 import argparse
+import hashlib
 import html
 import re
+import zlib
 from urllib.parse import urlsplit, unquote
 from pathlib import Path
 
@@ -103,6 +105,27 @@ backup_suffixes = {".bak", ".backup", ".old", ".orig", ".swp", ".swo", ".tmp", "
 archive_suffixes = {".zip", ".7z", ".rar", ".tar", ".tgz", ".gz", ".bz2", ".xz"}
 archive_magic = (b"PK\x03\x04", b"PK\x05\x06", b"PK\x07\x08",
                  b"7z\xbc\xaf\x27\x1c", b"Rar!\x1a\x07", b"\x1f\x8b")
+# Exact-path and exact-content pins for the three reviewed customer search
+# catalogues. Evidence: audit jobs 155408732355 and 155450335905. A new
+# catalogue must be regenerated, inspected and explicitly re-pinned.
+# The decoded JSON is still scanned using the normal reference policy.
+reviewed_catalogues = {
+    "kontrolky-a-vystrazna-hlaseni/tema-v1.bin": "dabb050c420b0e2334ed5c92caf3fa8898d7820dbac4a8824ee88f621b743b85",
+    "en/kontrolky-a-vystrazna-hlaseni/tema-v1.bin": "69820b27fca6edfbb19be9137fafa95ad839a6ef65b157878567754eb0ad81b3",
+    "de/kontrolky-a-vystrazna-hlaseni/tema-v1.bin": "45610b6b50b39911f17c9550a43d392ef61a570374f4a552beb0008b36202a50",
+}
+
+def read_reviewed_catalogue(path, expected):
+    with path.open("rb") as stream:
+        raw = stream.read(2 * 1024 * 1024 + 1)
+    if len(raw) > 2 * 1024 * 1024 or hashlib.sha256(raw).hexdigest() != expected:
+        raise ValueError("unreviewed catalogue")
+    decoder = zlib.decompressobj(31)
+    payload = decoder.decompress(raw, 8 * 1024 * 1024 + 1)
+    if len(payload) > 8 * 1024 * 1024 or not decoder.eof or decoder.unused_data or decoder.unconsumed_tail:
+        raise ValueError("invalid bounded catalogue")
+    return payload.decode("utf-8", errors="strict")
+
 artifact_holds = 0
 for f in sorted(a.root.rglob("*")):
     if f.is_symlink():
@@ -115,15 +138,24 @@ for f in sorted(a.root.rglob("*")):
         artifact_holds += 1
         print("ARTIFACT-HOLD backup or archive filename [path redacted]")
         continue
-    with f.open("rb") as stream:
-        prefix = stream.read(512)
-    if prefix.startswith(archive_magic) or prefix[257:262] == b"ustar":
-        artifact_holds += 1
-        print("ARTIFACT-HOLD archive signature [path redacted]")
-        continue
-    if f.name not in {"_redirects", "_headers"} and f.suffix.lower() not in {".html", ".htm", ".json", ".js", ".xml", ".txt", ".md", ".csv", ".webmanifest", ".mjs", ".cjs", ".py", ".css", ".svg", ".yaml", ".yml", ".ts", ".tsx", ".jsx", ".jsonl", ".ndjson", ".map"}:
-        continue
-    s = f.read_text(encoding="utf-8", errors="replace")
+    rel = f.relative_to(a.root).as_posix()
+    if rel in reviewed_catalogues:
+        try:
+            s = read_reviewed_catalogue(f, reviewed_catalogues[rel])
+        except (OSError, ValueError, zlib.error):
+            artifact_holds += 1
+            print("ARTIFACT-HOLD unreviewed customer catalogue [path redacted]")
+            continue
+    else:
+        with f.open("rb") as stream:
+            prefix = stream.read(512)
+        if prefix.startswith(archive_magic) or prefix[257:262] == b"ustar":
+            artifact_holds += 1
+            print("ARTIFACT-HOLD archive signature [path redacted]")
+            continue
+        if f.name not in {"_redirects", "_headers"} and f.suffix.lower() not in {".html", ".htm", ".json", ".js", ".xml", ".txt", ".md", ".csv", ".webmanifest", ".mjs", ".cjs", ".py", ".css", ".svg", ".yaml", ".yml", ".ts", ".tsx", ".jsx", ".jsonl", ".ndjson", ".map"}:
+            continue
+        s = f.read_text(encoding="utf-8", errors="replace")
     # Normalize encoded separators before extracting URLs, not only after.
     for _ in range(2):
         s = html.unescape(unquote(s)).replace(r"\/", "/")

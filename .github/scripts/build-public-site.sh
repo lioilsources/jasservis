@@ -4,6 +4,10 @@ set -euo pipefail
 source_dir="${1:-jasservis.cz}"
 output_dir="${2:-.pages-dist}"
 
+# Reject stale generated search data before copying any customer artifact.
+# This check is read-only and uses the same generator as the reviewed catalogues.
+node "$source_dir/_warnings/compile-topic-search.mjs" --check
+
 rm -rf "$output_dir"
 mkdir -p "$output_dir"
 
