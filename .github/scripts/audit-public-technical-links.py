@@ -20,6 +20,10 @@ blocked.add("MC-11032141-0001".lower())
 # Public NHTSA bulletins containing workshop measurement or diagnostic details;
 # publishing-policy replacement with erWin, not a private-document leak.
 blocked.update("MC-10216016-0001 MC-10244467-0001".lower().split())
+# Provisional publishing-policy hold: original NHTSA PDF unavailable;
+# secondary metadata indicates a technician-only HV measurement bulletin.
+# Not a verified original-content classification or a private-data leak.
+blocked.add("MC-11001507-0001".lower())
 # Accept explicit, scheme-relative and bare known-host links.
 pattern = re.compile(
     r'https?://[^\s<>"\x27]+'
