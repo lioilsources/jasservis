@@ -24,7 +24,7 @@ jobs:
         shell: bash
         run: |
           python3 -I - <<'PY'
-          import collections, gzip, hashlib, html, io, json, re, shutil, subprocess, tempfile, zipfile
+          import collections, gzip, hashlib, html, io, json, re, resource, shutil, subprocess, tempfile, zipfile
           from urllib.parse import unquote
           from pathlib import Path
 
@@ -74,6 +74,12 @@ jobs:
               if not ids:
                   if drive_target.search(text):
                       c[prefix+'_legacy_shape_without_strict_match_'+scope] += 1
+                      matches = list(drive_target.finditer(text))
+                      # Count only exact fixture suffixes; do not assume other rejected matches are safe.
+                      if all(any(m.group().endswith('/'+f) or m.group().endswith('id='+f) for f in fixtures) for m in matches):
+                          c[prefix+'_legacy_fixture_suffix_only_'+scope] += 1
+                      else:
+                          c[prefix+'_legacy_requires_review_'+scope] += 1
                   return
               unknown = ids - fixtures
               if unknown:
@@ -174,6 +180,41 @@ jobs:
           detach_tool = shutil.which('pdfdetach')
           if not detach_tool:
               raise RuntimeError('PDF attachment lister missing')
+          ATTACH_LIMIT = 8 * 1024 * 1024
+          def bounded_output():
+              resource.setrlimit(resource.RLIMIT_FSIZE, (ATTACH_LIMIT, ATTACH_LIMIT))
+          def inspect_attachments(pdf_path,n,scope,c):
+              # Explicit output path: never trust or print original attachment names.
+              with tempfile.TemporaryDirectory() as td:
+                  dst = Path(td)/'attachment.bin'
+                  for i in range(1,min(n,32)+1):
+                      try:
+                          dst.unlink(missing_ok=True)
+                          p = subprocess.run([detach_tool,'-save',str(i),'-o',str(dst),pdf_path],
+                              stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=15,preexec_fn=bounded_output)
+                          if p.returncode or not dst.is_file() or dst.stat().st_size >= ATTACH_LIMIT:
+                              c['attachment_extract_failed_or_limited'] += 1
+                              continue
+                          raw = dst.read_bytes()
+                          c['attachment_content_scanned'] += 1
+                          c['attachment_content_'+scope] += 1
+                          # Structural indicators only; no authenticity claim.
+                          if b'jumb' in raw and b'c2pa' in raw.lower():
+                              c['attachment_jumbf_c2pa_indicator'] += 1
+                          elif raw.startswith(b'%PDF-'):
+                              c['attachment_pdf_requires_review'] += 1
+                          elif raw.startswith((b'PK\x03\x04',b'\x1f\x8b',b'7z\xbc\xaf\x27\x1c',b'Rar!')):
+                              c['attachment_archive_requires_review'] += 1
+                          else:
+                              c['attachment_other_requires_review'] += 1
+                          att = normalized(raw)
+                          for kind,pattern in patterns.items():
+                              if pattern.search(att):
+                                  c['attachment_'+kind+'_candidate'] += 1
+                          triage_target(att,scope,'attachment',c)
+                      except (OSError,subprocess.TimeoutExpired):
+                          c['attachment_extract_failed_or_limited'] += 1
+                  c['attachment_extract_failed_or_limited'] += max(0,n-32)
           proc = subprocess.Popen(['git','cat-file','--batch'],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL)
           try:
               for oid,size in blobs:
@@ -212,6 +253,10 @@ jobs:
                               n = int(m.group(1))
                               c['pdf_listed_attachments_total'] += n
                               if n:
+                                  with tempfile.NamedTemporaryFile(suffix='.pdf') as pdf_tmp:
+                                      pdf_tmp.write(raw)
+                                      pdf_tmp.flush()
+                                      inspect_attachments(pdf_tmp.name,n,scope,c)
                                   c['pdf_with_listed_attachments'] += 1
                                   c['pdf_attachment_list_'+scope] += 1
                               names = d.stdout.splitlines()[1:]
@@ -277,7 +322,7 @@ jobs:
           # Only aggregate counts and hashes of candidate-set identifiers; no path, link,
           # raw text, PDF bytes, names, credentials or per-object identifiers in public logs.
           c['strict_distinct_unverified_target_ids'] = len(unknown_ids)
-          report = {'schema':3,'limits':{'raw_blob_bytes':LIMIT,'images':'raw bytes only','pdf':'text extraction only; no visual verification','archives':'bounded ZIP/gzip first level, no nested extraction; archive PDF raw only'},
+          report = {'schema':4,'limits':{'raw_blob_bytes':LIMIT,'images':'raw bytes only','pdf':'text extraction, bounded attachment byte scan, no visual verification or manifest signature validation','archives':'bounded ZIP/gzip first level, no nested extraction; archive PDF raw only'},
                     'counts':dict(sorted(c.items())),
                     'blob_set_digest':hashlib.sha256(b'\n'.join(oid for oid,_ in blobs)).hexdigest(),
                     'candidate_set_digests':{k:hashlib.sha256('\n'.join(sorted(v)).encode()).hexdigest() for k,v in candidate_hashes.items()}}
