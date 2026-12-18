@@ -20,6 +20,7 @@ jobs:
           sudo apt-get install -y --no-install-recommends poppler-utils
           command -v pdftotext >/dev/null
           command -v pdfdetach >/dev/null
+          command -v pdfinfo >/dev/null
       - name: Inventory reachable objects without publishing source data
         shell: bash
         run: |
@@ -207,6 +208,20 @@ jobs:
                               c['attachment_archive_requires_review'] += 1
                           else:
                               c['attachment_other_requires_review'] += 1
+                              # Report only fixed type labels, never names, content, or identifiers.
+                              lead = raw.lstrip()
+                              if lead.startswith((b'<?xml',b'<x:xmpmeta',b'<rdf:RDF')):
+                                  c['attachment_other_xml_indicator'] += 1
+                              elif lead.startswith((b'{',b'[')):
+                                  try:
+                                      json.loads(lead)
+                                      c['attachment_other_json_parse_ok'] += 1
+                                  except (ValueError,UnicodeError,RecursionError):
+                                      c['attachment_other_unknown_format'] += 1
+                              elif raw.startswith((b'\x89PNG',b'\xff\xd8\xff',b'GIF8',b'RIFF')):
+                                  c['attachment_other_image_indicator'] += 1
+                              else:
+                                  c['attachment_other_unknown_format'] += 1
                           att = normalized(raw)
                           for kind,pattern in patterns.items():
                               if pattern.search(att):
@@ -247,6 +262,23 @@ jobs:
                               tmp.write(raw)
                               tmp.flush()
                               d = subprocess.run([detach_tool,'-list',tmp.name],stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,timeout=20)
+                              # PDF link annotations can be compressed and absent from pdftotext.
+                              # Inspect separately and never emit their URLs to public logs.
+                              try:
+                                  u = subprocess.run(['pdfinfo','-url',tmp.name],
+                                      stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,timeout=20)
+                                  if u.returncode == 0:
+                                      c['pdf_annotation_url_scan_ok'] += 1
+                                      annotation_text = normalized(u.stdout)
+                                      c['pdf_annotation_url_rows'] += sum(bool(re.match(r'^\s*\d+\s+',line)) for line in annotation_text.splitlines())
+                                      for kind,pattern in patterns.items():
+                                          if pattern.search(annotation_text):
+                                              c['pdf_annotation_'+kind+'_candidate_'+scope] += 1
+                                      triage_target(annotation_text,scope,'pdf_annotation',c)
+                                  else:
+                                      c['pdf_annotation_url_scan_failed'] += 1
+                              except (OSError,subprocess.TimeoutExpired):
+                                  c['pdf_annotation_url_scan_failed'] += 1
                           m = re.match(rb'^\s*(\d+)\s+embedded files?',d.stdout)
                           if d.returncode == 0 and m:
                               c['pdf_attachment_list_ok'] += 1
@@ -282,6 +314,12 @@ jobs:
                   triage_target(text,scope,'raw_or_pdf',c)
                   if patterns['ssp_number'].search(text):
                       c['ssp_number_'+scope] += 1
+                      # Signals, not a document classification: distinguish a reference from a PDF blob.
+                      c['ssp_candidate_pdf' if raw.startswith(b'%PDF-') else 'ssp_candidate_non_pdf'] += 1
+                      if patterns['nhtsa_document_id'].search(text):
+                          c['ssp_candidate_with_nhtsa_id'] += 1
+                      if patterns['drive_or_docs_domain'].search(text):
+                          c['ssp_candidate_with_drive_domain'] += 1
                   if patterns['drive_or_docs_domain'].search(text):
                       c['drive_domain_raw_or_pdf_candidate'] += 1
                       c['drive_target_shaped_raw_or_pdf' if drive_target.search(text) else 'drive_domain_without_recognized_target'] += 1
@@ -322,7 +360,7 @@ jobs:
           # Only aggregate counts and hashes of candidate-set identifiers; no path, link,
           # raw text, PDF bytes, names, credentials or per-object identifiers in public logs.
           c['strict_distinct_unverified_target_ids'] = len(unknown_ids)
-          report = {'schema':4,'limits':{'raw_blob_bytes':LIMIT,'images':'raw bytes only','pdf':'text extraction, bounded attachment byte scan, no visual verification or manifest signature validation','archives':'bounded ZIP/gzip first level, no nested extraction; archive PDF raw only'},
+          report = {'schema':5,'limits':{'raw_blob_bytes':LIMIT,'images':'raw bytes only','pdf':'text and PDF URL annotations, bounded attachment byte scan and format indicators, no visual verification or manifest signature validation','archives':'bounded ZIP/gzip first level, no nested extraction; archive PDF raw only'},
                     'counts':dict(sorted(c.items())),
                     'blob_set_digest':hashlib.sha256(b'\n'.join(oid for oid,_ in blobs)).hexdigest(),
                     'candidate_set_digests':{k:hashlib.sha256('\n'.join(sorted(v)).encode()).hexdigest() for k,v in candidate_hashes.items()}}
