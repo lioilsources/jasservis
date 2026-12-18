@@ -1,0 +1,147 @@
+name: Read-only held archive triage
+on:
+  push:
+    branches: [audit-history-inventory-20261217]
+    paths: ['.github/workflows/audit-held-archives.yml']
+permissions:
+  contents: read
+jobs:
+  triage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: b3fb2485a71187f29dcf8b984517cb99a3770009
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Reproduce copy boundary and inspect archive signatures without publication
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "b3fb2485a71187f29dcf8b984517cb99a3770009"
+          git cat-file -e "0b14ff604e1d32e22fda02688f0aec9420db2201^{commit}"
+          python3 -I - <<'PY'
+          import collections, gzip, hashlib, html, io, json, re, subprocess, zipfile
+          from pathlib import Path
+          from urllib.parse import unquote
+          import tempfile
+          
+          # Copy rule matches build-public-site.sh at the pinned draft revision.
+          # Never execute any customer artifact or emit filenames, URLs, member names,
+          # raw bytes or extracted text to the public Actions log.
+          root = Path('jasservis.cz')
+          base = '0b14ff604e1d32e22fda02688f0aec9420db2201'
+          LIMIT = 32 * 1024 * 1024
+          MEMBER_LIMIT = 8 * 1024 * 1024
+          TOTAL_LIMIT = 64 * 1024 * 1024
+          ENTRY_LIMIT = 1000
+          magic = (b'PK\x03\x04', b'PK\x05\x06', b'PK\x07\x08',
+                   b'7z\xbc\xaf\x27\x1c', b'Rar!\x1a\x07', b'\x1f\x8b')
+          patterns = {
+              'drive_domain': re.compile(r'(?:drive|docs)\.google\.com|drive\.(?:usercontent\.google|googleusercontent)\.com', re.I),
+              'ssp_label': re.compile(r'\b(?:SSP|Selbststudienprogramm|self[ -]study[ -]program(?:me)?)\s*[-:#]?\s*\d{2,6}\b', re.I),
+              'nhtsa_domain': re.compile(r'static\.nhtsa\.gov', re.I),
+          }
+          def normalize(raw):
+              s = raw.decode('utf-8','replace')
+              if b'\x00' in raw[:4096]:
+                  s += '\n' + raw.replace(b'\x00',b'').decode('utf-8','replace')
+              for _ in range(2):
+                  s = html.unescape(unquote(s)).replace(r'\/','/')
+                  s = re.sub(r'\\u00(2[eEfF]|3[aA]|26)',lambda m:chr(int(m.group(1),16)),s)
+              return s
+          def signature(raw):
+              if raw.startswith(magic[:3]): return 'zip'
+              if raw.startswith(magic[3]): return '7z'
+              if raw.startswith(magic[4]): return 'rar'
+              if raw.startswith(magic[5]): return 'gzip'
+              if raw[257:262] == b'ustar': return 'tar'
+              return None
+          def inspect_bytes(raw,c):
+              c['scanned_units'] += 1
+              s=normalize(raw)
+              for k,p in patterns.items():
+                  if p.search(s): c[k+'_candidate_units'] += 1
+              if raw.startswith(b'%PDF-'): c['embedded_pdf_raw_only'] += 1
+              if signature(raw): c['nested_archive_raw_only'] += 1
+              if raw.startswith((b'\x89PNG',b'\xff\xd8\xff',b'GIF8',b'RIFF')):
+                  c['image_raw_only'] += 1
+          def classify(raw,kind,c):
+              result='unclassified'
+              if kind=='zip':
+                  try:
+                      with zipfile.ZipFile(io.BytesIO(raw)) as z:
+                          entries=[e for e in z.infolist() if not e.is_dir()]
+                          names={e.filename for e in entries}
+                          if '[Content_Types].xml' in names and 'word/document.xml' in names: result='ooxml_word'
+                          elif '[Content_Types].xml' in names and 'xl/workbook.xml' in names: result='ooxml_spreadsheet'
+                          elif '[Content_Types].xml' in names and 'ppt/presentation.xml' in names: result='ooxml_presentation'
+                          elif 'mimetype' in names and 'content.xml' in names: result='odf_candidate'
+                          else: result='generic_zip'
+                          c['members_total']=len(entries)
+                          c['members_skipped']=max(0,len(entries)-ENTRY_LIMIT)
+                          c['office_embedded_objects']=sum('/embeddings/' in e.filename.lower() for e in entries)
+                          c['macro_indicators']=sum(e.filename.lower().endswith('vbaproject.bin') for e in entries)
+                          budget=TOTAL_LIMIT
+                          for e in entries[:ENTRY_LIMIT]:
+                              allowed=min(MEMBER_LIMIT,budget)
+                              if e.file_size>allowed or e.flag_bits&1:
+                                  c['members_skipped']+=1
+                                  continue
+                              try:
+                                  with z.open(e) as fp: b=fp.read(allowed+1)
+                                  if len(b)!=e.file_size or len(b)>allowed:
+                                      c['members_failed']+=1
+                                      continue
+                                  budget-=len(b)
+                                  c['members_scanned']+=1
+                                  inspect_bytes(b,c)
+                              except Exception: c['members_failed']+=1
+                  except Exception: c['container_parse_failed']+=1
+              elif kind=='gzip':
+                  result='gzip_stream'
+                  try:
+                      with gzip.GzipFile(fileobj=io.BytesIO(raw)) as fp: b=fp.read(MEMBER_LIMIT+1)
+                      if len(b)>MEMBER_LIMIT: c['members_skipped']+=1
+                      else:
+                          c['members_scanned']+=1
+                          inspect_bytes(b,c)
+                          if b.lstrip().startswith(b'<svg') or b'<svg' in b[:512]: result='gzip_svg_candidate'
+                  except Exception: c['container_parse_failed']+=1
+              else: c['unsupported_archive_format']+=1
+              return result
+          with tempfile.TemporaryDirectory() as tmp:
+              dist=Path(tmp)/'dist'
+              dist.mkdir()
+              args=['tar','--exclude=./_warnings','--exclude=./_media','--exclude=*.zip']
+              for n in ('revize.html','revize-kapitol.html','druha-kontrola.html','zdroje.html','evidence.json'):
+                  args.append('--exclude=*/kontrolky-a-vystrazna-hlaseni/'+n)
+              a=subprocess.Popen(args+['-C',str(root),'-cf','-','.'],stdout=subprocess.PIPE,stderr=subprocess.DEVNULL)
+              b=subprocess.run(['tar','-C',str(dist),'-xf','-'],stdin=a.stdout,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+              a.stdout.close()
+              if a.wait() or b.returncode: raise RuntimeError('copy boundary failed')
+              candidates=[]
+              safe_ext={'.docx','.xlsx','.pptx','.odt','.ods','.odp','.bin','.pdf','.svgz','.woff','.woff2','.html','.js','.json','.png','.jpg','.webp','.gif','.dat','.txt','.xml','.css'}
+              for f in sorted(dist.rglob('*')):
+                  if f.is_symlink() or not f.is_file(): continue
+                  with f.open('rb') as fp: prefix=fp.read(512)
+                  kind=signature(prefix)
+                  if not kind: continue
+                  rel=f.relative_to(dist).as_posix()
+                  c=collections.Counter()
+                  row={'path_digest_sha256':hashlib.sha256(rel.encode()).hexdigest(),
+                       'suffix':f.suffix.lower() if f.suffix.lower() in safe_ext else 'other',
+                       'signature':kind,'size_bytes':f.stat().st_size}
+                  if row['size_bytes']<=LIMIT:
+                      raw=f.read_bytes()
+                      row['content_sha256']=hashlib.sha256(raw).hexdigest()
+                      row['structural_class']=classify(raw,kind,c)
+                      old=subprocess.run(['git','show',base+':jasservis.cz/'+rel],stdout=subprocess.PIPE,stderr=subprocess.DEVNULL)
+                      row['same_bytes_in_master']=old.returncode==0 and old.stdout==raw
+                      row['path_in_master']=old.returncode==0
+                  else: c['oversize_unscanned']+=1
+                  row['counts']=dict(c)
+                  candidates.append(row)
+              print('ARTIFACT_TRIAGE '+json.dumps({'schema':1,'pinned_head':'b3fb2485a71187f29dcf8b984517cb99a3770009','base':base,'count':len(candidates),'objects':candidates,'limits':'bounded ZIP/gzip first-level byte scan; structural categories not a final content classification; no OCR or signature validation; paths redacted'},sort_keys=True))
+          PY
