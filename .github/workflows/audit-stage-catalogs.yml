@@ -1,0 +1,56 @@
+name: Stage reviewed customer catalogues in isolated audit branch
+on:
+  push:
+    branches: [audit-history-inventory-20261217]
+    paths: ['.github/workflows/audit-stage-catalogs.yml']
+permissions:
+  contents: read
+jobs:
+  stage:
+    if: github.ref == 'refs/heads/audit-history-inventory-20261217'
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: b3fb2485a71187f29dcf8b984517cb99a3770009
+          persist-credentials: false
+      - name: Reproduce only previously reviewed catalogues
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = b3fb2485a71187f29dcf8b984517cb99a3770009
+          echo "BASE_TREE=$(git rev-parse HEAD^{tree})"
+          node jasservis.cz/_warnings/compile-topic-search.mjs
+          node jasservis.cz/_warnings/compile-topic-search.mjs --check
+          sha256sum --check <<'HASHES'
+          dabb050c420b0e2334ed5c92caf3fa8898d7820dbac4a8824ee88f621b743b85  jasservis.cz/kontrolky-a-vystrazna-hlaseni/tema-v1.bin
+          69820b27fca6edfbb19be9137fafa95ad839a6ef65b157878567754eb0ad81b3  jasservis.cz/en/kontrolky-a-vystrazna-hlaseni/tema-v1.bin
+          45610b6b50b39911f17c9550a43d392ef61a570374f4a552beb0008b36202a50  jasservis.cz/de/kontrolky-a-vystrazna-hlaseni/tema-v1.bin
+          HASHES
+          test "$(git diff --name-only | LC_ALL=C sort)" = "$(printf '%s\n' jasservis.cz/de/kontrolky-a-vystrazna-hlaseni/tema-v1.bin jasservis.cz/en/kontrolky-a-vystrazna-hlaseni/tema-v1.bin)"
+          test -z "$(git ls-files --others --exclude-standard)"
+          git add -- jasservis.cz/en/kontrolky-a-vystrazna-hlaseni/tema-v1.bin jasservis.cz/de/kontrolky-a-vystrazna-hlaseni/tema-v1.bin
+          git -c user.name='J&S catalogue audit' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Stage two reviewed regenerated customer catalogues'
+          echo "STAGED_COMMIT=$(git rev-parse HEAD)"
+          echo "STAGED_TREE=$(git rev-parse HEAD^{tree})"
+      - name: Push only to a new isolated audit branch
+        env:
+          AUDIT_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          askpass="$(mktemp)"
+          trap 'rm -f "$askpass"' EXIT
+          cat >"$askpass" <<'ASKPASS'
+          #!/bin/sh
+          case "$1" in
+            *Username*) printf '%s\n' x-access-token ;;
+            *) printf '%s\n' "$AUDIT_TOKEN" ;;
+          esac
+          ASKPASS
+          chmod 700 "$askpass"
+          export GIT_ASKPASS="$askpass" GIT_TERMINAL_PROMPT=0
+          git -c credential.helper= push --force-with-lease=refs/heads/audit-catalog-regenerated-20261218: origin HEAD:refs/heads/audit-catalog-regenerated-20261218
