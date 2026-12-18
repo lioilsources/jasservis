@@ -19,11 +19,12 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends poppler-utils
           command -v pdftotext >/dev/null
+          command -v pdfdetach >/dev/null
       - name: Inventory reachable objects without publishing source data
         shell: bash
         run: |
           python3 -I - <<'PY'
-          import collections, gzip, hashlib, html, io, json, re, shutil, subprocess, zipfile
+          import collections, gzip, hashlib, html, io, json, re, shutil, subprocess, tempfile, zipfile
           from urllib.parse import unquote
           from pathlib import Path
 
@@ -54,6 +55,32 @@ jobs:
           drive_target = re.compile(r'(?:drive|docs)\.google\.com/(?:[^\s"<>]{0,80}/)?(?:d|folders)/[A-Za-z0-9_-]{10,}|(?:drive|docs)\.google\.com/[^\s"<>]{0,200}[?&]id=[A-Za-z0-9_-]{10,}', re.I)
           assert drive_target.search('https://drive.'+'google.com/file/d/'+'synthetic_only_123456/view')
           assert not drive_target.search('drive.'+'google.com')
+          # Exact test identifiers verified in the gate tests and scanner itself.
+          fixtures = {'synthetic-private-test-id','synthetic-private-download-test','synthetic_only_123456'}
+          target_id = re.compile(
+              r'(?<![\w.@/-])(?:https?://|//)?(?:drive\.google\.com|docs\.google\.com|drive\.usercontent\.google\.com|drive\.googleusercontent\.com)/'
+              r'(?:[^\s"<>?#]{0,100}/)?(?:d/(?:e/)?|folders/)([A-Za-z0-9_-]{10,})(?![A-Za-z0-9_-])'
+              r'|(?<![\w.@/-])(?:https?://|//)?(?:drive\.google\.com|docs\.google\.com|drive\.usercontent\.google\.com|drive\.googleusercontent\.com)/'
+              r'[^\s"<>#]{0,200}?[?&]id=([A-Za-z0-9_-]{10,})(?![A-Za-z0-9_-])', re.I)
+          def target_ids(text):
+              return {a or b for a,b in target_id.findall(text)}
+          assert target_ids('https://drive.'+'google.com/file/d/'+'synthetic-private-test-id/view') == {'synthetic-private-test-id'}
+          assert target_ids('https://drive.usercontent.'+'google.com/download?id='+'synthetic-private-download-test') == {'synthetic-private-download-test'}
+          assert not target_ids('https://drive.google.com.example.invalid/file/d/synthetic-private-test-id')
+          assert not target_ids('https://example.invalid/docs.google.com/document/d/synthetic-private-test-id')
+          unknown_ids = set()
+          def triage_target(text, scope, prefix, c):
+              ids = target_ids(text)
+              if not ids:
+                  if drive_target.search(text):
+                      c[prefix+'_legacy_shape_without_strict_match_'+scope] += 1
+                  return
+              unknown = ids - fixtures
+              if unknown:
+                  unknown_ids.update(unknown)
+                  c[prefix+'_unverified_target_'+scope] += 1
+              else:
+                  c[prefix+'_exact_fixture_only_'+scope] += 1
           ARCHIVE_LIMIT = 64 * 1024 * 1024
           MEMBER_LIMIT = 8 * 1024 * 1024
           ENTRY_LIMIT = 1000
@@ -144,6 +171,9 @@ jobs:
           if not pdf_tool:
               raise RuntimeError('PDF text extractor missing')
           candidate_hashes = {k: [] for k in patterns}
+          detach_tool = shutil.which('pdfdetach')
+          if not detach_tool:
+              raise RuntimeError('PDF attachment lister missing')
           proc = subprocess.Popen(['git','cat-file','--batch'],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL)
           try:
               for oid,size in blobs:
@@ -166,10 +196,30 @@ jobs:
                   if raw.startswith((b'\x89PNG',b'\xff\xd8\xff',b'GIF8',b'RIFF')):
                       c['image_or_riff_raw_only'] += 1
                   text = normalized(raw)
+                  scope = ('both' if oid in master_blobs and oid in draft_blobs else 'master_only' if oid in master_blobs else 'draft_only' if oid in draft_blobs else 'history_only')
                   if raw.startswith(b'%PDF-'):
                       c['pdf_blobs'] += 1
                       if re.search(rb'/EmbeddedFiles?\b',raw):
                           c['pdf_attachment_marker'] += 1
+                      try:
+                          with tempfile.NamedTemporaryFile(suffix='.pdf') as tmp:
+                              tmp.write(raw)
+                              tmp.flush()
+                              d = subprocess.run([detach_tool,'-list',tmp.name],stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,timeout=20)
+                          m = re.match(rb'^\s*(\d+)\s+embedded files?',d.stdout)
+                          if d.returncode == 0 and m:
+                              c['pdf_attachment_list_ok'] += 1
+                              n = int(m.group(1))
+                              c['pdf_listed_attachments_total'] += n
+                              if n:
+                                  c['pdf_with_listed_attachments'] += 1
+                                  c['pdf_attachment_list_'+scope] += 1
+                              names = d.stdout.splitlines()[1:]
+                              c['pdf_attachment_name_c2pa_indicator'] += sum(bool(re.search(rb'c2pa|\.c2pa\b',name,re.I)) for name in names)
+                          else:
+                              c['pdf_attachment_list_failed'] += 1
+                      except (OSError,subprocess.TimeoutExpired):
+                          c['pdf_attachment_list_failed'] += 1
                       if pdf_tool:
                           try:
                               p = subprocess.run([pdf_tool,'-','-'],input=raw,stdout=subprocess.PIPE,
@@ -184,6 +234,9 @@ jobs:
                               c['pdf_text_failed'] += 1
                       else:
                           c['pdf_text_unavailable'] += 1
+                  triage_target(text,scope,'raw_or_pdf',c)
+                  if patterns['ssp_number'].search(text):
+                      c['ssp_number_'+scope] += 1
                   if patterns['drive_or_docs_domain'].search(text):
                       c['drive_domain_raw_or_pdf_candidate'] += 1
                       c['drive_target_shaped_raw_or_pdf' if drive_target.search(text) else 'drive_domain_without_recognized_target'] += 1
@@ -205,6 +258,7 @@ jobs:
                           for kind, pattern in patterns.items():
                               if pattern.search(member_text):
                                   archive_hits.add(kind)
+                          triage_target(member_text,scope,'archive_member',c)
                           if drive_target.search(member_text):
                               archive_hits.add('drive_target_shaped')
                       for kind in archive_hits:
@@ -222,7 +276,8 @@ jobs:
               c.setdefault(kind+'_candidate_blobs',0)
           # Only aggregate counts and hashes of candidate-set identifiers; no path, link,
           # raw text, PDF bytes, names, credentials or per-object identifiers in public logs.
-          report = {'schema':2,'limits':{'raw_blob_bytes':LIMIT,'images':'raw bytes only','pdf':'text extraction only; no visual verification','archives':'bounded ZIP/gzip first level, no nested extraction; archive PDF raw only'},
+          c['strict_distinct_unverified_target_ids'] = len(unknown_ids)
+          report = {'schema':3,'limits':{'raw_blob_bytes':LIMIT,'images':'raw bytes only','pdf':'text extraction only; no visual verification','archives':'bounded ZIP/gzip first level, no nested extraction; archive PDF raw only'},
                     'counts':dict(sorted(c.items())),
                     'blob_set_digest':hashlib.sha256(b'\n'.join(oid for oid,_ in blobs)).hexdigest(),
                     'candidate_set_digests':{k:hashlib.sha256('\n'.join(sorted(v)).encode()).hexdigest() for k,v in candidate_hashes.items()}}
