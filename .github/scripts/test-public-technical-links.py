@@ -15,7 +15,10 @@ class GateTests(unittest.TestCase):
             for name, value in contents.items():
                 target = root / name
                 target.parent.mkdir(parents=True, exist_ok=True)
-                target.write_text(value, encoding="utf-8")
+                if isinstance(value, bytes):
+                    target.write_bytes(value)
+                else:
+                    target.write_text(value, encoding="utf-8")
             return subprocess.run([sys.executable, str(SCRIPT), tmp, *args],
                                   capture_output=True, text=True)
 
@@ -434,6 +437,50 @@ class GateTests(unittest.TestCase):
         result = self.run_gate({"index.html": "https://erwin.vwgroup-datahub.com/"}, "--enforce", "--enforce-new")
         self.assertEqual(result.returncode, 0)
         self.assertIn("Blocked references: 0", result.stdout)
+
+
+    def test_backup_archive_filenames_fail_closed(self):
+        for name in ("page.HTML.BAK", "data.json.old", "private~",
+                     "copy.zip", "copy.7z", "copy.tar.gz", "copy.rar"):
+            with self.subTest(name=name):
+                result = self.run_gate({"vi/" + name: "synthetic-only"}, "--enforce")
+                self.assertEqual(result.returncode, 1)
+                self.assertIn("Artifact holds: 1", result.stdout)
+                self.assertNotIn(name, result.stdout + result.stderr)
+
+    def test_renamed_archive_signatures_fail_closed(self):
+        for signature in (b"PK\x03\x04", b"PK\x05\x06", b"7z\xbc\xaf\x27\x1c",
+                          b"Rar!\x1a\x07", b"\x1f\x8b", b"\x00" * 257 + b"ustar"):
+            with self.subTest(signature=signature):
+                result = self.run_gate({"asset.bin": signature + b"synthetic-only"}, "--enforce")
+                self.assertEqual(result.returncode, 1)
+                self.assertIn("Artifact holds: 1", result.stdout)
+                self.assertNotIn("asset.bin", result.stdout + result.stderr)
+
+    def test_source_maps_scanned_for_private_links(self):
+        marker = "synthetic-private-test-id"
+        result = self.run_gate({"app.js.map": '{"sourcesContent":["https://drive.google.com/file/d/' + marker + '"]}'}, "--enforce")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("Blocked references: 1", result.stdout)
+        self.assertNotIn(marker, result.stdout + result.stderr)
+        result = self.run_gate({"app.js.map": '{"sourcesContent":["ordinary code"]}'}, "--enforce")
+        self.assertEqual(result.returncode, 0)
+        self.assertIn("Artifact holds: 0", result.stdout)
+
+    def test_symlink_not_followed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "public"
+            root.mkdir()
+            outside = Path(tmp) / "outside.txt"
+            outside.write_text("synthetic-only", encoding="utf-8")
+            (root / "link.txt").symlink_to(outside)
+            (root / "missing").symlink_to(Path(tmp) / "absent")
+            result = subprocess.run([sys.executable, str(SCRIPT), str(root), "--enforce"],
+                                    capture_output=True, text=True)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("Artifact holds: 2", result.stdout)
+            self.assertNotIn("link.txt", result.stdout + result.stderr)
+            self.assertNotIn("outside.txt", result.stdout + result.stderr)
 
 if __name__ == "__main__":
     unittest.main()

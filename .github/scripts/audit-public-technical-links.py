@@ -95,8 +95,33 @@ bad = review = retained = unresolved = new_unresolved = 0
 review_documents = set()
 retained_documents = set()
 unresolved_documents = set()
+# Backups and archives must not pass merely because their extension is not
+# part of the text scanner. Source maps are text and may contain source code.
+# Reject symlinks before is_file() so broken links and directory links are
+# included, without following them outside the customer artifact.
+backup_suffixes = {".bak", ".backup", ".old", ".orig", ".swp", ".swo", ".tmp", ".save"}
+archive_suffixes = {".zip", ".7z", ".rar", ".tar", ".tgz", ".gz", ".bz2", ".xz"}
+archive_magic = (b"PK\x03\x04", b"PK\x05\x06", b"PK\x07\x08",
+                 b"7z\xbc\xaf\x27\x1c", b"Rar!\x1a\x07", b"\x1f\x8b")
+artifact_holds = 0
 for f in sorted(a.root.rglob("*")):
-    if not f.is_file() or (f.name not in {"_redirects", "_headers"} and f.suffix.lower() not in {".html", ".htm", ".json", ".js", ".xml", ".txt", ".md", ".csv", ".webmanifest", ".mjs", ".cjs", ".py", ".css", ".svg", ".yaml", ".yml", ".ts", ".tsx", ".jsx", ".jsonl", ".ndjson"}):
+    if f.is_symlink():
+        artifact_holds += 1
+        print("ARTIFACT-HOLD symlink [path redacted]")
+        continue
+    if not f.is_file():
+        continue
+    if f.name.endswith("~") or f.suffix.lower() in backup_suffixes | archive_suffixes:
+        artifact_holds += 1
+        print("ARTIFACT-HOLD backup or archive filename [path redacted]")
+        continue
+    with f.open("rb") as stream:
+        prefix = stream.read(512)
+    if prefix.startswith(archive_magic) or prefix[257:262] == b"ustar":
+        artifact_holds += 1
+        print("ARTIFACT-HOLD archive signature [path redacted]")
+        continue
+    if f.name not in {"_redirects", "_headers"} and f.suffix.lower() not in {".html", ".htm", ".json", ".js", ".xml", ".txt", ".md", ".csv", ".webmanifest", ".mjs", ".cjs", ".py", ".css", ".svg", ".yaml", ".yml", ".ts", ".tsx", ".jsx", ".jsonl", ".ndjson", ".map"}:
         continue
     s = f.read_text(encoding="utf-8", errors="replace")
     # Normalize encoded separators before extracting URLs, not only after.
@@ -132,4 +157,5 @@ print(f"Blocked references: {bad}; review references: {review}")
 print(f"Review classification (unique file-URL pairs): retained-information={retained}; unclassified={unresolved}")
 print(f"Review document paths: total={len(review_documents)}; retained-information={len(retained_documents)}; unclassified={len(unresolved_documents)}")
 print(f"New unclassified file-URL pairs: {new_unresolved}")
-raise SystemExit(1 if (a.enforce and bad) or (a.enforce_new and new_unresolved) else 0)
+print(f"Artifact holds: {artifact_holds}")
+raise SystemExit(1 if (a.enforce and (bad or artifact_holds)) or (a.enforce_new and new_unresolved) else 0)
