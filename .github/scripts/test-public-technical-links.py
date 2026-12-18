@@ -308,5 +308,31 @@ class GateTests(unittest.TestCase):
                 self.assertIn("review references: 1", result.stdout)
 
 
+
+    def test_encoded_drive_links_and_alternate_download_host(self):
+        marker = "synthetic-private-test-id"
+        for link in (
+            "https://drive.googleusercontent.com/download?id=" + marker,
+            "drive.googleusercontent.com/download?id=" + marker,
+            "https%3A%2F%2Fdrive%2Egoogle%2Ecom%2Ffile%2Fd%2F" + marker,
+            "https%253A%252F%252Fdocs%252Egoogle%252Ecom%252Fdocument%252Fd%252F" + marker,
+            r"https\u003a\u002f\u002fdrive\u002egoogle\u002ecom\u002ffile\u002fd\u002f" + marker,
+            "drive.google.com./file/d/" + marker,
+        ):
+            with self.subTest(link=link):
+                result = self.run_gate({"vi/app.json": link}, "--enforce")
+                self.assertEqual(result.returncode, 1)
+                self.assertIn("Blocked references: 1", result.stdout)
+                self.assertNotIn(marker, result.stdout + result.stderr)
+
+    def test_extensionless_host_configuration(self):
+        for name in ("_redirects", "_headers"):
+            with self.subTest(name=name):
+                result = self.run_gate({name: "/sample https://drive.google.com/file/d/synthetic-private-test-id 302"}, "--enforce")
+                self.assertEqual(result.returncode, 1)
+                self.assertIn("Blocked references: 1", result.stdout)
+                self.assertNotIn("synthetic-private-test-id", result.stdout + result.stderr)
+
+
 if __name__ == "__main__":
     unittest.main()
