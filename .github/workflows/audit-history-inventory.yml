@@ -158,17 +158,30 @@ jobs:
               if time.monotonic() >= OCR_DEADLINE:
                   c[prefix+'_units_deferred_time_limit'] += 1
                   return
-              try:
-                  p = subprocess.run(['tesseract',str(path),'stdout','-l',OCR_LANG,'--psm','11'],
-                      stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,timeout=18,env={**os.environ,'OMP_THREAD_LIMIT':'1'})
-                  if p.returncode:
-                      c[prefix+'_units_failed'] += 1
-                      return
-                  c[prefix+'_units_scanned'] += 1
-                  c[prefix+'_units_empty'] += int(not p.stdout.strip())
-                  scan_extra_text(normalized(p.stdout),scope,prefix,c)
-              except (OSError,subprocess.TimeoutExpired):
+              # Retry a failed first pass once, with an alternate segmentation mode.
+              # Record recovery separately; never count a failed read as an empty image.
+              outputs = []
+              for mode,timeout in (('11',18),('6',30)):
+                  if time.monotonic() >= OCR_DEADLINE:
+                      break
+                  try:
+                      p = subprocess.run(['tesseract',str(path),'stdout','-l',OCR_LANG,'--psm',mode],
+                          stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,timeout=timeout,env={**os.environ,'OMP_THREAD_LIMIT':'1'})
+                      if p.returncode==0:
+                          outputs.append(p.stdout)
+                          if mode=='6':
+                              c[prefix+'_retry_recovered'] += 1
+                          break
+                  except (OSError,subprocess.TimeoutExpired):
+                      pass
+                  if mode=='11':
+                      c[prefix+'_first_pass_failed'] += 1
+              if not outputs:
                   c[prefix+'_units_failed'] += 1
+                  return
+              c[prefix+'_units_scanned'] += 1
+              c[prefix+'_units_empty'] += int(not outputs[0].strip())
+              scan_extra_text(normalized(outputs[0]),scope,prefix,c)
           def inspect_image(raw,scope,c):
               c['image_ocr_blobs_attempted'] += 1
               if time.monotonic() >= OCR_DEADLINE:
@@ -408,6 +421,12 @@ jobs:
           c['master_tree_unique_blobs'] = len(master_blobs)
           c['draft_tree_unique_blobs'] = len(draft_blobs)
           c['reachable_commits'] = int(git('rev-list','--all','--count'))
+          # Object paths are used only for coarse provenance categories; never print them.
+          object_paths = {}
+          for row in git('rev-list','--objects','--all').splitlines():
+              oid, sep, path = row.partition(b' ')
+              if sep:
+                  object_paths.setdefault(oid,path.lower())
           objects = sorted(set(git('rev-list','--objects','--all','--no-object-names').splitlines()))
           rows = git('cat-file','--batch-check=%(objectname) %(objecttype) %(objectsize)',input=b'\n'.join(objects)+b'\n').splitlines()
           blobs = []
@@ -422,6 +441,29 @@ jobs:
           c['pdf_text_tool_available'] = int(bool(pdf_tool))
           if not pdf_tool:
               raise RuntimeError('PDF text extractor missing')
+          def classify_history_context(raw,text,oid,scope,c):
+              # Narrow, redacted corroboration of historical reference provenance.
+              # A known document id is not itself proof of a link's legitimacy.
+              path=object_paths.get(oid,b'')
+              is_audit_source=(path.startswith(b'.github/') and path.endswith((b'.py',b'.yml',b'.yaml')) and (b'audit' in path or b'test' in path))
+              is_html=path.endswith((b'.html',b'.htm')) and bool(re.search(r'<(?:html|head|body|article|section|!doctype)\b',text,re.I))
+              if patterns['ssp_number'].search(text):
+                  numbers={m.group().lower() for m in patterns['ssp_number'].finditer(text)}
+                  if is_audit_source and numbers=={'ssp 123'} and 'synthetic' in text.lower():
+                      c['ssp_context_synthetic_audit_only_'+scope]+=1
+                  elif is_html and all(re.fullmatch(r'(?:ssp|selbststudienprogramm|self[ -]study[ -]program(?:me)?)\s*[-:#]?\s*680',v,re.I) for v in numbers) and re.search(r'https://static\.nhtsa\.gov/odi/(?:tsbs|rcl)/\d{4}/MC-10194495-0001\.pdf',text,re.I) and not patterns['drive_or_docs_domain'].search(text):
+                      c['ssp_context_known_public_reference_html_'+scope]+=1
+                  else:
+                      c['ssp_context_other_review_'+scope]+=1
+              # For rejected broad URL matches, corroborate a test source path
+              # and exact known synthetic suffix. No attempted external access.
+              if not target_ids(text) and drive_target.search(text):
+                  matches=list(drive_target.finditer(text))
+                  if all(any(m.group().endswith('/'+f) or m.group().endswith('id='+f) for f in fixtures) for m in matches) and is_audit_source:
+                      c['legacy_context_fixture_in_audit_source_'+scope]+=1
+                  else:
+                      c['legacy_context_requires_review_'+scope]+=1
+
           candidate_hashes = {k: [] for k in patterns}
           detach_tool = shutil.which('pdfdetach')
           if not detach_tool:
@@ -562,6 +604,7 @@ jobs:
                       else:
                           c['pdf_text_unavailable'] += 1
                   triage_target(text,scope,'raw_or_pdf',c)
+                  classify_history_context(raw,text,oid,scope,c)
                   if patterns['ssp_number'].search(text):
                       c['ssp_number_'+scope] += 1
                       # Signals, not a document classification: distinguish a reference from a PDF blob.
@@ -610,7 +653,7 @@ jobs:
           # Only aggregate counts and hashes of candidate-set identifiers; no path, link,
           # raw text, PDF bytes, names, credentials or per-object identifiers in public logs.
           c['strict_distinct_unverified_target_ids'] = len(unknown_ids)
-          report = {'schema':7,'limits':{'raw_blob_bytes':LIMIT,'images':'raw bytes plus bounded OCR for recognized image magic; up to 512 frames, 25M pixels, 2000px; incomplete if skipped, error or deadline','pdf':'text and PDF URL annotations, bounded attachment byte scan, safe XML parsing, OCR for empty text PDFs up to 20 pages; no manual visual verification or manifest signature validation','archives':'bounded ZIP/gzip/bzip2/xz/tar recursion; shared 64MiB, 1000 entries, 4 levels, 15 seconds per root, 8MiB per member; unsupported formats and limits reported; archive PDF raw only'},
+          report = {'schema':8,'limits':{'raw_blob_bytes':LIMIT,'images':'raw bytes plus bounded OCR for recognized image magic; up to 512 frames, 25M pixels, 2000px; one bounded retry after first-pass OCR failure; incomplete if skipped, error or deadline','pdf':'text and PDF URL annotations, bounded attachment byte scan, safe XML parsing, OCR for empty text PDFs up to 20 pages; no manual visual verification or manifest signature validation','archives':'bounded ZIP/gzip/bzip2/xz/tar recursion; shared 64MiB, 1000 entries, 4 levels, 15 seconds per root, 8MiB per member; unsupported formats and limits reported; archive PDF raw only'},
                     'counts':dict(sorted(c.items())),
                     'blob_set_digest':hashlib.sha256(b'\n'.join(oid for oid,_ in blobs)).hexdigest(),
                     'candidate_set_digests':{k:hashlib.sha256('\n'.join(sorted(v)).encode()).hexdigest() for k,v in candidate_hashes.items()}}
