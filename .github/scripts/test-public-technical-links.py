@@ -545,5 +545,37 @@ class GateTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0)
         self.assertIn("Blocked references: 0", result.stdout)
 
+    def test_new_and_disguised_pdf_held(self):
+        for name, data in (
+            ("new.PDF", b"synthetic-only"),
+            ("asset.bin", b"%PDF-1.7\nsynthetic-only"),
+            ("asset.png", b"preamble\n%PDF-1.4\nsynthetic-only"),
+        ):
+            with self.subTest(name=name):
+                result = self.run_gate({name: data}, "--enforce", "--enforce-new")
+                self.assertEqual(result.returncode, 1)
+                self.assertIn("Artifact holds: 1", result.stdout)
+                self.assertNotIn(name, result.stdout + result.stderr)
+
+    def test_pending_pdf_baseline_exact_bytes_only(self):
+        site = Path(__file__).resolve().parents[2] / "jasservis.cz"
+        for path in (
+            "wp-content/uploads/2026/10/specializovana-diagnostika/Multivan-anonymizovany.pdf",
+            "wp-content/uploads/2026/11/JASSERVIS_cenik_sluzeb_od_2026-11-01.pdf",
+            "wp-content/uploads/jasservis-2026/karticka-rychle-pomoci-skladaci-a4.pdf",
+        ):
+            data = (site / path).read_bytes()
+            with self.subTest(path=path):
+                result = self.run_gate({path: data}, "--enforce", "--enforce-new")
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertIn("Existing PDFs pending content review: 1", result.stdout)
+                self.assertIn("Artifact holds: 0", result.stdout)
+                for name, altered in ((path, data + b"x"), ("vi/" + path, data),
+                                      (path, b"not a PDF")):
+                    result = self.run_gate({name: altered}, "--enforce", "--enforce-new")
+                    self.assertEqual(result.returncode, 1)
+                    self.assertIn("Artifact holds: 1", result.stdout)
+                    self.assertNotIn(name, result.stdout + result.stderr)
+
 if __name__ == "__main__":
     unittest.main()
