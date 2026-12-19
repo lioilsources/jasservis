@@ -412,9 +412,10 @@ class GateTests(unittest.TestCase):
         old = "https://static.nhtsa.gov/odi/tsbs/2024/MC-11005904-0001.pdf#page=2"
         path = "rady-pro-ridice/keyless-nereaguje-na-kliku/index.html"
         flags = ("--enforce", "--enforce-new")
-        result = self.run_gate({path: old + " " + old}, *flags)
+        result = self.run_gate({path: old}, *flags)
         self.assertEqual(result.returncode, 0)
         self.assertIn("New unclassified file-URL pairs: 0", result.stdout)
+        self.assertIn("Extra occurrences of pending file-URL pairs: 0", result.stdout)
         for contents in ({"vi/new.json": old}, {path: old.replace("#page=2", "#page=1")},
                          {path: "https://static.nhtsa.gov/odi/tsbs/2025/MC-00000000-0001.pdf"}):
             with self.subTest(contents=contents):
@@ -425,6 +426,27 @@ class GateTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0)
         result = self.run_gate({"index.html": "https://erwin.vwgroup-datahub.com/ https://www.nhtsa.gov/recalls"}, *flags)
         self.assertEqual(result.returncode, 0)
+
+    def test_extra_pending_occurrences_fail_closed(self):
+        old = "https://static.nhtsa.gov/odi/tsbs/2024/MC-11005904-0001.pdf#page=2"
+        path = "rady-pro-ridice/keyless-nereaguje-na-kliku/index.html"
+        content = f'<a href="{old}">one</a><a href="{old}">two</a>'
+        for flags, expected in ((("--enforce",), 0), (("--enforce", "--enforce-new"), 1)):
+            with self.subTest(flags=flags):
+                result = self.run_gate({path: content}, *flags)
+                self.assertEqual(result.returncode, expected)
+                self.assertIn("review references: 1", result.stdout)
+                self.assertIn("New unclassified file-URL pairs: 0", result.stdout)
+                self.assertIn("Extra occurrences of pending file-URL pairs: 1", result.stdout)
+        # Two distinct URLs in the CZ infotainment article are separate
+        # baseline pairs; one occurrence of each must still pass.
+        base = "https://static.nhtsa.gov/odi/tsbs/2024/MC-11008866-0001.pdf"
+        path = "rady-pro-ridice/infotainment-nefunguje-spravne/index.html"
+        result = self.run_gate({path: base + " " + base + "#page=2"},
+                               "--enforce", "--enforce-new")
+        self.assertEqual(result.returncode, 0)
+        self.assertIn("review references: 2", result.stdout)
+        self.assertIn("Extra occurrences of pending file-URL pairs: 0", result.stdout)
 
     def test_a3_cockpit_software_update_workshop_source(self):
         for prefix in ("", "en/", "de/", "uk/", "vi/"):

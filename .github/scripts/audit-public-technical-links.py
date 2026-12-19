@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Inventory external technical references in the customer-facing build."""
 import argparse
+from collections import Counter
 import hashlib
 import html
 import re
@@ -11,7 +12,7 @@ from pathlib import Path
 p = argparse.ArgumentParser()
 p.add_argument("root", type=Path)
 p.add_argument("--enforce", action="store_true")
-p.add_argument("--enforce-new", action="store_true", help="Reject new unclassified NHTSA file-URL pairs; existing pending review remains explicit")
+p.add_argument("--enforce-new", action="store_true", help="Reject new unclassified NHTSA file-URL pairs and extra occurrences of pending pairs")
 a = p.parse_args()
 if not a.root.is_dir():
     p.error("Build directory does not exist")
@@ -66,6 +67,9 @@ retained_information = {
 # Temporary baseline of unresolved references, from successful run 50319713755.
 # Exact build-relative file and URL; NOT an approval of the document content.
 # Remove entries as references are classified or replaced; do not auto-refresh.
+# On 2026-12-19, all 25 exact URL pairs in 24 customer source HTML files
+# at 68e3cb3 were checked: each occurs once, including the two distinct
+# URLs for the CZ infotainment article. No extra occurrences are approved.
 pending_review = {
     ("de/rady-pro-ridice/acc-front-assist-nedostupny/index.html", "https://static.nhtsa.gov/odi/tsbs/2024/MC-11007395-0001.pdf#page=2"),
     ("de/rady-pro-ridice/co-znamena-chybovy-kod/index.html", "https://static.nhtsa.gov/odi/tsbs/2024/MC-11008853-0001.pdf#page=2"),
@@ -94,6 +98,7 @@ pending_review = {
     ("rady-pro-ridice/udrzba-pohonu-4x4/index.html", "https://static.nhtsa.gov/odi/tsbs/2026/MC-11036901-0001.pdf#page=1"),
 }
 bad = review = retained = unresolved = new_unresolved = 0
+extra_pending_occurrences = 0
 review_documents = set()
 retained_documents = set()
 unresolved_documents = set()
@@ -161,7 +166,8 @@ for f in sorted(a.root.rglob("*")):
     for _ in range(2):
         s = html.unescape(unquote(s)).replace(r"\/", "/")
         s = re.sub(r"\\u00(2[eEfF]|3[aA]|26)", lambda m: chr(int(m.group(1), 16)), s)
-    for url in sorted(set(pattern.findall(s))):
+    occurrences = Counter(pattern.findall(s))
+    for url in sorted(occurrences):
         u = url.lower()
         normalized = u if u.startswith(("http://", "https://", "//")) else "//" + u
         try:
@@ -184,11 +190,14 @@ for f in sorted(a.root.rglob("*")):
                 unresolved_documents.add(doc_path)
                 if (f.relative_to(a.root).as_posix(), url) not in pending_review:
                     new_unresolved += 1
+                else:
+                    extra_pending_occurrences += occurrences[url] - 1
             print(f"REVIEW {f.relative_to(a.root)} {url}")
 print(f"Blocked references: {bad}; review references: {review}")
 # Preserve the legacy summary and REVIEW rows for baseline comparisons.
 print(f"Review classification (unique file-URL pairs): retained-information={retained}; unclassified={unresolved}")
 print(f"Review document paths: total={len(review_documents)}; retained-information={len(retained_documents)}; unclassified={len(unresolved_documents)}")
 print(f"New unclassified file-URL pairs: {new_unresolved}")
+print(f"Extra occurrences of pending file-URL pairs: {extra_pending_occurrences}")
 print(f"Artifact holds: {artifact_holds}")
-raise SystemExit(1 if (a.enforce and (bad or artifact_holds)) or (a.enforce_new and new_unresolved) else 0)
+raise SystemExit(1 if (a.enforce and (bad or artifact_holds)) or (a.enforce_new and (new_unresolved or extra_pending_occurrences)) else 0)
