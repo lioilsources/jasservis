@@ -408,7 +408,7 @@ class GateTests(unittest.TestCase):
         self.assertIn("retained-information=0; unclassified=1", result.stdout)
 
 
-    def test_new_unclassified_pair_gate(self):
+    def test_scoped_kessy_retention_and_new_unclassified_pair_gate(self):
         old = "https://static.nhtsa.gov/odi/tsbs/2024/MC-11005904-0001.pdf#page=2"
         path = "rady-pro-ridice/keyless-nereaguje-na-kliku/index.html"
         flags = ("--enforce", "--enforce-new")
@@ -416,7 +416,12 @@ class GateTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0)
         self.assertIn("New unclassified file-URL pairs: 0", result.stdout)
         self.assertIn("Extra occurrences of pending file-URL pairs: 0", result.stdout)
-        for contents in ({"vi/new.json": old}, {path: old.replace("#page=2", "#page=1")},
+        self.assertIn("retained-information=1; unclassified=0", result.stdout)
+        for prefix in ("en/", "de/"):
+            result = self.run_gate({prefix + path: old}, *flags)
+            self.assertEqual(result.returncode, 0)
+            self.assertIn("retained-information=1; unclassified=0", result.stdout)
+        for contents in ({"vi/new.json": old}, {"uk/new.json": old}, {path: old.replace("#page=2", "#page=1")},
                          {path: "https://static.nhtsa.gov/odi/tsbs/2025/MC-00000000-0001.pdf"}):
             with self.subTest(contents=contents):
                 result = self.run_gate(contents, *flags)
@@ -427,7 +432,7 @@ class GateTests(unittest.TestCase):
         result = self.run_gate({"index.html": "https://erwin.vwgroup-datahub.com/ https://www.nhtsa.gov/recalls"}, *flags)
         self.assertEqual(result.returncode, 0)
 
-    def test_extra_pending_occurrences_fail_closed(self):
+    def test_extra_scoped_retained_occurrences_fail_closed(self):
         old = "https://static.nhtsa.gov/odi/tsbs/2024/MC-11005904-0001.pdf#page=2"
         path = "rady-pro-ridice/keyless-nereaguje-na-kliku/index.html"
         content = f'<a href="{old}">one</a><a href="{old}">two</a>'
@@ -437,7 +442,9 @@ class GateTests(unittest.TestCase):
                 self.assertEqual(result.returncode, expected)
                 self.assertIn("review references: 1", result.stdout)
                 self.assertIn("New unclassified file-URL pairs: 0", result.stdout)
-                self.assertIn("Extra occurrences of pending file-URL pairs: 1", result.stdout)
+                self.assertIn("retained-information=1; unclassified=0", result.stdout)
+            self.assertIn("Extra occurrences of pending file-URL pairs: 0", result.stdout)
+            self.assertIn("Extra occurrences of scoped retained file-URL pairs: 1", result.stdout)
         # Both former CZ infotainment URL variants are now blocked.
         base = "https://static.nhtsa.gov/odi/tsbs/2024/MC-11008866-0001.pdf"
         for prefix in ("", "en/", "de/", "uk/", "vi/"):

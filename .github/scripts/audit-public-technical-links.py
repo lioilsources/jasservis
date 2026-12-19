@@ -77,23 +77,21 @@ retained_information = {
     "/odi/tsbs/2022/mc-10208466-0001.pdf",  # VW 2022548/9 coolant compatibility
     "/odi/tsbs/2021/mc-10190993-0001.pdf",  # Audi US MY2022 maintenance schedule
 }
-# Temporary baseline of unresolved references, from successful run 50319713755.
-# Exact build-relative file and URL; NOT an approval of the document content.
-# Remove entries as references are classified or replaced; do not auto-refresh.
-# On 2026-12-19 the baseline was reduced to 21 exact URL pairs in 21 files
-# after replacing the four VW 2066761/3 references; later the same day 12
-# further pairs were put on provisional hold, leaving nine pending pairs.
-# Six more pairs removed on provisional hold. Three KESSY pairs remain pending:
-# OEMDTC copy 2027368/6 is marked Internal but informational only; NHTSA original
-# unavailable. No definitive content classification or new publication approval.
-# No extra occurrences are approved.
-pending_review = {
+# 2026-12-19: Audi 2027368/6 (2024-07-31), MC-11005904-0001.
+# Full three-page manufacturer text indexed at the original NHTSA URL confirms
+# informational customer guidance only; OEMDTC copy agrees. Direct original PDF
+# download/rendering unavailable, binary identity not verified. Retain ONLY the
+# three existing file-URL pairs, not a general approval or a private-data finding.
+retained_scoped = {
     ("de/rady-pro-ridice/keyless-nereaguje-na-kliku/index.html", "https://static.nhtsa.gov/odi/tsbs/2024/MC-11005904-0001.pdf#page=2"),
     ("en/rady-pro-ridice/keyless-nereaguje-na-kliku/index.html", "https://static.nhtsa.gov/odi/tsbs/2024/MC-11005904-0001.pdf#page=2"),
     ("rady-pro-ridice/keyless-nereaguje-na-kliku/index.html", "https://static.nhtsa.gov/odi/tsbs/2024/MC-11005904-0001.pdf#page=2"),
 }
+# Temporary unresolved baseline now empty. Never auto-refresh it.
+pending_review = set()
 bad = review = retained = unresolved = new_unresolved = 0
 extra_pending_occurrences = 0
+extra_scoped_occurrences = 0
 review_documents = set()
 retained_documents = set()
 unresolved_documents = set()
@@ -216,9 +214,12 @@ for f in sorted(a.root.rglob("*")):
             review += 1
             doc_path = urlsplit(normalized).path
             review_documents.add(doc_path)
-            if doc_path in retained_information:
+            pair = (f.relative_to(a.root).as_posix(), url)
+            if doc_path in retained_information or pair in retained_scoped:
                 retained += 1
                 retained_documents.add(doc_path)
+                if pair in retained_scoped:
+                    extra_scoped_occurrences += occurrences[url] - 1
             else:
                 unresolved += 1
                 unresolved_documents.add(doc_path)
@@ -233,6 +234,7 @@ print(f"Review classification (unique file-URL pairs): retained-information={ret
 print(f"Review document paths: total={len(review_documents)}; retained-information={len(retained_documents)}; unclassified={len(unresolved_documents)}")
 print(f"New unclassified file-URL pairs: {new_unresolved}")
 print(f"Extra occurrences of pending file-URL pairs: {extra_pending_occurrences}")
+print(f"Extra occurrences of scoped retained file-URL pairs: {extra_scoped_occurrences}")
 print(f"Existing PDFs pending content review: {pending_pdf_count}")
 print(f"Artifact holds: {artifact_holds}")
-raise SystemExit(1 if (a.enforce and (bad or artifact_holds)) or (a.enforce_new and (new_unresolved or extra_pending_occurrences)) else 0)
+raise SystemExit(1 if (a.enforce and (bad or artifact_holds)) or (a.enforce_new and (new_unresolved or extra_pending_occurrences or extra_scoped_occurrences)) else 0)
