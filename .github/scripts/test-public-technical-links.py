@@ -438,15 +438,16 @@ class GateTests(unittest.TestCase):
                 self.assertIn("review references: 1", result.stdout)
                 self.assertIn("New unclassified file-URL pairs: 0", result.stdout)
                 self.assertIn("Extra occurrences of pending file-URL pairs: 1", result.stdout)
-        # Two distinct URLs in the CZ infotainment article are separate
-        # baseline pairs; one occurrence of each must still pass.
+        # Both former CZ infotainment URL variants are now blocked.
         base = "https://static.nhtsa.gov/odi/tsbs/2024/MC-11008866-0001.pdf"
-        path = "rady-pro-ridice/infotainment-nefunguje-spravne/index.html"
-        result = self.run_gate({path: base + " " + base + "#page=2"},
-                               "--enforce", "--enforce-new")
-        self.assertEqual(result.returncode, 0)
-        self.assertIn("review references: 2", result.stdout)
-        self.assertIn("Extra occurrences of pending file-URL pairs: 0", result.stdout)
+        for prefix in ("", "en/", "de/", "uk/", "vi/"):
+            with self.subTest(prefix=prefix):
+                path = prefix + "rady-pro-ridice/infotainment-nefunguje-spravne/index.html"
+                result = self.run_gate({path: base + " " + base + "#page=2"},
+                                       "--enforce", "--enforce-new")
+                self.assertEqual(result.returncode, 1)
+                self.assertIn("Blocked references: 2", result.stdout)
+                self.assertNotIn("MC-11008866-0001", result.stdout + result.stderr)
 
     def test_a3_cockpit_software_update_workshop_source(self):
         for prefix in ("", "en/", "de/", "uk/", "vi/"):
