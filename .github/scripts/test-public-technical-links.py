@@ -614,7 +614,7 @@ class GateTests(unittest.TestCase):
                 self.assertIn("Artifact holds: 1", result.stdout)
                 self.assertNotIn(name, result.stdout + result.stderr)
 
-    def test_pending_pdf_baseline_exact_bytes_only(self):
+    def test_pdf_baseline_exact_bytes_and_review_status(self):
         site = Path(__file__).resolve().parents[2] / "jasservis.cz"
         for path in (
             "wp-content/uploads/2026/10/specializovana-diagnostika/Multivan-anonymizovany.pdf",
@@ -625,7 +625,9 @@ class GateTests(unittest.TestCase):
             with self.subTest(path=path):
                 result = self.run_gate({path: data}, "--enforce", "--enforce-new")
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-                self.assertIn("Existing PDFs pending content review: 1", result.stdout)
+                reviewed = path == "wp-content/uploads/jasservis-2026/karticka-rychle-pomoci-skladaci-a4.pdf"
+                self.assertIn(f"Existing PDFs pending content review: {0 if reviewed else 1}", result.stdout)
+                self.assertIn(f"Content-reviewed PDFs with exact verified bytes: {1 if reviewed else 0}", result.stdout)
                 self.assertIn("Artifact holds: 0", result.stdout)
                 for name, altered in ((path, data + b"x"), ("vi/" + path, data),
                                       (path, b"not a PDF")):

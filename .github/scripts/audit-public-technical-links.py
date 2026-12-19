@@ -138,9 +138,13 @@ def read_reviewed_catalogue(path, expected):
 pending_pdf_baseline = {
     "wp-content/uploads/2026/10/specializovana-diagnostika/Multivan-anonymizovany.pdf": (99656, "d5aa2a0cea457bae72ad7642dde48272ae903610368faaf9a3f967f4ac81b3ad"),
     "wp-content/uploads/2026/11/JASSERVIS_cenik_sluzeb_od_2026-11-01.pdf": (591220, "6cfe20199afb29078280d9a2773602cb8b8d18752c562cd5b832279973d99d2f"),
+}
+# Visual, structural and QR-content review completed for this exact PDF.
+reviewed_pdf_baseline = {
     "wp-content/uploads/jasservis-2026/karticka-rychle-pomoci-skladaci-a4.pdf": (205428, "866ad067ce49bb5b57f11e20406a8d7d32fce20595d48fe6656293d559b5175e"),
 }
 pending_pdf_count = 0
+reviewed_pdf_count = 0
 artifact_holds = 0
 for f in sorted(a.root.rglob("*")):
     if f.is_symlink():
@@ -165,8 +169,8 @@ for f in sorted(a.root.rglob("*")):
         with f.open("rb") as stream:
             prefix = stream.read(1024)
         pdf_signature = re.search(rb"%PDF-[0-9]\.[0-9]", prefix) is not None
-        if rel in pending_pdf_baseline or f.suffix.lower() == ".pdf" or pdf_signature:
-            expected = pending_pdf_baseline.get(rel)
+        if rel in pending_pdf_baseline or rel in reviewed_pdf_baseline or f.suffix.lower() == ".pdf" or pdf_signature:
+            expected = reviewed_pdf_baseline.get(rel, pending_pdf_baseline.get(rel))
             matches = False
             if expected is not None and pdf_signature:
                 size, digest = expected
@@ -174,7 +178,10 @@ for f in sorted(a.root.rglob("*")):
                     data = stream.read(size + 1)
                 matches = len(data) == size and hashlib.sha256(data).hexdigest() == digest
             if matches:
-                pending_pdf_count += 1
+                if rel in reviewed_pdf_baseline:
+                    reviewed_pdf_count += 1
+                else:
+                    pending_pdf_count += 1
             else:
                 artifact_holds += 1
                 print("ARTIFACT-HOLD new or changed PDF [path redacted]")
@@ -243,5 +250,6 @@ print(f"New unclassified file-URL pairs: {new_unresolved}")
 print(f"Extra occurrences of pending file-URL pairs: {extra_pending_occurrences}")
 print(f"Extra occurrences of scoped retained file-URL pairs: {extra_scoped_occurrences}")
 print(f"Existing PDFs pending content review: {pending_pdf_count}")
+print(f"Content-reviewed PDFs with exact verified bytes: {reviewed_pdf_count}")
 print(f"Artifact holds: {artifact_holds}")
 raise SystemExit(1 if (a.enforce and (bad or artifact_holds)) or (a.enforce_new and (new_unresolved or extra_pending_occurrences or extra_scoped_occurrences)) else 0)
