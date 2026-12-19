@@ -43,6 +43,11 @@ blocked.update("MC-11012496-0001 MC-11005872-0001".lower().split())
 # Workshop diagnostic/repair guidance; public document, not a private leak.
 # Direct PDF image rendering unavailable.
 blocked.add("MC-11008866-0001".lower())
+# 2026-12-19: provisional publishing-policy hold. Manufacturer-format PDF copies
+# at OEMDTC, including visual page checks, show workshop procedures (VW 2014603/20,
+# 2034406/8, 2017813/19 and Audi 2074826/1). Official NHTSA files could not be
+# retrieved; exact provenance is unverified. Not evidence of a private J&S leak.
+blocked.update("MC-11008853-0001 MC-11025439-0001 MC-11008857-0001 MC-11007224-0001".lower().split())
 # Accept explicit, scheme-relative and bare known-host links.
 pattern = re.compile(
     r'https?://[^\s<>"\x27]+'
@@ -72,28 +77,18 @@ retained_information = {
 # Exact build-relative file and URL; NOT an approval of the document content.
 # Remove entries as references are classified or replaced; do not auto-refresh.
 # On 2026-12-19 the baseline was reduced to 21 exact URL pairs in 21 files
-# after replacing the four VW 2066761/3 references. No extra occurrences are approved.
+# after replacing the four VW 2066761/3 references; later the same day 12
+# further pairs were put on provisional hold, leaving nine pending pairs.
+# No extra occurrences are approved.
 pending_review = {
     ("de/rady-pro-ridice/acc-front-assist-nedostupny/index.html", "https://static.nhtsa.gov/odi/tsbs/2024/MC-11007395-0001.pdf#page=2"),
-    ("de/rady-pro-ridice/co-znamena-chybovy-kod/index.html", "https://static.nhtsa.gov/odi/tsbs/2024/MC-11008853-0001.pdf#page=2"),
-    ("de/rady-pro-ridice/huceni-od-kola-za-jizdy/index.html", "https://static.nhtsa.gov/odi/tsbs/2025/MC-11025439-0001.pdf#page=2"),
     ("de/rady-pro-ridice/keyless-nereaguje-na-kliku/index.html", "https://static.nhtsa.gov/odi/tsbs/2024/MC-11005904-0001.pdf#page=2"),
-    ("de/rady-pro-ridice/motor-spotrebovava-olej/index.html", "https://static.nhtsa.gov/odi/tsbs/2024/MC-11008857-0001.pdf"),
-    ("de/rady-pro-ridice/udrzba-dsg-s-tronic/index.html", "https://static.nhtsa.gov/odi/tsbs/2024/MC-11007224-0001.pdf#page=2"),
     ("de/rady-pro-ridice/udrzba-pohonu-4x4/index.html", "https://static.nhtsa.gov/odi/tsbs/2026/MC-11036901-0001.pdf#page=1"),
     ("en/rady-pro-ridice/acc-front-assist-nedostupny/index.html", "https://static.nhtsa.gov/odi/tsbs/2024/MC-11007395-0001.pdf#page=2"),
-    ("en/rady-pro-ridice/co-znamena-chybovy-kod/index.html", "https://static.nhtsa.gov/odi/tsbs/2024/MC-11008853-0001.pdf#page=2"),
-    ("en/rady-pro-ridice/huceni-od-kola-za-jizdy/index.html", "https://static.nhtsa.gov/odi/tsbs/2025/MC-11025439-0001.pdf#page=2"),
     ("en/rady-pro-ridice/keyless-nereaguje-na-kliku/index.html", "https://static.nhtsa.gov/odi/tsbs/2024/MC-11005904-0001.pdf#page=2"),
-    ("en/rady-pro-ridice/motor-spotrebovava-olej/index.html", "https://static.nhtsa.gov/odi/tsbs/2024/MC-11008857-0001.pdf"),
-    ("en/rady-pro-ridice/udrzba-dsg-s-tronic/index.html", "https://static.nhtsa.gov/odi/tsbs/2024/MC-11007224-0001.pdf#page=2"),
     ("en/rady-pro-ridice/udrzba-pohonu-4x4/index.html", "https://static.nhtsa.gov/odi/tsbs/2026/MC-11036901-0001.pdf#page=1"),
     ("rady-pro-ridice/acc-front-assist-nedostupny/index.html", "https://static.nhtsa.gov/odi/tsbs/2024/MC-11007395-0001.pdf#page=2"),
-    ("rady-pro-ridice/co-znamena-chybovy-kod/index.html", "https://static.nhtsa.gov/odi/tsbs/2024/MC-11008853-0001.pdf#page=2"),
-    ("rady-pro-ridice/huceni-od-kola-za-jizdy/index.html", "https://static.nhtsa.gov/odi/tsbs/2025/MC-11025439-0001.pdf#page=2"),
     ("rady-pro-ridice/keyless-nereaguje-na-kliku/index.html", "https://static.nhtsa.gov/odi/tsbs/2024/MC-11005904-0001.pdf#page=2"),
-    ("rady-pro-ridice/motor-spotrebovava-olej/index.html", "https://static.nhtsa.gov/odi/tsbs/2024/MC-11008857-0001.pdf"),
-    ("rady-pro-ridice/udrzba-dsg-s-tronic/index.html", "https://static.nhtsa.gov/odi/tsbs/2024/MC-11007224-0001.pdf#page=2"),
     ("rady-pro-ridice/udrzba-pohonu-4x4/index.html", "https://static.nhtsa.gov/odi/tsbs/2026/MC-11036901-0001.pdf#page=1"),
 }
 bad = review = retained = unresolved = new_unresolved = 0

@@ -449,6 +449,27 @@ class GateTests(unittest.TestCase):
                 self.assertIn("Blocked references: 2", result.stdout)
                 self.assertNotIn("MC-11008866-0001", result.stdout + result.stderr)
 
+    def test_four_workshop_copies_provisional_hold(self):
+        documents = (
+            ("2024", "MC-11008853-0001"),
+            ("2025", "MC-11025439-0001"),
+            ("2024", "MC-11008857-0001"),
+            ("2024", "MC-11007224-0001"),
+        )
+        for prefix in ("", "en/", "de/", "uk/", "vi/"):
+            for year, document in documents:
+                with self.subTest(prefix=prefix, document=document):
+                    url = f"https://static.nhtsa.gov/odi/tsbs/{year}/{document}.pdf"
+                    result = self.run_gate({prefix + "page.html": url + " " + url + "#page=2"},
+                                           "--enforce", "--enforce-new")
+                    self.assertEqual(result.returncode, 1)
+                    self.assertIn("Blocked references: 2", result.stdout)
+                    self.assertNotIn(document, result.stdout + result.stderr)
+        result = self.run_gate({"index.html": "https://erwin.vwgroup-datahub.com/ https://www.nhtsa.gov/recalls"},
+                               "--enforce", "--enforce-new")
+        self.assertEqual(result.returncode, 0)
+        self.assertIn("Blocked references: 0", result.stdout)
+
     def test_a3_cockpit_software_update_workshop_source(self):
         for prefix in ("", "en/", "de/", "uk/", "vi/"):
             with self.subTest(prefix=prefix):
