@@ -625,7 +625,10 @@ class GateTests(unittest.TestCase):
             with self.subTest(path=path):
                 result = self.run_gate({path: data}, "--enforce", "--enforce-new")
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-                reviewed = path == "wp-content/uploads/jasservis-2026/karticka-rychle-pomoci-skladaci-a4.pdf"
+                reviewed = path in {
+                    "wp-content/uploads/jasservis-2026/karticka-rychle-pomoci-skladaci-a4.pdf",
+                    "wp-content/uploads/2026/10/specializovana-diagnostika/Multivan-anonymizovany.pdf",
+                }
                 self.assertIn(f"Existing PDFs pending content review: {0 if reviewed else 1}", result.stdout)
                 self.assertIn(f"Content-reviewed PDFs with exact verified bytes: {1 if reviewed else 0}", result.stdout)
                 self.assertIn("Artifact holds: 0", result.stdout)
