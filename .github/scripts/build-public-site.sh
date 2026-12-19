@@ -72,3 +72,10 @@ test -f "$output_dir/wp-content/themes/theme53985/js/warning-lights.js"
 # file-URL pairs must be reviewed before a customer artifact can be uploaded.
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 python3 "$script_dir/audit-public-technical-links.py" "$output_dir" --enforce --enforce-new
+
+# Scan the parallel legacy article tree too; it is not part of the customer artifact.
+# Fail on known restricted links, new unclassified references and unsafe artifacts.
+legacy_dir="$script_dir/../../rady-pro-ridice"
+if [[ -d "$legacy_dir" ]]; then
+  python3 "$script_dir/audit-public-technical-links.py" "$legacy_dir" --enforce --enforce-new
+fi
