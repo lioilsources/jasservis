@@ -577,5 +577,29 @@ class GateTests(unittest.TestCase):
                     self.assertIn("Artifact holds: 1", result.stdout)
                     self.assertNotIn(name, result.stdout + result.stderr)
 
+    def test_unicode_bom_text_scanned(self):
+        marker = "synthetic-private-test-id"
+        restricted = "https://drive.google.com/file/d/" + marker
+        clean = "https://erwin.vwgroup-datahub.com/"
+        for encoding in ("utf-8-sig", "utf-16", "utf-32"):
+            for name in ("uk/data.json", "vi/app.js", "de/page.html"):
+                with self.subTest(encoding=encoding, name=name):
+                    result = self.run_gate({name: restricted.encode(encoding)}, "--enforce", "--enforce-new")
+                    self.assertEqual(result.returncode, 1)
+                    self.assertIn("Blocked references: 1", result.stdout)
+                    self.assertNotIn(marker, result.stdout + result.stderr)
+                    result = self.run_gate({name: clean.encode(encoding)}, "--enforce", "--enforce-new")
+                    self.assertEqual(result.returncode, 0)
+                    self.assertIn("Artifact holds: 0", result.stdout)
+
+    def test_ambiguous_or_malformed_text_held(self):
+        for data in ("synthetic-only".encode("utf-16-le"),
+                     b"\xff\xfe\x00", b"\xffbad", b"test\x00"):
+            with self.subTest(data=data):
+                result = self.run_gate({"vi/data.json": data}, "--enforce", "--enforce-new")
+                self.assertEqual(result.returncode, 1)
+                self.assertIn("Artifact holds: 1", result.stdout)
+                self.assertNotIn("vi/data.json", result.stdout + result.stderr)
+
 if __name__ == "__main__":
     unittest.main()

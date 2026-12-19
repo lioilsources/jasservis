@@ -184,7 +184,22 @@ for f in sorted(a.root.rglob("*")):
             continue
         if f.name not in {"_redirects", "_headers"} and f.suffix.lower() not in {".html", ".htm", ".json", ".js", ".xml", ".txt", ".md", ".csv", ".webmanifest", ".mjs", ".cjs", ".py", ".css", ".svg", ".yaml", ".yml", ".ts", ".tsx", ".jsx", ".jsonl", ".ndjson", ".map"}:
             continue
-        s = f.read_text(encoding="utf-8", errors="replace")
+        # Decode Unicode BOMs explicitly; ambiguous or malformed text must
+        # not silently evade the URL policy.
+        try:
+            raw = f.read_bytes()
+            if raw.startswith((b"\xff\xfe\x00\x00", b"\x00\x00\xfe\xff")):
+                s = raw.decode("utf-32")
+            elif raw.startswith((b"\xff\xfe", b"\xfe\xff")):
+                s = raw.decode("utf-16")
+            else:
+                s = raw.decode("utf-8-sig")
+            if "\x00" in s:
+                raise ValueError("NUL in public text")
+        except (OSError, ValueError):
+            artifact_holds += 1
+            print("ARTIFACT-HOLD malformed or ambiguous public text [path redacted]")
+            continue
     # Normalize encoded separators before extracting URLs, not only after.
     for _ in range(2):
         s = html.unescape(unquote(s)).replace(r"\/", "/")
