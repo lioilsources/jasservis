@@ -628,9 +628,12 @@ class GateTests(unittest.TestCase):
                 reviewed = path in {
                     "wp-content/uploads/jasservis-2026/karticka-rychle-pomoci-skladaci-a4.pdf",
                     "wp-content/uploads/2026/10/specializovana-diagnostika/Multivan-anonymizovany.pdf",
+                    "wp-content/uploads/2026/11/JASSERVIS_cenik_sluzeb_od_2026-11-01.pdf",
                 }
                 self.assertIn(f"Existing PDFs pending content review: {0 if reviewed else 1}", result.stdout)
                 self.assertIn(f"Content-reviewed PDFs with exact verified bytes: {1 if reviewed else 0}", result.stdout)
+                unverified_provenance = path == "wp-content/uploads/2026/11/JASSERVIS_cenik_sluzeb_od_2026-11-01.pdf"
+                self.assertIn(f"Content-reviewed PDFs with provenance signature not validated: {1 if unverified_provenance else 0}", result.stdout)
                 self.assertIn("Artifact holds: 0", result.stdout)
                 for name, altered in ((path, data + b"x"), ("vi/" + path, data),
                                       (path, b"not a PDF")):
