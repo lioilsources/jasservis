@@ -8,7 +8,7 @@ permissions:
 jobs:
   inventory:
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 55
     steps:
       - uses: actions/checkout@v4
         with:
@@ -31,7 +31,7 @@ jobs:
         shell: bash
         run: |
           /usr/bin/python3 -I - <<'PY'
-          import collections, gzip, hashlib, html, io, json, re, resource, shutil, subprocess, tempfile, zipfile
+          import bz2, collections, gzip, hashlib, html, io, json, lzma, re, resource, shutil, subprocess, tarfile, tempfile, zipfile
           from urllib.parse import unquote
           from pathlib import Path
           from html.parser import HTMLParser
@@ -97,7 +97,7 @@ jobs:
                   c[prefix+'_unverified_target_'+scope] += 1
               else:
                   c[prefix+'_exact_fixture_only_'+scope] += 1
-          OCR_SECONDS = 1100
+          OCR_SECONDS = 2100
           OCR_DEADLINE = time.monotonic() + OCR_SECONDS
           OCR_LANG = 'eng+ces+deu+ukr+vie'
           Image.MAX_IMAGE_PIXELS = 25_000_000
@@ -176,7 +176,7 @@ jobs:
                   return
               try:
                   with Image.open(io.BytesIO(raw)) as im, tempfile.TemporaryDirectory() as td:
-                      n = min(getattr(im,'n_frames',1),4)
+                      n = min(getattr(im,'n_frames',1),512)
                       c['image_ocr_frames_omitted_limit'] += max(0,getattr(im,'n_frames',1)-n)
                       for i in range(n):
                           im.seek(i)
@@ -234,47 +234,149 @@ jobs:
           ARCHIVE_LIMIT = 64 * 1024 * 1024
           MEMBER_LIMIT = 8 * 1024 * 1024
           ENTRY_LIMIT = 1000
-          def archive_members(raw, c):
-              # Read in memory, never extract to filesystem or execute content.
-              try:
-                  if raw.startswith(b'PK\x03\x04'):
-                      with zipfile.ZipFile(io.BytesIO(raw)) as z:
-                          entries = [e for e in z.infolist() if not e.is_dir()]
-                          budget = ARCHIVE_LIMIT
-                          for e in entries[:ENTRY_LIMIT]:
-                              if e.file_size > min(MEMBER_LIMIT, budget):
-                                  c['archive_members_skipped_limit'] += 1
-                                  continue
-                              try:
-                                  with z.open(e) as fp:
-                                      data = fp.read(min(MEMBER_LIMIT, budget)+1)
-                                  if len(data) != e.file_size or len(data) > min(MEMBER_LIMIT, budget):
-                                      c['archive_members_read_error'] += 1
-                                      continue
-                                  budget -= len(data)
-                                  c['archive_members_scanned'] += 1
-                                  yield data
-                              except Exception:
-                                  c['archive_members_read_error'] += 1
-                          c['archive_members_skipped_limit'] += max(0,len(entries)-ENTRY_LIMIT)
-                  elif raw.startswith(b'\x1f\x8b'):
-                      with gzip.GzipFile(fileobj=io.BytesIO(raw)) as fp:
-                          data = fp.read(MEMBER_LIMIT+1)
-                      if len(data) > MEMBER_LIMIT:
-                          c['archive_members_skipped_limit'] += 1
+          DEPTH_LIMIT = 4
+          def archive_kind(raw):
+              if raw.startswith((b'PK\x03\x04',b'PK\x05\x06',b'PK\x07\x08')):
+                  return 'zip'
+              if raw.startswith(b'\x1f\x8b'):
+                  return 'gzip'
+              if raw.startswith(b'BZh'):
+                  return 'bzip2'
+              if raw.startswith(b'\xfd7zXZ\x00'):
+                  return 'xz'
+              if raw.startswith((b'7z\xbc\xaf\x27\x1c',b'Rar!')):
+                  return 'unsupported'
+              if len(raw)>=512 and raw[257:262]==b'ustar':
+                  return 'tar'
+              return None
+          def archive_members(raw,c):
+              # Shared depth, byte, entry and wall-clock limits across each entire root.
+              # No extraction to disk, source paths, executing data or external requests.
+              budget=[ARCHIVE_LIMIT,ENTRY_LIMIT]
+              deadline=time.monotonic()+15
+              def available():
+                  return budget[0]>0 and budget[1]>0 and time.monotonic()<deadline
+              def accept(data,depth):
+                  if len(data)>min(MEMBER_LIMIT,budget[0]):
+                      c['archive_members_skipped_limit']+=1
+                      return
+                  budget[0]-=len(data)
+                  c['archive_members_scanned']+=1
+                  yield data
+                  kind=archive_kind(data)
+                  if kind:
+                      c['nested_archives_detected']+=1
+                      if depth>=DEPTH_LIMIT:
+                          c['nested_archives_depth_limited']+=1
                       else:
-                          c['archive_members_scanned'] += 1
-                          yield data
-                  else:
-                      c['archive_formats_unsupported'] += 1
-              except Exception:
-                  c['archive_container_read_error'] += 1
-          # Synthetic smoke tests for the two supported archive formats.
-          test_zip = io.BytesIO()
-          with zipfile.ZipFile(test_zip, 'w', compression=zipfile.ZIP_DEFLATED) as z:
-              z.writestr('sample.txt', b'ordinary sample')
-          assert list(archive_members(test_zip.getvalue(),collections.Counter())) == [b'ordinary sample']
-          assert list(archive_members(gzip.compress(b'ordinary sample'),collections.Counter())) == [b'ordinary sample']
+                          yield from walk(data,depth+1)
+              def walk(data,depth):
+                  kind=archive_kind(data)
+                  if not available():
+                      c['archive_budget_or_time_exhausted']+=1
+                      return
+                  c['archive_levels_inspected']+=1
+                  c['archive_max_depth_reached']=max(c['archive_max_depth_reached'],depth)
+                  try:
+                      if kind=='zip':
+                          with zipfile.ZipFile(io.BytesIO(data)) as z:
+                              for e in z.infolist():
+                                  if not available():
+                                      c['archive_budget_or_time_exhausted']+=1
+                                      break
+                                  budget[1]-=1
+                                  if e.is_dir():
+                                      continue
+                                  # Do not follow symlinks. Reading bytes from ZIP is sufficient.
+                                  cap=min(MEMBER_LIMIT,budget[0])
+                                  if e.file_size>cap:
+                                      c['archive_members_skipped_limit']+=1
+                                      continue
+                                  try:
+                                      with z.open(e) as fp:
+                                          member=fp.read(cap+1)
+                                      if len(member)!=e.file_size or len(member)>cap:
+                                          c['archive_members_read_error']+=1
+                                          continue
+                                      yield from accept(member,depth)
+                                  except (OSError,ValueError,RuntimeError,zipfile.BadZipFile,NotImplementedError):
+                                      c['archive_members_read_error']+=1
+                      elif kind=='tar':
+                          with tarfile.open(fileobj=io.BytesIO(data),mode='r:') as t:
+                              for e in t:
+                                  if not available():
+                                      c['archive_budget_or_time_exhausted']+=1
+                                      break
+                                  budget[1]-=1
+                                  if e.isdir():
+                                      continue
+                                  if not e.isfile():
+                                      c['archive_nonregular_members_not_extracted']+=1
+                                      continue
+                                  cap=min(MEMBER_LIMIT,budget[0])
+                                  if e.size>cap:
+                                      c['archive_members_skipped_limit']+=1
+                                      continue
+                                  fp=t.extractfile(e)
+                                  if fp is None:
+                                      c['archive_members_read_error']+=1
+                                      continue
+                                  with fp:
+                                      member=fp.read(cap+1)
+                                  if len(member)!=e.size or len(member)>cap:
+                                      c['archive_members_read_error']+=1
+                                      continue
+                                  yield from accept(member,depth)
+                      elif kind in ('gzip','bzip2','xz'):
+                          budget[1]-=1
+                          cap=min(MEMBER_LIMIT,budget[0])
+                          if kind=='xz':
+                              # Explicit memory limit. Concatenated streams are not silently accepted.
+                              decoder=lzma.LZMADecompressor(format=lzma.FORMAT_XZ,memlimit=64*1024*1024)
+                              member=decoder.decompress(data,max_length=cap+1)
+                              if len(member)>cap:
+                                  c['archive_members_skipped_limit']+=1
+                                  return
+                              if not decoder.eof or decoder.unused_data:
+                                  c['archive_xz_partial_or_trailing_stream']+=1
+                                  return
+                          else:
+                              opener=gzip.GzipFile if kind=='gzip' else bz2.BZ2File
+                              if kind=='gzip':
+                                  fp=opener(fileobj=io.BytesIO(data))
+                              else:
+                                  fp=opener(io.BytesIO(data))
+                              with fp:
+                                  member=fp.read(cap+1)
+                          yield from accept(member,depth)
+                      else:
+                          c['archive_formats_unsupported']+=1
+                  except (OSError,EOFError,ValueError,RuntimeError,tarfile.TarError,zipfile.BadZipFile,lzma.LZMAError):
+                      c['archive_container_read_error']+=1
+              yield from walk(raw,1)
+          # Synthetic nested container smoke tests; these contain no customer data.
+          test_zip=io.BytesIO()
+          with zipfile.ZipFile(test_zip,'w',compression=zipfile.ZIP_DEFLATED) as z:
+              z.writestr('sample.txt',b'ordinary sample')
+          assert list(archive_members(test_zip.getvalue(),collections.Counter()))==[b'ordinary sample']
+          for compress in (gzip.compress,bz2.compress,lzma.compress):
+              assert list(archive_members(compress(b'ordinary sample'),collections.Counter()))==[b'ordinary sample']
+          test_tar=io.BytesIO()
+          with tarfile.open(fileobj=test_tar,mode='w',format=tarfile.USTAR_FORMAT) as t:
+              info=tarfile.TarInfo('sample.txt')
+              info.size=len(b'ordinary sample')
+              t.addfile(info,io.BytesIO(b'ordinary sample'))
+          assert list(archive_members(test_tar.getvalue(),collections.Counter()))==[b'ordinary sample']
+          test_nested=collections.Counter()
+          nested_result=list(archive_members(gzip.compress(test_zip.getvalue()),test_nested))
+          assert nested_result==[test_zip.getvalue(),b'ordinary sample']
+          assert test_nested['nested_archives_detected']==1 and test_nested['archive_max_depth_reached']==2
+          nested_depth=b'ordinary sample'
+          for i in range(6):
+              nested_depth=gzip.compress(nested_depth)
+          test_depth=collections.Counter()
+          list(archive_members(nested_depth,test_depth))
+          assert test_depth['nested_archives_depth_limited']==1
           c = collections.Counter()
           # Fetch public pull-request heads separately. Failure is reported, not ignored.
           try:
@@ -391,7 +493,7 @@ jobs:
                   c['raw_bytes_scanned'] += size
                   if raw.startswith(b'version https://git-lfs.github.com/spec/v1'):
                       c['lfs_pointers_not_resolved'] += 1
-                  if raw.startswith((b'PK\x03\x04', b'\x1f\x8b', b'7z\xbc\xaf\x27\x1c', b'Rar!')):
+                  if archive_kind(raw):
                       c['archive_magic_detected'] += 1
                   if raw.startswith((b'\x89PNG',b'\xff\xd8\xff',b'GIF8',b'RIFF')):
                       c['image_or_riff_magic_detected'] += 1
@@ -479,12 +581,10 @@ jobs:
                           c['drive_domain_in_draft_tree'] += 1
                       if oid not in master_blobs and oid not in draft_blobs:
                           c['drive_domain_outside_both_current_trees'] += 1
-                  if raw.startswith((b'PK\x03\x04',b'\x1f\x8b',b'7z\xbc\xaf\x27\x1c',b'Rar!')):
+                  if archive_kind(raw):
                       c['archive_containers_attempted'] += 1
                       archive_hits = set()
                       for member in archive_members(raw,c):
-                          if member.startswith((b'PK\x03\x04',b'\x1f\x8b',b'7z\xbc\xaf\x27\x1c',b'Rar!')):
-                              c['nested_archives_not_unpacked'] += 1
                           if member.startswith(b'%PDF-'):
                               c['archive_pdf_members_raw_only'] += 1
                           member_text = normalized(member)
@@ -510,7 +610,7 @@ jobs:
           # Only aggregate counts and hashes of candidate-set identifiers; no path, link,
           # raw text, PDF bytes, names, credentials or per-object identifiers in public logs.
           c['strict_distinct_unverified_target_ids'] = len(unknown_ids)
-          report = {'schema':6,'limits':{'raw_blob_bytes':LIMIT,'images':'raw bytes plus bounded OCR for recognized image magic; up to four frames, 25M pixels, 2000px; incomplete if skipped, error or deadline','pdf':'text and PDF URL annotations, bounded attachment byte scan, safe XML parsing, OCR for empty text PDFs up to 20 pages; no manual visual verification or manifest signature validation','archives':'bounded ZIP/gzip first level, no nested extraction; archive PDF raw only'},
+          report = {'schema':7,'limits':{'raw_blob_bytes':LIMIT,'images':'raw bytes plus bounded OCR for recognized image magic; up to 512 frames, 25M pixels, 2000px; incomplete if skipped, error or deadline','pdf':'text and PDF URL annotations, bounded attachment byte scan, safe XML parsing, OCR for empty text PDFs up to 20 pages; no manual visual verification or manifest signature validation','archives':'bounded ZIP/gzip/bzip2/xz/tar recursion; shared 64MiB, 1000 entries, 4 levels, 15 seconds per root, 8MiB per member; unsupported formats and limits reported; archive PDF raw only'},
                     'counts':dict(sorted(c.items())),
                     'blob_set_digest':hashlib.sha256(b'\n'.join(oid for oid,_ in blobs)).hexdigest(),
                     'candidate_set_digests':{k:hashlib.sha256('\n'.join(sorted(v)).encode()).hexdigest() for k,v in candidate_hashes.items()}}
