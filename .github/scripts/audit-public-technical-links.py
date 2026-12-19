@@ -48,6 +48,10 @@ blocked.add("MC-11008866-0001".lower())
 # 2034406/8, 2017813/19 and Audi 2074826/1). Official NHTSA files could not be
 # retrieved; exact provenance is unverified. Not evidence of a private J&S leak.
 blocked.update("MC-11008853-0001 MC-11025439-0001 MC-11008857-0001 MC-11007224-0001".lower().split())
+# 2026-12-19: provisional publishing-policy holds; public manufacturer-format
+# copies at OEMDTC visually inspected (VW 2070207/8 and Audi 2059057/15).
+# NHTSA originals unavailable, exact provenance unverified; not a private leak.
+blocked.update("MC-11007395-0001 MC-11036901-0001".lower().split())
 # Accept explicit, scheme-relative and bare known-host links.
 pattern = re.compile(
     r'https?://[^\s<>"\x27]+'
@@ -79,17 +83,14 @@ retained_information = {
 # On 2026-12-19 the baseline was reduced to 21 exact URL pairs in 21 files
 # after replacing the four VW 2066761/3 references; later the same day 12
 # further pairs were put on provisional hold, leaving nine pending pairs.
+# Six more pairs removed on provisional hold. Three KESSY pairs remain pending:
+# OEMDTC copy 2027368/6 is marked Internal but informational only; NHTSA original
+# unavailable. No definitive content classification or new publication approval.
 # No extra occurrences are approved.
 pending_review = {
-    ("de/rady-pro-ridice/acc-front-assist-nedostupny/index.html", "https://static.nhtsa.gov/odi/tsbs/2024/MC-11007395-0001.pdf#page=2"),
     ("de/rady-pro-ridice/keyless-nereaguje-na-kliku/index.html", "https://static.nhtsa.gov/odi/tsbs/2024/MC-11005904-0001.pdf#page=2"),
-    ("de/rady-pro-ridice/udrzba-pohonu-4x4/index.html", "https://static.nhtsa.gov/odi/tsbs/2026/MC-11036901-0001.pdf#page=1"),
-    ("en/rady-pro-ridice/acc-front-assist-nedostupny/index.html", "https://static.nhtsa.gov/odi/tsbs/2024/MC-11007395-0001.pdf#page=2"),
     ("en/rady-pro-ridice/keyless-nereaguje-na-kliku/index.html", "https://static.nhtsa.gov/odi/tsbs/2024/MC-11005904-0001.pdf#page=2"),
-    ("en/rady-pro-ridice/udrzba-pohonu-4x4/index.html", "https://static.nhtsa.gov/odi/tsbs/2026/MC-11036901-0001.pdf#page=1"),
-    ("rady-pro-ridice/acc-front-assist-nedostupny/index.html", "https://static.nhtsa.gov/odi/tsbs/2024/MC-11007395-0001.pdf#page=2"),
     ("rady-pro-ridice/keyless-nereaguje-na-kliku/index.html", "https://static.nhtsa.gov/odi/tsbs/2024/MC-11005904-0001.pdf#page=2"),
-    ("rady-pro-ridice/udrzba-pohonu-4x4/index.html", "https://static.nhtsa.gov/odi/tsbs/2026/MC-11036901-0001.pdf#page=1"),
 }
 bad = review = retained = unresolved = new_unresolved = 0
 extra_pending_occurrences = 0

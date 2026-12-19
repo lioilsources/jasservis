@@ -470,6 +470,18 @@ class GateTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0)
         self.assertIn("Blocked references: 0", result.stdout)
 
+    def test_travel_assist_and_quattro_workshop_copies_provisional_hold(self):
+        for prefix in ("", "en/", "de/", "uk/", "vi/"):
+            for year, document in (("2024", "MC-11007395-0001"), ("2026", "MC-11036901-0001")):
+                with self.subTest(prefix=prefix, document=document):
+                    url = f"https://static.nhtsa.gov/odi/tsbs/{year}/{document}.pdf"
+                    mirror = f"https://static.oemdtc.com/NHTSA-PDFs/{document}.pdf"
+                    result = self.run_gate({prefix + "page.html": url + " " + mirror},
+                                           "--enforce", "--enforce-new")
+                    self.assertEqual(result.returncode, 1)
+                    self.assertIn("Blocked references: 2", result.stdout)
+                    self.assertNotIn(document, result.stdout + result.stderr)
+
     def test_a3_cockpit_software_update_workshop_source(self):
         for prefix in ("", "en/", "de/", "uk/", "vi/"):
             with self.subTest(prefix=prefix):
