@@ -642,6 +642,56 @@ class GateTests(unittest.TestCase):
                     self.assertIn("Artifact holds: 1", result.stdout)
                     self.assertNotIn(name, result.stdout + result.stderr)
 
+    def test_unknown_suffixes_and_mislabeled_media_fail_closed(self):
+        marker = "synthetic-private-test-id"
+        content = "https://drive.google.com/file/d/" + marker
+        for path in ("vi/private.log", "uk/export", "asset.dat", "photo.png",
+                     "asset.woff", "asset.avif", "asset.mp4", "asset.eot@"):
+            with self.subTest(path=path):
+                result = self.run_gate({path: content}, "--enforce", "--enforce-new")
+                self.assertEqual(result.returncode, 1)
+                self.assertIn("Artifact holds: 1", result.stdout)
+                self.assertNotIn(marker, result.stdout + result.stderr)
+
+    def test_additional_text_and_domain_configuration_scanned(self):
+        marker = "synthetic-private-test-id"
+        content = "https://drive.google.com/file/d/" + marker
+        for path in ("uk/data.tsv", "vi/generator.sh", "CNAME"):
+            with self.subTest(path=path):
+                result = self.run_gate({path: content}, "--enforce", "--enforce-new")
+                self.assertEqual(result.returncode, 1)
+                self.assertIn("Blocked references: 1", result.stdout)
+                self.assertNotIn(marker, result.stdout + result.stderr)
+        result = self.run_gate({"CNAME": "jasservis.cz\n", "_redirects": "/old /new 301\n"},
+                               "--enforce", "--enforce-new")
+        self.assertEqual(result.returncode, 0)
+        self.assertIn("Artifact holds: 0", result.stdout)
+
+    def test_existing_media_headers_and_legacy_font_alias(self):
+        site = Path(__file__).resolve().parents[2] / "jasservis.cz"
+        samples = (
+            "wp-content/plugins/cherry-plugin/lib/js/FlexSlider/fonts/flexslider-icon.eot",
+            "wp-content/plugins/cherry-plugin/lib/js/FlexSlider/fonts/flexslider-icon.eot@",
+            "wp-content/plugins/cherry-plugin/lib/js/FlexSlider/fonts/flexslider-icon.ttf",
+            "wp-content/plugins/cherry-plugin/lib/js/FlexSlider/fonts/flexslider-icon.woff",
+            "wp-content/themes/theme53985/fonts/home/ubuntu-300.woff2",
+            "wp-content/plugins/cherry-plugin/lib/js/owl-carousel/grabbing.png",
+            "wp-content/uploads/2015/04/pravidelny-servis-banner-100x50.jpg",
+            "wp-content/uploads/jasservis-2026/karticka-rychle-pomoci-rub.webp",
+            "wp-content/plugins/motopress-content-editor-lite/images/ce/loading2.gif",
+            "wp-content/uploads/2015/04/pravidelny-servis-banner-640.avif",
+            "wp-content/uploads/2026/11/oil-flow-d.mp4",
+            "wp-content/uploads/2026/11/oil-flow-d.webm",
+        )
+        result = self.run_gate({path: (site / path).read_bytes() for path in samples},
+                               "--enforce", "--enforce-new")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("Artifact holds: 0", result.stdout)
+        alias = samples[1]
+        result = self.run_gate({"other.eot@": (site / alias).read_bytes()}, "--enforce")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("Artifact holds: 1", result.stdout)
+
     def test_unicode_bom_text_scanned(self):
         marker = "synthetic-private-test-id"
         restricted = "https://drive.google.com/file/d/" + marker

@@ -121,6 +121,44 @@ reviewed_catalogues = {
     "de/kontrolky-a-vystrazna-hlaseni/tema-v1.bin": "45610b6b50b39911f17c9550a43d392ef61a570374f4a552beb0008b36202a50",
 }
 
+# Fail closed on file types outside the customer artifact inventory. This is
+# a format admission check, not a proof of safe image pixels or metadata.
+text_suffixes = {".html", ".htm", ".json", ".js", ".xml", ".txt", ".md",
+                 ".csv", ".tsv", ".webmanifest", ".mjs", ".cjs", ".py",
+                 ".sh", ".css", ".svg", ".yaml", ".yml", ".ts", ".tsx",
+                 ".jsx", ".jsonl", ".ndjson", ".map"}
+text_names = {"_redirects", "_headers", "CNAME"}
+legacy_eot_alias = "wp-content/plugins/cherry-plugin/lib/js/FlexSlider/fonts/flexslider-icon.eot@"
+
+def admitted_media(rel, suffix, prefix, size):
+    if suffix in {".jpg", ".jpeg"}:
+        return prefix.startswith(b"\xff\xd8\xff")
+    if suffix == ".png":
+        return prefix.startswith(b"\x89PNG\r\n\x1a\n")
+    if suffix == ".gif":
+        return prefix.startswith((b"GIF87a", b"GIF89a"))
+    if suffix == ".webp":
+        return prefix[:4] == b"RIFF" and prefix[8:12] == b"WEBP"
+    if suffix == ".webm":
+        return prefix.startswith(b"\x1a\x45\xdf\xa3") and b"webm" in prefix[:128]
+    if suffix in {".avif", ".mp4"}:
+        length = int.from_bytes(prefix[:4], "big")
+        if prefix[4:8] != b"ftyp" or not 16 <= length <= len(prefix):
+            return False
+        brands = [prefix[8:12]] + [prefix[i:i+4] for i in range(16, length, 4)]
+        avif = any(x in (b"avif", b"avis") for x in brands)
+        return avif if suffix == ".avif" else not avif and any(
+            x in (b"isom", b"iso2", b"mp41", b"mp42", b"avc1", b"M4V ", b"dash")
+            for x in brands)
+    if suffix in {".woff", ".woff2"}:
+        magic = b"wOFF" if suffix == ".woff" else b"wOF2"
+        return prefix.startswith(magic) and int.from_bytes(prefix[8:12], "big") == size
+    if suffix == ".ttf":
+        return prefix.startswith((b"\x00\x01\x00\x00", b"true", b"typ1"))
+    if suffix == ".eot" or (suffix == ".eot@" and rel == legacy_eot_alias):
+        return prefix[34:36] == b"LP" and int.from_bytes(prefix[:4], "little") == size
+    return False
+
 def read_reviewed_catalogue(path, expected):
     with path.open("rb") as stream:
         raw = stream.read(2 * 1024 * 1024 + 1)
@@ -210,7 +248,10 @@ for f in sorted(a.root.rglob("*")):
             artifact_holds += 1
             print("ARTIFACT-HOLD archive signature [path redacted]")
             continue
-        if f.name not in {"_redirects", "_headers"} and f.suffix.lower() not in {".html", ".htm", ".json", ".js", ".xml", ".txt", ".md", ".csv", ".webmanifest", ".mjs", ".cjs", ".py", ".css", ".svg", ".yaml", ".yml", ".ts", ".tsx", ".jsx", ".jsonl", ".ndjson", ".map"}:
+        if f.name not in text_names and f.suffix.lower() not in text_suffixes:
+            if not admitted_media(rel, f.suffix.lower(), prefix, f.stat().st_size):
+                artifact_holds += 1
+                print("ARTIFACT-HOLD unknown file type or inconsistent media signature [path redacted]")
             continue
         # Decode Unicode BOMs explicitly; ambiguous or malformed text must
         # not silently evade the URL policy.
