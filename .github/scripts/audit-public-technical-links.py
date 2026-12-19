@@ -13,6 +13,7 @@ p = argparse.ArgumentParser()
 p.add_argument("root", type=Path)
 p.add_argument("--enforce", action="store_true")
 p.add_argument("--enforce-new", action="store_true", help="Reject new unclassified NHTSA file-URL pairs and extra occurrences of pending pairs")
+p.add_argument("--legacy-articles", action="store_true", help="Apply exact retained-reference scope for the separate legacy article tree")
 a = p.parse_args()
 if not a.root.is_dir():
     p.error("Build directory does not exist")
@@ -87,6 +88,12 @@ retained_scoped = {
     ("en/rady-pro-ridice/keyless-nereaguje-na-kliku/index.html", "https://static.nhtsa.gov/odi/tsbs/2024/MC-11005904-0001.pdf#page=2"),
     ("rady-pro-ridice/keyless-nereaguje-na-kliku/index.html", "https://static.nhtsa.gov/odi/tsbs/2024/MC-11005904-0001.pdf#page=2"),
 }
+# Existing parallel legacy KESSY article is outside the customer build.
+# Retain its exact informational reference only in this separately scanned tree.
+if a.legacy_articles:
+    retained_scoped = {
+        ("keyless-nereaguje-na-kliku/index.html", "https://static.nhtsa.gov/odi/tsbs/2024/MC-11005904-0001.pdf#page=2"),
+    }
 # Temporary unresolved baseline now empty. Never auto-refresh it.
 pending_review = set()
 bad = review = retained = unresolved = new_unresolved = 0

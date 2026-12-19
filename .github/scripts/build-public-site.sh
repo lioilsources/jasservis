@@ -77,5 +77,5 @@ python3 "$script_dir/audit-public-technical-links.py" "$output_dir" --enforce --
 # Fail on known restricted links, new unclassified references and unsafe artifacts.
 legacy_dir="$script_dir/../../rady-pro-ridice"
 if [[ -d "$legacy_dir" ]]; then
-  python3 "$script_dir/audit-public-technical-links.py" "$legacy_dir" --enforce --enforce-new
+  python3 "$script_dir/audit-public-technical-links.py" "$legacy_dir" --enforce --enforce-new --legacy-articles
 fi

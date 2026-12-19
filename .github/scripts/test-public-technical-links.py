@@ -432,6 +432,23 @@ class GateTests(unittest.TestCase):
         result = self.run_gate({"index.html": "https://erwin.vwgroup-datahub.com/ https://www.nhtsa.gov/recalls"}, *flags)
         self.assertEqual(result.returncode, 0)
 
+    def test_legacy_kessy_scope(self):
+        old = "https://static.nhtsa.gov/odi/tsbs/2024/MC-11005904-0001.pdf#page=2"
+        path = "keyless-nereaguje-na-kliku/index.html"
+        flags = ("--enforce", "--enforce-new")
+        result = self.run_gate({path: old}, *flags)
+        self.assertEqual(result.returncode, 1)
+        result = self.run_gate({path: old}, *flags, "--legacy-articles")
+        self.assertEqual(result.returncode, 0)
+        self.assertIn("retained-information=1; unclassified=0", result.stdout)
+        for contents in ({path: old + " " + old},
+                         {path: old.replace("#page=2", "#page=1")},
+                         {"other/index.html": old},
+                         {"rady-pro-ridice/" + path: old}):
+            with self.subTest(contents=contents):
+                result = self.run_gate(contents, *flags, "--legacy-articles")
+                self.assertEqual(result.returncode, 1)
+
     def test_extra_scoped_retained_occurrences_fail_closed(self):
         old = "https://static.nhtsa.gov/odi/tsbs/2024/MC-11005904-0001.pdf#page=2"
         path = "rady-pro-ridice/keyless-nereaguje-na-kliku/index.html"
