@@ -243,3 +243,19 @@ cs	link	1	Audi Q7 dálkové parkování telefonem	rady-pro-ridice/audi-q7-parkov
 cs	link	1	Smí být v Audi Q7 dětská autosedačka ve třetí řadě?	rady-pro-ridice/audi-q7-sedacka-treti-rada/	.*
 cs	link	1	Audi Q7 opěrná noha třetí řada	rady-pro-ridice/audi-q7-sedacka-treti-rada/	.*
 cs	link	1	Proč moje Audi Q7 při jízdě ze svahu samo nebrzdí?	rady-pro-ridice/audi-q7-asistent-jizdy-ze-svahu/	.*
+cs	link	1	Smím dát dětskou autosedačku proti směru jízdy na sedadlo spolujezdce?	rady-pro-ridice/autosedacka-vpredu-passenger-air-bag-off/#article-airbag	návod konkrétního vozu i návod sedačky.*nikdy.*aktivním
+cs	link	1	Smím dát autosedačku na sedadlo spolujezdce, ale vůz hlásí závadu airbagu?	rady-pro-ridice/sviti-airbag-po-posunuti-sedadla/#article-warnings	dítě vpředu nepřepravujte
+cs	link	1	Podporuje nový Superb iV rychlé DC nabíjení?	rady-pro-ridice/plug-in-hybrid-druhe-generace-1-5-tsi-dc-nabijeni-udrzba/#article-now	konkrétní provedení.*nepotvrzuje
+en	link	1	Does my new Passat eHybrid support DC fast charging?	rady-pro-ridice/plug-in-hybrid-druhe-generace-1-5-tsi-dc-nabijeni-udrzba/#article-passat	up to 50 kW.*exact version
+de	link	1	Kann ich den neuen Passat eHybrid an einer DC-Schnellladestation laden?	rady-pro-ridice/plug-in-hybrid-druhe-generace-1-5-tsi-dc-nabijeni-udrzba/#article-passat	bis zu 50 kW.*genauen Ausführung
+en	link	1	Yellow oil warning: Oil sensor workshop. What should I do?	rady-pro-ridice/cervena-vystraha-tlaku-oleje/#article-oil-level-sensor-warning	not an oil pressure warning.*cannot verify
+de	link	1	Gelbe Meldung Ölsensor Werkstatt. Was tun?	rady-pro-ridice/cervena-vystraha-tlaku-oleje/#article-oil-level-sensor-warning	keine Öldruckwarnung.*nicht sicher prüfen
+en	urgent	1	Oil sensor workshop and the red oil pressure light is on	rady-pro-ridice/cervena-vystraha-tlaku-oleje/	do not restart
+de	urgent	1	Ölsensor Werkstatt, aber die rote Öldruckwarnung leuchtet	rady-pro-ridice/cervena-vystraha-tlaku-oleje/	nicht erneut starten
+cs	link	1	P2100	rady-pro-ridice/auto-ztraci-vykon/#article-intake-controls-title	Přerušený obvod.*neurčuje
+en	link	1	P2101	rady-pro-ridice/auto-ztraci-vykon/#article-intake-controls-title	range/performance.*does not determine
+de	link	1	P2100	rady-pro-ridice/auto-ztraci-vykon/#article-intake-controls-title	Unterbrechung.*bestimmt weder
+cs	link	1	P0671	rady-pro-ridice/sviti-nebo-blika-kontrolka-motoru/	válce 1
+en	link	1	P0672	rady-pro-ridice/sviti-nebo-blika-kontrolka-motoru/	Cylinder 2
+de	link	1	P0673	rady-pro-ridice/sviti-nebo-blika-kontrolka-motoru/	Zylinder 3
+en	link	1	P0674	rady-pro-ridice/sviti-nebo-blika-kontrolka-motoru/	Cylinder 4

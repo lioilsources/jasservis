@@ -696,10 +696,10 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     if (informational(whole)) return;
     // Keep an unrelated past repair or warning out of the present fire report.
     // Split before folding so a comma or sentence boundary survives.
-    if (czech && /\b(?:vcera|pred tydnem|loni|minuly tyden)\b/.test(whole) && /\b(?:hori|plameny)\b/.test(whole)) {
+    if (czech && /\b(?:vcera|pred tydnem|loni|minuly tyden)\b/.test(whole) && /\b(?:hori|plameny|kouri|dymi|kour|dym)\b/.test(whole)) {
       const current=value.split(/[,.!?;\n]|\b(?:ale|avsak)\b|(?:^|\s)te[ďd]\s/iu)
         .map(fold).filter(s=>!/\b(?:vcera|pred tydnem|loni|minuly tyden)\b/.test(s)).join(' ');
-      if (/\b(?:hori|plameny)\b/.test(current) && !/\b(?:ve filmu|v serialu|v pocitacove hre|v herni scene|na videu|kdyby|co kdyz|pokud by|nerikam|neni pravda)\b/.test(whole.replace(/\bjako ve filmu\b/g,''))) {
+      if (/\b(?:hori|plameny|kouri|dymi|kour|dym)\b/.test(current) && !/\b(?:ve filmu|v serialu|v pocitacove hre|v herni scene|na videu|kdyby|co kdyz|pokud by|nerikam|neni pravda)\b/.test(whole.replace(/\bjako ve filmu\b/g,''))) {
         const scene=roadsideEmergency(current,make);
         if (scene?.emergency) return scene;
         const hazard=criticalDrivingWarning(current,make).result;
@@ -1588,6 +1588,29 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     return {title:code+' · '+topic, href:guideHref('../rady-pro-ridice/'+path,selectedBrand), description:ui.guide};
   }
 
+  // Exact base codes only. These links explain the related system, not a diagnosis.
+  function releaseCode(code) {
+    const glow = /^P067([1-4])$/.exec(code);
+    if (glow) {
+      const cylinder = glow[1];
+      return {
+        label:shopText('Elektrický obvod žhavicí svíčky válce '+cylinder,
+          'Cylinder '+cylinder+' glow plug circuit', 'Stromkreis der Glühkerze an Zylinder '+cylinder),
+        path:'sviti-nebo-blika-kontrolka-motoru/'
+      };
+    }
+    const label = code === 'P2100' ? shopText('Přerušený obvod motorku ovládání škrticí klapky',
+      'Throttle actuator motor circuit open', 'Unterbrechung im Stromkreis des Drosselklappenstellmotors')
+      : code === 'P2101' ? shopText('Obvod motorku ovládání škrticí klapky: rozsah nebo funkce mimo specifikaci',
+        'Throttle actuator motor circuit range/performance', 'Drosselklappenstellmotor: Bereich oder Funktion außerhalb der Vorgaben')
+      : undefined;
+    if (label) return {label,path:'auto-ztraci-vykon/#article-intake-controls-title'};
+  }
+
+  function releaseCodeLink(code, entry, make) {
+    return {title:code+' · '+entry.label,href:guideHref('../rady-pro-ridice/'+entry.path,make),description:shopText('Související rada','Related guide','Passender Ratgeber')};
+  }
+
   function multipleCodes(codes) {
     const lang = document.documentElement.lang.slice(0, 2);
     const [missing, more, note] = {
@@ -1601,7 +1624,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       const timing = lang==='cs' && (code==='P0016' || code==='P001600') ? 'nesoulad poloh klikového a vačkového hřídele' : '';
       const flaps = lang==='cs' && (code==='P2015' || code==='P201500') ? 'odchylka signálu polohy klapek sacího potrubí' : '';
       const scr = lang==='cs' && (code==='P20EE' || code==='P20EE00') ? 'účinnost systému SCR pod prahovou hodnotou' : '';
-      const title = entry?.querySelector('summary').textContent.replace(/^\S+\s+/, '') || timing || flaps || scr || codePassages.get(code)?.topic || technical.dtc?.[code];
+      const title = entry?.querySelector('summary').textContent.replace(/^\S+\s+/, '') || timing || flaps || scr || releaseCode(code)?.label || codePassages.get(code)?.topic || technical.dtc?.[code];
       return code + ' – ' + (title || missing) + '.';
     });
     if (codes.length > 4) names.push(more);
@@ -1659,8 +1682,10 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     if (codes.length > 1) {
       for (const id of codes.slice(0, 4)) {
         const link = codeEntries.get(id)?.querySelector('a');
-        if (!link && !codePassages.has(id)) continue;
-        const guide = link ? fromAnchor(link, selectedBrand) : passageLink(id, selectedBrand);
+        const related = releaseCode(id);
+        if (!link && !related && !codePassages.has(id)) continue;
+        const guide = link ? fromAnchor(link, selectedBrand)
+          : related ? releaseCodeLink(id, related, selectedBrand) : passageLink(id, selectedBrand);
         if (!items.some(item => item.href === guide.href)) items.push(guide);
       }
       return {items, multiple:true, message:finish(multipleCodes(codes))};
@@ -1669,6 +1694,11 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     if (!/^\d{5}$/.test(code) && !/^[PBCU][0-3][0-9A-F]{3}(?:[0-9A-F]{2})?$/.test(code)) {
       return {items, message:finish(help.check || local.unknownCode)};
     }
+    const related = releaseCode(code);
+    if (related) return {items:[releaseCodeLink(code, related, selectedBrand),service,next],noTopicAI:true,message:finish(code+' – '+related.label+'. '+shopText(
+      'Kód sám neurčuje příčinu ani díl k výměně. Připravte přesný text závady a název řídicí jednotky.',
+      'This code alone does not determine the cause or which part to replace. Keep the exact fault description and control module name.',
+      'Der Code allein bestimmt weder die Ursache noch das zu ersetzende Bauteil. Bitte den genauen Fehlertext und das Steuergerät notieren.'))};
     if (/^P20E8(?:00)?$/.test(code)) {
       const title = shopText('Nízký tlak AdBlue','Low AdBlue pressure','AdBlue-Druck zu niedrig');
       return {...guideTurn(selectedBrand,'adblue-scr-p20e8-p20ee-krystalizace-vyhrivani/#article-detail-1',title,
@@ -1936,14 +1966,15 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         /\b(?:od|z) kola (?:se kouri|jde (?:kour|dym))\b/.test(s))) return urgent('fire');
     if (lang === 'cs' && fireReports.some(s => /\b(?:auto|vuz|vozidlo|motor) (?:je |bylo ted )?(?:cele |cely )?v plamenech\b/.test(s) &&
         !/\b(?:uz ne\w*|video|film\w*|hr[aeiy]|simulace|cviceni|v minulosti|loni)\b/.test(s))) return urgent('fire');
-    if (lang==='cs' && fireReports.some(s => /\b(?:od|z) (?:auta|vozu) (?:se )?(?:vali|vyvali|stoupa|unika)(?: se)? hust\w* (?:kour|dym)\b/.test(s))) return urgent('fire');
+    if (lang==='cs' && fireReports.some(s => /\b(?:od|z) (?:auta|vozu|vozidla) (?:mi )?(?:(?:se )?(?:jde|vali|vyvali|stoupa|unika)(?: se)? (?:hust\w* |cern\w* |bil\w* )?(?:kour|dym)|se (?:kouri|dymi))\b/.test(s) &&
+        !/\b(?:(?:nerikam|netvrdim) ze|(?:kour|dym) z vyfuku|(?:kour|dym) (?:uz )?(?:nejde|neunika|ustal|prestal))\b/.test(s))) return urgent('fire');
     const chargeSource = /\b(?:nabijec\w* (?:kabel|konektor|zasuvk|port|stojan)\w*|kabel (?:od nabijeni|od nabijecky))\b/;
     const chargeSmoke = /\b(?:z|ze|od|u) (?:(?:nabijec\w* )?(?:konektor|kabel|zasuvk|port|stojan)\w*) (?:mi )?(?:(?:jde|unika|stoupa|se vali|vyvali se) (?:hust\w* |cern\w* |bil\w* )?(?:kour|dym)|(?:se )?(?:kouri|dymi)(?: se)?)\b/;
     if (lang === 'cs' && chargeSource.test(q) && fireReports.some(s => chargeSmoke.test(s))) return urgent('chargingFire');
     // Confirmed wheel smoke is an active fire warning even without the word
     // “fire”, and even if the driver denied smoke somewhere else.
     const wheelSmoke = {
-      cs: /\b(?:(?:od|z|ze|u) (?:(?:leveho|praveho|predniho|zadniho) ){0,2}kola (?:(?:mi |se )?(?:vali|vyvali|jde|stoupa|unika)(?: se)? (?:hust\w* |cern\w* |bil\w* )?(?:kour|dym)|(?:mi |se )?(?:kouri|dymi)(?: se)?)|(?:kour|dym) (?:(?:mi )?(?:jde|stoupa|unika|se vali) )?(?:od|z|ze|u) (?:(?:leveho|praveho|predniho|zadniho) ){0,2}kola)\b/,
+      cs: /\b(?:(?:od|z|ze|u) (?:(?:leveho|praveho|predniho|zadniho) ){0,2}kola (?:(?:mi |se )?(?:vali|vyvali|jde|stoupa|unika)(?: se)? (?:hust\w* |cern\w* |bil\w* )?(?:kour|dym)|(?:mi |se )?(?:kouri|dymi)(?: se)?)|(?:kour|dym) (?:(?:mi )?(?:jde|stoupa|unika|se vali) )?(?:od|z|ze|u) (?:(?:leveho|praveho|predniho|zadniho) ){0,2}kola|(?:se )?(?:od|z|ze) (?:(?:leveho|praveho|predniho|zadniho) ){0,2}kola (?:mi )?(?:kouri|dymi)|(?:se (?:mi )?(?:kouri|dymi)|(?:kouri|dymi) se (?:mi )?) (?:od|z|ze) (?:(?:leveho|praveho|predniho|zadniho) ){0,2}kola)\b/,
       en: /\b(?:(?:smoke|smoking) (?:is )?(?:(?:coming|rising|pouring) )?(?:from|off) (?:the |my )?(?:(?:left|right|front|rear) ){0,3}wheel|(?:(?:left|right|front|rear) ){0,3}wheel (?:is |has started )?smoking(?! (?:stopped|has stopped)))\b/,
       de: /\b(?:rauch (?:(?:kommt|steigt|quillt) )?(?:vom|aus dem|von dem) (?:(?:linken|rechten) )?(?:vorder|hinter)?rad|(?:vom|aus dem|von dem) (?:(?:linken|rechten) )?(?:vorder|hinter)?rad (?:kommt|steigt|quillt) (?:dicht\w* |schwarz\w* )?rauch)\b/
     }[lang];
@@ -5997,6 +6028,19 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       return reply('Kontrolka airbagu nebo SRS','Pokud kontrolka po startu nezhasne nebo se rozsvítí za jízdy, zádržný systém nemusí fungovat správně. Opište přesné hlášení i barvu a domluvte odbornou kontrolu. Airbag ani předpínače nerozebírejte.',airbagGuide);
     if (pads.test(active) && mentioned.test(active))
       return reply('Kontrolka brzdových destiček','Domluvte co nejdříve kontrolu brzdových destiček a kotoučů. Z kontrolky nelze určit, kolik kilometrů ještě můžete ujet. Pokud se zhoršilo brzdění, slyšíte kovové drhnutí nebo současně svítí červená výstraha brzd, bezpečně zastavte a dál nejeďte.',brakeGuide);
+    const secondary = /\b(?:tpms|tlak\w* (?:v )?pneumatik\w*|auto ?hold)\b/;
+    const combinedReport = /\b(?:sviti|blika\w*|rozsvitil[ayoe]?(?: se)?|naskocil[ayoe]?|vyskocil[ayoe]?|hlasi|ukazuje|zobrazuje|nefunguje|je nedostupn\w*)\b/;
+    if (/\babs\b/.test(active) && /\b(?:esc|esp)\b/.test(active) && secondary.test(active) && combinedReport.test(active)) {
+      const multiple = {title:'ABS, ESC a další výstrahy najednou',href:guideHref('../rady-pro-ridice/huceni-od-kola-za-jizdy/#article-abs-multiple-warnings',make),description:ui.guide};
+      if (/\b(?:cerven\w* (?:pokyn\w* )?stop|(?:pise|hlasi|ukazuje) (?:mi )?(?:cerven\w* )?stop|na displeji (?:je |sviti )?stop)\b/.test(active) &&
+          !/\b(?:bez|zadn\w*|neni|nehlasi|nepise) (?:cerven\w* )?(?:pokyn\w* )?stop\b/.test(active))
+        return reply('Pokyn STOP při souběhu výstrah','Bezpečně zastavte a dál nejeďte. Při pokynu STOP zavolejte asistenci. Zhasnutí výstrahy po restartu neznamená, že je závada odstraněná.',multiple,true);
+      const burntWheel = /\b(?:(?:pachn\w*|zapach\w*|smrdi|citim) (?:mi )?(?:po )?spalenin\w* (?:od|z) kola|(?:od|z) kola (?:mi )?(?:jde|je citit|citim) (?:pach |zapach )?spalenin\w*|(?:od|z) kola (?:to )?(?:smrdi|pachne|zapacha) (?:po )?spalenin\w*)\b/.test(active);
+      if (burntWheel || /\b(?:kolo (?:je )?(?:nezvykle |velmi |hodne )?(?:horke|rozpalen\w*)|(?:nezvykle |velmi |hodne )?(?:horke|rozpalen\w*) kolo|(?:siln\w* kovov\w*|kovov\w* siln\w*) drhn\w*|vyrazne tahne|(?:splaskl\w*|prazdn\w*|poskozen\w*) pneumat\w*)\b/.test(active) &&
+          !/\b(?:kolo neni|neni horke|netahne|neni poskozen\w*)\b/.test(active))
+        return reply('Závažný příznak při výstraze ABS nebo ESC','Bezpečně zastavte a dál nejeďte. Zavolejte asistenci. Horkého kola ani brzdy se nedotýkejte. Při kouři či plamenech vůz opusťte, vzdalte se a volejte 112.',multiple,true);
+      return reply('Souběh výstrah ABS a ESC','Bezpečně zastavte a přečtěte přesné hlášení. Při červené výstraze brzd, pokynu STOP nebo zhoršeném brzdění dál nejeďte a volejte asistenci. Pokud svítí jen žluté výstrahy, změřte tlak a zkontrolujte stav všech pneumatik. Opatrně do servisu pouze pokud to dovolují návod i podmínky, brzdy a řízení fungují normálně a pneumatiky jsou v pořádku. Při pochybnostech zvolte asistenci. Souběh výstrah sám o sobě neurčuje vadný díl.',multiple,true);
+    }
     if (stability.test(active) && mentioned.test(active)) {
       if (/\b(?:esp|esc)\b/.test(active) && !/\babs\b/.test(active))
         return reply('Kontrolka ESP nebo ESC','Bliká jen krátce při prokluzu, nebo svítí trvale? Krátké blikání může být zásah stabilizace. Trvalý svit může podle hlášení znamenat vypnutí nebo závadu. Ověřte přesný text v návodu a při nečekané výstraze domluvte kontrolu.',diagnosticService);
@@ -6105,6 +6149,40 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       localizedSafety(stripped,make) || criticalDrivingWarning(stripped,make).result;
   }
   const noLongerHot=/^(?:der )?motor uberhitzt nicht mehr$/;
+  // Total or intermittent loss of drive is not a request for a repair quote.
+  // Leave gear-specific faults, routine service and brake/other emergencies to their own routes.
+  function lostTransmissionDrive(q, make) {
+    if (!czech || !/\b(?:dsg|s ?tronic|dq\d{3}|prevodovk\w*|automat\w*)\b/.test(q)) return;
+    const history = /\b(?:vcera|loni|minul\w* tyden|pred tydnem)\b/;
+    const present = /\b(?:a (?:ted|prave|nyni)|dnes|ted zase|ted znovu)\b/;
+    if (history.test(q)) {
+      if (!present.test(q)) return;
+      q = q.split(present).at(-1).trim();
+      if (history.test(q)) return;
+    }
+    if (/\b(?:nerikam|netvrdim|jen se ptam)\b/.test(q)) return;
+    if (/\b(?:kdyby|co kdyz|pokud by|jak poznat)\b/.test(q) &&
+        !/\b(?:ted|prave|uz) (?:bezpecne )?(?:stojim|stojime|auto stoji|vuz stoji)\b/.test(q)) return;
+    const direct = /\b(?:(?:prestal[ao]?|prestava|prestane) (?:mi )?(?:uplne )?zabirat|(?:vypadl|vypadava|zmizel) (?:mi )?(?:prenos )?pohon|(?:prenos )?pohon (?:mi )?(?:vypadl|vypadava|zmizel)|neprenasi (?:mi )?pohon|(?:v|pri) (?:poloze |zarazenem )?(?:d|r)(?: nebo [dr])? (?:vuz |auto )?nezabira)\b/;
+    const movingFailure = /\b(?:za jizdy|pri jizde|behem jizdy|pri predjizdeni)\b/.test(q) &&
+      /\b(?:nezabira|nezabral[ao]?|(?:prevodovk\w*|dsg|s ?tronic|automat) (?:se )?(?:mi )?odpojil[ao]?|(?:odpojil[ao]? se (?:mi )?|se (?:mi )?odpojil[ao]? )(?:prevodovk\w*|dsg|s ?tronic|automat))\b/.test(q);
+    const engineRuns = /\b(?:motor (?:mi |porad |normalne )?(?:bezi|jede)|motor (?:(?:mi |jen |hned ){0,2})(?:jde|jde jen|leti|vyleti|vystreli|vybehne) do otacek)\b/;
+    const stationary = /\b(?:(?:auto|vuz|vozidlo) (?:se )?(?:ani )?(?:nerozjede|nejede|nepohne|stale stoji))\b/;
+    const reverseOnly = /\b(?:jen|pouze) (?:na )?(?:zpateck\w*|zpetny chod)\b/.test(q) ||
+      /\b(?:vpred|dopredu) (?:auto |vuz )?jede (?:normalne|bez problemu)\b/.test(q) &&
+      /\b(?:zpateck\w*|zpetny chod)\b/.test(q);
+    if (reverseOnly && !movingFailure && !stationary.test(q))
+      return {...guideTurn(make,'prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/#article-action',
+        'Převodovka: chybí zpátečka',
+        'Pokud chybí jen zpátečka, další postup určuje přesné hlášení a návod vozu. Záběr nevynucujte plynem. Pokud svítí STOP, pohon vypadává i vpřed nebo vůz nemůžete bezpečně ovládat, zastavte a zavolejte asistenci.'),
+        noIntake:true,noTopicAI:true};
+    if (!direct.test(q) && !movingFailure && !(engineRuns.test(q) && stationary.test(q))) return;
+    return {...guideTurn(make,'prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/#article-action',
+      'Převodovka nepřenáší pohon: co udělat hned',
+      'Bezpečně zastavte a dál nejeďte, ani kdyby se pohon vrátil. Nevynucujte záběr plynem ani opakovaným přepínáním voliče. Zavolejte asistenci a domluvte odtah.'),
+      noIntake:true,noTopicAI:true,drivingAdvice:true};
+  }
+
   function drivingPriority(customer, make, critical) {
     if(noLongerHot.test(customer)) return;
     if (informational(customer)) return;
@@ -6118,7 +6196,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       (czech && sidewallCut(customer) ? {...answer('S rozříznutou bočnicí pneumatiky dál nejeďte. Bezpečně zastavte. Na poškozenou bočnici nepoužívejte těsnicí sadu; domluvte si pomoc s výměnou kola nebo odtah.',
         {title:'Poškozená pneumatika: co udělat hned',href:guideHref('../rady-pro-ridice/defekt-pneumatiky/#article-now',make),description:ui.guide}),
         noIntake:true,noTopicAI:true,drivingAdvice:true} : undefined) ||
-      tyrePressureHazard(critical.query, make) || misfuelQuestion(critical.query, make) || ambiguousPedal(critical.query) || (()=>{
+      tyrePressureHazard(critical.query, make) || misfuelQuestion(critical.query, make) || ambiguousPedal(critical.query) || lostTransmissionDrive(customer,make) || (()=>{
         const lamp=individualLamp(customer,make)?.result || voltageWarning(customer,make)?.result;
         return lamp?.drivingAdvice ? lamp : undefined;
       })();
@@ -6508,6 +6586,58 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const result = {...answer(message,item),noIntake:true,noTopicAI:true};
     if (choices) result.clarification = {label:title,choices,guideTurn:true};
     return result;
+  }
+
+  // Scoped routes to the new published guides. Evaluated only after driving priority.
+  function editorialGuide(q, make) {
+    if (faultCodes(q).length || /\b(?:stop|pozar\w*|fire|fahrzeugbrand|nehod\w*|accident|unfall|hori|smoke|rauch)\b/.test(q)) return;
+    if (czech && (/\b(?:autosedack\w*|detsk\w* (?:sedack\w*|sedadl\w*)|vajick\w*)\b/.test(q) ||
+        /\b(?:dite|deti|mimink\w*|potomk\w*)\b/.test(q) && /\b(?:proti smeru|air ?bag\w*|srs)\b/.test(q)) &&
+        /\b(?:vpredu|spolujezdc\w*|predn\w* (?:sedadl\w*|sedack\w*))\b/.test(q)) {
+      const restraintFault = q.split(/\b(?:ale|zaroven|a pokud)\b|\ba (?=(?:sviti|blika|hlasi|zavad\w*|poruch\w*)\b)/)
+        .some(part => /\b(?:air ?bag\w*|srs)\b/.test(part) &&
+          /\b(?:sviti|blika|hlasi|poruch\w*|zavad\w*|chyba)\b/.test(part) &&
+          !/\b(?:nesviti|neblika|nehlasi|bez zavad\w*)\b/.test(part) &&
+          (!/\b(?:passenger air ?bag off|air ?bag (?:spolujezdce )?(?:off|vypnut\w*))\b/.test(part) ||
+            /\b(?:poruch\w*|zavad\w*|chyba|srs)\b/.test(part)));
+      if (restraintFault) return guideTurn(make,'sviti-airbag-po-posunuti-sedadla/#article-warnings',
+        'Výstraha airbagu nebo SRS',
+        'Dokud se neověří stav airbagu nebo příčina výstrahy, dítě vpředu nepřepravujte. Opište přesné hlášení i barvu a domluvte odbornou kontrolu. Airbag ani předpínače nerozebírejte.');
+      return guideTurn(make,'autosedacka-vpredu-passenger-air-bag-off/#article-airbag',
+        'Autosedačka na sedadle spolujezdce',
+        'Dejte přednost schválenému místu vzadu. Vpředu použijte sedačku jen tehdy, když návod konkrétního vozu i návod sedačky včetně základny povolují stejné místo, směr a uchycení. Sedačka proti směru jízdy nikdy nesmí být před aktivním čelním airbagem. Pokud stav airbagu nelze spolehlivě ověřit nebo vůz hlásí závadu, vpředu dítě nepřepravujte.');
+    }
+    if (!czech) {
+      const sensor = language === 'en'
+        ? /\b(?:oil (?:level )?sensor (?:workshop|fault|malfunction|warning)|check (?:the )?oil (?:level )?sensor|(?:amber|yellow) oil (?:level )?sensor)\b/
+        : /\b(?:(?:oel|ol)(?:stands?)?sensor (?:werkstatt|prufen|pruefen|defekt|storung|stoerung)|(?:gelb\w*|defekt\w*) (?:oel|ol)(?:stands?)?sensor)\b/;
+      const denied = language === 'en'
+        ? /\b(?:no|not|without) (?:an? )?oil (?:level )?sensor\b|\boil (?:level )?sensor (?:is )?(?:fine|not showing|not faulty)\b/
+        : /\b(?:kein\w*|ohne) (?:oel|ol)(?:stands?)?sensor\b|\b(?:oel|ol)(?:stands?)?sensor (?:ist )?nicht defekt\b/;
+      if (sensor.test(q) && !denied.test(q)) return guideTurn(make,'cervena-vystraha-tlaku-oleje/#article-oil-level-sensor-warning',
+        shopText('', 'Yellow oil sensor warning', 'Gelbe Ölsensor-Meldung'),
+        shopText('',
+          'A yellow oil sensor message is not an oil pressure warning. Park safely, switch off the engine and check the oil level as described in your handbook. Do not top up without checking. If you have no dipstick and cannot verify the level, call a workshop or roadside assistance before driving on. A red low-oil-pressure warning means stop safely, switch off, do not restart and call roadside assistance.',
+          'Eine gelbe Ölsensor-Meldung ist keine Öldruckwarnung. Sicher abstellen, Motor ausschalten und den Ölstand nach Betriebsanleitung prüfen. Nicht ungeprüft nachfüllen. Lässt sich der Ölstand ohne Peilstab nicht sicher prüfen, klären Sie die Weiterfahrt mit Werkstatt oder Pannenhilfe. Bei roter Öldruckwarnung sicher anhalten, Motor abstellen, nicht erneut starten und Pannenhilfe rufen.'));
+    }
+    const plugIn = /\b(?:plug in(?: hybrid\w*)?|plugin hybrid\w*|phev|e ?hybrid|(?:superb|kodiaq|octavia) iv|(?:passat|golf) gte)\b/;
+    const dc = /\b(?:dc|ccs2?|stejnosmern\w*|gleichstrom\w*)\b/;
+    const charge = /\b(?:nabij\w*|rychlonabij\w*|charg\w*|fast charg\w*|lad\w*|schnelllad\w*|wallbox)\b/;
+    const fault = /\b(?:nenabij\w*|(?:charging|charger) (?:error|fault)|not charg\w*|won t charg\w*|(?:lad\w*|schnelllad\w*) (?:fehler|storung)|ladt nicht|laedt nicht|ladefehler|defekt)\b/;
+    if (plugIn.test(q) && dc.test(q) && charge.test(q) && !fault.test(q)) {
+      const model = /\bpassat\b/.test(q) && /\be ?hybrid\b/.test(q);
+      const path = 'plug-in-hybrid-druhe-generace-1-5-tsi-dc-nabijeni-udrzba/'+(model ? '#article-passat' : '#article-now');
+      const title = shopText('Plug-in hybrid: ověření DC nabíjení','Plug-in hybrid: checking DC charging support','Plug-in-Hybrid: DC-Laden prüfen');
+      const advice = shopText(
+        'Podporu DC a typ konektoru ověřte v návodu a technických údajích pro konkrétní provedení. Označení iV ani eHybrid samo o sobě DC nabíjení nepotvrzuje.',
+        'Check the manual and specifications for your exact version for DC support and connector type. An iV or eHybrid badge alone does not confirm DC charging.',
+        'Prüfen Sie DC-Laden und Steckertyp in der Betriebsanleitung und den technischen Daten Ihrer genauen Ausführung. Die Bezeichnung iV oder eHybrid allein bestätigt kein DC-Laden.');
+      const example = model ? shopText(
+        'Pro popsanou generaci Passatu eHybrid 1.5 TSI uvádí Volkswagen DC nabíjení až 50 kW. ',
+        'Volkswagen lists DC charging at up to 50 kW for the Passat eHybrid 1.5 TSI generation described in the guide. ',
+        'Für die im Ratgeber beschriebene Generation des Passat eHybrid 1.5 TSI nennt Volkswagen bis zu 50 kW beim DC-Laden. ') : '';
+      return guideTurn(make,path,title,example+advice);
+    }
   }
 
   // Match a combination of subject and symptom. Never use a lone component
@@ -7192,6 +7322,8 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     }
     const priority = drivingPriority(customer, selectedBrand, safety);
     if (priority) return priority;
+    const publishedGuide = editorialGuide(fold(original), selectedBrand);
+    if (publishedGuide) return publishedGuide;
     const recallQuery = fold(original);
     const recallCodes = steeringRecallCodes(recallQuery);
     if (recallCodes.length && !faultCodes(recallQuery).length) {
