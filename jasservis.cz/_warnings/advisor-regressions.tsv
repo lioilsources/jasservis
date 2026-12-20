@@ -779,3 +779,5 @@ cs	urgent	1	DSG nepřenáší pohon, když přidám plyn.	rady-pro-ridice/prevod
 cs	urgent	1	Automat mi včera přestal zabírat a teď zase přestal zabírat.	rady-pro-ridice/prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/#article-action	dál nejeďte	""
 cs	urgent	1	Včera šel od auta kouř, dnes nic. DSG mi právě za jízdy přestala zabírat.	rady-pro-ridice/prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/#article-action	dál nejeďte	""
 cs	urgent	1	Bliká mi ABS, ESC a autohold a páchne spálenina od kola.	rady-pro-ridice/huceni-od-kola-za-jizdy/#article-abs-multiple-warnings	dál nejeďte	""
+cs	urgent	1	Včera DSG přestalo zabírat, teď se od kola kouří.	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	(?=.*opusťte)(?=.*112)	""
+cs	urgent	1	Převodovka se odpojila při předjíždění, po chvíli zase zabrala.	rady-pro-ridice/prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/#article-action	dál nejeďte	""
