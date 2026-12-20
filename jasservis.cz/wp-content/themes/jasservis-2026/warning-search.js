@@ -1974,7 +1974,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     // Confirmed wheel smoke is an active fire warning even without the word
     // “fire”, and even if the driver denied smoke somewhere else.
     const wheelSmoke = {
-      cs: /\b(?:(?:od|z|ze|u) (?:(?:leveho|praveho|predniho|zadniho) ){0,2}kola (?:(?:mi |se )?(?:vali|vyvali|jde|stoupa|unika)(?: se)? (?:hust\w* |cern\w* |bil\w* )?(?:kour|dym)|(?:mi |se )?(?:kouri|dymi)(?: se)?)|(?:kour|dym) (?:(?:mi )?(?:jde|stoupa|unika|se vali) )?(?:od|z|ze|u) (?:(?:leveho|praveho|predniho|zadniho) ){0,2}kola|(?:se )?(?:od|z|ze) (?:(?:leveho|praveho|predniho|zadniho) ){0,2}kola (?:mi )?(?:kouri|dymi)|(?:kouri|dymi) se (?:mi )?(?:od|z|ze) (?:(?:leveho|praveho|predniho|zadniho) ){0,2}kola)\b/,
+      cs: /\b(?:(?:od|z|ze|u) (?:(?:leveho|praveho|predniho|zadniho) ){0,2}kola (?:(?:mi |se )?(?:vali|vyvali|jde|stoupa|unika)(?: se)? (?:hust\w* |cern\w* |bil\w* )?(?:kour|dym)|(?:mi |se )?(?:kouri|dymi)(?: se)?)|(?:kour|dym) (?:(?:mi )?(?:jde|stoupa|unika|se vali) )?(?:od|z|ze|u) (?:(?:leveho|praveho|predniho|zadniho) ){0,2}kola|(?:se )?(?:od|z|ze) (?:(?:leveho|praveho|predniho|zadniho) ){0,2}kola (?:mi )?(?:kouri|dymi)|(?:se (?:mi )?(?:kouri|dymi)|(?:kouri|dymi) se (?:mi )?) (?:od|z|ze) (?:(?:leveho|praveho|predniho|zadniho) ){0,2}kola)\b/,
       en: /\b(?:(?:smoke|smoking) (?:is )?(?:(?:coming|rising|pouring) )?(?:from|off) (?:the |my )?(?:(?:left|right|front|rear) ){0,3}wheel|(?:(?:left|right|front|rear) ){0,3}wheel (?:is |has started )?smoking(?! (?:stopped|has stopped)))\b/,
       de: /\b(?:rauch (?:(?:kommt|steigt|quillt) )?(?:vom|aus dem|von dem) (?:(?:linken|rechten) )?(?:vorder|hinter)?rad|(?:vom|aus dem|von dem) (?:(?:linken|rechten) )?(?:vorder|hinter)?rad (?:kommt|steigt|quillt) (?:dicht\w* |schwarz\w* )?rauch)\b/
     }[lang];
@@ -6164,7 +6164,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         !/\b(?:ted|prave|uz) (?:bezpecne )?(?:stojim|stojime|auto stoji|vuz stoji)\b/.test(q)) return;
     const direct = /\b(?:(?:prestal[ao]?|prestava|prestane) (?:mi )?(?:uplne )?zabirat|(?:vypadl|vypadava|zmizel) (?:mi )?(?:prenos )?pohon|(?:prenos )?pohon (?:mi )?(?:vypadl|vypadava|zmizel)|neprenasi (?:mi )?pohon|(?:v|pri) (?:poloze |zarazenem )?(?:d|r)(?: nebo [dr])? (?:vuz |auto )?nezabira)\b/;
     const movingFailure = /\b(?:za jizdy|pri jizde|behem jizdy|pri predjizdeni)\b/.test(q) &&
-      /\b(?:nezabira|nezabral[ao]?|(?:prevodovk\w*|dsg|s ?tronic|automat) (?:se )?(?:mi )?odpojil[ao]?|odpojil[ao]? se (?:mi )?(?:prevodovk\w*|dsg|s ?tronic|automat))\b/.test(q);
+      /\b(?:nezabira|nezabral[ao]?|(?:prevodovk\w*|dsg|s ?tronic|automat) (?:se )?(?:mi )?odpojil[ao]?|(?:odpojil[ao]? se (?:mi )?|se (?:mi )?odpojil[ao]? )(?:prevodovk\w*|dsg|s ?tronic|automat))\b/.test(q);
     const engineRuns = /\b(?:motor (?:mi |porad |normalne )?(?:bezi|jede)|motor (?:(?:mi |jen |hned ){0,2})(?:jde|jde jen|leti|vyleti|vystreli|vybehne) do otacek)\b/;
     const stationary = /\b(?:(?:auto|vuz|vozidlo) (?:se )?(?:ani )?(?:nerozjede|nejede|nepohne|stale stoji))\b/;
     const reverseOnly = /\b(?:jen|pouze) (?:na )?(?:zpateck\w*|zpetny chod)\b/.test(q) ||
