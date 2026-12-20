@@ -6029,7 +6029,8 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     if (pads.test(active) && mentioned.test(active))
       return reply('Kontrolka brzdových destiček','Domluvte co nejdříve kontrolu brzdových destiček a kotoučů. Z kontrolky nelze určit, kolik kilometrů ještě můžete ujet. Pokud se zhoršilo brzdění, slyšíte kovové drhnutí nebo současně svítí červená výstraha brzd, bezpečně zastavte a dál nejeďte.',brakeGuide);
     const secondary = /\b(?:tpms|tlak\w* (?:v )?pneumatik\w*|auto ?hold)\b/;
-    if (/\babs\b/.test(active) && /\b(?:esc|esp)\b/.test(active) && secondary.test(active) && mentioned.test(active)) {
+    const combinedReport = /\b(?:sviti|blika\w*|rozsvitil[ayoe]?(?: se)?|naskocil[ayoe]?|vyskocil[ayoe]?|hlasi|ukazuje|zobrazuje|nefunguje|je nedostupn\w*)\b/;
+    if (/\babs\b/.test(active) && /\b(?:esc|esp)\b/.test(active) && secondary.test(active) && combinedReport.test(active)) {
       const multiple = {title:'ABS, ESC a další výstrahy najednou',href:guideHref('../rady-pro-ridice/huceni-od-kola-za-jizdy/#article-abs-multiple-warnings',make),description:ui.guide};
       if (/\b(?:cerven\w* (?:pokyn\w* )?stop|(?:pise|hlasi|ukazuje) (?:mi )?(?:cerven\w* )?stop|na displeji (?:je |sviti )?stop)\b/.test(active) &&
           !/\b(?:bez|zadn\w*|neni|nehlasi|nepise) (?:cerven\w* )?(?:pokyn\w* )?stop\b/.test(active))
