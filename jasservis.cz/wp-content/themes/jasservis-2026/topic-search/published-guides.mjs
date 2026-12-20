@@ -49,12 +49,14 @@ export async function publishedCatalogue(base,xml,lang) {
 
 export function publishedCandidates(cat,ids,protectedWords) {
  if(!ids.length||protectedWords(ids.map(i=>cat.words[i]).join(' ')))return [];
+ const q7Model=ids.some(i=>cat.words[i]==='q7');
  const score=new Map();
  for(const id of ids){
   const best=new Map(),table=cat.hits[id]||[];
   for(let i=0;i<table.length;i+=2){
    const root=cat.projected[table[i]],n=table[i+1]/100;
-   if(root>=0)best.set(root,Math.max(best.get(root)||0,n));
+   if(root>=0&&(q7Model||!cat.records[root].path.startsWith('rady-pro-ridice/audi-q7-')))
+    best.set(root,Math.max(best.get(root)||0,n));
   }
   for(const [root,n] of best)score.set(root,(score.get(root)||0)+n);
  }

@@ -11,6 +11,7 @@ jobs:
   deploy:
     if: |
       vars.VIBE_SLUG != '' &&
+      github.head_ref != 'qa/poradna-v219-r6' &&
       (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     timeout-minutes: 10
