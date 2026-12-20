@@ -761,3 +761,21 @@ en	text	1	I have 48VS and I cannot steer while driving	rady-pro-ridice/volant-za
 de	text	1	Ich habe 48VS und kann während der Fahrt nicht lenken	rady-pro-ridice/volant-za-jizdy-ztezkne/#article-now	nicht weiter	Das ist ein Rückrufcode
 en	text	1	I have 48VS and my steering suddenly became heavy while driving			This is a recall campaign code
 de	text	1	Ich habe 48VS und die Lenkung wurde während der Fahrt plötzlich schwergängig			Das ist ein Rückrufcode
+cs	urgent	1	DSG za jízdy přestalo zabírat, motor běží, ale auto nejede.	rady-pro-ridice/prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/#article-action	(?=.*dál nejeďte)(?=.*nevynucujte záběr)(?=.*asistenci)	""
+cs	message	1	Svítí mi najednou ABS, ESC, tlak pneumatik a nefunguje Auto Hold. Můžu jet?	rady-pro-ridice/huceni-od-kola-za-jizdy/#article-abs-multiple-warnings	(?=.*červené výstraze)(?=.*tlak a zkontrolujte stav všech pneumatik)	""
+cs	urgent	1	Svítí mi ABS a od kola se kouří. Co mám dělat?	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	(?=.*opusťte)(?=.*112)	""
+cs	urgent	1	Motor mi za jízdy zhasl a nejde nastartovat.	rady-pro-ridice/motor-za-jizdy-zhasl/#article-now	(?=.*bezpečně zastavte)(?=.*motor znovu nastartoval)	""
+cs	urgent	1	Na palubce svítí ABS a ESC, TPMS i Auto Hold, a propadá se mi brzdový pedál.	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	(?=.*zastavte)(?=.*dál nejeďte)	""
+cs	urgent	1	DSG vypadl pohon, od kola se kouří.	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	(?=.*opusťte)(?=.*112)	""
+cs	urgent	1	DSG přestala zabírat při předjíždění a od auta jde kouř.	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	(?=.*opusťte)(?=.*112)	""
+cs	urgent	1	DSG za jízdy najednou vůbec nezabírá.	rady-pro-ridice/prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/#article-action	dál nejeďte	""
+cs	urgent	1	Co když DSG přestalo zabírat a teď stojím v křižovatce?	rady-pro-ridice/prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/#article-action	dál nejeďte	""
+cs	message	1	DSG přestalo zabírat jen na zpátečku, vpřed auto jede normálně.	rady-pro-ridice/prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/#article-action	chybí jen zpátečka	""
+cs	urgent	1	Svítí ABS, ESC a Auto Hold, a jedno kolo je nezvykle horké.	rady-pro-ridice/huceni-od-kola-za-jizdy/#article-abs-multiple-warnings	dál nejeďte	""
+cs	urgent	1	Svítí ABS, ESC a Auto Hold a na displeji je červené STOP.	rady-pro-ridice/huceni-od-kola-za-jizdy/#article-abs-multiple-warnings	dál nejeďte	""
+cs	message	1	Kontrolka airbagu hlásí závadu, můžu vézt dítě proti směru vpředu, PASSENGER AIR BAG OFF svítí?	rady-pro-ridice/sviti-airbag-po-posunuti-sedadla/#article-warnings	dítě vpředu nepřepravujte	""
+cs	urgent	1	Mám DSG, v déčku se auto nerozjede, motor jen vyletí do otáček.	rady-pro-ridice/prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/#article-action	dál nejeďte	""
+cs	urgent	1	DSG nepřenáší pohon, když přidám plyn.	rady-pro-ridice/prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/#article-action	dál nejeďte	""
+cs	urgent	1	Automat mi včera přestal zabírat a teď zase přestal zabírat.	rady-pro-ridice/prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/#article-action	dál nejeďte	""
+cs	urgent	1	Včera šel od auta kouř, dnes nic. DSG mi právě za jízdy přestala zabírat.	rady-pro-ridice/prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/#article-action	dál nejeďte	""
+cs	urgent	1	Bliká mi ABS, ESC a autohold a páchne spálenina od kola.	rady-pro-ridice/huceni-od-kola-za-jizdy/#article-abs-multiple-warnings	dál nejeďte	""
