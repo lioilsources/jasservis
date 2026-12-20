@@ -1,6 +1,6 @@
 import {production,liveOrigins,loadCatalog} from './catalog.mjs?v=2';
 import {stateRoute,eventRoute,eligible,protectedWords,pilotPreviewOrigin} from './fallback-policy.mjs?v=1';
-import {catalogueMode,publishedCatalogue,preparePublished,conversationSections,verifiedArticle} from './published-guides.mjs?v=2';
+import {catalogueMode,publishedCatalogue,preparePublished,conversationSections,verifiedArticle} from './published-guides.mjs?v=3';
 const searchRoute='/api/asistent-tema-zaloha';
 const copies={
  cs:['V běžných radách jsem přesnou shodu nenašel. Mám pomocí AI vyhledat vhodný článek v poradně J&S?','Ano, zkusit najít radu pomocí AI','Po kliknutí předáme Cloudflare jen tyto výrazy z poradny, ne celý dotaz','Hledám vhodnou radu…','Přesnou shodu jsem nenašel. Zkuste upřesnit příznaky nebo kontaktujte servis.','AI je teď nedostupná. Běžné hledání funguje dál.','Doporučený článek z poradny J&S','Zavolat do servisu','Napsat zprávu'],

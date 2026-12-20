@@ -76,6 +76,34 @@ def run(origin, engine):
             expect(status.locator('a[href="tel:112"]')).to_be_visible()
             d.locator('.advisor-new').tap()
             if lang=='cs' and path=='kontrolky-a-vystrazna-hlaseni/':
+                q7_title = 'Proč moje Audi Q7 při jízdě ze svahu samo nebrzdí?'
+                q7_hint = 'Asistent jízdy ze svahu Audi Q7'
+                alert = d.locator('.advisor-hints [aria-live]')
+                for typed in (q7_title, 'Proc Audi Q 7 pri jizde ze svahu samo nebrzdi?'):
+                    f.fill(typed)
+                    expect(opts.first).to_contain_text(q7_hint)
+                    expect(alert).to_be_hidden()
+                    opts.first.tap()
+                    expect(d.locator('li:first-child a')).to_have_attribute('href', re.compile('audi-q7-asistent-jizdy-ze-svahu/'))
+                    d.locator('.advisor-new').tap()
+                for typed in (
+                    'Jedu v Audi Q7 a auto vůbec nebrzdí',
+                    q7_title + ' Pedál brzdy je na podlaze.',
+                    'Pedál brzdy je na podlaze. ' + q7_title,
+                ):
+                    f.fill(typed)
+                    expect(alert).to_contain_text('dál nejeďte')
+                    expect(opts.first).not_to_contain_text(q7_hint)
+                    f.press('Enter')
+                    expect(status).to_contain_text('dál nejeďte')
+                    expect(d.locator('li:first-child a')).to_have_attribute('href', re.compile('brzdovy-pedal-ztvrdl-nebo-se-propada'))
+                    f.fill(q7_title)
+                    expect(alert).to_contain_text('dál nejeďte')
+                    # The reset control is intentionally hidden while typing.
+                    # Submit the follow-up before testing the visible reset.
+                    f.press('Enter')
+                    expect(status).to_contain_text('dál nejeďte')
+                    d.locator('.advisor-new').tap()
                 for typed,first_step,article in [
                     ('Stojíme a z auta šlehají plameny.', 'Všichni ihned bezpečně opusťte', 'kour-nebo-pozar-auta'),
                     ('Jedeme a zpod kapoty šlehají plameny.', 'Jakmile je to bezpečné, zastavte.', 'kour-nebo-pozar-auta'),
