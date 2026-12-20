@@ -1752,6 +1752,12 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     'like want need please vehicle help does with have about should could would service repair check what where price cost ' +
     'bitte fahrzeug habe ' +
     'mein meine kann nicht ohne hilfe kosten brauche machen lassen').split(' '));
+  // Model-specific articles must not outrank general or other-model advice.
+  function matchesGuideModel(slug, query, make) {
+    return !slug.startsWith('audi-q7-') ||
+      ((!make || make === 'audi') && /\bq ?7\b/.test(query));
+  }
+
   function relatedResults(query, articles, selectedBrand) {
     const words = [...new Set(query.split(' '))];
     if (readColours(words).length || words.some(w => oilWords.has(w)) ||
@@ -1780,6 +1786,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       consider({title, href, description:serviceConfig.label}, names);
     }
     for (const a of articles) {
+      if (!matchesGuideModel(a.slug, query, selectedBrand)) continue;
       const href = guideHref('../rady-pro-ridice/' + a.slug + '/', selectedBrand);
       consider({title:a.title, href, description:ui.guide},
         [a.name, ...a.keywords, ...(topics.get(a.slug) || []), ...a.sections.flatMap(section => section.phrases)]);
@@ -1870,7 +1877,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       en:{
         steering:'Keep hold of the steering wheel, slow down smoothly and try to stop safely. Do not switch off the ignition or drive system while the car is moving. Once stopped, do not drive on. Call roadside assistance.',
         fuel:'Stop safely. Once stopped, switch off the engine and do not restart it. Do not drive on. Call roadside assistance. If the leaking fuel poses an immediate danger, move everyone away if it is safe to do so and call 112 in Czechia.',
-        oil:'If the oil pressure warning is on, stop safely and switch off the engine. Do not drive on. A normal oil level does not rule out low oil pressure.',
+        oil:'Stop safely and switch off the engine. Do not restart it or drive on. Call roadside assistance and arrange recovery. A normal oil level does not rule out low oil pressure.',
         cool:'If the engine is overheating or the red coolant warning is on, stop safely and do not drive on. Switch off the combustion engine unless the display explicitly tells you to leave it running while stationary. Never open a hot expansion tank. Do not lift the bonnet while steam or hot coolant is escaping. Call roadside assistance if the message is unclear.',
         brake:'Stop safely. If braking is impaired, or the red brake warning stays on after the parking brake is released, do not drive on. Call roadside assistance.',
         clarify:'Which symbol is lit now, and what is the exact message on the display? Include its colour and whether the brakes work normally.',
@@ -1880,7 +1887,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       de:{
         steering:'Halten Sie das Lenkrad fest, verringern Sie gleichmäßig die Geschwindigkeit und versuchen Sie, sicher anzuhalten. Schalten Sie die Zündung oder den Antrieb während der Fahrt nicht aus. Fahren Sie nach dem Anhalten nicht weiter und rufen Sie die Pannenhilfe.',
         fuel:'Sicher anhalten. Stellen Sie den Motor im Stand ab und starten Sie ihn nicht erneut. Fahren Sie nicht weiter und rufen Sie die Pannenhilfe. Bei unmittelbarer Gefahr durch austretenden Kraftstoff bringen Sie alle Insassen auf Abstand, sofern dies sicher möglich ist, und wählen Sie in Tschechien 112.',
-        oil:'Bei einer Öldruckwarnung sicher anhalten und den Motor abstellen. Nicht weiterfahren. Auch bei richtigem Ölstand kann der Öldruck zu niedrig sein.',
+        oil:'Sicher anhalten und den Motor abstellen. Nicht erneut starten und nicht weiterfahren. Rufen Sie die Pannenhilfe und lassen Sie das Fahrzeug abschleppen. Auch bei richtigem Ölstand kann der Öldruck zu niedrig sein.',
         cool:'Bei überhitztem Motor oder roter Kühlmittelwarnung sicher anhalten und nicht weiterfahren. Verbrennungsmotor abstellen, sofern die Anzeige nicht ausdrücklich verlangt, den Motor im Stand laufen zu lassen. Den heißen Ausgleichsbehälter nicht öffnen. Solange Dampf oder heißes Kühlmittel austritt, die Motorhaube nicht öffnen. Bei unklarer Meldung Pannenhilfe rufen.',
         brake:'Sicher anhalten. Ist die Bremswirkung beeinträchtigt oder leuchtet die rote Bremswarnung bei gelöster Parkbremse weiter, nicht weiterfahren und die Pannenhilfe rufen.',
         clarify:'Welches Symbol leuchtet gerade und wie lautet die genaue Meldung im Display? Nennen Sie die Farbe und ob die Bremsen normal funktionieren.',
@@ -3457,6 +3464,8 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         const rarity = Math.log(1 + index.pages.length / pages.length);
         for (const id of pages) {
           const page = index.pages[Math.abs(id) - 1];
+          if (page.slug.startsWith('rady-pro-ridice/') &&
+              !matchesGuideModel(page.slug.split('/')[1], query, make)) continue;
           if (make && page.slug.startsWith('rady-pro-ridice/kontrolky-') &&
               page.slug !== 'rady-pro-ridice/kontrolky-' + make + '/') continue;
           const score = weight * rarity * (page.heading.includes(word) ? 3 : id < 0 ? 1.8 : 1);
@@ -4292,9 +4301,9 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     // A tunnel fire needs the marked escape route before any further reading.
     const inTunnel = /\b(?:(?:v|ve|uvnitr|uprostred) (?:silnicnim |silnicniho |dalnicnim )?tunel[ue]|in (?:a |the )?(?:road )?tunnel|im (?:autobahn)?tunnel)\b/;
     const fireReport = q
-      .replace(/\b(?:not on fire|brennt nicht|nekouri se|kour z vyfuku|vyfuk\w* kouri|kour (?:neni|nevidim)|neni to pozar|(?:neni|nejsme|nejsem) (?:uz )?v plamenech|no longer smoking)\b/g,' ')
+      .replace(/\b(?:not on fire|(?:not|isn t|is not) (?:smoking|burning)|brennt nicht|(?:raucht|qualmt) (?:(?:im|in einem) (?:autobahn)?tunnel )?(?:gar )?nicht(?: mehr)?|nekouri se|kour z vyfuku|vyfuk\w* kouri|kour (?:neni|nevidim)|neni to pozar|(?:neni|nejsme|nejsem) (?:uz )?v plamenech|no longer smoking)\b/g,' ')
       .replace(/\b(?:bez|zadny|nevidim|neni|neni tu|neni tam|no|without|kein\w*|ohne) (?:kour\w*|dym\w*|pozar\w*|plamen\w*|smoke|fire|rauch|feuer|brand)\b/g,' ');
-    const tunnelFireMention = /\b(?:hori|horet|pozar|plameny|v plamenech|kour|dymi|kouri|dym|fire|burning|smoke|smoking|brennt|feuer|brand|rauch|qualmt)\b/;
+    const tunnelFireMention = /\b(?:hori|horet|pozar|plameny|v plamenech|kour|dymi|kouri|dym|fire|burning|smoke|smoking|brennt|feuer|brand|rauch|raucht|qualmt)\b/;
     const fictionalTunnelScene = czech && /^\s*(?:ve filmu|v serialu|v pocitacove hre|v herni scene)\b/.test(q) &&
       !/\b(?:ale (?:ted|tady|u me|u nas|moje|nase|nam|mi)|ve skutecnosti|doopravdy|prave ted|hori (?:i )?(?:moje|nase) auto|(?:moje|nase) auto (?:ted |taky |take )?hori)\b/.test(q);
     if (fictionalTunnelScene && inTunnel.test(q) && tunnelFireMention.test(fireReport))
@@ -4316,6 +4325,30 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         'Sicher anhalten. Alle sofort aussteigen und dem markierten Fluchtweg vom Rauch weg folgen. Aus sicherer Entfernung 112 anrufen. Nicht zurückgehen. Anweisungen der Tunnelleitstelle beachten.');
       return urgent(message,guide('porucha-nehoda-pozar-v-tunelu','article-now',
         shopText('Kouř nebo požár v tunelu','Smoke or fire in a tunnel','Rauch oder Feuer im Tunnel')));
+    }
+
+    // A current smoke/spark report at charging equipment is an emergency,
+    // not a search for the normal EV noises article. The tunnel branch stays first.
+    const chargingPlace = {
+      cs:/\b(?:u nabijecky|pri nabijeni|nabijec\w* (?:stojan|kabel|konektor|zasuvk\w*|port)|kabel (?:od nabijeni|od nabijecky))\b/,
+      en:/\b(?:while charging|at (?:a |the )?(?:charge point|charging station|charger)|charg(?:ing|e) (?:point|station|connector|plug|cable|port))\b/,
+      de:/\b(?:beim laden|ladestation\w*|ladesaul\w*|ladestecker\w*|ladekabel\w*|ladeanschluss\w*|ladebuchs\w*)\b/
+    }[language];
+    const chargingActive = {
+      cs:/\b(?:kouri|dymi|jiskri|hori|doutna|srsi jiskry|(?:kour|dym) (?:jde|stoupa|unika))\b/,
+      en:/\b(?:(?:car|vehicle|ev|connector|plug|charger|cable|charge point|charging station) (?:is )?(?:smoking|sparking|burning|on fire)|(?:smoke|sparks) (?:is |are )?(?:coming|pouring|rising|flying) (?:from|out of))\b/,
+      de:/\b(?:(?:elektroauto|auto|fahrzeug|ladestecker|ladekabel|ladestation|ladesaule) (?:raucht|qualmt|brennt|funkt)(?! (?:nicht|gar nicht|nicht mehr)\b)|funken (?:spruhen|fliegen)|(?:spruhen|fliegen) funken|rauch (?:kommt|steigt|quillt) (?:aus|vom|von))\b/
+    }[language];
+    const presentChargingReport = fireReport
+      .replace(/\b(?:neni pravda ze|neni to tak ze|it is not true that|es stimmt nicht dass)\b[^.?!]*/g,' ')
+      .replace(/\b(?:not|isn t|is not|no longer) (?:smoking|sparking|burning)\b|\b(?:kein\w*|ohne) (?:sichtbar\w* )?funken\b|\b(?:zadn\w*|bez) jisk\w*\b/g,' ');
+    const exampleOnly = /^(?:(?:co kdyz|kdyby|ve filmu|how to|what if|what to do if|in (?:a|the) (?:video|movie|film)|was wenn|was tun wenn|im film|im video)\b)/.test(q);
+    if (!exampleOnly && chargingPlace.test(q) && chargingActive.test(presentChargingReport)) {
+      return urgent(shopText(
+        'Pokud lze vůz bezpečně opustit, dostaňte všechny ven a vzdalte se od auta i nabíječky. Z bezpečí volejte 112. Pokud se bezpečně nedostanete ven, volejte 112 okamžitě. Nepřibližujte se ke stanici a nedotýkejte se kabelu ani konektoru.',
+        'If it is safe to get out, get everyone out and move away from both the car and the charge point. Call 112 from safety. If you cannot get out safely, call 112 immediately. Do not go near the charge point or touch the cable or connector.',
+        'Wenn Sie das Fahrzeug sicher verlassen können, bringen Sie alle Insassen hinaus und halten Sie Abstand zum Fahrzeug und zur Ladestation. Wählen Sie aus sicherer Entfernung die 112. Können Sie nicht sicher aussteigen, wählen Sie sofort die 112. Nähern Sie sich nicht der Ladestation und berühren Sie weder Kabel noch Stecker.'),
+        guide('elektromobil-nenabiji','article-locked-plug',shopText('Nebezpečí při nabíjení','Danger during charging','Gefahr beim Laden')));
     }
     if (t.accident.test(q) && t.injured.test(q.replace(t.denied,' ')))
       return urgent(t.here, guide('dopravni-nehoda-v-cesku','article-now',t.titles[0]));
@@ -4737,6 +4770,67 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     if (!Array.isArray(specific)) return;
     const [label,message,slug,title] = specific;
     return {label,result:{...answer(message,{title,href:guideHref('../rady-pro-ridice/'+slug+'/',make),description:ui.guide}),noIntake:true,noTopicAI:true}};
+  }
+
+  // Distinguish a reported red 12 V charging fault from an amber
+  // "may not restart" message. A missing STOP word does not cancel the red fault.
+  function current12vWarning(raw, make) {
+    if (raw.length > maxQuestionLength) return;
+    const history = /\b(?:vcera|drive|pred hodinou|pred tydnem|minul\w*|loni|uz nesviti|uz neblika|uz zhasl\w*|v minulosti|yesterday|last (?:night|week|month|year)|earlier|used to|no longer (?:on|lit|flashing|displayed)|went out|gestern|fruher|vorhin|letzte\w* (?:nacht|woche|monat|jahr)|nicht mehr (?:sichtbar|zu sehen|angezeigt)|erloschen)\b/;
+    const study = /\b(?:kdyby|co kdyz|pokud by|jak funguje|v navodu se pise|v simulaci|na videu|ve filmu|what if|what would|how does|in (?:the |a )?(?:manual|video|film|simulation)|was wenn|wie funktioniert|im (?:handbuch|bordbuch|video|film)|bei einer ubung)\b/;
+    const explain = /^(?:(?:prosim|please|bitte) )?(?:(?:co znamena|what does|what is|meaning of|was bedeutet|was heisst)\b)/;
+    const liveReport = /\b(?:sviti mi|mi sviti|mi hlasi|mi pise|prave sviti|prave hlasi|jedu|dojedu|mam vypnout|(?:i|we) (?:see|have|am driving|are driving)|(?:my|our) (?:car|dashboard|display)|can i (?:drive|continue)|ich (?:sehe|habe|fahre)|(?:mein|mein auto|das) display (?:meldet|zeigt)|darf ich weiterfahren|kann ich weiterfahren)\b/;
+    const deny = /^(?:(?:neni pravda ze|neni to tak ze|nerikam ze|netvrdim ze|not saying|i am not saying|ich sage nicht dass)\b)|\b(?:(?:zadn\w*|bez|nevidim|nesviti(?: mi)?|neblika(?: mi)?|nehlasi(?: mi)?|neni (?:to )?|nemam|no|not|nicht|without|i (?:do not|don t|cannot|can t) see|kein\w*|ohne|sehe nicht|sehe kein\w*) (?:(?:eine?|the|a|any|zadn\w*|zrovna|visible|sichtbar\w*|aktuell) ){0,3}(?:cerven\w*|zlut\w*|red|yellow|amber|rot\w*|gelb\w*|12v)\b|(?:cerven\w*|zlut\w*|red|yellow|amber|rot\w*|gelb\w*) (?:[a-z0-9]+ ){0,6}(?:nesviti|neblika|nehlasi|(?:is|was) (?:not on|not lit|off)|does not (?:light up|come on)|(?:leuchtet|blinkt) nicht|ist aus)\b|(?:neni|not|isn t|nicht) (?:cerven\w*|zlut\w*|red|yellow|amber|rot\w*|gelb\w*)\b)/;
+    const keyBattery = /\b(?:klic\w*|ovladac\w*|key fob|remote (?:key|control)|schlussel\w*|fernbedienung\w*)\b/;
+    const otherSubject = /\b(?:nabijeck\w*|wallbox\w*|charging station|charger led|ladestation\w*|ladegerat\w*|trakcn\w* (?:bater\w*|akumulator\w*)|traction battery|hochvoltbatterie|antriebsbatterie)\b/;
+    const unsureColour = /\b(?:cerven\w* nebo zlut\w*|zlut\w* nebo cerven\w*|red or (?:yellow|amber)|(?:yellow|amber) or red|rot\w* oder gelb\w*|gelb\w* oder rot\w*)\b/;
+    const colourBefore = '(?:kontrolk\\w*|vystrah\\w*|hlaseni|battery|bater\\w*|akumula\\w*|akku\\w*|batterie\\w*|symbol\\w*|warning|lamp\\w*|light\\w*|warnung|warnleuchte|warnlampe|meldung|charging|dobijen\\w*|lade\\w*|charge|fault|system|poruch\\w*|zavad\\w*|netz|fur|die|der|the|of|on|about|for|in|about|an|im)';
+    const colourAfter = '(?:kontrolk\\w*|vystrah\\w*|bater\\w*|akumula\\w*|akku\\w*|batter\\w*|warn\\w*|lamp\\w*|light|symbol|netz|system|lade\\w*|dobijen\\w*|mi|sviti|blika|leuchtet|blinkt|is|je|ist|on|flashing|is|shown)';
+    const near12v = colour => new RegExp('\\b(?:'+colour+') (?:'+colourBefore+' ){0,6}12v\\b|\\b12v (?:'+colourAfter+' ){0,6}(?:'+colour+')\\b');
+    const red = near12v('cerven\\w*|red|rot(?:e|en|er|es|em)?');
+    const amber = near12v('zlut\\w*|yellow|amber|gelb(?:e|en|er|es|em)?');
+    const noRestart = /\b(?:po (?:vypnuti|zhasnuti)(?: (?:uz|motoru|pohonu|nejspis|mozna|zrejme|nevime|asi)){0,4} (?:nenastart\w*|nepujde (?:nastartovat|zapnout)|nemusi (?:jit )?(?:nastartovat|zapnout))|po vypnuti.{0,50}(?:znovu nespust\w*|nebude mozny (?:restart|start)|nemusi byt mozny (?:restart|start))|(?:may|might|will|could) (?:not|no longer) (?:start|restart|switch on)(?: again)? after (?:switching|turning|shutting) (?:it )?off|(?:may|might|will|could) (?:not|no longer) (?:start|restart)(?: again)? (?:if|after|when) (?:i|we|you) (?:switch|turn|shut) (?:it |the drive )?off|(?:won t|cannot|can t|can not) (?:start|restart)(?: again)? (?:(?:if|after|when) (?:i|we|you) (?:switch|turn|shut) (?:it |the drive )?off|after (?:switching|turning|shutting) (?:it )?off)|after (?:switching|turning|shutting) (?:it )?off.{0,45}(?:may|might|will|could) (?:not|no longer) (?:start|restart|switch on)|nach dem ausschalten.{0,52}(?:(?:nicht|kein\w*) (?:mehr )?(?:start\w*|einschalt\w*|neustart\w*|wiederstart\w*)|(?:neustart|start|wiederstart) (?:ist )?(?:nicht|eventuell nicht|moglicherweise nicht) moglich)|nach dem ausschalten.{0,45}springt.{0,30}nicht (?:mehr )?an|(?:kein\w*|nicht mehr) (?:neu|wieder)?start\w* nach dem ausschalten)\b/;
+    const eligible = raw.split(/[.!?;\n]+/).map(x => fold(x).replace(/ß/g,'ss').replace(/\b12 ?volt\b/g,'12v')).flatMap(sentence => {
+      if (study.test(sentence) || (explain.test(sentence) && !liveReport.test(sentence))) return [];
+      // A new affirmative report may follow a denied or historical one. Do
+      // not carry its negation or colour over the clause boundary.
+      return sentence.split(/\b(?:ale|avsak|but|however|aber|jedoch|sondern)\b/).map(x=>x.trim()).filter(x=>!history.test(x) && !deny.test(x) && !keyBattery.test(x) && !otherSubject.test(x) && !unsureColour.test(x));
+    });
+    const report = eligible.find(x => red.test(x) && !amber.test(x)) ? 'red' :
+      eligible.some(x => amber.test(x) && !red.test(x)) && eligible.some(x => noRestart.test(x)) ? 'amber' : '';
+    if (!report) return;
+
+    // A named, affirmative under-bonnet smoke report can be the second
+    // clause, even when the ordinary 12 V warning is the first.
+    const bonnetSmoke = {
+      cs: /^(?:zpod kapoty (?:se kouri|se dymi)|(?:kouri|dymi) se zpod kapoty)$/,
+      en: /^smoke (?:(?:is )?coming )?from under (?:the |my )?(?:bonnet|hood)$/,
+      de: /^rauch unter der motorhaube$/
+    };
+    const lang = document.documentElement.lang.slice(0,2);
+    const smokeReport = raw.split(/[,.!?;\n]+/).flatMap(sentence => {
+      const phrase = fold(sentence);
+      return study.test(phrase) || history.test(phrase) ? [] :
+        phrase.split(/\b(?:a|ale|and|but|und|aber)\b/).map(x=>x.trim());
+    }).some(clause => bonnetSmoke[lang]?.test(clause));
+    if (smokeReport) {
+      const fire = criticalDrivingWarning(shopText('kour zpod kapoty','smoke under the bonnet','rauch unter der motorhaube'),make).result;
+      if (fire?.emergency) return fire;
+    }
+    // Present independent driving hazards keep their existing priority.
+    const whole = normalizeCustomerQuery(fold(raw));
+    const other = movingBrakeLoss(whole,make) || roadsideEmergency(whole,make) || criticalDrivingWarning(whole,make).result;
+    if (other?.drivingAdvice || other?.emergency) return other;
+    const message = report === 'red' ? shopText(
+      'Bezpečně zastavte, dál nejeďte a volejte asistenční službu, i když se nápis STOP neukázal. Přečtěte celé hlášení a při vypnutí pohonu se řiďte pokynem vozu a jeho návodem. Výstraha 12V baterie neukazuje dojezd.',
+      'Stop safely, do not continue driving and call roadside assistance, even if STOP is not displayed. Read the full warning and follow the vehicle’s message and handbook on switching off the drive system. A 12 V battery warning is not an indication of driving range.',
+      'Sicher anhalten, nicht weiterfahren und die Pannenhilfe rufen, auch wenn kein STOP angezeigt wird. Die vollständige Meldung lesen und beim Ausschalten des Antriebs die Fahrzeugmeldung und das Bordbuch beachten. Die 12-V-Batteriewarnung gibt keine Auskunft über die Reichweite.'
+    ) : shopText(
+      'Pohon nevypínejte a znovu nezapínejte jen na zkoušku: podle hlášení by už nemusel jít spustit. Pokud jedete, bezpečně zastavte, přečtěte celé hlášení a řiďte se návodem vozu. Při nejasnostech volejte asistenční službu. Výstraha 12V baterie neukazuje dojezd trakční baterie.',
+      'Do not switch the drive system off and on just to test it: the message says it may not restart. If you are driving, stop safely, read the full message and follow the handbook. If you are unsure, call roadside assistance. This 12 V warning does not indicate the range of the traction battery.',
+      'Den Antrieb nicht zur Probe aus- und wieder einschalten: Laut Meldung lässt er sich danach möglicherweise nicht mehr starten. Wenn Sie fahren, sicher anhalten, die vollständige Meldung lesen und das Bordbuch beachten. Bei Unklarheit die Pannenhilfe rufen. Die 12-V-Warnung gibt keine Auskunft über die Reichweite der Antriebsbatterie.'
+    );
+    return {...guideTurn(make,'slaba-12v-baterie/#article-now',shopText('Hlášení 12V baterie','12 V battery warning','12-V-Batteriewarnung'),message),drivingAdvice:true};
   }
 
   function voltageWarning(q, make) {
@@ -5893,10 +5987,14 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const active = clauses.join(' ');
     if ((stability.test(active) || pads.test(active)) && redBrakeLamp.test(active))
       return reply('Červená výstraha brzd','Bezpečně zastavte a dál nejeďte. Červená výstraha brzd má přednost před ostatními kontrolkami. Zavolejte asistenci.',brakeGuide,true);
+    const seatAirbagContext = /\b(?:posun\w*|posouv\w*|vysav\w*|uklid\w*)\b/.test(active) && /\b(?:sedadl\w*|sedack\w*|vysav\w*|uklid\w*)\b/.test(active);
+    const airbagGuide = seatAirbagContext
+      ? {title:'Po posunutí sedadla svítí kontrolka airbagu',href:'../rady-pro-ridice/sviti-airbag-po-posunuti-sedadla/#article-now',description:ui.guide}
+      : diagnosticService;
     if (redAirbagLamp.test(active))
-      return reply('Červená výstraha airbagu nebo SRS','Jakmile to bude bezpečné, zastavte. Přečtěte celé hlášení a řiďte se návodem k vozu. Červená výstraha může znamenat závadu zádržného systému; další postup ověřte se servisem nebo asistencí. Airbag ani předpínače nerozebírejte.',diagnosticService,true);
+      return reply('Červená výstraha airbagu nebo SRS','Jakmile to bude bezpečné, zastavte. Přečtěte celé hlášení a řiďte se návodem k vozu. Červená výstraha může znamenat závadu zádržného systému; další postup ověřte se servisem nebo asistencí. Airbag ani předpínače nerozebírejte.',airbagGuide,true);
     if (restraint.test(active) && mentioned.test(active))
-      return reply('Kontrolka airbagu nebo SRS','Pokud kontrolka po startu nezhasne nebo se rozsvítí za jízdy, zádržný systém nemusí fungovat správně. Opište přesné hlášení i barvu a domluvte odbornou kontrolu. Airbag ani předpínače nerozebírejte.',diagnosticService);
+      return reply('Kontrolka airbagu nebo SRS','Pokud kontrolka po startu nezhasne nebo se rozsvítí za jízdy, zádržný systém nemusí fungovat správně. Opište přesné hlášení i barvu a domluvte odbornou kontrolu. Airbag ani předpínače nerozebírejte.',airbagGuide);
     if (pads.test(active) && mentioned.test(active))
       return reply('Kontrolka brzdových destiček','Domluvte co nejdříve kontrolu brzdových destiček a kotoučů. Z kontrolky nelze určit, kolik kilometrů ještě můžete ujet. Pokud se zhoršilo brzdění, slyšíte kovové drhnutí nebo současně svítí červená výstraha brzd, bezpečně zastavte a dál nejeďte.',brakeGuide);
     if (stability.test(active) && mentioned.test(active)) {
@@ -6709,7 +6807,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       'The overheating has stopped. The cause may still be present. Have the vehicle checked before driving again. What does the display show now?',
       'Die Überhitzung ist abgeklungen. Die Ursache kann weiterhin bestehen. Lassen Sie das Fahrzeug vor der Weiterfahrt prüfen. Was zeigt das Display jetzt an?'
     )),noIntake:true,noTopicAI:true};
-    const emergency=incidentPriority(original,selectedBrand) || separateWarning(original,selectedBrand);
+    const emergency=incidentPriority(original,selectedBrand) || separateWarning(original,selectedBrand) || current12vWarning(original,selectedBrand);
     if (emergency) return emergency;
     let result = await lookupAdvice(raw, selectedBrand, original, interactive);
     // Resolve two independent reports without assuming a common cause.
@@ -6858,6 +6956,13 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     return {...result,items,noTopicAI:true,message:result.message === ui.zero ? '' : result.message};
   }
 
+  // The full published headline asks about automatic descent assistance.
+  // Never match a prefix, an extra symptom, or a claim of lost braking.
+  function q7DescentHeadline(text,make) {
+    return czech && (!make || make === 'audi') &&
+      /^proc (?:moje )?audi q ?7 pri jizde ze svahu samo nebrzdi$/.test(fold(text));
+  }
+
   async function lookupAdvice(raw, selectedBrand, original, interactive) {
     const base = raw.replace(/\bad blue\b/g, 'adblue');
     const customer = normalizeCustomerQuery(raw);
@@ -6867,6 +6972,12 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         shopText('Při selhání brzd uvolněte plynový pedál, varujte okolí a směřujte mimo provoz. Pokud to vůz umožňuje, postupně podřazujte. Po zastavení zajistěte odtah. Postup nouzového brzdění pro svůj model si předem ověřte v návodu k vozu.',
           'If the brakes fail, release the accelerator, warn others and steer clear of traffic. Shift down gradually if possible. Arrange recovery after stopping. Check the emergency braking procedure in your vehicle manual in advance.',
           'Bei Bremsausfall vom Gas gehen, andere warnen und aus dem Verkehr lenken. Wenn möglich, schrittweise herunterschalten. Nach dem Anhalten abschleppen lassen. Die Anleitung zur Notbremsung vorab im Bordbuch prüfen.'));
+    }
+    if (q7DescentHeadline(original,selectedBrand)) {
+      return {...guideTurn(selectedBrand,'audi-q7-asistent-jizdy-ze-svahu/',
+        'Asistent jízdy ze svahu Audi Q7',
+        'Samotný režim offroad neznamená, že je asistent jízdy ze svahu aktivní. Rychlost a brzdění musí hlídat řidič. Pokud brzdy nereagují na pedál, nejde o funkci asistenta: bezpečně zastavte a dál nejeďte.'),
+        noTopicAI:true,noIntake:true};
     }
     const safety = criticalDrivingWarning(customer, selectedBrand);
     // Keep an exact manufacturer's STOP message (including an instruction
@@ -7837,6 +7948,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const batteryQuery = /\b(12v|agm|efb)\b/.test(query);
     const gearbox = /\b(dq\d{3}|dsg|s tronic|stronic|prevodovce|prevodovky|prevodovku|automatu|gearbox|transmission|getriebe|getriebeol|getriebeolwechsel)\b/.test(query);
     for (const article of advice) {
+      if (!matchesGuideModel(article.slug, query, selectedBrand)) continue;
       const href = `../rady-pro-ridice/${article.slug}/`;
       if (href === directPath) continue;
       if (article.slug === 'auto-netopi-ventilator-fouka' && symptomQuery === 'hybrid netopi') continue;
@@ -8422,7 +8534,11 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       const roadSound = startProblem(customer,brand.value) || drivingProblem(customer,brand.value) || jerkProblem(customer,brand.value) || hornOrNoise(customer,brand.value);
       const oilQuery = oilContinuation(topic,customer);
       const brakeQuery = brakeFollowup(topic,customer);
-      const immediate = incidentPriority(value,brand.value) || separateWarning(value,brand.value) || drivingPriority(customer,brand.value,critical) ||
+      // Only a new, standalone knowledge question can replace the generic
+      // brake hint. An active case and independent safety rules stay first.
+      const descentQuestion = !topic && !locked && q7DescentHeadline(value,brand.value);
+      const immediate = incidentPriority(value,brand.value) || separateWarning(value,brand.value) || current12vWarning(value,brand.value) ||
+        (!descentQuestion ? drivingPriority(customer,brand.value,critical) : undefined) ||
         (czech && /\bbrzdov\w* svet\w*/.test(typed) && /\b(?:nesviti|nefunguji|nejdou)\b/.test(typed) &&
           !/\b(?:nerikam|netvrdim|neni pravda|uz zase|auto brzdi|loni|vcera|prives\w*|vozik\w*|nosic\w*)\b/.test(typed) ?
           driverQuestion(typed,brand.value) : undefined) ||
@@ -8455,6 +8571,8 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         const choice=completion && !brakeQuery && !oilQuery ? completion : null;
         const title=[label,choice?.label || subject,secondary].filter(Boolean).join(' · ');
         visibleHints = [{label:title,kind:copy[3],action:{query:choice?.action.query || brakeQuery || (oilQuery === 'Svítí červená olejnička' && !critical.result ? oilQuery : value)}}];
+      } else if (descentQuestion) {
+        visibleHints = [{label:'Asistent jízdy ze svahu Audi Q7',kind:ui.guide,action:{query:value}}];
       } else if (completion) {
         visibleHints=[completion];
       } else if (reports.length && simultaneous.test(value)) {
@@ -9181,7 +9299,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       const brakeQuery = brakeFollowup(topic,customer);
       const sign=czech&&!pickedAnswer ? traffic(fold(field.value),fromButton?undefined:priorSign) : undefined;
       const signReply=sign ? {...answer(sign.msg),noTopicAI:true,noIntake:true,signIds:sign.ids} : undefined;
-      const priority = incidentPriority(field.value,brand.value) || signReply || separateWarning(field.value,brand.value) || (topic || pickedAnswer || locked ?
+      const priority = incidentPriority(field.value,brand.value) || signReply || separateWarning(field.value,brand.value) || current12vWarning(field.value,brand.value) || (topic || pickedAnswer || locked ?
         drivingPriority(customer, brand.value, criticalDrivingWarning(customer, brand.value)) ||
           (brakeQuery ? criticalDrivingWarning(fold(brakeQuery),brand.value).result : undefined) : undefined);
       const follow=priority ? undefined : caseReply(query);
@@ -9380,7 +9498,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
           const base = new URL(panel.dataset.site,hub);
           const selected = brand.value;
           const valid = () => current===turn && dialog.open && field.value===submitted && brand.value===selected;
-          import(new URL('wp-content/themes/jasservis-2026/topic-search/fallback-client.mjs?v=5',base).href)
+          import(new URL('wp-content/themes/jasservis-2026/topic-search/fallback-client.mjs?v=6',base).href)
             .then(({offer})=>offer({box:aiBox,question:submitted,lang:language,hub,valid,result,ordinaryMiss,weakMatch}))
             .catch(()=>{});
         }

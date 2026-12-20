@@ -2,8 +2,8 @@
 const ROOT = new URL(self.registration.scope);
 const HOME = ROOT.href;
 const CACHE_PREFIX = 'jasservis-pomoc-offline:' + ROOT.pathname + ':';
-const CACHE = CACHE_PREFIX + 'v2';
-const REVISION = 'data-help-revision="2"';
+const CACHE = CACHE_PREFIX + 'v3';
+const REVISION = 'data-help-revision="3"';
 const MARKER = 'data-help-mode="online"';
 const ASSETS = [
   'rychla-pomoc.webmanifest',

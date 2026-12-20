@@ -141,9 +141,36 @@ function families(card) {
   return result;
 }
 
+// These Audi Q7 articles are published only in Czech. Do not invent translated URLs.
+const czechOnlyGuides = new Set([
+  'audi-q7-asistent-jizdy-ze-svahu',
+  'audi-q7-digitalni-klic',
+  'audi-q7-nabijeni-telefonu',
+  'audi-q7-palubni-kamera',
+  'audi-q7-parkovani-myaudi',
+  'audi-q7-sedacka-treti-rada',
+]);
 const catalogueSlugs = new Set(brands.map(brand => `kontrolky-${brand}`));
 const supplements = JSON.parse(readFileSync(new URL('./guide-supplements.json', import.meta.url), 'utf8'));
 const guideKeywords = {
+  'audi-q7-asistent-jizdy-ze-svahu': {
+    cs: ['Audi Q7 asistent jízdy ze svahu', 'Audi Q7 asistent sjíždění svahu', 'Audi Q7 offroad sjezd z kopce'],
+  },
+  'audi-q7-digitalni-klic': {
+    cs: ['Audi Q7 digitální klíč', 'Audi Q7 telefon jako klíč', 'Audi Q7 výměna telefonu digitální klíč'],
+  },
+  'audi-q7-nabijeni-telefonu': {
+    cs: ['Audi Q7 nabíjení telefonu', 'Audi Q7 mobil se nenabíjí', 'Audi Q7 bezdrátové nabíjení mobilu'],
+  },
+  'audi-q7-palubni-kamera': {
+    cs: ['Audi Q7 palubní kamera', 'Audi Q7 palubní kamera nenahrává', 'Audi Q7 záznam z autokamery'],
+  },
+  'audi-q7-parkovani-myaudi': {
+    cs: ['Audi Q7 parkování přes myAudi', 'Audi Q7 dálkové parkování telefonem', 'Audi Q7 vyparkování přes aplikaci'],
+  },
+  'audi-q7-sedacka-treti-rada': {
+    cs: ['Audi Q7 dětská sedačka ve třetí řadě', 'Audi Q7 autosedačka třetí řada', 'Audi Q7 opěrná noha třetí řada'],
+  },
   'nerovnomerne-opotrebeni-pneumatik': {
     cs: ['pilka na zadní nápravě', 'zubaté pneumatiky', 'oskákané gumy', 'nerovnoměrné opotřebení pneumatik', 'sjetý okraj'],
     en: ['heel and toe wear', 'tyre cupping', 'uneven tire wear', 'rear tyre noise'],
@@ -651,7 +678,7 @@ const key = ({ brand, id }) => `${brand}#${id}`;
 const czech = brands.flatMap(brand => readCatalogue('', brand));
 const czechGuides = readGuides('');
 if (!czechGuides.length) throw new Error('No public driver guides found');
-for (const slug of Object.keys(guideTopics)) {
+for (const slug of [...Object.keys(guideTopics), ...czechOnlyGuides]) {
   if (!czechGuides.some(guide => guide.slug === slug)) throw new Error(`Unknown guide: ${slug}`);
 }
 const catalogueKeys = new Set(czech.map(key));
@@ -680,7 +707,8 @@ const outputs = locales.map(locale => {
   if (cards.length !== catalogueKeys.size || cards.some(card => !catalogueKeys.has(key(card)))) {
     throw new Error(`Catalogue fragments disagree in ${locale || 'cs'}`);
   }
-  if (guides.length !== czechGuides.length || guides.some((guide, index) => guide.slug !== czechGuides[index].slug)) {
+  const expectedGuides = locale ? czechGuides.filter(guide => !czechOnlyGuides.has(guide.slug)) : czechGuides;
+  if (guides.length !== expectedGuides.length || guides.some((guide, index) => guide.slug !== expectedGuides[index].slug)) {
     throw new Error(`Driver guide paths disagree in ${locale || 'cs'}`);
   }
   const indexed = cards.filter(card => czechFamilies.has(key(card))).map(card => {
@@ -700,7 +728,7 @@ for (const [file, json] of outputs) {
     writeFileSync(file, json);
   }
 }
-console.log(`${czechFamilies.size} warning cards and ${czechGuides.length} driver guides × ${locales.length} languages`);
+console.log(`${czechFamilies.size} warning cards and ${czechGuides.length} Czech guides; ${czechGuides.length - czechOnlyGuides.size} guides in each translation`);
 
 // Refresh the full-site vocabulary at the same time as the existing catalogue.
 execFileSync('python3', [resolve(site, '_warnings/generate-site-search.py'), ...(check ? ['--check'] : [])],

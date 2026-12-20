@@ -26,6 +26,14 @@ const base=await loadCatalog(async f=>new Response(await readFile(new URL('kontr
 const xml0=sitemap(lists),xml1=sitemap([...lists,...extras]);
 const old=await publishedCatalogue(base,xml0,'cs'),add=await publishedCatalogue(base,xml1,'cs');
 assert.notEqual(old.version,add.version);
+const q7Prefix='rady-pro-ridice/audi-q7-';
+const q7Candidates=q=>preparePublished(q,old,protectedWords).list.map(i=>old.records[i].path);
+if(lists.some(path=>path.startsWith(q7Prefix))){
+ assert.ok(q7Candidates('Audi Q7 palubní kamera').includes(q7Prefix+'palubni-kamera/'));
+ for(const q of ['palubní kamera', 'nabíjení telefonu', 'Audi A6 palubní kamera'])
+  assert.ok(q7Candidates(q).every(path=>!path.startsWith(q7Prefix)),q);
+}
+
 assert.equal(preparePublished('foobar',old,protectedWords).list.length,0);
 const {ids,list}=preparePublished('foobar',add,protectedWords);
 assert.equal(add.records[list[0]].path,extras[0]);
