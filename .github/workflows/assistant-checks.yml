@@ -33,6 +33,24 @@ jobs:
         run: |
           python -m pip install -r jasservis.cz/_warnings/requirements-advisor.txt
           python -m playwright install --with-deps ${{ matrix.engine }}
+      - name: Report stale site vocabulary
+        if: matrix.suite == 'queries'
+        continue-on-error: true
+        run: |
+          python3 jasservis.cz/_warnings/generate-site-search.py --check || {
+            echo "::warning::Kontrola site-words.json neprošla. Podrobnosti jsou v logu tohoto kroku."
+            exit 1
+          }
+      - name: Report warning search inconsistencies
+        if: matrix.suite == 'queries'
+        continue-on-error: true
+        run: |
+          node jasservis.cz/_warnings/generate-warning-search.mjs --check || {
+            echo "::warning::Kontrola vyhledávání kontrolek a článků neprošla. Podrobnosti jsou v logu tohoto kroku."
+            exit 1
+          }
+      - name: Test technical reference gate
+        run: python .github/scripts/test-public-technical-links.py
       - name: Build customer-only site
         run: bash .github/scripts/build-public-site.sh jasservis.cz .assistant-dist
       - name: Check published content and customer journeys

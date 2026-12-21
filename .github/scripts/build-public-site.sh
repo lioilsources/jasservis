@@ -4,6 +4,10 @@ set -euo pipefail
 source_dir="${1:-jasservis.cz}"
 output_dir="${2:-.pages-dist}"
 
+# Reject stale generated search data before copying any customer artifact.
+# This check is read-only and uses the same generator as the reviewed catalogues.
+node "$source_dir/_warnings/compile-topic-search.mjs" --check
+
 rm -rf "$output_dir"
 mkdir -p "$output_dir"
 
@@ -62,3 +66,16 @@ fi
 
 test -f "$output_dir/kontrolky-a-vystrazna-hlaseni/index.html"
 test -f "$output_dir/wp-content/themes/theme53985/js/warning-lights.js"
+
+# Reject known restricted technical references before any artifact upload.
+# Existing pending NHTSA references remain under review; new unclassified
+# file-URL pairs must be reviewed before a customer artifact can be uploaded.
+script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+python3 "$script_dir/audit-public-technical-links.py" "$output_dir" --enforce --enforce-new
+
+# Scan the parallel legacy article tree too; it is not part of the customer artifact.
+# Fail on known restricted links, new unclassified references and unsafe artifacts.
+legacy_dir="$script_dir/../../rady-pro-ridice"
+if [[ -d "$legacy_dir" ]]; then
+  python3 "$script_dir/audit-public-technical-links.py" "$legacy_dir" --enforce --enforce-new --legacy-articles
+fi
