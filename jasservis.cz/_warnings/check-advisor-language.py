@@ -4,6 +4,7 @@ Requires Playwright for Python, Chromium and lxml. Run with
 CHROMIUM=/path/to/chromium python _warnings/check-advisor-language.py.
 All requests stay on localhost. No enquiry is sent. The sibling TSV specifies
 permitted locale-relative targets, maximum rank and optional message checks.
+Rows with surfaces=search are also asked in the inline search on the warning hub.
 Use --regressions-only for the safety, diagnostic and reset regression cases.
 """
 import argparse
@@ -139,6 +140,102 @@ def check(page, origin, case):
         dialog.wait_for(state='hidden')
 
 
+def check_search(page, origin, case):
+    """Ask the inline search on the warning hub; rows marked with surfaces=search must give the same safety answer there."""
+    lang, kind = case['lang'], case['check']
+    prefix = '/' if lang == 'cs' else f'/{lang}/'
+    if urlsplit(page.url).path != prefix + 'kontrolky-a-vystrazna-hlaseni/':
+        page.goto(origin + prefix + 'kontrolky-a-vystrazna-hlaseni/')
+    field = page.locator('#warning-query')
+    status = page.locator('#warning-search [role=status]').first
+    field.fill('')
+    expect(status).to_have_text(re.compile(r'^\s*$'))
+    field.fill(case['question'])
+    expect(status).to_have_text(re.compile(r'\S'))
+    text = ''
+    for _ in range(20):
+        page.wait_for_timeout(150)
+        current = status.inner_text()
+        if current == text:
+            break
+        text = current
+    links = page.locator('#warning-search li a:visible').evaluate_all('as => as.map(a => a.href)')
+    paths = [urlsplit(u).path[len(prefix):] + ('#' + urlsplit(u).fragment if urlsplit(u).fragment else '') for u in links]
+    expected = (case['target'] or '').split('|')
+    if case['target'] and not any(actual == t or ('#' not in t and actual.split('#')[0] == t)
+                                  for t in expected for actual in paths[:int(case['rank'])]):
+        raise ValueError(f'search: expected {expected}, got {paths}')
+    if case['message_regex'] and not re.search(case['message_regex'], text, re.I | re.S):
+        raise ValueError(f'search: unexpected message: {text}')
+    forbidden = case.get('forbidden_message')
+    if forbidden and re.search(forbidden, text, re.I | re.S):
+        raise ValueError(f'search: forbidden claim: {text}')
+    if kind == 'urgent' and not re.search(STOP[lang], text, re.I):
+        raise ValueError(f'search: missing immediate stop instruction: {text}')
+    if kind == 'nonurgent' and re.search(STOP[lang], text, re.I):
+        raise ValueError(f'search: issued an emergency stop for a denied warning: {text}')
+
+
+FIELD_CASES = [
+    # (question without punctuation, required text, forbidden text)
+    ('Auto přede mnou hoří moje auto nebrzdí', r'brzd', r'opusťte vůz|pokračujte'),
+    ('Včera svítila kontrolka dnes mi hoří auto', r'opusťte vůz.*150 nebo 112', r'pokračujte'),
+    ('Moje auto nehoří kouří se z auta za mnou', r'nezastavujte.*odstup', r'opusťte vůz'),
+]
+
+
+def check_field_independence(page, origin):
+    """The same question gets the same answer whatever the other field on the hub holds."""
+    hub = origin + '/kontrolky-a-vystrazna-hlaseni/'
+    for question, required, forbidden in FIELD_CASES:
+        punctuated = question.replace(' moje', '. Moje').replace(' dnes', '. Dnes').replace(' kouří', '. Kouří')
+        # Assistant: empty search field, an unrelated word, and the punctuated variant left in search.
+        answers = set()
+        for other in ('', 'klimatizace', punctuated):
+            page.goto(hub)
+            if other:
+                page.locator('#warning-query').fill(other)
+                expect(page.locator('#warning-search [role=status]').first).to_have_text(re.compile(r'\S'))
+            page.locator('button.js-assistant').first.click()
+            dialog = page.locator('#advisor[open]')
+            dialog.locator('#ask-text').fill(question)
+            dialog.locator('#ask-text').press('Enter')
+            status = dialog.locator('[role=status]')
+            dialog.locator('ul li a:visible').first.wait_for()
+            text = status.inner_text()
+            if not re.search(required, text, re.I | re.S) or re.search(forbidden, text, re.I | re.S):
+                raise ValueError(f'assistant with search field {other!r}: {question}: {text}')
+            answers.add(text)
+        if len(answers) != 1:
+            raise ValueError(f'assistant answer depends on the search field: {question}: {answers}')
+        # Search: empty assistant field and the punctuated variant left in the assistant.
+        answers = set()
+        for other in ('', punctuated):
+            page.goto(hub)
+            if other:
+                page.locator('button.js-assistant').first.click()
+                dialog = page.locator('#advisor[open]')
+                dialog.locator('#ask-text').fill(other)
+                dialog.locator('#ask-text').press('Enter')
+                dialog.locator('ul li a:visible').first.wait_for()
+                dialog.locator('.close-advisor').click()
+            field = page.locator('#warning-query')
+            status = page.locator('#warning-search [role=status]').first
+            field.fill(question)
+            expect(status).to_have_text(re.compile(r'\S'))
+            text = ''
+            for _ in range(20):
+                page.wait_for_timeout(150)
+                if status.inner_text() == text:
+                    break
+                text = status.inner_text()
+            if not re.search(required, text, re.I | re.S) or re.search(forbidden, text, re.I | re.S):
+                raise ValueError(f'search with assistant field {other!r}: {question}: {text}')
+            answers.add(text)
+        if len(answers) != 1:
+            raise ValueError(f'search answer depends on the assistant field: {question}: {answers}')
+
+
 def check_paste_limits(page, origin, surface):
     # The final symptom after character 100 was silently lost with maxlength=100.
     # keyboard.insert_text goes through the browser's real insertion path.
@@ -235,7 +332,7 @@ def main():
     for name in files:
         with HERE.joinpath(name).open(encoding='utf-8', newline='') as f:
             cases.extend(csv.DictReader(f, delimiter='\t'))
-    failed, passed = [], Counter()
+    failed, passed, searched = [], Counter(), Counter()
     with ThreadingHTTPServer(('127.0.0.1', 0), partial(Quiet, directory=ROOT)) as srv, sync_playwright() as pw:
         Thread(target=srv.serve_forever, daemon=True).start()
         origin = f'http://127.0.0.1:{srv.server_port}'
@@ -248,12 +345,23 @@ def main():
                 page.route('**/*', lambda r: r.continue_() if r.request.method == 'GET' and
                            r.request.url.startswith(origin + '/') else r.abort())
                 page.goto(origin + ('/' if lang == 'cs' else f'/{lang}/'))
+                search_page = None
                 for case in (c for c in cases if c['lang'] == lang):
                     try:
                         check(page, origin, case)
+                        if 'search' in (case.get('surfaces') or ''):
+                            if search_page is None:
+                                search_page = browser.new_page(viewport={'width': 390, 'height': 844}, reduced_motion='reduce')
+                                search_page.set_default_timeout(5000)
+                                search_page.route('**/*', lambda r: r.continue_() if r.request.method == 'GET' and
+                                                  r.request.url.startswith(origin + '/') else r.abort())
+                            check_search(search_page, origin, case)
+                            searched[lang] += 1
                         passed[lang] += 1
                     except Exception as exc:
                         failed.append((lang, case['question'], str(exc)))
+                if search_page is not None:
+                    search_page.close()
                 for hub in (False, True):
                     surface = 'hub' if hub else 'homepage'
                     try:
@@ -261,6 +369,12 @@ def main():
                         print(f'new question OK: {lang} {surface}')
                     except Exception as exc:
                         failed.append((lang, 'new question: ' + surface, str(exc)))
+                if lang == 'cs':
+                    try:
+                        check_field_independence(page, origin)
+                        print('field independence OK: assistant and hub search')
+                    except Exception as exc:
+                        failed.append((lang, 'field independence', str(exc)))
                 if lang == 'cs' and not args.regressions_only:
                     for surface in ('external dialog', 'hub dialog', 'inline search'):
                         try:
@@ -273,7 +387,8 @@ def main():
             browser.close()
             srv.shutdown()
     for lang in VAT:
-        print(f'{lang}: {passed[lang]}/{sum(c["lang"] == lang for c in cases)}')
+        print(f'{lang}: {passed[lang]}/{sum(c["lang"] == lang for c in cases)}'
+              f' (inline search too: {searched[lang]})')
     for lang, q, error in failed:
         print(f'FAIL [{lang}] {q}\n  {error}')
     return 1 if failed else 0
