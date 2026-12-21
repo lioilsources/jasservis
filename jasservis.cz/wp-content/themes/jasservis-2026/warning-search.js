@@ -1914,13 +1914,15 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
   const otherVehicle = /\b(?:prede mnou|pred nami|za mnou|za nami|vedle (?:meho|naseho)(?: auta| vozu)?|vedle me|vedle mne|vedle nas|protijedouc\w*|v protismeru|hori trava|hori les|v poli|z komina|jine auto|jiny vuz|jineho auta|jinem aute|cizi auto|druhe auto|sousedov\w*|soused\w* (?:ma|maji|mel\w*))\b/g;
   // Smoke seen by the road but not from a car (grass, a field) is not the driver's car either.
   const roadsideSource = /\b(?:u silnice|vedle silnice|u cesty|podel silnice|z pole|z lesa|v lese)\b/;
+  // A named source that is not a vehicle (a house, a chimney, a field, a bin…) settles whose smoke it is.
+  const namedNonVehicle = /\b(?:z domu|z domku|z budov\w*|z chalup\w*|z chat\w*|z komin\w*|z lesa|z pole|z travy|z trav\w*|z kontejner\w*|z popelnic\w*|ze skladk\w*|z ohnist\w*|z ohne|z tovarn\w*|z haly|ze stodol\w*|ze strechy)\b/;
   const carPart = /\b(?:aut\w*|vuz|vozu|vozidl\w*|kamion\w*|autobus\w*|nakladak\w*|dodavk\w*|motork\w*|tahac\w*|traktor\w*|karavan\w*|obytn\w*|motor\w*|kapot\w*|kabin\w*|palubn\w*|kol[aoe]?|kufr\w*|baterie)\b/;
   // The driver says the vehicle is theirs: a place by the road then proves nothing about the source.
   const driverOfIt = /\b(?:ridim|ridime|jsem (?:jeho |jejich )?ridic\w*|ridic\w* jsem|sedim za volantem|sedime za volantem|za volantem)\b/;
   // A first-person verb ("vidím", "stojím") says where the driver is, not whose car it is.
   const ownVehicle = /\b(?:z meho|meho|moje|muj|me auto|me|mne|mi|nam|nase|nas vuz|ja mam|ja)\b/;
   const isOtherVehicle = p => p.search(otherVehicle) >= 0 && !ownVehicle.test(p.replace(otherVehicle, ' ')) ||
-    roadsideSource.test(p) && !carPart.test(p) && !ownVehicle.test(p);
+    roadsideSource.test(p) && !carPart.test(p) && !ownVehicle.test(p) || namedNonVehicle.test(p) && !carPart.test(p);
   const dangerVerb = /\b(?:kour\w*|dym\w*|kouri|dymi|hori|horet|plamen\w*|pozar\w*|ohen)\b/;
   const deniedDanger = /\b(?:nevidim|neni videt|zadn\w*|bez|nekouri|nedymi|nehori|neni pravda|nerikam|netvrdim|nepravda|nemam|neni to (?:kour|ohen|pozar))\b|\b(?:kour|dym) (?:uz )?(?:nejde|neni|ustal|prestal)\b/;
 
@@ -2083,7 +2085,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         return {p:text, past:isPastReport(p), other, danger:other && !deniedDanger.test(text) && (dangerVerb.test(text) || elliptic), elliptic};
       });
       // A roadside place alone is no proof of another vehicle when the driver says they are driving it.
-      if (driverOfIt.test(input)) kind.forEach(k => { if (k.other && !(k.p.search(otherVehicle) >= 0)) { k.other = false; k.danger = false; } });
+      if (driverOfIt.test(input)) kind.forEach(k => { if (k.other && k.p.search(otherVehicle) < 0 && !namedNonVehicle.test(k.p)) { k.other = false; k.danger = false; } });
       if (kind.some(k => k.past || k.other || k.elliptic)) {
         const present = kind.filter(k => !k.past && !k.other).map(k => k.p).join(' a ');
         const found = present ? criticalDrivingWarning(present, make, true) : {};
@@ -2270,7 +2272,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       const heater = /\b(?:webasto|eberspacher|nezavisl\w* topen\w*|prid\w* topen\w*)\b/.test(q);
       // A fuel-fired heater is expected to give off some smoke at start; its own guide answers that.
       const ownType = '(?:aut\\w*|vuz|vozu|vozidl\\w*|dodavk\\w*|kamion\\w*|autobus\\w*|nakladak\\w*|motork\\w*|tahac\\w*|karavan\\w*)';
-      const smokeFrom = new RegExp('\\b(?:kour\\w*|dym\\w*) (?:se )?(?:mi )?(?:z|ze|zpod|pod) (?:(?:meho|me|naseho|nasi|sveho|sve|moji|mojeho) )?(?:kapot\\w*|motor\\w*|palubn\\w*|kabin\\w*|' + ownType + ')\\b|\\b(?:moje|muj|moji|nase|nas) ' + ownType + '(?: \\w+){0,3} (?:kouri|dymi|hori)\\b|\\b(?:z|ze|zpod) (?:(?:meho|me|naseho|nasi|sveho|sve|moji|mojeho) )?(?:kapot\\w*|motor\\w*|' + ownType + ') (?:mi )?(?:se )?(?:kouri|dymi|(?:jde|stoupa|vali se|unika) (?:kour|dym))\\b|\\b(?:zacal\\w*|zacina) (?:se )?(?:mi )?(?:kourit|dymit)\\b');
+      const smokeFrom = new RegExp('\\b(?:kour\\w*|dym\\w*) (?:se )?(?:mi )?(?:z|ze|zpod|pod) (?:(?:meho|me|naseho|nasi|sveho|sve|moji|mojeho) )?(?:kapot\\w*|motor\\w*|palubn\\w*|kabin\\w*|' + ownType + ')\\b|\\b(?:moje|muj|moji|nase|nas) ' + ownType + '(?: \\w+){0,3} (?:kouri|dymi|hori)\\b|\\b(?:z|ze|zpod) (?:(?:meho|me|naseho|nasi|sveho|sve|moji|mojeho) )?(?:\\w+ )?(?:kapot\\w*|motor\\w*|' + ownType + ') (?:mi )?(?:se )?(?:kouri|dymi|(?:jde|stoupa|vali se|unika) (?:kour|dym))\\b|\\b(?:zacal\\w*|zacina) (?:se )?(?:mi )?(?:kourit|dymit)\\b');
       const smokeWord = /\b(?:kouri|dymi) (?:se )?(?:mi )?(?:i |taky |tez |take )?(?:z )?(?:moje|meho|muj|me|nase|naseho) (?:auto|auta|vuz|vozu)\b|\b(?:moje|muj|nase) (?:auto|vuz)(?: \w+){0,3} (?:kouri|dymi)\b|\b(?:v aute|v kabine|v interieru|uvnitr)\b.{0,20}\b(?:kour\w*|dym\w*)\b|\b(?:kour|dym)\b.{0,15}\b(?:v aute|v kabine|v interieru|uvnitr)\b|\b(?:vidim|je videt|jde|vali se|stoupa|unika)\b.{0,30}\b(?:kour\w*|dym\w*)\b|\b(?:kour\w*|dym\w*)\b.{0,25}\b(?:jde|stoupa|se vali|unika|je videt)\b|\b(?:auto|vuz|motor|kapot\w*|palubni desk\w*|baterie) (?:mi )?(?:se )?(?:kouri|dymi)\b|\b(?:kouri|dymi) se\b|\b(?:kour|dym) (?:v kabine|pod kapotou|z kapoty|z motoru)\b|\b(?:kour nebo para|para nebo kour)\b/;
       // "hořet" alone ("bojím se, že začne hořet", "aby nezačalo hořet") is not a fire now.
       const fireWord = /\b(?:hori|(?:zacal\w*|zacina) (?:mi )?horet|v plamenech|plameny (?:z|pod|v)|ohen (?:z|pod|v)|pozar (?:auta|vozu|motoru))\b/;
@@ -2306,10 +2308,12 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       if ((ownSmoke || ownFire) && !(tunnel && inTunnelNow)) return urgent(tunnel ? 'burningTunnel' : parked ? 'fireParked' : 'fire');
       // The driver is at the wheel and smoke is seen by the road, but its source is not said:
       // act as if it were the driver's own car, and say why.
-      if (driverOfIt.test(q) && !tunnel && parts.some(p => (smokeWord.test(p) || fireWord.test(p)) && roadsideSource.test(p) &&
-          p.search(otherVehicle) < 0 && !denied.test(p) && !exhaust.test(p) && !notVehicle.test(p))) return urgent('unclearSmoke');
+      // It waits, like a burning smell, until brake failure and oil pressure have been checked.
+      const unclearSource = driverOfIt.test(q) && !tunnel && parts.some(p => (smokeWord.test(p) || fireWord.test(p)) && roadsideSource.test(p) &&
+          p.search(otherVehicle) < 0 && !namedNonVehicle.test(p) && !denied.test(p) && !exhaust.test(p) && !notVehicle.test(p));
       const flames = parts.some(p => /\b(?:plamen\w*|hori|horet|kour\w*|dym\w*)\b/.test(p) && own(p));
       if (!heater && fuel && (burning || flames)) deferredDanger = tunnel ? 'burningTunnel' : parked ? 'fireParked' : 'fire';
+      else if (unclearSource) deferredDanger = 'unclearSmoke';
       else if (burning) deferredDanger = tunnel ? 'burningTunnel' : parked ? 'burningParked' : 'burning';
       else if (hot) deferredDanger = 'cool';
       else if (tyre) deferredDanger = tunnel ? 'tunnelStop' : 'tyre';
@@ -4590,8 +4594,13 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     if ((tunnelNow(fireReport) || inTunnel.test(q) && !leftTunnel.test(fireReport) || terseTunnel.test(q)) && !/\b(?:nejsem|nejsme|neni|nejsou|not|nicht) (?:uz |mehr )?(?:v tunelu|in (?:a |the )?tunnel|im tunnel)\b/.test(fireReport) &&
         currentTunnelFire) {
       // Failing brakes in a tunnel fire: slow down and stop without brakes first, then escape on foot.
-      const tunnelBrakeLoss = /\b(?:nebrzdi|nejde (?:mi )?brzdit|nejdou (?:mi )?brzdy|brzd\w* (?:mi )?(?:nefunguj\w*|selhal\w*|nezabiraj\w*|nejdou)|selhal\w* (?:mi )?brzd\w*|nefunguj\w* (?:mi )?(?:uz )?brzd\w*|(?:brzdov\w* )?pedal\w* (?:mi )?(?:pada|propada|jde|spadl) (?:se )?(?:az )?(?:na|k) (?:podlahu|podlaze|zemi)|propada (?:se )?(?:mi )?(?:brzdov\w* )?pedal|nemuzu zastavit|nejde (?:mi )?zastavit|brakes? (?:failed|failing|not working|do not work|don t work)|no brakes|bremsen? (?:versag\w*|funktionier\w* nicht)|keine bremsen)\b/;
-      if (tunnelBrakeLoss.test(fireReport) && !/\b(?:nerikam|netvrdim|neni pravda|uz brzdi|zase brzdi)\b/.test(fireReport)) {
+      const tunnelBrakeLoss = /\b(?:nebrzdi|(?:nejde|nemuzu|nemuzeme|nedokazu) (?:mi )?(?:za)?brzdit|nejdou (?:mi )?brzdy|brzd\w* (?:mi )?(?:nefunguj\w*|selhal\w*|nezabiraj\w*|nejdou|prestal\w* (?:fungovat|brzdit|zabirat))|(?:selhal\w*|prestal\w* (?:fungovat|brzdit|zabirat)) (?:mi )?(?:uz )?brzd\w*|prestal\w* (?:mi )?(?:fungovat |zabirat )?brzd\w*|prestalo (?:mi )?brzdit|nefunguj\w* (?:mi )?(?:uz )?brzd\w*|(?:brzdov\w* )?pedal\w* (?:mi )?(?:pada|propada|jde|spadl) (?:se )?(?:az )?(?:na|k) (?:podlahu|podlaze|zemi)|propada (?:se )?(?:mi )?(?:brzdov\w* )?pedal|nemuzu zastavit|nejde (?:mi )?zastavit|brakes? (?:failed|failing|not working|do not work|don t work)|no brakes|bremsen? (?:versag\w*|funktionier\w* nicht)|keine bremsen)\b/;
+      // The brakes must be the driver's own ("mně", not "jemu"), and the car must still be moving:
+      // once it stands, leaving it comes first.
+      const ownBrakeLoss = czech ? segmentReport(fireReport).some(part => tunnelBrakeLoss.test(part) && !isOtherVehicle(part) &&
+          !/\b(?:jemu|mu|jim|jeho|jejich|tomu|te|tem|onomu)\b/.test(part)) : tunnelBrakeLoss.test(fireReport);
+      const standing = stoppedCar(q) || /\b(?:uz stojim|uz stojime|stojime|auto (?:uz )?stoji|zastavil\w* jsem|zastavili jsme|odstavil\w* jsem)\b/.test(fireReport);
+      if (ownBrakeLoss && !standing && !/\b(?:nerikam|netvrdim|neni pravda|uz brzdi|zase brzdi)\b/.test(fireReport)) {
         const message = shopText(
           'Za jízdy nepište. Uvolněte plynový pedál a zapněte výstražná světla. Varujte okolí klaksonem. Pokud to vůz umožňuje, postupně podřazujte a zastavte s odstupem od kouře. Pak všichni ihned opusťte vůz a vzdalte se od kouře po vyznačené únikové cestě. Z bezpečí volejte 112. Nevracejte se pro věci. Řiďte se pokyny obsluhy tunelu.',
           'Do not type while driving. Release the accelerator and switch on the hazard lights. Sound the horn. If possible, shift down gradually and stop at a distance from the smoke. Then get everyone out immediately and follow the marked escape route away from smoke. Call 112 from safety. Do not return for belongings. Follow tunnel staff instructions.',

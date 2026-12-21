@@ -1046,3 +1046,14 @@ cs	link	1	Z dodávky přede mnou se kouří	rady-pro-ridice/kour-nebo-pozar-auta
 cs	urgent	1	U silnice jde kouř, sedím za volantem	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	(?=.*Není-li jisté)(?=.*opusťte vůz)(?=.*150 nebo 112)	pokračujte|nezastavujte	search
 cs	urgent	1	U silnice jde kour sedim za volantem	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	(?=.*Není-li jisté)(?=.*opusťte vůz)(?=.*150 nebo 112)	pokračujte|nezastavujte	search
 cs	link	1	Vidím kouř u silnice	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	(?=.*nezastavujte)(?=.*odstup)	Není-li jisté|opusťte vůz	search
+cs	tunnel_fire	1	V tunelu mi hoří auto, už stojím, před chvílí mi selhaly brzdy.	rady-pro-ridice/porucha-nehoda-pozar-v-tunelu/#article-now	^Všichni ihned opusťte vůz.*únikové cestě.*112	podřazujte|Bezpečně zastavte	search
+cs	tunnel_fire	1	V tunelu mi hoří auto už stojím před chvílí mi selhaly brzdy	rady-pro-ridice/porucha-nehoda-pozar-v-tunelu/#article-now	^Všichni ihned opusťte vůz.*únikové cestě.*112	podřazujte|Bezpečně zastavte	search
+cs	tunnel_fire	1	Jedu tunelem, hoří auto přede mnou a jemu selhaly brzdy.	rady-pro-ridice/porucha-nehoda-pozar-v-tunelu/#article-now	únikové cestě.*112	podřazujte|Za jízdy nepište	search
+cs	tunnel_fire	1	Jedu tunelem hoří auto přede mnou a mně selhaly brzdy	rady-pro-ridice/porucha-nehoda-pozar-v-tunelu/#article-now	(?=.*podřazujte)(?=.*únikové cestě)(?=.*112)	pokračujte|nezastavujte	search
+cs	tunnel_fire	1	V tunelu mi hoří auto a nemůžu zabrzdit.	rady-pro-ridice/porucha-nehoda-pozar-v-tunelu/#article-now	(?=.*podřazujte)(?=.*únikové cestě)(?=.*112)	pokračujte|nezastavujte	search
+cs	tunnel_fire	1	V tunelu mi hoří auto a přestaly mi fungovat brzdy.	rady-pro-ridice/porucha-nehoda-pozar-v-tunelu/#article-now	(?=.*podřazujte)(?=.*únikové cestě)(?=.*112)	pokračujte|nezastavujte	search
+cs	urgent	1	U silnice jde kouř, sedím za volantem a selhaly mi brzdy.	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	brzd	pokračujte|nezastavujte	search
+cs	urgent	1	U silnice jde kouř, sedím za volantem a svítí červená kontrolka tlaku oleje.	rady-pro-ridice/cervena-vystraha-tlaku-oleje/#article-now	(?=.*vypněte motor)(?=.*nestartujte)	pokračujte|nezastavujte	search
+cs	urgent	1	Z mého nákladního auta se kouří.	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	(?=.*opusťte vůz)(?=.*150 nebo 112)	pokračujte|nezastavujte	search
+cs	urgent	1	Z meho nakladniho auta se kouri	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	(?=.*opusťte vůz)(?=.*150 nebo 112)	pokračujte|nezastavujte	search
+cs	link	1	Sedím za volantem a u silnice jde kouř z domu.	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	(?=.*nezastavujte)(?=.*odstup)	Není-li jisté|opusťte vůz	search
