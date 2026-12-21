@@ -3780,6 +3780,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
   }
   function fixCrisisTypos(q) {
     return q.replace(/\bvyukove (?=plyn)/g, 'vyfukove ')
+      .replace(/\b(srazil\w*|trefil\w*)( jsem| jsme)? snu\b/g, '$1$2 srnu')
       .replace(/\b\p{L}{3,}\b/gu, token => crisisTypos.get(token) || token);
   }
 
@@ -7286,7 +7287,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         noIntake:true,noTopicAI:true};
     }
     if (czech && !safety.result?.emergency && !faultCodes(raw).length && !vinInput(original)) {
-      const advice = roadHazardAdvice(fold(original),selectedBrand);
+      const advice = roadHazardAdvice(fixCrisisTypos(fold(original)),selectedBrand);
       if (advice) return drivingPriority(customer,selectedBrand,safety) || safety.result || advice;
     }
     // Q7: use the same published destination for search and the text assistant.
