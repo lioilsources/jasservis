@@ -1840,6 +1840,8 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
 
   // Match a reported driving hazard before a fault code, quotation or spelling lookup.
   // Never correct a DTC here. Only named, unambiguous forms of warning words are normalised.
+  // A report of having left a tunnel moves the driver out of it; any danger described still applies.
+  const leftTunnel = /\b(?:(?:uz )?(?:jsem|jsme) (?:uz )?(?:venku|ven) z tunelu|venku z tunelu|z tunelu (?:uz )?(?:jsem |jsme )?(?:uz )?(?:venku|vyjel\w*)|vyjel\w* (?:uz )?(?:jsem |jsme )?(?:uz )?z tunelu|vyjizd\w* z tunelu|po vyjezdu z tunelu|(?:uz )?(?:nejsem|nejsme|neni|nejsou) (?:uz )?v tunelu|za tunelem|pred tunelem|mimo tunel\w*|opustil\w* (?:jsem |jsme )?(?:uz )?tunel\w*|projel\w* (?:jsem |jsme )?(?:uz )?(?:cely )?tunel\w*|tunel (?:uz )?(?:mam|mame|je) za (?:sebou|nami))\b/;
   function criticalDrivingWarning(input, make) {
     const lang = document.documentElement.lang.slice(0, 2);
     // Keep an unrelated red object, a denied warning, workshop work and a separate symptom distinct.
@@ -2116,39 +2118,57 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const burningNearWheel = /\b(?:smrdi|zapacha|citit|je citit|zapach) (?:to |tam )?(?:spalenin\w*|spalen\w* gum\w*)\b/;
     if (clauses.some(s=>hotWheel.test(s) || lang==='cs' && wheelRubbing.test(s) && burningNearWheel.test(s))) return urgent('wheel');
     // Lower-level dangers wait until brake failure and oil pressure have been checked.
-    let deferredDanger = '';
+    // Smoke or fire from someone else waits until every danger to the driver's own car is ruled out.
+    let deferredDanger = '', foreignDanger = false;
     if (lang==='cs') {
-      // Only what is happening now raises an alarm. Past events, denials and smoke
-      // from someone else's vehicle or from the roadside are handled separately.
-      const past = /\b(?:vcera|predevcirem|loni|drive|minul\w*|pred (?:tydnem|mesicem|rokem|\w+ dny|\w+ tydny|chvili)|uz (?:necit\w*|nesmrdi|nezapacha|nevidim|nekouri|nedymi|nehori|nejde|neroste|neni (?:citit|videt))|cit(?:il|ila|ili)|smrdel\w*|zapachal\w*|kouril\w*|pichl\w* jsem (?:kolo |gumu )?(?:vcera|pred))\b/;
+      // Each part of the message is judged on its own: is it happening now, to which vehicle, and
+      // what does a denial cover. Leaving a tunnel changes the location, not the danger.
+      const past = /\b(?:vcera|predevcirem|loni|drive|minul\w*|pred (?:tydnem|mesicem|rokem|\w+ dny|\w+ tydny|chvili)|uz (?:necit\w*|nesmrdi|nezapacha|nevidim|nekouri|nedymi|nehori|nejde|neroste|neni (?:citit|videt))|cit(?:il|ila|ili)|smrdel\w*|zapachal\w*|kouril\w*)\b/;
       const now = clauses.filter(s => !past.test(s));
-      const tunnel = /\btunel\w*/.test(q) && !/\b(?:vyjel\w* (?:jsem |jsme )?z tunelu|(?:uz )?nejsem v tunelu|(?:uz )?nejsme v tunelu|za tunelem|pred tunelem|mimo tunel|opustil\w* (?:jsem |jsme )?tunel)\b/.test(q);
-      const parked = /\b(?:v garazi|garaz\w*|na parkovisti|zaparkovan\w*|doma|pri nabijeni|nabiji se)\b/.test(q) && !/\b(?:za jizdy|jedu|jedeme|na dalnici|na silnici)\b/.test(q);
-      const foreign = /\b(?:prede mnou|za mnou|vedle me|v protismeru|na krajnici|u silnice|vedle silnice|hori trava|hori les|jine auto|cizi auto|kamion|autobus)\b/;
-      const smokeWord = /\b(?:(?:vidim|je videt|jde|vali se|stoupa) (?:mi )?(?:z auta |z motoru |zpod kapoty |z kapoty |z pod kapoty |z palubni desky |z kabiny )?(?:kour|dym)\w*|(?:kouri|dymi) se (?:mi )?(?:z )?(?:auto|motor|kapot\w*|z auta|z motoru)?|auto (?:mi )?(?:kouri|dymi))\b/;
-      const smokeDenied = /\b(?:nevidim|neni videt|zadn\w*|bez|nekouri|nedymi|neni pravda|nerikam|netvrdim|nepravda)\b|\b(?:kour|dym) (?:uz )?(?:nejde|neni|ustal|prestal)\b/;
+      const split = s => s.split(/\s*[,;]\s*|\s+(?:a|ani|ale|jen|pak|zatimco|takze)\s+/).filter(Boolean);
+      const parts = now.flatMap(split);
+      const tunnel = /\btunel\w*/.test(q) && !leftTunnel.test(q);
+      const inTunnelNow = /\b(?:(?:v|ve|uvnitr|uprostred) (?:silnicnim |silnicniho |dalnicnim )?tunel[ue]|tunelem)\b/.test(q);
+      const parked = /\b(?:v garazi|garaz\w*|na parkovisti|zaparkovan\w*|doma|pri nabijeni|nabiji\w*|nabijim|wallbox\w*|nabijeck\w*|na nabijeni)\b/.test(q) && !/\b(?:za jizdy|jedu|jedeme|na dalnici|na silnici)\b/.test(q);
+      const foreign = /\b(?:prede mnou|za mnou|vedle me|vedle mne|protijedouc\w*|v protismeru|u silnice|vedle silnice|u cesty|hori trava|hori les|v poli|z komina|jine auto|jiny vuz|jineho auta|cizi auto|druhe auto|soused\w*|kamion\w*|autobus\w*|nakladak\w*)\b/g;
+      const mine = /\b(?:z meho|moje|muj|me auto|me auto|mne|mi|nam|nase|nas vuz)\b/;
+      const isOther = p => p.search(foreign) >= 0 && !mine.test(p.replace(foreign,' '));
+      const notVehicle = /\b(?:cigaret\w*|doutnik\w*|vape|vaping\w*|kourim|spolujezdec kouri|grilu?|ohnost\w*|jidl\w*|toust\w*|ve filmu|v serialu|ve hre|v pocitacove hre|simulac\w*|kontrolk\w*|svetl\w*|ikon\w*|symbol\w*)\b/;
       const exhaust = /\b(?:z vyfuku|vyfuk\w*)\b/;
-      const burningSmell = /\b(?:(?:citim|citime|citit|je citit|smrdi|zapacha|smrad|zapach|puch) (?:to |mi |tu |tady |v aute |z auta |z motoru |z kabiny |pod kapotou |po |jako |a )*(?:spalenin\w*|spalen[eya]\w*|neco spaleneho)|zapach spaleniny|smrdi spalenina|(?:neco )?se (?:mi )?(?:tu |v aute |pod kapotou )?pali)\b/;
-      const bonnetSmell = /\b(?:smrdi|zapacha|smrad|zapach|puch) (?:mi )?(?:neco )?(?:pod kapotou|z motoru|z motoroveho prostoru)\b/;
-      const notBurning = /\b(?:kol[aeo]?|brzd\w*|nesmrdi|neciti\w*|nezapacha|jidl\w*|toust\w*|kafe|cigaret\w*)\b/;
-      const fuelSmell = /\b(?:citim|citit|je citit|smrdi|zapacha|zapach|smrad|puch)\b.*\b(?:benzin\w*|naft\w*|paliv\w*)\b|\b(?:benzin\w*|naft\w*|paliv\w*)\b.*\b(?:smrdi|zapacha|je citit)\b/;
-      const ownSmoke = now.some(s => smokeWord.test(s) && !smokeDenied.test(s) && !exhaust.test(s) && !foreign.test(s));
-      const otherSmoke = now.some(s => /\b(?:kour\w*|dym\w*|kouri|hori)\b/.test(s) && foreign.test(s));
-      const smellsBurnt = s => burningSmell.test(s) || /\b(?:citim|citime|citit|je citit|smrdi|zapacha|zapach|smrad|puch)\b/.test(s) && /\b(?:spalenin\w*|spalen[eya]\w*)\b/.test(s);
-      const burning = now.some(s => (smellsBurnt(s) || bonnetSmell.test(s) && !/\b(?:olej\w*|chladic\w*|nemrz\w*|benzin\w*|naft\w*|paliv\w*|plyn\w*|sladk\w*|vajic\w*|sir\w*)\b/.test(s)) && !notBurning.test(s));
-      const fuel = now.some(s => fuelSmell.test(s) && !/\b(?:necitim|nesmrdi|nezapacha|tankoval\w*|u pumpy|na pumpe|olej\w*|v oleji)\b/.test(s));
-      const warmUp = /\b(?:normaln\w*|po (?:na)?startovani|po startu|zahriva\w*|pri zahrivani|na provozni teplotu|na 90)\b/;
-      const hot = now.some(s => !warmUp.test(s) && /\b(?:(?:roste|stoupa|jde nahoru|leze nahoru) (?:mi )?teplot\w*|teplot\w* (?:motoru |chladici kapaliny )?(?:mi )?(?:roste|stoupa|jde nahoru|je v cervenem)|rucick\w* teploty (?:mi )?(?:roste|stoupa|jde nahoru))\b/.test(s));
-      const tyre = now.some(s => /\b(?:pich(?:l|la|li) (?:jsem |jsme )?(?:kolo|gumu|pneumatik\w*)|defekt (?:na )?(?:kole|pneumatice|gumy|pneumatiky)|(?:praskla|ustrelila|bouchla) (?:mi )?(?:pneumatika|guma)|(?:kolo|pneumatika|guma) (?:mi )?(?:uchazi|splaskl\w*|praskl\w*|bouchl\w*))\b/.test(s) &&
-          !/\b(?:jak opravit|jak ho opravit|cena|kolik stoji|oprava|opravit|pojistovn\w*|po oprave|bok\w*|bocnic\w*|rozriznut\w*|sada|sadu|lepen\w*)\b/.test(s));
-      // The most serious danger decides the answer when several are reported together.
-      // Visible smoke or fire answers at once; brake failure and oil pressure are checked
-      // next, and only then a burning smell, overheating or a puncture.
-      if (ownSmoke && !tunnel) return urgent(parked ? 'fireParked' : 'fire');
-      if (!ownSmoke && otherSmoke && !burning && !fuel) return urgent('otherFire');
-      // An auxiliary heater has its own fuel and smoke advice further on.
       const heater = /\b(?:webasto|eberspacher|nezavisl\w* topen\w*|prid\w* topen\w*)\b/.test(q);
-      const flames = now.some(s => /\b(?:plamen\w*|hori|horet|kour\w*|dym\w*)\b/.test(s) && !smokeDenied.test(s) && !exhaust.test(s) && !foreign.test(s));
+      const smokeWord = /\b(?:vidim|je videt|jde|vali se|stoupa|unika)\b.{0,30}\b(?:kour\w*|dym\w*)\b|\b(?:kour\w*|dym\w*)\b.{0,25}\b(?:jde|stoupa|se vali|unika|je videt)\b|\b(?:auto|vuz|motor|kapot\w*|palubni desk\w*|baterie) (?:mi )?(?:se )?(?:kouri|dymi)\b|\b(?:kouri|dymi) se\b|\b(?:kour|dym) (?:v kabine|pod kapotou|z kapoty|z motoru)\b|\b(?:kour nebo para|para nebo kour)\b/;
+      const fireWord = /\b(?:hori|horet|v plamenech|plameny (?:z|pod|v)|ohen (?:z|pod|v)|pozar (?:auta|vozu|motoru))\b/;
+      const denied = /\b(?:nevidim|neni videt|zadn\w*|bez|nekouri|nedymi|nehori|neni pravda|nerikam|netvrdim|nepravda|neni to (?:kour|ohen|pozar))\b|\b(?:kour|dym) (?:uz )?(?:nejde|neni|ustal|prestal)\b/;
+      const own = p => !denied.test(p) && !exhaust.test(p) && !notVehicle.test(p) && !isOther(p);
+      const ownSmoke = parts.some(p => smokeWord.test(p) && own(p));
+      const ownFire = !heater && parts.some(p => fireWord.test(p) && own(p));
+      foreignDanger = parts.some(p => /\b(?:kour\w*|dym\w*|kouri|dymi|hori|plamen\w*|pozar\w*)\b/.test(p) && isOther(p) && !denied.test(p));
+      const burningSmell = /\b(?:(?:citim|citime|citit|je citit|smrdi|zapacha|smrad|zapach|puch) (?:to |mi |tu |tady |v aute |z auta |z motoru |z kabiny |pod kapotou |po |jako |a )*(?:spalenin\w*|spalen[eya]\w*|neco spaleneho)|zapach spaleniny|smrdi spalenina|(?:neco )?se (?:mi )?(?:tu |v aute |pod kapotou )?pali)\b/;
+      const smellsBurnt = s => burningSmell.test(s) || /\b(?:citim|citime|citit|je citit|smrdi|zapacha|zapach|smrad|puch)\b/.test(s) && /\b(?:spalenin\w*|spalen[eya]\w*)\b/.test(s);
+      const bonnetSmell = /\b(?:smrdi|zapacha|smrad|zapach|puch) (?:mi )?(?:neco )?(?:pod kapotou|z motoru|z motoroveho prostoru)\b/;
+      const burnDenied = /\b(?:nesmrdi|neciti\w*|necitim|nezapacha)\b/;
+      const nearWheel = /\b(?:kol[aeo]?|brzd\w*)\b/;
+      const smellsOwn = s => (smellsBurnt(s) || bonnetSmell.test(s) && !/\b(?:olej\w*|chladic\w*|nemrz\w*|benzin\w*|naft\w*|paliv\w*|plyn\w*|sladk\w*|vajic\w*|sir\w*)\b/.test(s)) && !burnDenied.test(s) && !nearWheel.test(s) && !notVehicle.test(s) && !isOther(s);
+      const burning = now.some(s => smellsOwn(s) || !nearWheel.test(s) && !burnDenied.test(s) && split(s).some(smellsOwn));
+      const fuelSmell = /\b(?:citim|citit|je citit|smrdi|zapacha|zapach|smrad|puch)\b.*\b(?:benzin\w*|naft\w*|paliv\w*)\b|\b(?:benzin\w*|naft\w*|paliv\w*)\b.*\b(?:smrdi|zapacha|je citit)\b/;
+      const fuel = now.some(s => fuelSmell.test(s) && !/\b(?:necitim|nesmrdi|nezapacha|tankoval\w*|u pumpy|na pumpe|na benzince|olej\w*|v oleji)\b/.test(s));
+      // Engine temperature: an explicit red zone always counts; a normal rise after a cold start
+      // does not; the outside or cabin temperature is not an engine warning at all.
+      const warmUp = /\b(?:normaln\w*|po (?:na)?startovani|po startu|zahriva\w*|pri zahrivani|na provozni teplotu|na 90)\b/;
+      const redZone = /\b(?:(?:do|v|ve|az do) cerven(?:e|em|eho|ou|y|a|ym)|cerven\w* (?:pole|zon\w*|oblast\w*|cast\w*)|vyletel\w*|vyskocil\w*|skocil\w*|skoci)\b/;
+      const notEngine = /\b(?:venk\w*|venkovni|okoln\w*|vzduch\w*|v kabine|v aute|v interieru|pocasi|horko|vedro|olej\w*|prevodov\w*|baterie|akumulator\w*|pneu\w*)\b/;
+      const engine = /\b(?:motor\w*|chladic\w*|chlazeni|rucick\w*|ukazatel\w*|budik\w*)\b/;
+      const tempWord = /\b(?:teplot\w*|rucick\w* teploty|ukazatel\w* teploty)\b/;
+      const hot = now.some(s => tempWord.test(s) && (!notEngine.test(s) || engine.test(s)) && (redZone.test(s) ||
+        !warmUp.test(s) && /\b(?:(?:roste|stoupa|jde nahoru|leze nahoru) (?:mi )?teplot\w*|teplot\w* (?:motoru |chladici kapaliny )?(?:mi )?(?:rychle )?(?:roste|stoupa|jde nahoru)|rucick\w* teploty (?:mi )?(?:roste|stoupa|jde nahoru))\b/.test(s)));
+      const puncture = /\b(?:pich(?:l|la|li) (?:jsem |jsme )?(?:kolo|gumu|pneumatik\w*)|defekt (?:na )?(?:kole|pneumatice|gumy|pneumatiky)|(?:praskla|ustrelila|bouchla) (?:mi )?(?:pneumatika|guma)|(?:kolo|pneumatika|guma) (?:mi )?(?:uchazi|splaskl\w*|praskl\w*|bouchl\w*))\b/;
+      const tyre = now.some(s => puncture.test(s) && split(s).some(p => puncture.test(p) && !isOther(p)) &&
+          !/\b(?:jak opravit|jak ho opravit|cena|kolik stoji|oprava|opravit|pojistovn\w*|po oprave|bok\w*|bocnic\w*|rozriznut\w*|sada|sadu|lepen\w*|nemam defekt)\b/.test(s));
+      // Visible smoke or fire from the driver's own car answers at once. Inside a tunnel the
+      // tunnel procedure answers it; elsewhere brake failure and oil pressure come next, then a
+      // burning smell, overheating and a puncture, and smoke from someone else only at the end.
+      if ((ownSmoke || ownFire) && !(tunnel && inTunnelNow)) return urgent(tunnel ? 'burningTunnel' : parked ? 'fireParked' : 'fire');
+      const flames = parts.some(p => /\b(?:plamen\w*|hori|horet|kour\w*|dym\w*)\b/.test(p) && own(p));
       if (!heater && fuel && (burning || flames)) deferredDanger = tunnel ? 'burningTunnel' : parked ? 'fireParked' : 'fire';
       else if (burning) deferredDanger = tunnel ? 'burningTunnel' : parked ? 'burningParked' : 'burning';
       else if (hot) deferredDanger = 'cool';
@@ -2475,6 +2495,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
           roadsideHelp()
         ]}};
     }
+    if (foreignDanger) return urgent('otherFire');
     return {query:removed ? q : input};
   }
 
@@ -4409,7 +4430,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     if ((t.crossing.test(railReport) || explicitRailGates.test(railReport)) && (t.stuck.test(railReport) || trappedAtGates.test(railReport)))
       return urgent(t.rail, railGuide());
     // A tunnel fire needs the marked escape route before any further reading.
-    const inTunnel = /\b(?:(?:v|ve|uvnitr|uprostred) (?:silnicnim |silnicniho |dalnicnim )?tunel[ue]|in (?:a |the )?(?:road )?tunnel|im (?:autobahn)?tunnel)\b/;
+    const inTunnel = /\b(?:(?:v|ve|uvnitr|uprostred) (?:silnicnim |silnicniho |dalnicnim )?tunel[ue]|tunelem|in (?:a |the )?(?:road )?tunnel|im (?:autobahn)?tunnel)\b/;
     const fireReport = q
       .replace(/\b(?:not on fire|(?:not|isn t|is not) (?:smoking|burning)|brennt nicht|(?:raucht|qualmt) (?:(?:im|in einem) (?:autobahn)?tunnel )?(?:gar )?nicht(?: mehr)?|nekouri se|kour z vyfuku|vyfuk\w* kouri|kour (?:neni|nevidim)|neni to pozar|(?:neni|nejsme|nejsem) (?:uz )?v plamenech|no longer smoking)\b/g,' ')
       .replace(/\b(?:bez|zadny|nevidim|neni|neni tu|neni tam|no|without|kein\w*|ohne) (?:kour\w*|dym\w*|pozar\w*|plamen\w*|smoke|fire|rauch|feuer|brand)\b/g,' ');
@@ -4427,7 +4448,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const currentTunnelFire = czech
       ? fireReport.split(/\b(?:ale|avsak|zato|nicmene)\b/).some(part => tunnelFireMention.test(observedCzechFireClause(part)))
       : tunnelFireMention.test(fireReport);
-    if ((inTunnel.test(q) || terseTunnel.test(q)) && !/\b(?:nejsem|nejsme|neni|nejsou|not|nicht) (?:uz |mehr )?(?:v tunelu|in (?:a |the )?tunnel|im tunnel)\b/.test(fireReport) &&
+    if ((inTunnel.test(q) || terseTunnel.test(q)) && !/\b(?:nejsem|nejsme|neni|nejsou|not|nicht) (?:uz |mehr )?(?:v tunelu|in (?:a |the )?tunnel|im tunnel)\b/.test(fireReport) && !leftTunnel.test(fireReport) &&
         currentTunnelFire) {
       const message = shopText(
         (stoppedCar(q) ? '' : 'Bezpečně zastavte. ')+'Všichni ihned opusťte vůz a vzdalte se od kouře po vyznačené únikové cestě. Z bezpečí volejte 112. Nevracejte se pro věci. Řiďte se pokyny obsluhy tunelu.',
@@ -6596,6 +6617,9 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     if (has(/posilovac\w* rizeni|snimac\w* uhlu (?:natoceni )?volantu|\bg85\b/)) return topic('volant-za-jizdy-ztezkne','diagnosis');
     if (has(/panoramatick\w* (?:stres|okn)|panoram\w*.*(?:listy|odtok|rolet)/)) return topic('voda-v-interieru-a-elektricke-zavady','sunroof-stuck-maintenance');
     if (has(/couvaci kamer/) && !has(/parkovac|parkpilot/)) return topic('infotainment-nefunguje-spravne','parking-assist');
+    // Outside or cabin temperature is not an engine warning.
+    if (has(/\bteplot\w*/) && has(/\b(?:venk\w*|venkovni|v kabine|v aute|v interieru|pocasi|vedro|horko)\b/) &&
+        !has(/\b(?:motor\w*|chladic\w*|chlazeni|rucick\w*|ukazatel\w*|budik\w*|cerven\w*|olej\w*|prevodov\w*|bateri\w*)\b/)) return topic('klimatizace-prestava-chladit','meaning');
     // Past or denied smoke and burning smells still lead to the right guide, without an alarm.
     if (has(/spalenin\w*|neco spaleneho|smrdel\w* spalen\w*|(?:kour|dym)\w* (?:uz )?(?:nejde|ustal|prestal)/) && !has(/kol[aeo]|brzd\w*|necit\w*|nesmrd\w*|zadn\w* (?:kour|dym)/)) return topic('kour-nebo-pozar-auta','smoke-or-steam');
     if (has(/(?:bil\w*|hust\w*) (?:kour|par\w*) z vyfuku|z vyfuku (?:jde |se vali )?(?:bil\w*|hust\w*) (?:kour|par\w*)/) && has(/ubyva|mizi|chladic\w*|nemrz\w*|vod[aeyu]/)) return topic('ubyva-chladici-kapalina','coolant-without-puddle');
