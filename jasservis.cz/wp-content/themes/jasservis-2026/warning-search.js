@@ -7096,25 +7096,34 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
   function wrongWayAdvice(q, motorway, reply) {
     // „Jedu po dálnici“ samo neurčuje, kdo jede v protisměru.
     const s = q.replace(/\b(?:na|po) (?:dalnici|d ?\d{1,2})\b/g,' ').replace(/\s+/g,' ').trim();
-    const oncoming = /\b(?:proti (?:mne|me|nam) (?:se )?(?:jede|jelo|riti|jel|vyjel)\w*|(?:jede|jelo|riti se|jel|vyjel)\w* (?:auto |vozidlo |kamion )?proti (?:mne|nam|me))\b/.test(s);
+    const oncoming = /\b(?:proti (?:mne|me|nam) (?:se )?(?:jede|jelo|riti|jel|vyjel)\w*|(?:jede|jelo|riti(?: se)?|jel|vyjel)\w* (?:auto |vozidlo |kamion )?proti (?:mne|nam|me))\b/.test(s);
     if (!/\b(?:proti ?smer\w*|v opacnem smeru)\b/.test(s) &&
         !(motorway && (oncoming || /\b(?:obracene|spatnym smerem)\b/.test(s)))) return;
     if (/\b(?:prednost|nehoda|srazil|srazka|predjizdeni|obousmern\w*|uzavirk\w*|neni pravda|netvrdim)\b/.test(q) ||
         /(?:jaka|co znamena|ukaz|dopravni) (?:mi )?znack/.test(s) ||
         (!motorway && /osln|oslep|do oci/.test(s))) return;
 
+    // Sedačka proti směru jízdy patří do původních rad o airbagu.
+    if (/\b(?:autosedack\w*|sedack\w*|dite|deti|detskou|miminko|vajicko|air ?bag\w*)\b/.test(q) &&
+        /\bproti ?smeru\b/.test(q) && !/\b(?:v|do) proti ?smeru\b/.test(q) && !oncoming) return;
     const road = 'dopravni-nehoda-v-cesku/';
     const action = /\b(?:(?:vjel|najel|zajel|odbocil|dostal|ocitl)[ai]? (?:jsem|jsme)(?: se)?|(?:jsem|jsme) (?:se )?(?:omylem )?(?:vjel|najel|zajel|odbocil|dostal|ocitl)[ai]?) (?:omylem )?(?:do |v )?proti ?smer\w*\b/;
     const driving = /\b(?:jedu|jedeme|jsem|jsme)(?: (?:omylem|sam|sama|ted|asi|prave)){0,3} (?:(?:v |do )?proti ?smer\w*|v opacnem smeru|obracene|spatnym smerem)\b/;
     const reversed = /\b(?:v |do )?proti ?smer\w* (?:jedu|jedeme|jsem|jsme)\b(?! (?:videl|potkal|minul|spatril|zahledl|mijel|slysel|si vsiml))/;
-    const observes = /\b(?:vidim|videl\w*|spatril\w*|zahledl\w*|potkal\w*|mijim|minul\w*|potkavam|hlas[iy]\w*|varovani|svedek)\b/.test(s);
+    const observes = /\b(?:vidim|videl\w*|spatril\w*|zahledl\w*|potkal\w*|mijim|minul\w*|potkavam|svedek)\b/.test(s) ||
+      (motorway && /\b(?:hlas[iy]\w*|varovani)\b/.test(s));
     const vehicle = /\b(?:auto|vuz|ridic\w*|vozidlo|kamion|nekdo|dodavka|autobus|motorka|motorkar)\b/;
     const passing = /\b(?:v proti ?smeru|proti ?smerem) (?:mi |ted |tu |tam )?(?:jede|jel\w*|se (?:na (?:me|mne|nas) )?riti|je|stoji|potkal\w*|videl\w*|spatril\w*|zahledl\w*|mijel\w*|minul\w*|miji|kamion|auto|vozidlo|vuz|dodavka|nekdo|ridic\w*)\b/.test(s);
     const other = oncoming || passing || observes || (vehicle.test(s) &&
-      /\b(?:jede|jelo|jel\w*|vjel\w*|se riti|jine auto ano|auto naproti ano|miji|prede mnou|proti mne|auto v protismeru|kamion v protismeru|vozidlo v protismeru)\b/.test(s));
-    const denySelf = /\b(?:nejedu|nejsem|nevjel\w*|nejsme|nejedeme)\b/.test(s);
+      /\b(?:jede|jelo|jel\w*|vjel\w*|se riti|jine auto ano|nekdo jiny ano|auto naproti ano|miji|prede mnou|proti mne|auto v protismeru|kamion v protismeru|vozidlo v protismeru)\b/.test(s));
+    const denySelf = /\b(?:nejedu|nejsem|ne(?:v|na|za)?jel\w*|nejsme|nejedeme)\b/.test(s);
     if (denySelf && !other) return;
     if (!denySelf && !passing && (action.test(s) || reversed.test(s) || driving.test(s))) {
+      if (/\b(?:(?:zacinaji|zacaly) (?:mi )?horet brzdy|hori (?:mi )?brzdy|brzdy (?:mi )?hori)\b/.test(q)) {
+        const tunnel = /\btunel\w*/.test(q);
+        return {...reply(tunnel ? 'porucha-nehoda-pozar-v-tunelu/#article-now' : 'kour-nebo-pozar-auta/#article-now','Požár při jízdě',
+          'Ihned bezpečně zastavte mimo jízdní pruh, neotáčejte se ani necouvejte. Všichni opusťte vůz a vzdalte se od něj i kouře. '+(tunnel?'Sledujte únikové značení. ':'')+'Z bezpečí volejte 112 a nahlaste i jízdu v protisměru.'),emergency:true};
+      }
       return reply(road+'#article-wrong-way-self','Sám jedu v protisměru','Ihned bezpečně zastavte mimo jízdní pruh u nejbližšího okraje. Zapněte výstražná světla. Neotáčejte se, necouvejte ani nepřejíždějte přes pruhy. Pokud to lze bezpečně, ve vestě se s posádkou přesuňte za svodidla. V Česku ihned volejte 158, sdělte polohu a vyčkejte pokynů.');
     }
     if (/\b(?:nevidel\w*|nevidim|nejede|nikdo|neni)\b/.test(s) && !/\bale\b/.test(s)) return;
