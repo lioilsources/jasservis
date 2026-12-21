@@ -783,3 +783,31 @@ cs	urgent	1	Včera DSG přestalo zabírat, teď se od kola kouří.	rady-pro-rid
 cs	urgent	1	Převodovka se odpojila při předjíždění, po chvíli zase zabrala.	rady-pro-ridice/prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/#article-action	dál nejeďte	""
 cs	urgent	1	Před týdnem přestalo zabírat DSG, ale právě teď se kouří z pravého zadního kola.	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	(?=.*opusťte)(?=.*112)	""
 cs	urgent	1	Za jízdy se mi odpojilo DSG, za chvíli zase jede.	rady-pro-ridice/prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/#article-action	dál nejeďte	""
+cs	link	1	Auto hří	rady-pro-ridice/kour-nebo-pozar-auta/#article-now		
+cs	link	1	Auto hoíř	rady-pro-ridice/kour-nebo-pozar-auta/#article-now		
+cs	link	1	Z motoru jde kuř	rady-pro-ridice/kour-nebo-pozar-auta/		
+cs	link	1	Z motoru jde kořu	rady-pro-ridice/kour-nebo-pozar-auta/#article-now		
+cs	link	1	Nbrzdí mi brzdy	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action		
+cs	link	1	Nberzdí mi brzdy	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action		
+cs	link	1	Brzdový pedál popadl k podlaze	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action		
+cs	link	1	Brzdový pedál porpadl k podlaze	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action		
+cs	link	1	Porucha v tnelu	rady-pro-ridice/porucha-nehoda-pozar-v-tunelu/#article-now		
+cs	link	1	Porucha v tnuelu	rady-pro-ridice/porucha-nehoda-pozar-v-tunelu/#article-now		
+cs	link	1	Spolujezdec je zaněný po nehodě	rady-pro-ridice/dopravni-nehoda-v-cesku/#article-now		
+cs	link	1	Spolujezdec je zarněný po nehodě	rady-pro-ridice/dopravni-nehoda-v-cesku/#article-now		
+cs	link	1	Pehřívá se motor	rady-pro-ridice/motor-se-prehriva/#article-now		
+cs	link	1	Peřhřívá se motor	rady-pro-ridice/motor-se-prehriva/#article-now		
+cs	link	1	Svítí červená oejnička	rady-pro-ridice/cervena-vystraha-tlaku-oleje/#article-now		
+cs	link	1	Svítí červená oeljnička	rady-pro-ridice/cervena-vystraha-tlaku-oleje/#article-now		
+cs	link	1	Za jízdy zuhl volant	rady-pro-ridice/volant-za-jizdy-ztezkne/#article-now		
+cs	link	1	Za jízdy zuthl volant	rady-pro-ridice/volant-za-jizdy-ztezkne/#article-now		
+cs	link	1	Motor za jízdy zasl	rady-pro-ridice/motor-za-jizdy-zhasl/#article-now		
+cs	link	1	Motor za jízdy zahsl	rady-pro-ridice/motor-za-jizdy-zhasl/#article-now		
+cs	link	1	V kabině smrdí vfukové plyny	rady-pro-ridice/spaliny-v-kabine/#article-now		
+cs	link	1	V kabině smrdí vfýukové plyny	rady-pro-ridice/spaliny-v-kabine/#article-now		
+cs	link	1	Biká kontrolka motoru	rady-pro-ridice/sviti-nebo-blika-kontrolka-motoru/#article-action		
+cs	link	1	Bilká kontrolka motoru	rady-pro-ridice/sviti-nebo-blika-kontrolka-motoru/#article-action		
+cs	link	1	Pchl jsem kolo na dálnici	rady-pro-ridice/defekt-pneumatiky/#article-now		
+cs	link	1	Pcíhl jsem kolo na dálnici	rady-pro-ridice/defekt-pneumatiky/#article-now		
+cs	link	1	Auto stojí ve vdě	rady-pro-ridice/auto-v-hluboke-vode/		
+cs	link	1	Auto stojí ve voěd	rady-pro-ridice/auto-v-hluboke-vode/		
