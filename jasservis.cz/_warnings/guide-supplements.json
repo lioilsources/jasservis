@@ -2369,7 +2369,14 @@
             "Cvakání v rejdu a mastnota v podběhu: manžeta a kloub poloosy",
             "prasklá manžeta poloosy",
             "cvaká homokinetický kloub v rejdu",
-            "vazelína na disku od poloosy"
+            "vazelína na disku od poloosy",
+            "Cvakání v rejdu",
+            "v rejdu cvaká kolo",
+            "cvaká v rejdu",
+            "cvakání při zatáčení",
+            "cvaká kolo při zatáčení",
+            "cvaká poloosa",
+            "kloub poloosy cvaká"
           ]
         },
         {
@@ -2384,7 +2391,13 @@
         {
           "id": "article-topic-425",
           "terms": [
-            "prasklá pružina ulomený závit"
+            "prasklá pružina ulomený závit",
+            "Prasklá pružina",
+            "upadl kus pružiny",
+            "prasklá pružina",
+            "zlomená pružina",
+            "ulomená pružina",
+            "pružina praskla"
           ]
         },
         {
@@ -2538,6 +2551,19 @@
             "patrona vysoušeče",
             "vlhkost v chladivu",
             "piliny v klimatizaci"
+          ]
+        },
+        {
+          "id": "article-vent-smell",
+          "terms": [
+            "Zápach z ventilace",
+            "z větráku smrdí",
+            "smrdí z větráku",
+            "smrdí z ventilace",
+            "zatuchlý zápach z ventilace",
+            "zápach z klimatizace",
+            "smrdí klimatizace",
+            "plíseň v klimatizaci"
           ]
         }
       ]
@@ -2957,6 +2983,19 @@
             "elektronický termoregulační modul TSI",
             "přehřívá se motor plná nádržka vodní pumpa regulační límec",
             "TDI rychle stoupá teplota topení studené kapalina plná"
+          ]
+        },
+        {
+          "id": "article-now",
+          "terms": [
+            "Roste teplota motoru",
+            "roste teplota",
+            "stoupá teplota motoru",
+            "teplota motoru roste",
+            "ručička teploty jde nahoru",
+            "teplota chladicí kapaliny stoupá",
+            "píská řemen a roste teplota",
+            "teplota jde do červeného"
           ]
         }
       ]
@@ -4445,7 +4484,13 @@
             "TPMS po dohuštění znovu svítí",
             "tlačítko SET tlak pneumatik",
             "ztráta tlaku v pneumatice jak uložit SET",
-            "kontrolka tlaku znovu po dohuštění"
+            "kontrolka tlaku znovu po dohuštění",
+            "po přezutí svítí guma",
+            "po přezutí svítí kontrolka pneumatik",
+            "po přezutí svítí kontrolka tlaku",
+            "svítí guma po výměně kol",
+            "kontrolka tlaku pneumatik po přezutí",
+            "TPMS po přezutí"
           ]
         },
         {
@@ -5213,6 +5258,13 @@
             "vyhřívání sedadel a volantu elektromobil zima"
           ]
         }
+      ],
+      "keywords": [
+        "v zimě ujedu míň",
+        "v zimě menší dojezd",
+        "zimní dojezd elektromobilu",
+        "elektromobil v zimě ujede méně",
+        "dojezd v mrazu"
       ]
     },
     "cng-spatne-startuje-nebo-cuka": {

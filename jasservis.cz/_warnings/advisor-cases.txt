@@ -339,7 +339,7 @@
 /voda-v-interieru-a-elektricke-zavady/#article-sunroof-stuck-maintenance|Provedete mi v J&S SERVIS kompletní servis panoramatického střešního okna včetně pročištění odtoků?
 /acc-front-assist-nedostupny/#article-parking-pdc-camera|Proč jediný vadný parkovací senzor vypne celý systém ParkPilot vpředu i vzadu?
 /acc-front-assist-nedostupny/#article-parking-pdc-camera|Jak v servisu zjistíte, který konkrétní parkovací senzor z osmi nebo dvanácti kusů je vadný?
-/acc-front-assist-nedostupny/#article-parking-pdc-camera|Proč parkovací senzory falešně pípají za deště, v zimě nebo po umytí auta tlakovou myčkou?
+/parkovaci-senzory-pipaji/#article-now|Proč parkovací senzory falešně pípají za deště, v zimě nebo po umytí auta tlakovou myčkou?
 /acc-front-assist-nedostupny/#article-parking-pdc-camera|Jak se lakují nové originální parkovací senzory, aby vrstva barvy neomezila jejich citlivost?
 /infotainment-nefunguje-spravne/#article-parking-assist|Co způsobuje výpadky obrazu couvací kamery nebo její hlášení o nedostupnosti?
 /acc-front-assist-nedostupny/#article-parking-pdc-camera|Diagnostikujete a vyměníte mi vadný parkovací senzor nebo couvací kameru v J&S SERVIS?

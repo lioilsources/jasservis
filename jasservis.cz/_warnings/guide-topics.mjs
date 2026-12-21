@@ -276,9 +276,9 @@ export const guideTopics = {
   },
   'kdy-menit-rozvody': {
     'article-noise-cold-start': [
-      'Nový zvuk po startu|chrastění po startu|chrastí po startu|chrastí po nastartování|chrastění po nastartování|chrastění řetězu|chrastí řetěz|chrastí rozvody|pískání řemene|píská řemen|píská kladka|pískání kladky|píská řemen po nastartování|po startu chrastí|řetěz chrastí|po startu píská řemen|rachot po startu',
-      'New noise after starting|rattle on startup|timing chain rattle|belt squeal|squealing belt',
-      'Neues Geräusch beim Start|Rasseln beim Start|Steuerkette rasselt|Riemen quietscht|Kettenrasseln'
+      'Nový zvuk po startu|chrastění po startu|chrastí po startu|chrastí po nastartování|chrastění po nastartování|chrastění řetězu|chrastí řetěz|chrastí rozvody|po startu chrastí|řetěz chrastí|rachot po startu|po startu pořád rachtá řetěz|rachtá řetěz',
+      'New noise after starting|rattle on startup|timing chain rattle',
+      'Neues Geräusch beim Start|Rasseln beim Start|Steuerkette rasselt|Kettenrasseln'
     ],
     'article-section-4': ['Vodní pumpa a rozsah výměny rozvodů|vodní pumpa|vodní čerpadlo|vodní pumpy|pumpa chladicí kapaliny','Water pump and timing belt service|water pump','Wasserpumpe und Zahnriemenwechsel|Wasserpumpe']
   },
@@ -335,5 +335,50 @@ export const guideTopics = {
   'dopravni-nehoda-v-cesku': {
     'article-bumper-impact': ['Drobný náraz do nárazníku po zajištění místa nehody|náraz do nárazníku|nabouraný nárazník|ťuknutí do nárazníku|ťukanec do nárazníku|odřený nárazník|malá nehoda','Minor bumper impact after securing the scene|bumper impact|bumper damage','Leichter Anstoß nach Absicherung der Unfallstelle|Stoßfänger beschädigt|Parkrempler'],
     'article-now': ['Drobná dopravní nehoda v Česku|ťukanec|ťukli jsme se','Minor collision in Czechia|fender bender','Kleiner Unfall in Tschechien|Blechschaden']
-  }
+  },
+  'kondice-baterie-elektromobilu': {
+    'article-now': [
+      'Kondice baterie elektromobilu|kondice baterie elektromobilu|úbytek kapacity baterie|ztráta kapacity baterie|SoH baterie|stav trakční baterie|test baterie elektromobilu|degradace baterie|baterie elektromobilu stárne|zkrátil se dojezd elektromobilu|elektromobil má menší dojezd než loni',
+    ],
+  },
+  'aktualizace-softwaru-na-dalku': {
+    'article-now': [
+      'Aktualizace softwaru na dálku se nedokončila|aktualizace se sekla|aktualizace se zasekla|aktualizace softwaru na dálku|aktualizace přes internet|OTA aktualizace|aktualizace se nedokončila|aktualizace skončila chybou|nejde dokončit aktualizace|aktualizace softwaru auta|po aktualizaci auto hlásí chybu',
+    ],
+  },
+  'parkovaci-senzory-pipaji': {
+    'article-now': [
+      'Parkovací senzory pípají bez důvodu nebo nefungují|parkovací senzory pípají|pípají parkovací senzory|senzory pípají bez důvodu|parkovací senzory nefungují|parkovací čidla pípají|couvám a pořád to pípá|pípá i když nic nestojí|falešné pípání senzorů|parkovací senzory po lakování|parkovací senzor zatlačený',
+    ],
+  },
+  'zimni-provoz-zamrzle-dvere-a-sklo': {
+    'article-now': [
+      'Zamrzlé dveře, ostřikovače a sklo|zamrzlé dveře|přimrzlé dveře|dveře nejdou otevřít v mrazu|zamrzlý zámek dveří|zamrzlé ostřikovače|zamrzla kapalina v ostřikovačích|přimrzlé stěrače|přimrzly mi stěrače|námraza na skle|jak rozmrazit auto|zamrzlé čelní sklo|horká voda na sklo',
+    ],
+  },
+  'tdi-spatne-startuje-za-studena': {
+    'article-now': [
+      'TDI špatně startuje za studena|TDI ráno nechytne|TDI nechce startovat v mrazu|diesel špatně startuje za studena|nafta špatně startuje v mrazu|TDI dlouho startuje za studena|žhavicí svíčky TDI|vadné žhavení TDI|letní nafta v mrazu|TDI kouří po studeném startu',
+    ],
+  },
+  'egr-ventil-a-chladic-tdi': {
+    'article-now': [
+      'Ventil a chladič EGR u TDI|příznaky vadného EGR|zanesený ventil EGR|vadný ventil EGR|chladič EGR|netěsný chladič EGR|TDI netáhne a mizí voda|TDI ubývá voda a bílá pára',
+    ],
+  },
+  'piskani-remene-prislusenstvi': {
+    'article-now': [
+      'Pískání řemene při startu nebo zatočení volantem|pískání řemene příslušenství|píská řemen|píská řemen při startu|pískání řemene|řemen píská při startu|píská pod kapotou po startu|řemen píská při zatočení volantem|vrže řemen|píská drážkový řemen|řemen píská v dešti|píská řemen při zapnutí klimatizace',
+    ],
+  },
+  'katalyzator-ucinnost-pod-limitem': {
+    'article-now': [
+      'Účinnost katalyzátoru pod limitem|P0420|P0430|katalyzátor pod limitem|účinnost katalyzátoru|vadný katalyzátor|musím měnit katalyzátor|chyba katalyzátoru|katalyzátor a STK|kat pod limitem',
+    ],
+  },
+  'klepani-v-rizeni': {
+    'article-now': [
+      'Klepání v řízení|klepe řízení|vůle ve volantu|mám vůli ve volantu|klepání ve volantu|klepe tyč řízení|kulový čep řízení|axiální kloub řízení|klepe při otáčení volantem|ťuká v řízení',
+    ],
+  },
 };

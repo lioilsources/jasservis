@@ -5264,7 +5264,8 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const rattle = rattleIntent(q, make);
     if (rattle) return rattle;
     if (!squeakWord.test(q) || /\b(?:nepiska\w*|nepisti|bez piskani|zadn\w* piskot\w*)\b/.test(q)) return;
-    if (/\b(?:alarm\w*|parkovaci senzor\w*)\b/.test(q)) return;
+    // A named belt has its own guide; a generic noise question would only delay it.
+    if (/\b(?:alarm\w*|parkovaci senzor\w*|remen\w*)\b/.test(q)) return;
     const whistle = /\b(?:pisk\w*|pist(?:i|eni|et)?)\b/.test(q);
     const title = whistle ? 'Pískání' : 'Skřípání';
     const choices = whistle ? whistleChoices : squeakChoices;
@@ -6516,10 +6517,12 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     if (has(/posilovac\w* rizeni|snimac\w* uhlu (?:natoceni )?volantu|\bg85\b/)) return topic('volant-za-jizdy-ztezkne','diagnosis');
     if (has(/panoramatick\w* (?:stres|okn)|panoram\w*.*(?:listy|odtok|rolet)/)) return topic('voda-v-interieru-a-elektricke-zavady','sunroof-stuck-maintenance');
     if (has(/couvaci kamer/) && !has(/parkovac|parkpilot/)) return topic('infotainment-nefunguje-spravne','parking-assist');
-    if (!has(/pipa\w* naprazdno/) && has(/parkpilot|parkovac\w* (?:senzor|cidl)|couvaci kamer/)) return topic('acc-front-assist-nedostupny','parking-pdc-camera');
+    if (!has(/pipa\w* naprazdno/) && has(/parkpilot|parkovac\w* (?:senzor|cidl)|couvaci kamer/))
+      return has(/pipa\w*|nefung\w*|falesn\w*/) && !has(/kamer|obraz|dlouh\w* ton|neprerus\w*|parkpilot|lakuj\w*|ktery\w* .*senzor|vypne/) ? topic('parkovaci-senzory-pipaji','now') : topic('acc-front-assist-nedostupny','parking-pdc-camera');
     if (has(/(?:cep|tahl)\w* rizeni|axialni\w* tahl|manzet\w*.*hreben/)) return topic('auto-tahne-ke-strane','steering-linkage-play');
     if (has(/lozisk\w*.*naboj kol|lozisk\w* (?:predniho |zadniho )?kol|magnetick\w* krouz/)) return topic('huceni-od-kola-za-jizdy','abs-bearing-encoder');
-    if (has(/volnobezk\w* alternator|drazkov\w* (?:klinovy )?rem|remen\w* prislusenstvi/)) return topic('kontrolka-dobijeni-za-jizdy','alternator-overrunning-pulley');
+    if (has(/volnobezk\w* alternator|drazkov\w* (?:klinovy )?rem|remen\w* prislusenstvi/))
+      return has(/pisk\w*|pisti\w*|vrz\w*|skrip\w*/) && !has(/volnobezk|alternator/) ? topic('piskani-remene-prislusenstvi','now') : topic('kontrolka-dobijeni-za-jizdy','alternator-overrunning-pulley');
   }
 
   async function focusedGuide(raw,make) {
