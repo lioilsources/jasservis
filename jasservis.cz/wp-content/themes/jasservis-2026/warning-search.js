@@ -1845,7 +1845,9 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
   const inTunnelCs = /\b(?:(?:v|ve|uvnitr|uprostred) (?:(?:silnicnim|silnicniho|dalnicnim|dalsim|druhem|jinem|dlouhem|tom|tomhle|nejakem) )?tunel[ue]|tunelem|(?:vjel\w*|vjizd\w*) (?:jsem |jsme )?do (?:\w+ )?tunelu)\b/g;
   const leftTunnelAll = new RegExp(leftTunnel.source, 'g');
   // The last statement of place wins: "out of one tunnel, now in the next one" means in a tunnel.
+  const stillInTunnel = /\b(?:(?:nejsem|nejsme|neni|nejsou) (?:jeste |uz )?(?:mimo tunel\w*|venku z tunelu|ven z tunelu|z tunelu venku|za tunelem)|(?:jeste )?(?:jsem |jsme )?(?:nevyjel\w*|neopustil\w*|neprojel\w*) (?:jsem |jsme )?(?:jeste )?(?:z )?tunel\w*)\b/g;
   function tunnelNow(text) {
+    text = text.replace(stillInTunnel, ' v tunelu ');
     let inside = -1, outside = -1;
     for (const m of text.matchAll(inTunnelCs)) inside = Math.max(inside, m.index + m[0].length);
     for (const m of text.matchAll(leftTunnelAll)) outside = Math.max(outside, m.index + m[0].length);
@@ -1906,10 +1908,17 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
   const pastReport = /\b(?:vcera|predevcirem|loni|minul\w*|v minulosti|pred (?:tydnem|mesicem|rokem|\w+ dny|\w+ tydny|\w+ mesici|\w+ lety)|cit(?:il|ila|ili)|smrdel\w*|zapachal\w*|kouril\w*|hore(?:l|la|lo|li)|dymil\w*|svitil\w*|blikal\w*)\b/;
   const presentReport = /\b(?:dnes|ted|nyni|prave|zrovna|porad|stale|zase|znovu|momentalne|aktualne)\b/;
   const isPastReport = p => { const t = p.replace(/\bod (?:vcera|predevcirem|loni|minul\w* \w+)\b/g, ' '); return pastReport.test(t) && !presentReport.test(t); };
-  const otherVehicle = /\b(?:prede mnou|pred nami|za mnou|za nami|vedle (?:meho|naseho)(?: auta| vozu)?|vedle me|vedle mne|vedle nas|protijedouc\w*|v protismeru|u silnice|vedle silnice|u cesty|krajnici|hori trava|hori les|v poli|z komina|jine auto|jiny vuz|jineho auta|jinem aute|cizi auto|druhe auto|soused\w*|kamion\w*|autobus\w*|nakladak\w*)\b/g;
+  // Only positive evidence of another vehicle counts: where it is relative to the driver, or that
+  // it belongs to someone else. A place (hard shoulder) or a vehicle type (lorry, bus) is not
+  // evidence: the driver may be standing there or driving one.
+  const otherVehicle = /\b(?:prede mnou|pred nami|za mnou|za nami|vedle (?:meho|naseho)(?: auta| vozu)?|vedle me|vedle mne|vedle nas|protijedouc\w*|v protismeru|hori trava|hori les|v poli|z komina|jine auto|jiny vuz|jineho auta|jinem aute|cizi auto|druhe auto|sousedov\w*|soused\w* (?:ma|maji|mel\w*))\b/g;
+  // Smoke seen by the road but not from a car (grass, a field) is not the driver's car either.
+  const roadsideSource = /\b(?:u silnice|vedle silnice|u cesty|podel silnice|z pole|z lesa|v lese)\b/;
+  const carPart = /\b(?:aut\w*|vuz|vozu|vozidl\w*|motor\w*|kapot\w*|kabin\w*|palubn\w*|kol[aoe]?|kufr\w*|baterie)\b/;
   // A first-person verb ("vidím", "stojím") says where the driver is, not whose car it is.
   const ownVehicle = /\b(?:z meho|meho|moje|muj|me auto|me|mne|mi|nam|nase|nas vuz|ja mam|ja)\b/;
-  const isOtherVehicle = p => p.search(otherVehicle) >= 0 && !ownVehicle.test(p.replace(otherVehicle, ' '));
+  const isOtherVehicle = p => p.search(otherVehicle) >= 0 && !ownVehicle.test(p.replace(otherVehicle, ' ')) ||
+    roadsideSource.test(p) && !carPart.test(p) && !ownVehicle.test(p);
   const dangerVerb = /\b(?:kour\w*|dym\w*|kouri|dymi|hori|horet|plamen\w*|pozar\w*|ohen)\b/;
   const deniedDanger = /\b(?:nevidim|neni videt|zadn\w*|bez|nekouri|nedymi|nehori|neni pravda|nerikam|netvrdim|nepravda|nemam|neni to (?:kour|ohen|pozar))\b|\b(?:kour|dym) (?:uz )?(?:nejde|neni|ustal|prestal)\b/;
 
@@ -2072,6 +2081,11 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         const present = kind.filter(k => !k.past && !k.other).map(k => k.p).join(' a ');
         const found = present ? criticalDrivingWarning(present, make, true) : {};
         if (found.result) return {...found, query:q};
+        // Smoke or fire that is not clearly someone else's is treated as the driver's own: never
+        // offer to drive on when the source is uncertain.
+        if (kind.some(k => !k.past && !k.other && dangerVerb.test(k.p) && !deniedDanger.test(k.p) &&
+            !/\b(?:z vyfuku|vyfuk\w*|cigaret\w*|ve filmu|v serialu|ve hre|aby|kdyby|co kdyz|obav\w*|zacne|nezacne|muze|hrozi)\b/.test(k.p)))
+          return urgent(/\btunel\w*/.test(input) && tunnelNow(input) ? 'burningTunnel' : 'fire');
         if (kind.some(k => k.danger && !k.past)) {
           // On the road: keep away and drive on. Standing, parked or in a garage: leave on foot.
           const standing = /\b(?:garaz\w*|podzemn\w*|parkovac\w* dom\w*|parkovaci dum|kryt\w* parkovist\w*|na parkovisti|zaparkovan\w*|parkuj\w*|doma|na nabijeni|nabij\w*|stojim|stojime|stoji)\b/.test(input) &&
@@ -2250,7 +2264,8 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       // A fuel-fired heater is expected to give off some smoke at start; its own guide answers that.
       const smokeFrom = /\b(?:kour\w*|dym\w*) (?:se )?(?:mi )?(?:z|ze|zpod|pod) (?:kapot\w*|motor\w*|auta|vozu|palubn\w*|kabin\w*)\b|\b(?:zacal\w*|zacina) (?:se )?(?:mi )?(?:kourit|dymit)\b/;
       const smokeWord = /\b(?:kouri|dymi) (?:se )?(?:mi )?(?:i |taky |tez |take )?(?:z )?(?:moje|meho|muj|me|nase|naseho) (?:auto|auta|vuz|vozu)\b|\b(?:moje|muj|nase) (?:auto|vuz)(?: \w+){0,3} (?:kouri|dymi)\b|\b(?:v aute|v kabine|v interieru|uvnitr)\b.{0,20}\b(?:kour\w*|dym\w*)\b|\b(?:kour|dym)\b.{0,15}\b(?:v aute|v kabine|v interieru|uvnitr)\b|\b(?:vidim|je videt|jde|vali se|stoupa|unika)\b.{0,30}\b(?:kour\w*|dym\w*)\b|\b(?:kour\w*|dym\w*)\b.{0,25}\b(?:jde|stoupa|se vali|unika|je videt)\b|\b(?:auto|vuz|motor|kapot\w*|palubni desk\w*|baterie) (?:mi )?(?:se )?(?:kouri|dymi)\b|\b(?:kouri|dymi) se\b|\b(?:kour|dym) (?:v kabine|pod kapotou|z kapoty|z motoru)\b|\b(?:kour nebo para|para nebo kour)\b/;
-      const fireWord = /\b(?:hori|horet|v plamenech|plameny (?:z|pod|v)|ohen (?:z|pod|v)|pozar (?:auta|vozu|motoru))\b/;
+      // "hořet" alone ("bojím se, že začne hořet", "aby nezačalo hořet") is not a fire now.
+      const fireWord = /\b(?:hori|(?:zacal\w*|zacina) (?:mi )?horet|v plamenech|plameny (?:z|pod|v)|ohen (?:z|pod|v)|pozar (?:auta|vozu|motoru))\b/;
       const denied = deniedDanger;
       const own = p => !denied.test(p) && !exhaust.test(p) && !notVehicle.test(p) && !isOther(p);
       const ownSmoke = parts.some(p => (smokeWord.test(p) || !heater && smokeFrom.test(p)) && own(p));
@@ -2271,7 +2286,8 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       const notEngine = /\b(?:venk\w*|venkovni|okoln\w*|vzduch\w*|v kabine|v aute|v interieru|pocasi|horko|vedro|olej\w*|prevodov\w*|baterie|akumulator\w*|pneu\w*)\b/;
       const engine = /\b(?:motor\w*|chladic\w*|chlazeni|rucick\w*|ukazatel\w*|budik\w*)\b/;
       const tempWord = /\b(?:teplot\w*|rucick\w* teploty|ukazatel\w* teploty)\b/;
-      const hot = now.some(s => tempWord.test(s) && (!notEngine.test(s) || engine.test(s)) && (redZone.test(s) ||
+      const redDenied = /\b(?:neni|nebyla|nebyl|nebude|nedostal\w*|nesla|nejde|nevystoupal\w*|nevylezl\w*)(?: \w+){0,3} (?:do|v|ve|az do) cerven|\b(?:nevyskocil\w*|nevyletel\w*|neskocil\w*|neskoci|nestoupa|neroste|nejde nahoru)\b/;
+      const hot = now.some(s => tempWord.test(s) && !redDenied.test(s) && (!notEngine.test(s) || engine.test(s)) && (redZone.test(s) ||
         !warmUp.test(s) && /\b(?:(?:roste|stoupa|jde nahoru|leze nahoru) (?:mi )?teplot\w*|teplot\w* (?:motoru |chladici kapaliny )?(?:mi )?(?:rychle )?(?:roste|stoupa|jde nahoru)|rucick\w* teploty (?:mi )?(?:roste|stoupa|jde nahoru))\b/.test(s)));
       const puncture = /\b(?:pich(?:l|la|li) (?:jsem |jsme )?(?:kolo|gumu|pneumatik\w*)|defekt (?:na )?(?:kole|pneumatice|gumy|pneumatiky)|(?:praskla|ustrelila|bouchla) (?:mi )?(?:pneumatika|guma)|(?:kolo|pneumatika|guma) (?:mi )?(?:uchazi|splaskl\w*|praskl\w*|bouchl\w*))\b/;
       const tyre = now.some(s => puncture.test(s) && split(s).some(p => puncture.test(p) && !isOther(p)) &&
