@@ -112,13 +112,13 @@ archive_magic = (b"PK\x03\x04", b"PK\x05\x06", b"PK\x07\x08",
                  b"7z\xbc\xaf\x27\x1c", b"Rar!\x1a\x07", b"\x1f\x8b",
                  b"\xfd7zXZ\x00") + tuple(b"BZh" + bytes([level]) for level in range(49, 58))
 # Exact-path and exact-content pins for the three reviewed customer search
-# catalogues. Reviewed master 950840a after #661 (tree 6ff402e). A new
+# catalogues. Reviewed master e0f22ec after #679 (tree 8002d41). A new
 # catalogue must be regenerated, inspected and explicitly re-pinned.
 # The decoded JSON is still scanned using the normal reference policy.
 reviewed_catalogues = {
-    "kontrolky-a-vystrazna-hlaseni/tema-v1.bin": "6ae7ec68ef45cc7354bc4c7b52a8e23622a81cc7086a62f50a6895aaebff9e64",
-    "en/kontrolky-a-vystrazna-hlaseni/tema-v1.bin": "7a3723486c7ed21eb4a383dd9625b9feef8644c150840ec855804eb6e95e937c",
-    "de/kontrolky-a-vystrazna-hlaseni/tema-v1.bin": "48dbdc99a8f959566375b1097d69a3f67a1e2bc3cb0736eb97083eeb9f75d749",
+    "kontrolky-a-vystrazna-hlaseni/tema-v1.bin": "7e179fdd7d569799d25b607da5ee5bcb827690709071cbf22a8c90f4e8f78a7b",
+    "en/kontrolky-a-vystrazna-hlaseni/tema-v1.bin": "e24f05c2a3b8569da89c266dd7519c374ef666a9e32530661abfe1dbd928c0e9",
+    "de/kontrolky-a-vystrazna-hlaseni/tema-v1.bin": "9bd5d55568896da9ac03e7de77ee8a7b3790c02ab48393dd8822dbf1760e8862",
 }
 
 # Fail closed on file types outside the customer artifact inventory. This is
