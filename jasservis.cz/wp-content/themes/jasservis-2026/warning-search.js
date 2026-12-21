@@ -3767,6 +3767,14 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     }
   }
 
+  // Shorter labels for warning-light results. The catalogue keeps its full wording.
+  const brandOrder = ['volkswagen','skoda','audi','seat','cupra','volkswagen-uzitkove-vozy'];
+  const cardTitle = title => document.documentElement.lang.startsWith('cs') ? title.replace(/ · více významů stejného symbolu$/,'') : title;
+  const cardSignal = signal => !document.documentElement.lang.startsWith('cs') || !signal ? signal : signal
+    .replace(/Žlutá \/ jantarová/g,'Žlutá').replace(/ · Výstraha(?= · | \/ |$)/g,'')
+    .replace(/^([^·/]+) · ([^/]+) \/ \1 · /,(m,colour,rest)=>colour+' · '+rest+' / ')
+    .replace(/ \/ (\p{Lu})/u,(m,c)=>' / '+c.toLowerCase());
+
   // Crisis words tolerate one missing or swapped letter. A typo must not send
   // "Auto hří" or "protismr na dálnici" to an unrelated article. Variants that
   // are real words in the site text (brzy, volat, osel, snu…) stay unchanged.
@@ -4089,7 +4097,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const family = abs ? 'abs' : 'airbag';
     const items = warningCards.filter(card => card.family.includes(family) && (!relevant.length || relevant.includes(card.brand))).map(card => {
       const brand = brandLinks.get(card.brand);
-      return {title:card.title, href:brand.href + '#' + encodeURIComponent(card.id), description:brand.name + ' · ' + card.signal, image:card.image};
+      return {title:cardTitle(card.title), href:brand.href + '#' + encodeURIComponent(card.id), description:brand.name + ' · ' + cardSignal(card.signal), image:card.image};
     });
     if (items.length) return {noIntake:true,items,message:abs
       ? (/\b(?:esp|esc)\b/.test(q) ? 'Uvádíte ABS a ESP/ESC. Svítí také červená výstraha brzd? Opište přesné hlášení na displeji.' : 'Svítí pouze ABS, nebo také červená výstraha brzd? Jak přesně zní hlášení na displeji? Níže najdete vysvětlení podle značky.')
@@ -7095,8 +7103,8 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       fold(card.title.split(' · ')[0]) === label);
     if (!exact.length && direct) exact.push({id:'kontrolka-'+direct[0]+'-'+selectedBrand,title:direct[1]});
     const links = exact.filter(card => !result.items.some(item => item.href?.endsWith('#'+card.id)))
-      .map(card => ({title:card.title,href:brand.href+'#'+encodeURIComponent(card.id),
-        description:[brand.name,card.signal].filter(Boolean).join(' · '),image:card.image}));
+      .map(card => ({title:cardTitle(card.title),href:brand.href+'#'+encodeURIComponent(card.id),
+        description:[brand.name,cardSignal(card.signal)].filter(Boolean).join(' · '),image:card.image}));
     if (!links.length) return result;
     const items = result.items.slice();
     items.splice(result.drivingAdvice || result.emergency ? 1 : 0,0,...links);
@@ -7535,8 +7543,8 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         const catalogue = await loadCatalogue().catch(() => null);
         const card = catalogue?.warningCards.find(c => c.brand === selectedBrand &&
           c.family.includes(workshop.family) && !c.id.startsWith('kontrolka-glow-fault-'));
-        if (card) result.items.push({title:card.title,href:brand.href+'#'+encodeURIComponent(card.id),
-          description:[brand.name,card.signal].filter(Boolean).join(' · '),image:card.image});
+        if (card) result.items.push({title:cardTitle(card.title),href:brand.href+'#'+encodeURIComponent(card.id),
+          description:[brand.name,cardSignal(card.signal)].filter(Boolean).join(' · '),image:card.image});
       }
       return result;
     }
@@ -7967,8 +7975,8 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         (!/\b(?:cupra|terramar)\b/.test(normalized) || card.brand === 'cupra') &&
         (!/\ba[48]\b/.test(normalized) || card.id.includes('-'+normalized.match(/\ba[48]\b/)[0]+'-')) &&
         controlKey(card.title.split(' – ')[0]) === keyLabel
-      ).map(card => ({title:card.title,href:brandLinks.get(card.brand).href+'#'+encodeURIComponent(card.id),
-        description:brandLinks.get(card.brand).name+' · '+card.signal,image:card.image}));
+      ).map(card => ({title:cardTitle(card.title),href:brandLinks.get(card.brand).href+'#'+encodeURIComponent(card.id),
+        description:brandLinks.get(card.brand).name+' · '+cardSignal(card.signal),image:card.image}));
       if (items.length) return {noIntake:true,items,message:shopText('Ovládací znaky podle provedení vozu','Controls by vehicle version','Bedienzeichen je nach Ausführung')};
     }
     const dashboardLamp = !scope && await dashboardLampQuestion(normalized, selectedBrand);
@@ -8235,9 +8243,11 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         return {
           score,
           href: source.href + '#' + encodeURIComponent(card.id),
-          title: card.title,
-          description: [source.name, card.signal].filter(Boolean).join(' · '),
+          title: cardTitle(card.title),
+          description: [source.name, cardSignal(card.signal)].filter(Boolean).join(' · '),
           image: card.image,
+          brand: card.brand,
+          colour: fold(card.signal.split(' · ',1)[0]),
         };
       });
     const cs = document.documentElement.lang.startsWith('cs');
@@ -8293,7 +8303,9 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       if (existing) existing.score = Math.max(existing.score, service.score);
       else ranked.push(service);
     }
-    ranked.sort((a, b) => b.score - a.score);
+    // Without a chosen brand, equal results follow the order of the brand tiles: Volkswagen first.
+    const brandRank = item => item.brand ? brandOrder.indexOf(item.brand) : -1;
+    ranked.sort((a, b) => b.score - a.score || (!selectedBrand && a.brand && b.brand ? brandRank(a) - brandRank(b) : 0));
     if (direct) ranked.unshift({href:guideHref(direct.href, selectedBrand), title:direct.title, description:ui.guide});
     let emptyStatus = requestedColours.length ? (ui.no_colour_match ?? ui.zero) : ui.zero;
     if (czech && requestedColours.length === 1 && requestedColours[0] === 'amber' && !ranked.length && /\bzlut\w*\b/.test(query))
@@ -8308,7 +8320,16 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     if (czech && ranked[0]?.href === '../cenik/#cenik-klimatizace') message = 'Cena závisí na typu chladiva. K ceně servisu připočítáme skutečně doplněné množství. Vyberte chladivo podle štítku vozu nebo nám pro nabídku pošlete VIN.';
     if (czech && ranked[0]?.href === '../cenik/#polozka-diagnostika-odis') message = 'Níže je cena základní diagnostiky ODIS. Případná další měření nebo demontáž s vámi domluvíme zvlášť.';
     if (ranked[0]?.href === '../cenik/#polozka-kalibrace-asistent' && help.scope) message = help.scope;
-    return {items:ranked, message:ranked.length ? message : emptyStatus};
+    // A list of warning lights opens with what to do now, before the driver compares symbols.
+    const lights = ranked.slice(0,5).filter(item => item.brand);
+    const lightList = ranked[0]?.brand || ranked[0]?.section && ranked[1]?.brand;
+    if (czech && !direct && lightList && lights.length >= 2 && (!message || message === local.choose)) {
+      const red = lights.every(item => item.colour.startsWith('cervena'));
+      message = (red ? 'Červená výstraha: jakmile je to bezpečné, zastavte a nepokračujte v jízdě. Přečtěte celé hlášení na displeji.'
+        : 'Při pokynu STOP bezpečně zastavte a nepokračujte v jízdě. U ostatních výstrah porovnejte symbol, barvu, blikání a celé hlášení s návodem konkrétního vozu.') +
+        ' ' + (local.choose || '');
+    }
+    return {items:ranked, message:ranked.length ? message.trim() : emptyStatus};
   }
 
   async function search(query, selectedBrand, requestedRevision, submittedVin = '') {
