@@ -1914,7 +1914,9 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
   const otherVehicle = /\b(?:prede mnou|pred nami|za mnou|za nami|vedle (?:meho|naseho)(?: auta| vozu)?|vedle me|vedle mne|vedle nas|protijedouc\w*|v protismeru|hori trava|hori les|v poli|z komina|jine auto|jiny vuz|jineho auta|jinem aute|cizi auto|druhe auto|sousedov\w*|soused\w* (?:ma|maji|mel\w*))\b/g;
   // Smoke seen by the road but not from a car (grass, a field) is not the driver's car either.
   const roadsideSource = /\b(?:u silnice|vedle silnice|u cesty|podel silnice|z pole|z lesa|v lese)\b/;
-  const carPart = /\b(?:aut\w*|vuz|vozu|vozidl\w*|motor\w*|kapot\w*|kabin\w*|palubn\w*|kol[aoe]?|kufr\w*|baterie)\b/;
+  const carPart = /\b(?:aut\w*|vuz|vozu|vozidl\w*|kamion\w*|autobus\w*|nakladak\w*|dodavk\w*|motork\w*|tahac\w*|traktor\w*|karavan\w*|obytn\w*|motor\w*|kapot\w*|kabin\w*|palubn\w*|kol[aoe]?|kufr\w*|baterie)\b/;
+  // The driver says the vehicle is theirs: a place by the road then proves nothing about the source.
+  const driverOfIt = /\b(?:ridim|ridime|jsem (?:jeho |jejich )?ridic\w*|ridic\w* jsem|sedim za volantem|sedime za volantem|za volantem)\b/;
   // A first-person verb ("vidím", "stojím") says where the driver is, not whose car it is.
   const ownVehicle = /\b(?:z meho|meho|moje|muj|me auto|me|mne|mi|nam|nase|nas vuz|ja mam|ja)\b/;
   const isOtherVehicle = p => p.search(otherVehicle) >= 0 && !ownVehicle.test(p.replace(otherVehicle, ' ')) ||
@@ -2077,6 +2079,8 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         else if (dangerVerb.test(p)) last = {verb:'', negated:false, other};
         return {p:text, past:isPastReport(p), other, danger:other && !deniedDanger.test(text) && (dangerVerb.test(text) || elliptic), elliptic};
       });
+      // A roadside place alone is no proof of another vehicle when the driver says they are driving it.
+      if (driverOfIt.test(input)) kind.forEach(k => { if (k.other && !(k.p.search(otherVehicle) >= 0)) { k.other = false; k.danger = false; } });
       if (kind.some(k => k.past || k.other || k.elliptic)) {
         const present = kind.filter(k => !k.past && !k.other).map(k => k.p).join(' a ');
         const found = present ? criticalDrivingWarning(present, make, true) : {};

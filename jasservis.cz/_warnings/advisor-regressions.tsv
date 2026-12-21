@@ -1029,3 +1029,9 @@ cs	text	1	Teplota motoru nevyskočila do červeného pole.			Při přehřátí m
 cs	text	1	Teplota motoru se nedostala do červeného pole			Při přehřátí motoru|zastavte	search
 cs	urgent	1	Teplota motoru vyskočila do červeného pole	rady-pro-ridice/motor-se-prehriva/#article-now	Při přehřátí motoru	""	search
 cs	urgent	1	Teplota je v červeném poli	rady-pro-ridice/motor-se-prehriva/#article-now	Při přehřátí motoru	""	search
+cs	urgent	1	U silnice jde kouř z kamionu, jsem jeho řidič	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	(?=.*opusťte vůz)(?=.*150 nebo 112)	pokračujte|nezastavujte	search
+cs	urgent	1	U silnice jde kour z kamionu jsem jeho ridic	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	(?=.*opusťte vůz)(?=.*150 nebo 112)	pokračujte|nezastavujte	search
+cs	urgent	1	Řídím kamion, zastavil jsem u silnice z kamionu jde kouř	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	(?=.*opusťte vůz)(?=.*150 nebo 112)	pokračujte|nezastavujte	search
+cs	urgent	1	U silnice jde kouř z kamionu, sedím za volantem	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	(?=.*opusťte vůz)(?=.*150 nebo 112)	pokračujte|nezastavujte	search
+cs	text	1	U silnice jde kouř, sedím za volantem			pokračujte|nezastavujte	search
+cs	link	1	Řídím kamion a kamion přede mnou hoří	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	(?=.*nezastavujte)(?=.*odstup)	opusťte vůz	search
