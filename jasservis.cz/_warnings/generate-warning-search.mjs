@@ -141,15 +141,8 @@ function families(card) {
   return result;
 }
 
-// These Audi Q7 articles are published only in Czech. Do not invent translated URLs.
-const czechOnlyGuides = new Set([
-  'audi-q7-asistent-jizdy-ze-svahu',
-  'audi-q7-digitalni-klic',
-  'audi-q7-nabijeni-telefonu',
-  'audi-q7-palubni-kamera',
-  'audi-q7-parkovani-myaudi',
-  'audi-q7-sedacka-treti-rada',
-]);
+// Shared with check-guide-coverage.py. Only real translations belong in search.
+const czechOnlyGuides = new Set(JSON.parse(readFileSync(new URL('./czech-only-guides.json', import.meta.url), 'utf8')));
 const catalogueSlugs = new Set(brands.map(brand => `kontrolky-${brand}`));
 const supplements = JSON.parse(readFileSync(new URL('./guide-supplements.json', import.meta.url), 'utf8'));
 const guideKeywords = {

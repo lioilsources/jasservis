@@ -16,6 +16,7 @@ ROOT = Path(os.environ.get('ADVISOR_WEBROOT') or Path(__file__).resolve().parent
 BASE = 'https://jasservis.cz/'
 HUB = 'kontrolky-a-vystrazna-hlaseni/'
 LANGS = ('', 'en/', 'de/')
+CZECH_ONLY = set(json.loads(Path(__file__).with_name('czech-only-guides.json').read_text(encoding='utf-8')))
 CASES = """
 motor-po-startu-vynechava|Ráno po startu motor vynechává a pak se srovná
 motor-15-tsi-cvaka-cuka-za-studena|Octavia 1,5 TSI mi za studena poskakuje při rozjezdu
@@ -77,10 +78,20 @@ def audit():
                 counts['pages'] += 1
                 assert len(page.xpath('//h1')) == 1 and canonical == [url], path
                 assert not page.xpath('//meta[@name="robots" and contains(@content,"noindex")]'), path
-                for other in LANGS:
-                    alt = page.xpath('//link[@hreflang=$l]/@href', l=other[:2] or 'cs')
-                    assert alt == [BASE + other + url[len(BASE + lang):]], (path, alt)
-                    assert (ROOT / urlsplit(alt[0]).path.lstrip('/') / 'index.html').is_file(), alt
+                if not lang and path.parent.parent == guides and path.parent.name in CZECH_ONLY:
+                    # A directory is a navigation fallback, never an equivalent translation.
+                    assert not page.xpath('//link[@hreflang]'), path
+                    for other in LANGS[1:]:
+                        translated = ROOT / other / 'rady-pro-ridice' / path.parent.name / 'index.html'
+                        assert not translated.exists(), translated
+                        switch = page.xpath('//div[@class="language-options"]/a[@lang=$l]/@href', l=other[:2])
+                        assert len(switch) == 1 and urljoin(url, switch[0]) == BASE + other + HUB, (path, switch)
+                    counts['Czech-only guides'] += 1
+                else:
+                    for other in LANGS:
+                        alt = page.xpath('//link[@hreflang=$l]/@href', l=other[:2] or 'cs')
+                        assert alt == [BASE + other + url[len(BASE + lang):]], (path, alt)
+                        assert (ROOT / urlsplit(alt[0]).path.lstrip('/') / 'index.html').is_file(), alt
                 if path.parent.parent == guides and not path.parent.name.startswith('kontrolky-'):
                     published.add(path.parent.name)
             for link in links:
@@ -107,6 +118,10 @@ def audit():
             assert (ROOT / card['image']).is_file(), card['image']
             counts['cards'] += 1
         assert len(seen) >= 248, lang
+    cs = {g['slug'] for g in indexes['']['guides']}
+    assert CZECH_ONLY <= cs, CZECH_ONLY - cs
+    for other in LANGS[1:]:
+        assert {g['slug'] for g in indexes[other]['guides']} == cs - CZECH_ONLY, other
     print(dict(counts), flush=True)
     return indexes
 

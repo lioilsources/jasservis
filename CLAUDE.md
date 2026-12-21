@@ -58,13 +58,13 @@ si ho před první změnou):
 ## Co nesmíš měnit
 
 - `.github/**` (automatika, která web nasazuje), `docs/**`
-- `.claude/**`, `CLAUDE.md` a `AGENTS.md`: tvoje oprávnění a pravidla (i pro jiné
-  agenty, např. ChatGPT Codex)
+- `.claude/**`, `CLAUDE.md`, `AGENTS.md`: tvoje pravidla (i pro jiné agenty, např. Codex)
 - `CNAME` a `jasservis.cz/CNAME`: na těch visí doména
 - `backup/**` a `*.py`: archiv a nástroje z migrace
 
 Když jde požadavek splnit **jen** změnou v těchhle souborech, neobcházej to. Napiš
-do issue, co by bylo potřeba, a označ `@lioilsources`.
+do issue, co by bylo potřeba, a označ `@lioilsources`. Totéž u PR, které schvaluje
+správce: pošli mu odkaz. Nikdy neraď majiteli přihlásit se jako `lioilsources`.
 
 ## Kvalita — než pushneš
 
