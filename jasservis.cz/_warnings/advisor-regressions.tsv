@@ -1012,7 +1012,6 @@ cs	urgent	1	Jsem řidič autobusu a z motoru autobusu jde kouř.	rady-pro-ridice
 cs	urgent	1	Z motoru služebního náklaďáku jde kouř, jsem jeho řidič.	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	(?=.*opusťte vůz)(?=.*150 nebo 112)	pokračujte|nezastavujte	search
 cs	link	1	Kamion vedle mě kouří	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	(?=.*nezastavujte)(?=.*odstup)	opusťte vůz	search
 cs	link	1	Autobus přede mnou hoří	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	(?=.*nezastavujte)(?=.*odstup)	opusťte vůz	search
-cs	link	1	Vidím kouř u silnice	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	(?=.*nezastavujte)(?=.*odstup)	opusťte vůz	search
 cs	tunnel_fire	1	Jsem v tunelu. Nejsem mimo tunel. Hoří mi auto.	rady-pro-ridice/porucha-nehoda-pozar-v-tunelu/#article-now	únikové cestě.*112	pokračujte|nezastavujte	search
 cs	tunnel_fire	1	Jsem v tunelu nejsem mimo tunel hoří mi auto	rady-pro-ridice/porucha-nehoda-pozar-v-tunelu/#article-now	únikové cestě.*112	pokračujte|nezastavujte	search
 cs	tunnel_fire	1	Jedu v tunelu. Nejsem ještě mimo tunel. Z motoru jde dým.	rady-pro-ridice/porucha-nehoda-pozar-v-tunelu/#article-now	únikové cestě.*112	pokračujte|nezastavujte	search
@@ -1033,5 +1032,17 @@ cs	urgent	1	U silnice jde kouř z kamionu, jsem jeho řidič	rady-pro-ridice/kou
 cs	urgent	1	U silnice jde kour z kamionu jsem jeho ridic	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	(?=.*opusťte vůz)(?=.*150 nebo 112)	pokračujte|nezastavujte	search
 cs	urgent	1	Řídím kamion, zastavil jsem u silnice z kamionu jde kouř	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	(?=.*opusťte vůz)(?=.*150 nebo 112)	pokračujte|nezastavujte	search
 cs	urgent	1	U silnice jde kouř z kamionu, sedím za volantem	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	(?=.*opusťte vůz)(?=.*150 nebo 112)	pokračujte|nezastavujte	search
-cs	text	1	U silnice jde kouř, sedím za volantem			pokračujte|nezastavujte	search
 cs	link	1	Řídím kamion a kamion přede mnou hoří	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	(?=.*nezastavujte)(?=.*odstup)	opusťte vůz	search
+cs	tunnel_fire	1	Jedu tunelem, hoří auto před námi a brzdový pedál mi padá na podlahu	rady-pro-ridice/porucha-nehoda-pozar-v-tunelu/#article-now	(?=.*podřazujte)(?=.*únikové cestě)(?=.*112)	pokračujte|nezastavujte	search
+cs	tunnel_fire	1	jedu tunelem hori auto pred nami a brzdovy pedal mi pada na podlahu	rady-pro-ridice/porucha-nehoda-pozar-v-tunelu/#article-now	(?=.*podřazujte)(?=.*únikové cestě)(?=.*112)	pokračujte|nezastavujte	search
+cs	tunnel_fire	1	V tunelu mi hoří auto a nebrzdí	rady-pro-ridice/porucha-nehoda-pozar-v-tunelu/#article-now	(?=.*podřazujte)(?=.*únikové cestě)(?=.*112)	pokračujte|nezastavujte	search
+cs	tunnel_fire	1	Jsem v tunelu, auto přede mnou hoří a nefungují mi brzdy	rady-pro-ridice/porucha-nehoda-pozar-v-tunelu/#article-now	(?=.*podřazujte)(?=.*únikové cestě)(?=.*112)	pokračujte|nezastavujte	search
+cs	tunnel_fire	1	V tunelu mi hoří auto	rady-pro-ridice/porucha-nehoda-pozar-v-tunelu/#article-now	únikové cestě.*112	podřazujte	search
+cs	urgent	1	Z mé dodávky se kouří	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	(?=.*opusťte vůz)(?=.*150 nebo 112)	pokračujte|nezastavujte	search
+cs	urgent	1	Z me dodavky se kouri	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	(?=.*opusťte vůz)(?=.*150 nebo 112)	pokračujte|nezastavujte	search
+cs	urgent	1	Moje dodávka kouří	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	(?=.*opusťte vůz)(?=.*150 nebo 112)	pokračujte|nezastavujte	search
+cs	urgent	1	Z mého kamionu jde kouř	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	(?=.*opusťte vůz)(?=.*150 nebo 112)	pokračujte|nezastavujte	search
+cs	link	1	Z dodávky přede mnou se kouří	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	(?=.*nezastavujte)(?=.*odstup)	opusťte vůz	search
+cs	urgent	1	U silnice jde kouř, sedím za volantem	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	(?=.*Není-li jisté)(?=.*opusťte vůz)(?=.*150 nebo 112)	pokračujte|nezastavujte	search
+cs	urgent	1	U silnice jde kour sedim za volantem	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	(?=.*Není-li jisté)(?=.*opusťte vůz)(?=.*150 nebo 112)	pokračujte|nezastavujte	search
+cs	link	1	Vidím kouř u silnice	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	(?=.*nezastavujte)(?=.*odstup)	Není-li jisté|opusťte vůz	search
