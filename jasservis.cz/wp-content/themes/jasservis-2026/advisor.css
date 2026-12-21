@@ -14,31 +14,32 @@ body > .js-assistant {
   min-width: 0;
   margin: 0;
   padding: 0;
-  border-radius: 50%;
-  border: 2px solid #ffb565;
-  background: linear-gradient(155deg, #ffad38 2%, #ff801e 55%, #ff6a11);
+  /* A speech bubble whose tail points to the corner of the screen */
+  border-radius: 46% 46% 12% 46%;
+  border: 0;
+  background: linear-gradient(155deg, #ffc06a 0, #ff9a2e 35%, #ff7419 70%, #f2600e 100%);
   color: #161616;
   font: 700 15px/1.05 Arial, Helvetica, sans-serif;
   letter-spacing: -.025em;
   text-align: center;
-  box-shadow: 0 0 0 2px #171717, 0 5px 18px #0008, 0 0 18px #ff791a44;
+  box-shadow: inset 0 1px 0 #fff9, inset 0 -3px 7px #a83c0055, 0 0 0 2px #0b0d0f, 0 10px 22px #000b, 0 0 24px #ff7a1a3a;
   isolation: isolate;
   touch-action: manipulation;
   cursor: pointer;
 }
 body > .js-assistant svg {
-  width: 25px;
-  height: 22px;
+  width: 27px;
+  height: 27px;
   margin: 0 0 3px;
   fill: none;
   stroke: currentColor;
-  stroke-width: 2.1;
+  stroke-width: 2.2;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 body > .js-assistant strong {font-size: 1.16em; font-weight: 900; letter-spacing: -.04em; margin-top: 2px}
-body > .js-assistant:hover {background: #ffa332}
-body > .js-assistant:active {background: #ff7821}
+body > .js-assistant:hover {background: linear-gradient(155deg, #ffcb80 0, #ffa63f 35%, #ff7f26 70%, #f46a17 100%)}
+body > .js-assistant:active {background: linear-gradient(155deg, #ffad4d 0, #ff8a25 40%, #f0620f 100%); box-shadow: inset 0 2px 6px #8a320055, 0 0 0 2px #0b0d0f, 0 6px 14px #000b}
 body > .js-assistant:focus-visible, #advisor :focus-visible {outline: 3px solid #fff; outline-offset: 3px}
 body:has(#mobile-nav:not([hidden]), .languages[open], dialog[open]) > .js-assistant,
 body > .js-assistant[hidden] {display: none}
@@ -54,7 +55,7 @@ html:has(.js-assistant) {scroll-padding-bottom: 108px}
     bottom: calc(14px + env(safe-area-inset-bottom, 0px));
     right: max(13px, env(safe-area-inset-right, 0px));
   }
-  body > .js-assistant svg {width: 22px; height: 19px; margin-bottom: 2px}
+  body > .js-assistant svg {width: 24px; height: 24px; margin-bottom: 2px}
   body:has(> .js-assistant) {padding-bottom: calc(94px + env(safe-area-inset-bottom, 0px))}
 }
 body > #advisor {
