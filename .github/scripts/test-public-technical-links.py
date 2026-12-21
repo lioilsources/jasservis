@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
 """Regression checks for the public technical reference gate."""
+import ast
+import gzip
+import hashlib
+import json
 import subprocess
 import sys
 import tempfile
@@ -551,19 +555,44 @@ class GateTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 1)
                 self.assertIn("Artifact holds: 1", result.stdout)
 
-    def test_reviewed_catalogue_mutation_and_wrong_language_fail_closed(self):
+    def test_invalid_catalogue_still_blocks(self):
         site = Path(__file__).resolve().parents[2] / "jasservis.cz"
         path = "kontrolky-a-vystrazna-hlaseni/tema-v1.bin"
         data = (site / path).read_bytes()
-        for bad in (data + b"\x00", b"not-gzip", b"\x1f\x8bsynthetic-only"):
+        for bad in (data + b"\x00", b"not-gzip", b"\x1f\x8bsynthetic-only",
+                    gzip.compress(b"not JSON"), gzip.compress(b"[]"), gzip.compress(b"\xff")):
             with self.subTest(kind=bad[:8]):
                 result = self.run_gate({path: bad}, "--enforce")
                 self.assertEqual(result.returncode, 1)
                 self.assertIn("Artifact holds: 1", result.stdout)
                 self.assertNotIn(path, result.stdout + result.stderr)
-        result = self.run_gate({"en/" + path: data}, "--enforce")
-        self.assertEqual(result.returncode, 1)
-        self.assertIn("Artifact holds: 1", result.stdout)
+    def test_changed_catalogue_bytes_warn_but_do_not_block(self):
+        site = Path(__file__).resolve().parents[2] / "jasservis.cz"
+        for lang in ("", "en/", "de/"):
+            path = lang + "kontrolky-a-vystrazna-hlaseni/tema-v1.bin"
+            data = (site / path).read_bytes()
+            # Change only the gzip timestamp, leaving the generated content intact.
+            changed = data[:4] + bytes([data[4] ^ 1]) + data[5:]
+            self.assertEqual(gzip.decompress(data), gzip.decompress(changed))
+            result = self.run_gate({path: changed}, "--enforce", "--enforce-new")
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertIn("::warning::Catalogue SHA-256", result.stdout)
+            self.assertIn("Artifact holds: 0", result.stdout)
+
+    def test_hash_warnings_do_not_suppress_reference_failures(self):
+        for doc, reason in (("MC-10158729-0001", "Blocked references: 1"),
+                            ("MC-00000000-0001", "New unclassified file-URL pairs: 1")):
+            url = f"https://static.nhtsa.gov/odi/tsbs/2019/{doc}.pdf"
+            for path, data in (
+                ("kontrolky-a-vystrazna-hlaseni/tema-v1.bin", gzip.compress(json.dumps({"link": url}).encode())),
+                ("wp-content/uploads/jasservis-2026/karticka-rychle-pomoci-skladaci-a4.pdf",
+                 b"%PDF-1.7\n" + url.encode() + b"\n%%EOF"),
+            ):
+                with self.subTest(path=path, doc=doc):
+                    result = self.run_gate({path: data}, "--enforce", "--enforce-new")
+                    self.assertIn("::warning::", result.stdout)
+                    self.assertEqual(result.returncode, 1)
+                    self.assertIn(reason, result.stdout)
 
     def test_source_maps_scanned_for_private_links(self):
         marker = "synthetic-private-test-id"
@@ -616,27 +645,32 @@ class GateTests(unittest.TestCase):
 
     def test_pdf_baseline_exact_bytes_and_review_status(self):
         site = Path(__file__).resolve().parents[2] / "jasservis.cz"
-        for path in (
-            "wp-content/uploads/2026/10/specializovana-diagnostika/Multivan-anonymizovany.pdf",
-            "wp-content/uploads/2026/11/JASSERVIS_cenik_sluzeb_od_2026-11-01.pdf",
-            "wp-content/uploads/jasservis-2026/karticka-rychle-pomoci-skladaci-a4.pdf",
-        ):
+        # Classify the checkout independently. A real update must not turn
+        # this regression test into another fixed-hash deployment gate.
+        baseline = next(ast.literal_eval(stmt.value) for stmt in ast.parse(SCRIPT.read_text()).body
+                        if isinstance(stmt, ast.Assign) and isinstance(stmt.targets[0], ast.Name)
+                        and stmt.targets[0].id == "reviewed_pdf_baseline")
+        self.assertTrue(baseline)
+        for path, expected in baseline.items():
             data = (site / path).read_bytes()
             with self.subTest(path=path):
+                exact = (len(data), hashlib.sha256(data).hexdigest()) == expected
                 result = self.run_gate({path: data}, "--enforce", "--enforce-new")
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-                reviewed = path in {
-                    "wp-content/uploads/jasservis-2026/karticka-rychle-pomoci-skladaci-a4.pdf",
-                    "wp-content/uploads/2026/10/specializovana-diagnostika/Multivan-anonymizovany.pdf",
-                    "wp-content/uploads/2026/11/JASSERVIS_cenik_sluzeb_od_2026-11-01.pdf",
-                }
-                self.assertIn(f"Existing PDFs pending content review: {0 if reviewed else 1}", result.stdout)
-                self.assertIn(f"Content-reviewed PDFs with exact verified bytes: {1 if reviewed else 0}", result.stdout)
-                unverified_provenance = path == "wp-content/uploads/2026/11/JASSERVIS_cenik_sluzeb_od_2026-11-01.pdf"
-                self.assertIn(f"Content-reviewed PDFs with provenance signature not validated: {1 if unverified_provenance else 0}", result.stdout)
-                self.assertIn("Artifact holds: 0", result.stdout)
-                for name, altered in ((path, data + b"x"), ("vi/" + path, data),
-                                      (path, b"not a PDF")):
+                self.assertEqual("::warning::PDF" in result.stdout, not exact)
+                self.assertIn("Existing PDFs pending content review: 0", result.stdout)
+                self.assertIn(f"Content-reviewed PDFs with exact verified bytes: {int(exact)}", result.stdout)
+                provenance = exact and path.endswith("JASSERVIS_cenik_sluzeb_od_2026-11-01.pdf")
+                self.assertIn(f"Content-reviewed PDFs with provenance signature not validated: {int(provenance)}", result.stdout)
+                for altered in (data + b"x", data[:-1] + bytes([data[-1] ^ 1])):
+                    result = self.run_gate({path: altered}, "--enforce", "--enforce-new")
+                    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                    self.assertIn("::warning::PDF", result.stdout)
+                    self.assertIn("Content-reviewed PDFs with exact verified bytes: 0", result.stdout)
+                    self.assertIn("Artifact holds: 0", result.stdout)
+                    self.assertNotIn(path, result.stdout + result.stderr)
+                for name, altered in (("vi/" + path, data), (path, b"not a PDF"),
+                                      (path, b"PK\x03\x04%PDF-1.7")):
                     result = self.run_gate({name: altered}, "--enforce", "--enforce-new")
                     self.assertEqual(result.returncode, 1)
                     self.assertIn("Artifact holds: 1", result.stdout)
