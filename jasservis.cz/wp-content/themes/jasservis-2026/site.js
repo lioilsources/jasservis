@@ -74,7 +74,7 @@ document.addEventListener('click',event=>{if(event.target.closest('[data-guide-b
     'kontrolky-a-vystrazna-hlaseni/', assets);
   const css = document.createElement('link');
   css.rel = 'stylesheet';
-  css.href = new URL('advisor.css?v=7', assets);
+  css.href = new URL('advisor.css?v=8', assets);
 
   if (document.querySelector('.quick-start') && matchMedia('(max-width:620px)').matches) {
     const mobile = document.createElement('div');
@@ -100,7 +100,7 @@ document.addEventListener('click',event=>{if(event.target.closest('[data-guide-b
   button.setAttribute('aria-label', slot?.dataset.assistantLabel || title);
   button.setAttribute('aria-haspopup', 'dialog');
   button.setAttribute('aria-controls', 'advisor');
-  button.innerHTML = '<svg aria-hidden="true" viewBox="0 0 28 24"><path d="M8 2h12a6 6 0 0 1 6 6v5a6 6 0 0 1-6 6h-6l-6 4v-4a6 6 0 0 1-6-6V8a6 6 0 0 1 6-6Z"/><path d="M9 10.5h.01M14 10.5h.01M19 10.5h.01" stroke-width="3"/></svg>' +
+  button.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>' +
     '<span>' + label + '</span> <strong>J&amp;S</strong>';
   // Move the original control out of the search row, preserving its keyboard behaviour.
   if (slot) {
