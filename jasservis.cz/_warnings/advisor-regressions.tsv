@@ -793,6 +793,8 @@ cs	link	1	roste teplota motoru	rady-pro-ridice/motor-se-prehriva/#article-now
 cs	link	1	mám vůli ve volantu	rady-pro-ridice/klepani-v-rizeni/#article-now		
 cs	link	1	po přezutí svítí guma	rady-pro-ridice/tlak-pneumatik/#article-tpms-after-wheel-change		
 cs	link	1	z větráku smrdí	rady-pro-ridice/klimatizace-prestava-chladit/#article-vent-smell		
-cs	link	1	smrdí mi v autě benzín	rady-pro-ridice/louze-pod-autem/#article-now		
 cs	link	1	upadl kus pružiny	rady-pro-ridice/klepani-napravy-na-nerovnostech/#article-topic-425		
 cs	link	1	parkovací senzory dlouze pípají a chybí obraz kamery	rady-pro-ridice/acc-front-assist-nedostupny/#article-parking-pdc-camera		
+cs	urgent	1	smrdí mi v autě benzín	rady-pro-ridice/louze-pod-autem/#article-now	(?=.*vypněte motor)(?=.*nestartujte)	klimatizac
+cs	urgent	1	smrdí nafta v autě	rady-pro-ridice/louze-pod-autem/#article-now	(?=.*vypněte motor)(?=.*nestartujte)	klimatizac
+cs	urgent	1	unikající palivo	rady-pro-ridice/louze-pod-autem/#article-now	(?=.*nestartujte)	""

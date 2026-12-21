@@ -2073,14 +2073,14 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     if (lang === 'cs') {
       const current = clauses.filter(s => !/\b(?:bez|zadny|zadna|nejde o|vyloucen\w*|po oprave|loni|drive|uz ne|neni|nebyl\w*)\b/.test(s));
       if (current.some(s => /\b(?:(?:smrdi|zapacha|citim|citit|smrad|zapach|unik|unika) (?:to |mi |po |z )*(?:plyn(?:u|em)?|cng|lpg)|(?:plyn|cng|lpg) (?:mi )?(?:unika|smrdi|zapacha))\b/.test(s))) return urgent('gas');
-      if (current.some(s => /\bunik (?:benzinu|nafty|paliva)\b/.test(s))) return urgent('fuel');
+      if (current.some(s => /\b(?:unik (?:benzinu|nafty|paliva)|unikajic\w* (?:benzin|nafta|naftu|palivo))\b/.test(s))) return urgent('fuel');
       if (current.some(s => /\b(?:(?:nejde|nefunguje|selhalo) (?:mi )?rizeni(?! (?:motoru|klimatizace|tempomatu|svetel|prevodovky|hlasem))|(?:ztuhl|ztuhnul|ztezkl) (?:mi )?volant|volant (?:mi )?(?:ztuhl|ztuhnul|ztezkl))\b/.test(s) &&
           !/\b(?:zamek|zamceny|nedrzi smer|zaparkovan\w*|po vypnuti|pred startem|pri startu)\b/.test(s))) return urgent('steering');
       if (current.some(s => /\b(?:(?:zhave|rozpalene|prehrate) (?:(?:leve|prave|predni|zadni) ){0,2}kolo|kolo (?:je )?(?:zhave|rozpalene|prehrate))\b/.test(s))) return urgent('wheel');
     }
     if (clauses.some(s => leakingFuel.some(re => re.test(s.replace(deniedFuel,' '))))) return urgent('fuel');
     if (lang === 'cs' && clauses.some(s =>
-      /\b(?:smrdi|zapacha) (?:to |mi |tu |tady |v aute |z auta |silne |po )*(?:benzinem|benzinu|naftou|nafte|palivem|palivu)\b/.test(s) &&
+      /\b(?:smrdi|zapacha) (?:to |mi |tu |tady |v aute |z auta |silne |po )*(?:benzin|benzinem|benzinu|nafta|naftou|nafte|palivo|palivem|palivu)\b/.test(s) &&
       !/\b(?:olej\w*|merka|vyfuk\w*|nesmrdi|nezapacha|uz ne|neni pravda|drive|vcera|loni)\b/.test(s))) return urgent('fuel');
     if (lang==='cs' && clauses.some(s=>/^citim (?:silne )?(?:benzin|naftu|palivo)$/.test(s))) return urgent('fuel');
     if (lang==='cs' && (q==='zapach paliva' || /^(?:puch|smrad|zapach) (?:z )?(?:benzinu|nafty|paliva)$/.test(q))) return urgent('fuel');
