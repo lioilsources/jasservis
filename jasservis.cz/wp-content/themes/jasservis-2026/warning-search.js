@@ -3780,10 +3780,26 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     }
   }
 
+  // Crisis words tolerate one missing or swapped letter. A typo must not send
+  // "Auto hří" or "protismr na dálnici" to an unrelated article. Variants that
+  // are real words in the site text (brzy, volat, osel, snu…) stay unchanged.
+  const crisisWords = ('protismer protismeru protismerem hori horelo kour kouri pozar plameny ohen nebrzdi brzdy brzda brzdi propadl propada nehoda nehodu nehode naboural tunel tunelu zraneny zranena zraneni krvaci prehriva olejnicka volant ztuhl ztezkl zhasl vyfukove spaliny smrdi blika pichl defekt benzin nafta dosel dosla palivo srna srnu zver snezi vanice voda vode zaplavena ledovka airbag dalnici').split(' ');
+  const crisisKeep = new Set('brdy brzd brzy hor horel kur ode ohne osel plamen snu spalin vda vod volat vyukove'.split(' '));
+  const crisisTypos = new Map();
+  for (const word of crisisWords) {
+    const add = typo => { if (typo !== word && !crisisWords.includes(typo) && !crisisKeep.has(typo) && !crisisTypos.has(typo)) crisisTypos.set(typo, word); };
+    for (let i = 0; i < word.length; i++) add(word.slice(0, i) + word.slice(i + 1));
+    for (let i = 0; i < word.length - 1; i++) add(word.slice(0, i) + word[i + 1] + word[i] + word.slice(i + 2));
+  }
+  function fixCrisisTypos(q) {
+    return q.replace(/\bvyukove (?=plyn)/g, 'vyfukove ')
+      .replace(/\b\p{L}{3,}\b/gu, token => crisisTypos.get(token) || token);
+  }
+
   function normalizeCustomerQuery(raw) {
     const base = raw.replace(/\bad blue\b/g, 'adblue')
       .replace(/\b(chyba|kod|dtc|code|fehlercode)(?=[pbcu]\d[0-9a-f]{3,}\b|\d{5}\b)/g, '$1 ');
-    return czech ? base
+    return czech ? fixCrisisTypos(base)
       .replace(/\b(?:stat stop|startstop)\b(?=.*\b(?:nenaskoc\w*|nenastart\w*|nerozbeh\w*|nestartuje)\b)/g, 'start stop')
       .replace(/\bblika (?:mi )?(?:pecen[ey]|zlut[ey]) kure\b/g, 'blika kontrolka motoru')
       .replace(/\b(?:kontrlka|kontolka|kontorlka|kontrkolka)\b/g,'kontrolka')
