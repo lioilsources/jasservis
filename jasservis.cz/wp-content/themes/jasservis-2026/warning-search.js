@@ -1904,6 +1904,10 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         chargingFire:'Nedotýkejte se kabelu, konektoru ani nabíjecí stanice. Kabel neodpojujte. Vzdalte se a z bezpečí volejte 150 nebo 112.',
         fire:'Bezpečně zastavte, opusťte vůz se všemi cestujícími a vzdalte se od něj. V Česku volejte 150 nebo 112. Kapotu nezvedejte.',
         burning:'Bezpečně zastavte a vypněte motor. Z bezpečné vzdálenosti se podívejte, zda z vozu nejde kouř. Při kouři, doutnání nebo plamenech všichni vystupte, vzdalte se od vozu a v Česku volejte 150 nebo 112. Kapotu nezvedejte. Bez kouře dál nejeďte, dokud se příčina neověří, a zavolejte asistenci.',
+        fireParked:'Všichni se vzdalte od vozu. Stojí-li v garáži nebo jiném uzavřeném prostoru, opusťte i ten. Pokud je to bezpečné, ukončete nabíjení, ale ke kouřícímu vozu se nevracejte. V Česku volejte 150 nebo 112. Kapotu nezvedejte.',
+        burningParked:'Vypněte motor nebo zapalování a pokud je to bezpečné, ukončete nabíjení. Z bezpečné vzdálenosti se podívejte, zda z vozu nejde kouř. Při kouři, doutnání nebo plamenech všichni opusťte garáž nebo okolí vozu a v Česku volejte 150 nebo 112. Kapotu nezvedejte. S vozem nejezděte, dokud se příčina neověří.',
+        otherFire:'Jde-li kouř nebo oheň z jiného vozidla nebo z okolí silnice, nezastavujte v jeho blízkosti, držte odstup a pokračujte opatrně dál, pokud je to bezpečné. Požár ohlaste z bezpečí na 150 nebo 112.',
+        tunnelStop:'Jste v tunelu? Zapněte výstražná světla. Pokud vůz zůstal stát, vypněte motor i nezávislé topení a bez prodlení oznamte zastavení policii nebo dohledu tunelu. Je-li to bezpečné, použijte SOS hlásku. Posádka vystoupí jen na určená místa a do provozu nevstupuje.',
         tyre:'Bezpečně zastavte a zapněte výstražná světla. Dál nejeďte při silných vibracích, změně řízení nebo viditelně poškozené bočnici. Pokud lze bezpečně vystoupit, oblékněte reflexní vestu a přesuňte posádku mimo vozovku, na dálnici za svodidla. V Česku volejte 112 při bezprostředním nebezpečí nebo pokud vůz zůstal v jízdním pruhu a nemůžete bezpečně vystoupit. Kolo neměňte tam, kde to není bezpečné, a zavolejte asistenci.',
         burningTunnel:'Jste v tunelu? Při kouři, doutnání nebo plamenech zastavte, vypněte motor, všichni ihned vystupte a po vyznačené únikové cestě se vzdalte od kouře. Nevracejte se pro věci. Z bezpečí volejte 112. Bez kouře se řiďte pokyny obsluhy tunelu, tunelového rozhlasu a informačních tabulí a zastavte, jakmile to bude bezpečné.'
       },
@@ -1917,6 +1921,10 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         wheel:'Stop safely and do not drive on. Do not touch the hot wheel or brake. Call roadside assistance. If you see smoke or flames, get everyone out, move away and call 150 or 112 in Czechia.',
         fire:'Stop safely, get everyone out of the vehicle and move away. In Czechia call 150 or 112. Do not lift the bonnet.',
         burning:'Stop safely and switch off the engine. From a safe distance, check for smoke. If there is smoke, smouldering or flames, get everyone out, move away and call 150 or 112 in Czechia. Do not lift the bonnet. Without smoke, do not drive on until the cause is checked; call roadside assistance.',
+        fireParked:'Everyone should move away from the vehicle. If it is in a garage or another enclosed space, leave that too. If it is safe, stop charging, but do not go back to a smoking vehicle. In Czechia call 150 or 112. Do not lift the bonnet.',
+        burningParked:'Switch off the engine or ignition and, if it is safe, stop charging. From a safe distance, check for smoke. If there is smoke, smouldering or flames, everyone should leave the garage or the area around the vehicle; in Czechia call 150 or 112. Do not lift the bonnet. Do not drive until the cause is checked.',
+        otherFire:'If smoke or fire comes from another vehicle or from beside the road, do not stop near it, keep your distance and drive on carefully if it is safe. Report the fire from a safe place on 150 or 112.',
+        tunnelStop:'In a tunnel? Switch on the hazard lights. If the vehicle has stopped, switch off the engine and any parking heater and report the stop to the police or tunnel control without delay. Use the SOS point if it is safe. Passengers get out only to the designated places and do not enter traffic.',
         tyre:'Stop safely and switch on the hazard lights. Do not drive on with strong vibration, changed steering or a visibly damaged sidewall. If you can get out safely, put on a high-visibility vest and move everyone off the road, behind the barrier on a motorway. In Czechia call 112 if there is immediate danger or the car is stuck in a traffic lane and you cannot get out safely. Do not change the wheel where it is unsafe; call roadside assistance.',
         burningTunnel:'In a tunnel? If there is smoke, smouldering or flames, stop, switch off the engine, get everyone out immediately and follow the marked escape route away from the smoke. Do not go back for belongings. Call 112 from a safe place. Without smoke, follow the instructions of the tunnel operator, tunnel radio and signs, and stop as soon as it is safe.'
       },
@@ -1930,19 +1938,25 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         wheel:'Sicher anhalten und nicht weiterfahren. Das heiße Rad und die Bremse nicht berühren. Pannenhilfe rufen. Bei Rauch oder Flammen aussteigen, Abstand halten und in Tschechien 150 oder 112 rufen.',
         fire:'Sicher anhalten. Alle Personen sollen aussteigen und sich vom Fahrzeug entfernen. In Tschechien 150 oder 112 anrufen. Die Motorhaube nicht öffnen.',
         burning:'Sicher anhalten und den Motor abstellen. Aus sicherem Abstand prüfen, ob Rauch austritt. Bei Rauch, Glimmen oder Flammen alle aussteigen lassen, Abstand halten und in Tschechien 150 oder 112 anrufen. Die Motorhaube nicht öffnen. Ohne Rauch nicht weiterfahren, bis die Ursache geklärt ist, und die Pannenhilfe rufen.',
+        fireParked:'Alle sollen sich vom Fahrzeug entfernen. Steht es in einer Garage oder einem anderen geschlossenen Raum, auch diesen verlassen. Wenn es sicher ist, das Laden beenden, aber nicht zu einem rauchenden Fahrzeug zurückkehren. In Tschechien 150 oder 112 anrufen. Die Motorhaube nicht öffnen.',
+        burningParked:'Motor oder Zündung ausschalten und, wenn es sicher ist, das Laden beenden. Aus sicherem Abstand prüfen, ob Rauch austritt. Bei Rauch, Glimmen oder Flammen sollen alle die Garage oder die Umgebung des Fahrzeugs verlassen; in Tschechien 150 oder 112 anrufen. Die Motorhaube nicht öffnen. Nicht fahren, bis die Ursache geklärt ist.',
+        otherFire:'Kommen Rauch oder Feuer von einem anderen Fahrzeug oder vom Straßenrand, nicht in der Nähe anhalten, Abstand halten und vorsichtig weiterfahren, wenn es sicher ist. Den Brand aus sicherer Entfernung unter 150 oder 112 melden.',
+        tunnelStop:'Im Tunnel? Warnblinkanlage einschalten. Wenn das Fahrzeug steht, Motor und Standheizung ausschalten und den Halt unverzüglich der Polizei oder der Tunnelüberwachung melden. Wenn es sicher ist, die Notrufnische benutzen. Mitfahrende steigen nur an den vorgesehenen Stellen aus und betreten nicht die Fahrbahn.',
         tyre:'Sicher anhalten und die Warnblinkanlage einschalten. Bei starken Vibrationen, verändertem Lenkverhalten oder sichtbar beschädigter Reifenflanke nicht weiterfahren. Wenn Sie sicher aussteigen können, Warnweste anziehen und alle Insassen von der Fahrbahn bringen, auf der Autobahn hinter die Leitplanke. In Tschechien bei unmittelbarer Gefahr oder wenn das Fahrzeug im Fahrstreifen steht und Sie nicht sicher aussteigen können, 112 anrufen. Das Rad nicht an unsicherer Stelle wechseln; Pannenhilfe rufen.',
         burningTunnel:'Im Tunnel? Bei Rauch, Glimmen oder Flammen anhalten, Motor abstellen, alle sofort aussteigen lassen und über den markierten Fluchtweg vom Rauch weggehen. Nicht für Gegenstände zurückkehren. Aus sicherer Entfernung 112 anrufen. Ohne Rauch den Anweisungen des Tunnelbetreibers, des Tunnelfunks und der Anzeigen folgen und anhalten, sobald es sicher ist.'
       }
     }[lang];
-    const slugs = {burning:'kour-nebo-pozar-auta/#article-now',burningTunnel:'porucha-nehoda-pozar-v-tunelu/#article-now',tyre:'defekt-pneumatiky/#article-now',gas:'cng-spatne-startuje-nebo-cuka/#article-now',sinking:'brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action',mat:'autokoberec-u-pedalu/#article-now',openedDoor:'dvere-nejdou-bezpecne-zavrit/#article-now',poorView:'sterace-prestaly-stirat/#article-now',steering:'volant-za-jizdy-ztezkne/#article-now',fuel:'louze-pod-autem/#article-now',oil:'cervena-vystraha-tlaku-oleje/#article-now',cool:'motor-se-prehriva/#article-now',brake:'brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action',fire:'kour-nebo-pozar-auta/#article-now',chargingFire:'elektromobil-nenabiji/#article-locked-plug',wheel:'jedno-kolo-je-nezvykle-horke/#article-action'};
+    const slugs = {burning:'kour-nebo-pozar-auta/#article-now',burningTunnel:'porucha-nehoda-pozar-v-tunelu/#article-now',tyre:'defekt-pneumatiky/#article-now',fireParked:'kour-nebo-pozar-auta/#article-now',burningParked:'kour-nebo-pozar-auta/#article-now',otherFire:'kour-nebo-pozar-auta/#article-now',tunnelStop:'porucha-nehoda-pozar-v-tunelu/#article-detail-1',gas:'cng-spatne-startuje-nebo-cuka/#article-now',sinking:'brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action',mat:'autokoberec-u-pedalu/#article-now',openedDoor:'dvere-nejdou-bezpecne-zavrit/#article-now',poorView:'sterace-prestaly-stirat/#article-now',steering:'volant-za-jizdy-ztezkne/#article-now',fuel:'louze-pod-autem/#article-now',oil:'cervena-vystraha-tlaku-oleje/#article-now',cool:'motor-se-prehriva/#article-now',brake:'brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action',fire:'kour-nebo-pozar-auta/#article-now',chargingFire:'elektromobil-nenabiji/#article-locked-plug',wheel:'jedno-kolo-je-nezvykle-horke/#article-action'};
     function urgent(kind) {
+      // A parked or charging car in a garage needs the people out, not a stop on the road.
+      if (kind==='fire' && lang==='cs' && /\b(?:v garazi|garaz\w*|na parkovisti|zaparkovan\w*|doma|pri nabijeni|nabiji se)\b/.test(q) && !/\b(?:za jizdy|jedu|jedeme|na dalnici|na silnici)\b/.test(q)) kind='fireParked';
       const [slug, anchor] = slugs[kind].split('#');
       const path = '../rady-pro-ridice/' + slug;
       const link = source.querySelector('a[href^="'+path+'"][href$="#'+anchor+'"]:not([aria-label])') ||
         source.querySelector('a[href^="'+path+'"]:not([aria-label])') || stopHelp;
       const items = link ? [{...fromAnchor(link,make), href:guideHref(path+'#'+anchor,make)}] : [];
       if (lang === 'cs' && kind === 'oil') items.push(roadsideHelp());
-      return {query:q,result:{message:texts[kind], noIntake:true, drivingAdvice:true, emergency:kind==='fire' || kind==='chargingFire' || kind==='fuel' || kind==='gas' || kind==='wheel' || kind==='burning' || kind==='burningTunnel' || kind==='tyre', items}};
+      return {query:q,result:{message:texts[kind], noIntake:true, drivingAdvice:true, emergency:kind==='fire' || kind==='chargingFire' || kind==='fuel' || kind==='gas' || kind==='wheel' || kind==='burning' || kind==='burningTunnel' || kind==='tyre' || kind==='fireParked' || kind==='burningParked' || kind==='otherFire' || kind==='tunnelStop', items}};
     }
     const clauses = sections.map(part => part.replace(/ß/g,'ss')
       .replace(/\bcer ven(\w*)\b/g,'cerven$1').replace(/\b(?:olej nick\w*|olejnik[auy]|olejnika)\b/g,'olejnicka')
@@ -2101,23 +2115,39 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const wheelRubbing = /\b(?:(?:drhn\w*|dre|skrip\w*) (?:mi )?(?:u |od )?(?:(?:jedno|leve|prave|predni|zadni) ){0,2}kol[ao]|\bkol[ao] (?:mi )?(?:drhn\w*|dre|skrip\w*))\b/;
     const burningNearWheel = /\b(?:smrdi|zapacha|citit|je citit|zapach) (?:to |tam )?(?:spalenin\w*|spalen\w* gum\w*)\b/;
     if (clauses.some(s=>hotWheel.test(s) || lang==='cs' && wheelRubbing.test(s) && burningNearWheel.test(s))) return urgent('wheel');
-    // A burning smell without a named wheel or brake: stop, look for smoke, do not drive on.
-    const burningSmell = /\b(?:(?:citim|citime|citit|je citit|smrdi|zapacha|smrad|zapach|puch) (?:to |mi |tu |tady |v aute |z auta |z motoru |z kabiny |pod kapotou |po |jako )*(?:spalenin\w*|spalen[eya]\w*|neco spaleneho)|zapach spaleniny|smrdi spalenina|(?:neco )?se (?:mi )?(?:tu |v aute |pod kapotou )?pali)\b/;
-    // An unnamed smell from under the bonnet is treated as possible burning until the cause is known.
-    const bonnetSmell = /\b(?:smrdi|zapacha|smrad|zapach|puch) (?:mi )?(?:neco )?(?:pod kapotou|z motoru|z motoroveho prostoru)\b/;
-    if (lang==='cs' && clauses.some(s=>(burningSmell.test(s) || bonnetSmell.test(s) && !/\b(?:olej\w*|chladic\w*|nemrz\w*|benzin\w*|naft\w*|paliv\w*|plyn\w*|sladk\w*|vajic\w*|sir\w*)\b/.test(s)) &&
-        !/\b(?:kol[aeo]?|brzd\w*|nesmrdi|neciti\w*|nezapacha|uz ne|drive|vcera|loni|jidl\w*|toust\w*)\b/.test(s)))
-      return urgent(/\btunel\w*/.test(q) ? 'burningTunnel' : 'burning');
     if (lang==='cs') {
-      const current = clauses.filter(s => !/\b(?:nevidim|neni videt|bez|zadn\w*|uz ne|drive|vcera|loni|z vyfuku|vyfuk\w*)\b/.test(s));
-      // Smoke reported without further detail is handled as a possible fire.
-      if (current.some(s => /\b(?:(?:vidim|je videt|jde|vali se|stoupa) (?:mi )?(?:z auta |z motoru |zpod kapoty |z kapoty |z pod kapoty |z palubni desky )?(?:kour|dym)\w*|(?:kouri|dymi) se (?:mi )?(?:z )?(?:auto|motor|kapot\w*|z auta|z motoru)?)\b/.test(s)))
-        return urgent(/\btunel\w*/.test(q) ? 'burningTunnel' : 'fire');
-      if (current.some(s => /\b(?:(?:roste|stoupa|jde nahoru|leze nahoru) (?:mi )?teplot\w*|teplot\w* (?:motoru |chladici kapaliny )?(?:mi )?(?:roste|stoupa|jde nahoru|je v cervenem)|rucick\w* teploty (?:mi )?(?:roste|stoupa|jde nahoru))\b/.test(s)))
-        return urgent('cool');
-      if (current.some(s => /\b(?:pich(?:l|la|li) (?:jsem |jsme )?(?:kolo|gumu|pneumatik\w*)|defekt (?:na )?(?:kole|pneumatice|gumy|pneumatiky)|(?:praskla|ustrelila|bouchla) (?:mi )?(?:pneumatika|guma)|(?:kolo|pneumatika|guma) (?:mi )?(?:uchazi|splaskl\w*|praskl\w*|bouchl\w*))\b/.test(s) &&
-          !/\b(?:jak opravit|cena|kolik stoji|oprava|pojistovn\w*|po oprave|bok\w*|bocnic\w*|rozriznut\w*|sada|sadu|lepen\w*)\b/.test(s)))
-        return urgent('tyre');
+      // Only what is happening now raises an alarm. Past events, denials and smoke
+      // from someone else's vehicle or from the roadside are handled separately.
+      const past = /\b(?:vcera|predevcirem|loni|drive|minul\w*|pred (?:tydnem|mesicem|rokem|\w+ dny|\w+ tydny|chvili)|uz (?:ne\w*|nejde|neroste)|cit(?:il|ila|ili)|smrdel\w*|zapachal\w*|kouril\w*|pichl\w* jsem (?:kolo |gumu )?(?:vcera|pred))\b/;
+      const now = clauses.filter(s => !past.test(s));
+      const tunnel = /\btunel\w*/.test(q);
+      const parked = /\b(?:v garazi|garaz\w*|na parkovisti|zaparkovan\w*|doma|pri nabijeni|nabiji se)\b/.test(q) && !/\b(?:za jizdy|jedu|jedeme|na dalnici|na silnici)\b/.test(q);
+      const foreign = /\b(?:prede mnou|za mnou|vedle me|v protismeru|na krajnici|u silnice|vedle silnice|hori trava|hori les|jine auto|cizi auto|kamion|autobus)\b/;
+      const smokeWord = /\b(?:(?:vidim|je videt|jde|vali se|stoupa) (?:mi )?(?:z auta |z motoru |zpod kapoty |z kapoty |z pod kapoty |z palubni desky |z kabiny )?(?:kour|dym)\w*|(?:kouri|dymi) se (?:mi )?(?:z )?(?:auto|motor|kapot\w*|z auta|z motoru)?|auto (?:mi )?(?:kouri|dymi))\b/;
+      const smokeDenied = /\b(?:nevidim|neni videt|zadn\w*|bez|nekouri|nedymi)\b|\b(?:kour|dym) (?:uz )?(?:nejde|neni|ustal|prestal)\b/;
+      const exhaust = /\b(?:z vyfuku|vyfuk\w*)\b/;
+      const burningSmell = /\b(?:(?:citim|citime|citit|je citit|smrdi|zapacha|smrad|zapach|puch) (?:to |mi |tu |tady |v aute |z auta |z motoru |z kabiny |pod kapotou |po |jako |a )*(?:spalenin\w*|spalen[eya]\w*|neco spaleneho)|zapach spaleniny|smrdi spalenina|(?:neco )?se (?:mi )?(?:tu |v aute |pod kapotou )?pali)\b/;
+      const bonnetSmell = /\b(?:smrdi|zapacha|smrad|zapach|puch) (?:mi )?(?:neco )?(?:pod kapotou|z motoru|z motoroveho prostoru)\b/;
+      const notBurning = /\b(?:kol[aeo]?|brzd\w*|nesmrdi|neciti\w*|nezapacha|jidl\w*|toust\w*|kafe|cigaret\w*)\b/;
+      const fuelSmell = /\b(?:citim|citit|je citit|smrdi|zapacha|zapach|smrad|puch)\b.*\b(?:benzin\w*|naft\w*|paliv\w*)\b|\b(?:benzin\w*|naft\w*|paliv\w*)\b.*\b(?:smrdi|zapacha|je citit)\b/;
+      const ownSmoke = now.some(s => smokeWord.test(s) && !smokeDenied.test(s) && !exhaust.test(s) && !foreign.test(s));
+      const otherSmoke = now.some(s => /\b(?:kour\w*|dym\w*|kouri|hori)\b/.test(s) && foreign.test(s));
+      const smellsBurnt = s => burningSmell.test(s) || /\b(?:citim|citime|citit|je citit|smrdi|zapacha|zapach|smrad|puch)\b/.test(s) && /\b(?:spalenin\w*|spalen[eya]\w*)\b/.test(s);
+      const burning = now.some(s => (smellsBurnt(s) || bonnetSmell.test(s) && !/\b(?:olej\w*|chladic\w*|nemrz\w*|benzin\w*|naft\w*|paliv\w*|plyn\w*|sladk\w*|vajic\w*|sir\w*)\b/.test(s)) && !notBurning.test(s));
+      const fuel = now.some(s => fuelSmell.test(s) && !/\b(?:necitim|nesmrdi|nezapacha|tankoval\w*|u pumpy|na pumpe|olej\w*|v oleji)\b/.test(s));
+      const hot = now.some(s => /\b(?:(?:roste|stoupa|jde nahoru|leze nahoru) (?:mi )?teplot\w*|teplot\w* (?:motoru |chladici kapaliny )?(?:mi )?(?:roste|stoupa|jde nahoru|je v cervenem)|rucick\w* teploty (?:mi )?(?:roste|stoupa|jde nahoru))\b/.test(s));
+      const tyre = now.some(s => /\b(?:pich(?:l|la|li) (?:jsem |jsme )?(?:kolo|gumu|pneumatik\w*)|defekt (?:na )?(?:kole|pneumatice|gumy|pneumatiky)|(?:praskla|ustrelila|bouchla) (?:mi )?(?:pneumatika|guma)|(?:kolo|pneumatika|guma) (?:mi )?(?:uchazi|splaskl\w*|praskl\w*|bouchl\w*))\b/.test(s) &&
+          !/\b(?:jak opravit|jak ho opravit|cena|kolik stoji|oprava|opravit|pojistovn\w*|po oprave|bok\w*|bocnic\w*|rozriznut\w*|sada|sadu|lepen\w*)\b/.test(s));
+      // The most serious danger decides the answer when several are reported together.
+      if (ownSmoke && !tunnel) return urgent(parked ? 'fireParked' : 'fire');
+      if (!ownSmoke && otherSmoke && !burning && !fuel) return urgent('otherFire');
+      // An auxiliary heater has its own fuel and smoke advice further on.
+      const heater = /\b(?:webasto|eberspacher|nezavisl\w* topen\w*|prid\w* topen\w*)\b/.test(q);
+      const flames = now.some(s => /\b(?:plamen\w*|hori|horet|kour\w*|dym\w*)\b/.test(s) && !smokeDenied.test(s) && !exhaust.test(s) && !foreign.test(s));
+      if (!heater && fuel && (burning || flames)) return urgent(tunnel ? 'burningTunnel' : parked ? 'fireParked' : 'fire');
+      if (burning) return urgent(tunnel ? 'burningTunnel' : parked ? 'burningParked' : 'burning');
+      if (hot) return urgent('cool');
+      if (tyre) return urgent(tunnel ? 'tunnelStop' : 'tyre');
     }
     const brakeFailure = /\b(?:nebrzdi|selhal[ay]? (?:mi )?brzdy|brzdy (?:mi )?nefunguji|brzdov\w* pedal (?:se )?(?:propad\w*|pada (?:az |skoro )?(?:k podlaze|na podlahu|na zem)|jde (?:az |skoro )?(?:k podlaze|na zem)|zabira (?:az |skoro )?u (?:zeme|podlahy)|ztvrdl)|(?:car |vehicle )?(?:will not|won t|cannot|can t) brake|no brakes|brakes? (?:(?:are|have) )?(?:(?:just|suddenly|completely) )?(?:not working|fail|failed|failing)|brake pedal (?:suddenly |just )?(?:sinks|goes) (?:all the way )?(?:to the floor|down)|bremst (?:gar |uberhaupt |ueberhaupt |plotzlich |ploetzlich )?nicht(?: mehr)?\b(?! (?:mehr )?(?:automatisch|selbststandig|selbststaendig|von allein|mit dem motor|beim loslassen|so (?:gut|stark)))|bremsen (?:funktionieren nicht|versagen|ausgefallen)|keine bremswirkung|ausfall der bremse|bremspedal (?:sinkt|fallt) (?:bis )?zum boden|(?:sinkt|fallt|faellt) (?:mir )?(?:mein|das) bremspedal (?:bis )?zum boden)\b/;
     // Require a loss of braking itself. A blown brake-light bulb, an EPB
@@ -6560,6 +6590,10 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     if (has(/posilovac\w* rizeni|snimac\w* uhlu (?:natoceni )?volantu|\bg85\b/)) return topic('volant-za-jizdy-ztezkne','diagnosis');
     if (has(/panoramatick\w* (?:stres|okn)|panoram\w*.*(?:listy|odtok|rolet)/)) return topic('voda-v-interieru-a-elektricke-zavady','sunroof-stuck-maintenance');
     if (has(/couvaci kamer/) && !has(/parkovac|parkpilot/)) return topic('infotainment-nefunguje-spravne','parking-assist');
+    // Past or denied smoke and burning smells still lead to the right guide, without an alarm.
+    if (has(/spalenin\w*|neco spaleneho|smrdel\w* spalen\w*|(?:kour|dym)\w* (?:uz )?(?:nejde|ustal|prestal)/) && !has(/kol[aeo]|brzd\w*|necit\w*|nesmrd\w*|zadn\w* (?:kour|dym)/)) return topic('kour-nebo-pozar-auta','smoke-or-steam');
+    if (has(/(?:bil\w*|hust\w*) (?:kour|par\w*) z vyfuku|z vyfuku (?:jde |se vali )?(?:bil\w*|hust\w*) (?:kour|par\w*)/) && has(/ubyva|mizi|chladic\w*|nemrz\w*|vod[aeyu]/)) return topic('ubyva-chladici-kapalina','coolant-without-puddle');
+    if (has(/pich\w* (?:jsem |jsme )?(?:kolo|gumu|pneumatik\w*)|mam defekt|defekt na (?:kole|pneumatice)/) && !has(/cena|kolik stoji|cenik/)) return topic('defekt-pneumatiky', has(/oprav\w*|lep\w*|hrebik|sada|sadu|pred \w+|vcera|minul\w*/) ? 'puncture-repairability' : 'now');
     if (!has(/pipa\w* naprazdno/) && has(/parkpilot|parkovac\w* (?:senzor|cidl)|couvaci kamer/))
       return has(/pipa\w*|nefung\w*|falesn\w*/) && !has(/kamer|obraz|dlouh\w* ton|neprerus\w*|parkpilot|lakuj\w*|ktery\w* .*senzor|vypne/) ? topic('parkovaci-senzory-pipaji','now') : topic('acc-front-assist-nedostupny','parking-pdc-camera');
     if (has(/(?:cep|tahl)\w* rizeni|axialni\w* tahl|manzet\w*.*hreben/)) return topic('auto-tahne-ke-strane','steering-linkage-play');

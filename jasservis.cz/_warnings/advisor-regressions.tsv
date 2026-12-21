@@ -839,3 +839,23 @@ cs	urgent	1	Vidím kouř	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	(?=.*
 cs	urgent	1	kouří se mi z kapoty	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	(?=.*opusťte vůz)	""
 cs	urgent	1	Píchl jsem kolo na dálnici	rady-pro-ridice/defekt-pneumatiky/#article-now	(?=.*výstražná světla)(?=.*svodidla)	""
 cs	urgent	1	Píská řemen a roste teplota	rady-pro-ridice/motor-se-prehriva/#article-now	(?=.*zastavte)	""
+cs	urgent	1	Cítím spáleninu a vidím kouř	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	(?=.*opusťte vůz)(?=.*112)	""
+cs	urgent	1	Cítím benzín a spáleninu	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	(?=.*opusťte vůz)(?=.*112)	klimatizac
+cs	urgent	1	Vidím kouř a cítím benzín	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	(?=.*opusťte vůz)	""
+cs	urgent	1	Píchl jsem kolo a z auta jde kouř	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	(?=.*opusťte vůz)	výstražná světla
+cs	urgent	1	Roste teplota a jde kouř z kapoty	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	(?=.*opusťte vůz)	""
+cs	urgent	1	Roste teplota a cítím spáleninu	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	(?=.*kouř)(?=.*112)	""
+cs	urgent	1	Za jízdy cítím spáleninu	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	(?=.*vypněte motor)(?=.*kouř)	""
+cs	urgent	1	Jedu po dálnici a píchl jsem kolo	rady-pro-ridice/defekt-pneumatiky/#article-now	(?=.*výstražná světla)(?=.*svodidla)	""
+cs	urgent	1	Nevidím kouř, ale cítím spáleninu	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	Bez kouře dál nejeďte	""
+cs	link	1	Stojím v garáži a cítím spáleninu	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	(?=.*garáž)(?=.*150 nebo 112)	Bezpečně zastavte
+cs	link	1	Jsem na parkovišti a z auta jde kouř	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	(?=.*vzdalte)(?=.*150 nebo 112)	Bezpečně zastavte
+cs	link	1	Auto přede mnou kouří	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	(?=.*nezastavujte)(?=.*odstup)	opusťte vůz
+cs	link	1	Vidím kouř u silnice, hoří tráva	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	(?=.*nezastavujte)	opusťte vůz
+cs	link	1	Píchl jsem kolo v tunelu	rady-pro-ridice/porucha-nehoda-pozar-v-tunelu/#article-detail-1	(?=.*SOS hlásku)(?=.*výstražná světla)	svodidla
+cs	nonurgent	1	Včera jsem cítil spáleninu	rady-pro-ridice/kour-nebo-pozar-auta/#article-smoke-or-steam		opusťte vůz
+cs	nonurgent	1	Minulý týden mi smrdělo něco spáleného	rady-pro-ridice/kour-nebo-pozar-auta/#article-smoke-or-steam		opusťte vůz
+cs	nonurgent	1	Píchl jsem kolo před týdnem	rady-pro-ridice/defekt-pneumatiky/#article-puncture-repairability		Bezpečně zastavte
+cs	nonurgent	1	Včera jsem píchl kolo, jak ho opravit	rady-pro-ridice/defekt-pneumatiky/#article-puncture-repairability		Bezpečně zastavte
+cs	nonurgent	1	Z výfuku jde bílý kouř a ubývá voda	rady-pro-ridice/ubyva-chladici-kapalina/#article-coolant-without-puddle		nenašli shodu
+cs	nonurgent	1	Kouř už nejde	rady-pro-ridice/kour-nebo-pozar-auta/#article-smoke-or-steam		opusťte vůz
