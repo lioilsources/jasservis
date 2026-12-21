@@ -2082,14 +2082,14 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     if (lang === 'cs') {
       const current = clauses.filter(s => !/\b(?:bez|zadny|zadna|nejde o|vyloucen\w*|po oprave|loni|drive|uz ne|neni|nebyl\w*)\b/.test(s));
       if (current.some(s => /\b(?:(?:smrdi|zapacha|citim|citit|smrad|zapach|unik|unika) (?:to |mi |po |z )*(?:plyn(?:u|em)?|cng|lpg)|(?:plyn|cng|lpg) (?:mi )?(?:unika|smrdi|zapacha))\b/.test(s))) return urgent('gas');
-      if (current.some(s => /\bunik (?:benzinu|nafty|paliva)\b/.test(s))) return urgent('fuel');
+      if (current.some(s => /\b(?:unik (?:benzinu|nafty|paliva)|unikajic\w* (?:benzin|nafta|naftu|palivo))\b/.test(s))) return urgent('fuel');
       if (current.some(s => /\b(?:(?:nejde|nefunguje|selhalo) (?:mi )?rizeni(?! (?:motoru|klimatizace|tempomatu|svetel|prevodovky|hlasem))|(?:ztuhl|ztuhnul|ztezkl) (?:mi )?volant|volant (?:mi )?(?:ztuhl|ztuhnul|ztezkl))\b/.test(s) &&
           !/\b(?:zamek|zamceny|nedrzi smer|zaparkovan\w*|po vypnuti|pred startem|pri startu)\b/.test(s))) return urgent('steering');
       if (current.some(s => /\b(?:(?:zhave|rozpalene|prehrate) (?:(?:leve|prave|predni|zadni) ){0,2}kolo|kolo (?:je )?(?:zhave|rozpalene|prehrate))\b/.test(s))) return urgent('wheel');
     }
     if (clauses.some(s => leakingFuel.some(re => re.test(s.replace(deniedFuel,' '))))) return urgent('fuel');
     if (lang === 'cs' && clauses.some(s =>
-      /\b(?:smrdi|zapacha) (?:to |mi |tu |tady |v aute |z auta |silne |po )*(?:benzinem|benzinu|naftou|nafte|palivem|palivu)\b/.test(s) &&
+      /\b(?:smrdi|zapacha) (?:to |mi |tu |tady |v aute |z auta |silne |po )*(?:benzin|benzinem|benzinu|nafta|naftou|nafte|palivo|palivem|palivu)\b/.test(s) &&
       !/\b(?:olej\w*|merka|vyfuk\w*|nesmrdi|nezapacha|uz ne|neni pravda|drive|vcera|loni)\b/.test(s))) return urgent('fuel');
     if (lang==='cs' && clauses.some(s=>/^citim (?:silne )?(?:benzin|naftu|palivo)$/.test(s))) return urgent('fuel');
     if (lang==='cs' && (q==='zapach paliva' || /^(?:puch|smrad|zapach) (?:z )?(?:benzinu|nafty|paliva)$/.test(q))) return urgent('fuel');
@@ -5307,7 +5307,8 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const rattle = rattleIntent(q, make);
     if (rattle) return rattle;
     if (!squeakWord.test(q) || /\b(?:nepiska\w*|nepisti|bez piskani|zadn\w* piskot\w*)\b/.test(q)) return;
-    if (/\b(?:alarm\w*|parkovaci senzor\w*)\b/.test(q)) return;
+    // A named belt has its own guide; a generic noise question would only delay it.
+    if (/\b(?:alarm\w*|parkovaci senzor\w*|remen\w*)\b/.test(q)) return;
     const whistle = /\b(?:pisk\w*|pist(?:i|eni|et)?)\b/.test(q);
     const title = whistle ? 'Pískání' : 'Skřípání';
     const choices = whistle ? whistleChoices : squeakChoices;
@@ -6559,10 +6560,12 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     if (has(/posilovac\w* rizeni|snimac\w* uhlu (?:natoceni )?volantu|\bg85\b/)) return topic('volant-za-jizdy-ztezkne','diagnosis');
     if (has(/panoramatick\w* (?:stres|okn)|panoram\w*.*(?:listy|odtok|rolet)/)) return topic('voda-v-interieru-a-elektricke-zavady','sunroof-stuck-maintenance');
     if (has(/couvaci kamer/) && !has(/parkovac|parkpilot/)) return topic('infotainment-nefunguje-spravne','parking-assist');
-    if (!has(/pipa\w* naprazdno/) && has(/parkpilot|parkovac\w* (?:senzor|cidl)|couvaci kamer/)) return topic('acc-front-assist-nedostupny','parking-pdc-camera');
+    if (!has(/pipa\w* naprazdno/) && has(/parkpilot|parkovac\w* (?:senzor|cidl)|couvaci kamer/))
+      return has(/pipa\w*|nefung\w*|falesn\w*/) && !has(/kamer|obraz|dlouh\w* ton|neprerus\w*|parkpilot|lakuj\w*|ktery\w* .*senzor|vypne/) ? topic('parkovaci-senzory-pipaji','now') : topic('acc-front-assist-nedostupny','parking-pdc-camera');
     if (has(/(?:cep|tahl)\w* rizeni|axialni\w* tahl|manzet\w*.*hreben/)) return topic('auto-tahne-ke-strane','steering-linkage-play');
     if (has(/lozisk\w*.*naboj kol|lozisk\w* (?:predniho |zadniho )?kol|magnetick\w* krouz/)) return topic('huceni-od-kola-za-jizdy','abs-bearing-encoder');
-    if (has(/volnobezk\w* alternator|drazkov\w* (?:klinovy )?rem|remen\w* prislusenstvi/)) return topic('kontrolka-dobijeni-za-jizdy','alternator-overrunning-pulley');
+    if (has(/volnobezk\w* alternator|drazkov\w* (?:klinovy )?rem|remen\w* prislusenstvi/))
+      return has(/pisk\w*|pisti\w*|vrz\w*|skrip\w*/) && !has(/volnobezk|alternator/) ? topic('piskani-remene-prislusenstvi','now') : topic('kontrolka-dobijeni-za-jizdy','alternator-overrunning-pulley');
   }
 
   async function focusedGuide(raw,make) {
