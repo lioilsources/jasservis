@@ -936,3 +936,39 @@ cs	tunnel_fire	1	Uz jsem vyjel z tunelu a ted jsem v dalsim tunelu, hori mi auto
 cs	tunnel_fire	1	Před tunelem hořelo jiné auto, teď jedu tunelem a kouří se mi z kapoty	rady-pro-ridice/porucha-nehoda-pozar-v-tunelu/#article-now	únikové cestě.*112	pokračujte|nezastavujte	search
 cs	tunnel_fire	1	V tunelu hoří auto přede mnou	rady-pro-ridice/porucha-nehoda-pozar-v-tunelu/#article-now	únikové cestě.*112	pokračujte|nezastavujte	search
 cs	urgent	1	Před tunelem hořelo jiné auto, teď mi z kapoty jde kouř	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	(?=.*opusťte vůz)(?=.*150 nebo 112)	Jste v tunelu|únikové|pokračujte|nezastavujte	search
+cs	urgent	1	Včera svítila kontrolka dnes mi hoří auto	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	(?=.*opusťte vůz)(?=.*150 nebo 112)	pokračujte|nezastavujte	search
+cs	urgent	1	vcera svitila kontrolka dnes mi hori auto	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	(?=.*opusťte vůz)(?=.*150 nebo 112)	pokračujte|nezastavujte	search
+cs	urgent	1	Včera svítila kontrolka. Dnes mi hoří auto	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	(?=.*opusťte vůz)(?=.*150 nebo 112)	pokračujte|nezastavujte	search
+cs	urgent	1	Dnes mi hoří auto včera svítila kontrolka	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	(?=.*opusťte vůz)(?=.*150 nebo 112)	pokračujte|nezastavujte	search
+cs	urgent	1	Včera jsem cítil spáleninu dnes mi z kapoty jde kouř	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	(?=.*opusťte vůz)(?=.*150 nebo 112)	pokračujte|nezastavujte	search
+cs	urgent	1	Z auta přede mnou jde kouř moje auto nebrzdí	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	brzd	opusťte vůz|pokračujte|nezastavujte	search
+cs	urgent	1	Z auta přede mnou jde kouř. Moje auto nebrzdí	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	brzd	opusťte vůz|pokračujte|nezastavujte	search
+cs	urgent	1	auto prede mnou hori moje auto nebrzdi	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	brzd	opusťte vůz|pokračujte|nezastavujte	search
+cs	urgent	1	Auto přede mnou hoří moje auto nebrzdí	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	brzd	opusťte vůz|pokračujte|nezastavujte	search
+cs	urgent	1	Auto přede mnou hoří. Moje auto nebrzdí.	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	brzd	opusťte vůz|pokračujte|nezastavujte	search
+cs	urgent	1	Moje auto nebrzdí auto přede mnou hoří	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	brzd	opusťte vůz|pokračujte|nezastavujte	search
+cs	link	1	Moje auto nehoří kouří se z auta za mnou	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	(?=.*nezastavujte)(?=.*odstup)	opusťte vůz	search
+cs	link	1	moje auto nehori kouri se z auta za mnou	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	(?=.*nezastavujte)(?=.*odstup)	opusťte vůz	search
+cs	link	1	Moje auto nehoří. Kouří se z auta za mnou	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	(?=.*nezastavujte)(?=.*odstup)	opusťte vůz	search
+cs	link	1	Nehoří moje auto kouří se z auta za mnou	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	(?=.*nezastavujte)(?=.*odstup)	opusťte vůz	search
+cs	link	1	Kouří se z auta za mnou moje auto nehoří	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	(?=.*nezastavujte)(?=.*odstup)	opusťte vůz	search
+cs	link	1	Hoří auto za mnou moje auto je v pořádku	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	(?=.*nezastavujte)(?=.*odstup)	opusťte vůz	search
+cs	link	1	Moje auto je v pořádku hoří auto za mnou	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	(?=.*nezastavujte)(?=.*odstup)	opusťte vůz	search
+cs	link	1	Vidím kouř z auta přede mnou	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	(?=.*nezastavujte)(?=.*odstup)	opusťte vůz	search
+cs	link	1	Auto přede mnou hoří a vidím kouř	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	(?=.*nezastavujte)(?=.*odstup)	opusťte vůz	search
+cs	urgent	1	Auto přede mnou nekouří, kouří moje auto	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	(?=.*opusťte vůz)(?=.*150 nebo 112)	pokračujte|nezastavujte	search
+cs	urgent	1	Auto přede mnou nekouří kouří moje auto	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	(?=.*opusťte vůz)(?=.*150 nebo 112)	pokračujte|nezastavujte	search
+cs	urgent	1	Moje auto kouří auto přede mnou nekouří	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	(?=.*opusťte vůz)(?=.*150 nebo 112)	pokračujte|nezastavujte	search
+cs	urgent	1	Nehoří auto přede mnou, ale moje	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	(?=.*opusťte vůz)(?=.*150 nebo 112)	pokračujte|nezastavujte	search
+cs	urgent	1	Nehoří auto přede mnou ale moje	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	(?=.*opusťte vůz)(?=.*150 nebo 112)	pokračujte|nezastavujte	search
+cs	urgent	1	Nehori auto prede mnou ale moje	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	(?=.*opusťte vůz)(?=.*150 nebo 112)	pokračujte|nezastavujte	search
+cs	urgent	1	Kouří moje auto	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	(?=.*opusťte vůz)(?=.*150 nebo 112)	pokračujte|nezastavujte	search
+cs	link	1	Moje auto nehoří ale auto přede mnou	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	(?=.*nezastavujte)(?=.*odstup)	opusťte vůz	search
+cs	link	1	V garáži hoří auto vedle mě a moje auto je v pořádku	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	(?=.*pěšky)(?=.*garáže)(?=.*150 nebo 112)	pokračujte|Bezpečně zastavte	search
+cs	link	1	Stojím v podzemní garáži, hoří auto vedle mě	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	(?=.*pěšky)(?=.*garáže)(?=.*150 nebo 112)	pokračujte|Bezpečně zastavte	search
+cs	link	1	Stojím v podzemní garáži hoří auto vedle mě	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	(?=.*pěšky)(?=.*garáže)(?=.*150 nebo 112)	pokračujte|Bezpečně zastavte	search
+cs	link	1	Stojim v podzemni garazi hori auto vedle me	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	(?=.*pěšky)(?=.*garáže)(?=.*150 nebo 112)	pokračujte|Bezpečně zastavte	search
+cs	link	1	Na parkovišti hoří auto vedle mého	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	(?=.*pěšky)(?=.*150 nebo 112)	pokračujte|Bezpečně zastavte	search
+cs	link	1	Stojím v garáži a z auta mi jde kouř	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	(?=.*vzdalte)(?=.*150 nebo 112)	Hoří-li jiné vozidlo|pokračujte|Bezpečně zastavte	search
+cs	nonurgent	1	motor nehoří, jen mi nejde topení	rady-pro-ridice/auto-netopi-ventilator-fouka/		opusťte vůz|150 nebo 112	search
+cs	nonurgent	1	motor nehori jen mi nejde topeni	rady-pro-ridice/auto-netopi-ventilator-fouka/		opusťte vůz|150 nebo 112	search

@@ -176,6 +176,66 @@ def check_search(page, origin, case):
         raise ValueError(f'search: issued an emergency stop for a denied warning: {text}')
 
 
+FIELD_CASES = [
+    # (question without punctuation, required text, forbidden text)
+    ('Auto přede mnou hoří moje auto nebrzdí', r'brzd', r'opusťte vůz|pokračujte'),
+    ('Včera svítila kontrolka dnes mi hoří auto', r'opusťte vůz.*150 nebo 112', r'pokračujte'),
+    ('Moje auto nehoří kouří se z auta za mnou', r'nezastavujte.*odstup', r'opusťte vůz'),
+]
+
+
+def check_field_independence(page, origin):
+    """The same question gets the same answer whatever the other field on the hub holds."""
+    hub = origin + '/kontrolky-a-vystrazna-hlaseni/'
+    for question, required, forbidden in FIELD_CASES:
+        punctuated = question.replace(' moje', '. Moje').replace(' dnes', '. Dnes').replace(' kouří', '. Kouří')
+        # Assistant: empty search field, an unrelated word, and the punctuated variant left in search.
+        answers = set()
+        for other in ('', 'klimatizace', punctuated):
+            page.goto(hub)
+            if other:
+                page.locator('#warning-query').fill(other)
+                expect(page.locator('#warning-search [role=status]').first).to_have_text(re.compile(r'\S'))
+            page.locator('button.js-assistant').first.click()
+            dialog = page.locator('#advisor[open]')
+            dialog.locator('#ask-text').fill(question)
+            dialog.locator('#ask-text').press('Enter')
+            status = dialog.locator('[role=status]')
+            dialog.locator('ul li a:visible').first.wait_for()
+            text = status.inner_text()
+            if not re.search(required, text, re.I | re.S) or re.search(forbidden, text, re.I | re.S):
+                raise ValueError(f'assistant with search field {other!r}: {question}: {text}')
+            answers.add(text)
+        if len(answers) != 1:
+            raise ValueError(f'assistant answer depends on the search field: {question}: {answers}')
+        # Search: empty assistant field and the punctuated variant left in the assistant.
+        answers = set()
+        for other in ('', punctuated):
+            page.goto(hub)
+            if other:
+                page.locator('button.js-assistant').first.click()
+                dialog = page.locator('#advisor[open]')
+                dialog.locator('#ask-text').fill(other)
+                dialog.locator('#ask-text').press('Enter')
+                dialog.locator('ul li a:visible').first.wait_for()
+                dialog.locator('.close-advisor').click()
+            field = page.locator('#warning-query')
+            status = page.locator('#warning-search [role=status]').first
+            field.fill(question)
+            expect(status).to_have_text(re.compile(r'\S'))
+            text = ''
+            for _ in range(20):
+                page.wait_for_timeout(150)
+                if status.inner_text() == text:
+                    break
+                text = status.inner_text()
+            if not re.search(required, text, re.I | re.S) or re.search(forbidden, text, re.I | re.S):
+                raise ValueError(f'search with assistant field {other!r}: {question}: {text}')
+            answers.add(text)
+        if len(answers) != 1:
+            raise ValueError(f'search answer depends on the assistant field: {question}: {answers}')
+
+
 def check_paste_limits(page, origin, surface):
     # The final symptom after character 100 was silently lost with maxlength=100.
     # keyboard.insert_text goes through the browser's real insertion path.
@@ -309,6 +369,12 @@ def main():
                         print(f'new question OK: {lang} {surface}')
                     except Exception as exc:
                         failed.append((lang, 'new question: ' + surface, str(exc)))
+                if lang == 'cs':
+                    try:
+                        check_field_independence(page, origin)
+                        print('field independence OK: assistant and hub search')
+                    except Exception as exc:
+                        failed.append((lang, 'field independence', str(exc)))
                 if lang == 'cs' and not args.regressions_only:
                     for surface in ('external dialog', 'hub dialog', 'inline search'):
                         try:
