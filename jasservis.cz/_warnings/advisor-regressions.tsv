@@ -859,3 +859,20 @@ cs	nonurgent	1	Píchl jsem kolo před týdnem	rady-pro-ridice/defekt-pneumatiky/
 cs	nonurgent	1	Včera jsem píchl kolo, jak ho opravit	rady-pro-ridice/defekt-pneumatiky/#article-puncture-repairability		Bezpečně zastavte
 cs	nonurgent	1	Z výfuku jde bílý kouř a ubývá voda	rady-pro-ridice/ubyva-chladici-kapalina/#article-coolant-without-puddle		nenašli shodu
 cs	nonurgent	1	Kouř už nejde	rady-pro-ridice/kour-nebo-pozar-auta/#article-smoke-or-steam		opusťte vůz
+cs	urgent	1	Píchl jsem kolo a auto nebrzdí	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	brzd	svodidla|výstražná světla
+cs	urgent	1	Pichl jsem kolo a auto nebrzdi	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	brzd	svodidla
+cs	urgent	1	Praskla mi pneumatika a nebrzdí mi auto	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	brzd	""
+cs	urgent	1	Cítím spáleninu a auto nebrzdí	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	brzd	Z bezpečné vzdálenosti se podívejte
+cs	urgent	1	Citim spaleninu a auto nebrzdi	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	brzd	""
+cs	urgent	1	Cítím spáleninu a svítí červená olejnička	rady-pro-ridice/cervena-vystraha-tlaku-oleje/#article-now	(?=.*vypněte motor)(?=.*nestartujte)	""
+cs	urgent	1	Citim spaleninu a sviti cervena olejnicka	rady-pro-ridice/cervena-vystraha-tlaku-oleje/#article-now	(?=.*vypněte motor)(?=.*nestartujte)	""
+cs	nonurgent	1	Teplota motoru roste normálně po nastartování	rady-pro-ridice/motor-se-prehriva/		Při přehřátí motoru
+cs	nonurgent	1	Teplota motoru roste normalne po nastartovani	rady-pro-ridice/motor-se-prehriva/		Při přehřátí motoru
+cs	urgent	1	Není pravda, že vidím kouř, ale auto nebrzdí	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	brzd	opusťte vůz|150 nebo 112
+cs	urgent	1	Není pravda, že vidím kouř, ale cítím spáleninu	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	Bez kouře dál nejeďte	opusťte vůz se všemi
+cs	urgent	1	Už jsem vyjel z tunelu a cítím spáleninu	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	(?=.*kouř)(?=.*112)	Jste v tunelu|únikové
+cs	urgent	1	Uz jsem vyjel z tunelu a citim spaleninu	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	(?=.*kouř)(?=.*112)	Jste v tunelu|únikové
+cs	urgent	1	Už nejsem v tunelu a vidím kouř	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	(?=.*opusťte vůz)(?=.*150 nebo 112)	únikové
+cs	urgent	1	Uz nejsem v tunelu a vidim kour	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	(?=.*opusťte vůz)(?=.*150 nebo 112)	únikové
+cs	nonurgent	1	Není pravda, že vidím kouř	pomoc/		opusťte vůz|150 nebo 112
+cs	nonurgent	1	Neni pravda, ze vidim kour	pomoc/		opusťte vůz|150 nebo 112

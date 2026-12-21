@@ -2115,16 +2115,18 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const wheelRubbing = /\b(?:(?:drhn\w*|dre|skrip\w*) (?:mi )?(?:u |od )?(?:(?:jedno|leve|prave|predni|zadni) ){0,2}kol[ao]|\bkol[ao] (?:mi )?(?:drhn\w*|dre|skrip\w*))\b/;
     const burningNearWheel = /\b(?:smrdi|zapacha|citit|je citit|zapach) (?:to |tam )?(?:spalenin\w*|spalen\w* gum\w*)\b/;
     if (clauses.some(s=>hotWheel.test(s) || lang==='cs' && wheelRubbing.test(s) && burningNearWheel.test(s))) return urgent('wheel');
+    // Lower-level dangers wait until brake failure and oil pressure have been checked.
+    let deferredDanger = '';
     if (lang==='cs') {
       // Only what is happening now raises an alarm. Past events, denials and smoke
       // from someone else's vehicle or from the roadside are handled separately.
-      const past = /\b(?:vcera|predevcirem|loni|drive|minul\w*|pred (?:tydnem|mesicem|rokem|\w+ dny|\w+ tydny|chvili)|uz (?:ne\w*|nejde|neroste)|cit(?:il|ila|ili)|smrdel\w*|zapachal\w*|kouril\w*|pichl\w* jsem (?:kolo |gumu )?(?:vcera|pred))\b/;
+      const past = /\b(?:vcera|predevcirem|loni|drive|minul\w*|pred (?:tydnem|mesicem|rokem|\w+ dny|\w+ tydny|chvili)|uz (?:necit\w*|nesmrdi|nezapacha|nevidim|nekouri|nedymi|nehori|nejde|neroste|neni (?:citit|videt))|cit(?:il|ila|ili)|smrdel\w*|zapachal\w*|kouril\w*|pichl\w* jsem (?:kolo |gumu )?(?:vcera|pred))\b/;
       const now = clauses.filter(s => !past.test(s));
-      const tunnel = /\btunel\w*/.test(q);
+      const tunnel = /\btunel\w*/.test(q) && !/\b(?:vyjel\w* (?:jsem |jsme )?z tunelu|(?:uz )?nejsem v tunelu|(?:uz )?nejsme v tunelu|za tunelem|pred tunelem|mimo tunel|opustil\w* (?:jsem |jsme )?tunel)\b/.test(q);
       const parked = /\b(?:v garazi|garaz\w*|na parkovisti|zaparkovan\w*|doma|pri nabijeni|nabiji se)\b/.test(q) && !/\b(?:za jizdy|jedu|jedeme|na dalnici|na silnici)\b/.test(q);
       const foreign = /\b(?:prede mnou|za mnou|vedle me|v protismeru|na krajnici|u silnice|vedle silnice|hori trava|hori les|jine auto|cizi auto|kamion|autobus)\b/;
       const smokeWord = /\b(?:(?:vidim|je videt|jde|vali se|stoupa) (?:mi )?(?:z auta |z motoru |zpod kapoty |z kapoty |z pod kapoty |z palubni desky |z kabiny )?(?:kour|dym)\w*|(?:kouri|dymi) se (?:mi )?(?:z )?(?:auto|motor|kapot\w*|z auta|z motoru)?|auto (?:mi )?(?:kouri|dymi))\b/;
-      const smokeDenied = /\b(?:nevidim|neni videt|zadn\w*|bez|nekouri|nedymi)\b|\b(?:kour|dym) (?:uz )?(?:nejde|neni|ustal|prestal)\b/;
+      const smokeDenied = /\b(?:nevidim|neni videt|zadn\w*|bez|nekouri|nedymi|neni pravda|nerikam|netvrdim|nepravda)\b|\b(?:kour|dym) (?:uz )?(?:nejde|neni|ustal|prestal)\b/;
       const exhaust = /\b(?:z vyfuku|vyfuk\w*)\b/;
       const burningSmell = /\b(?:(?:citim|citime|citit|je citit|smrdi|zapacha|smrad|zapach|puch) (?:to |mi |tu |tady |v aute |z auta |z motoru |z kabiny |pod kapotou |po |jako |a )*(?:spalenin\w*|spalen[eya]\w*|neco spaleneho)|zapach spaleniny|smrdi spalenina|(?:neco )?se (?:mi )?(?:tu |v aute |pod kapotou )?pali)\b/;
       const bonnetSmell = /\b(?:smrdi|zapacha|smrad|zapach|puch) (?:mi )?(?:neco )?(?:pod kapotou|z motoru|z motoroveho prostoru)\b/;
@@ -2135,19 +2137,22 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       const smellsBurnt = s => burningSmell.test(s) || /\b(?:citim|citime|citit|je citit|smrdi|zapacha|zapach|smrad|puch)\b/.test(s) && /\b(?:spalenin\w*|spalen[eya]\w*)\b/.test(s);
       const burning = now.some(s => (smellsBurnt(s) || bonnetSmell.test(s) && !/\b(?:olej\w*|chladic\w*|nemrz\w*|benzin\w*|naft\w*|paliv\w*|plyn\w*|sladk\w*|vajic\w*|sir\w*)\b/.test(s)) && !notBurning.test(s));
       const fuel = now.some(s => fuelSmell.test(s) && !/\b(?:necitim|nesmrdi|nezapacha|tankoval\w*|u pumpy|na pumpe|olej\w*|v oleji)\b/.test(s));
-      const hot = now.some(s => /\b(?:(?:roste|stoupa|jde nahoru|leze nahoru) (?:mi )?teplot\w*|teplot\w* (?:motoru |chladici kapaliny )?(?:mi )?(?:roste|stoupa|jde nahoru|je v cervenem)|rucick\w* teploty (?:mi )?(?:roste|stoupa|jde nahoru))\b/.test(s));
+      const warmUp = /\b(?:normaln\w*|po (?:na)?startovani|po startu|zahriva\w*|pri zahrivani|na provozni teplotu|na 90)\b/;
+      const hot = now.some(s => !warmUp.test(s) && /\b(?:(?:roste|stoupa|jde nahoru|leze nahoru) (?:mi )?teplot\w*|teplot\w* (?:motoru |chladici kapaliny )?(?:mi )?(?:roste|stoupa|jde nahoru|je v cervenem)|rucick\w* teploty (?:mi )?(?:roste|stoupa|jde nahoru))\b/.test(s));
       const tyre = now.some(s => /\b(?:pich(?:l|la|li) (?:jsem |jsme )?(?:kolo|gumu|pneumatik\w*)|defekt (?:na )?(?:kole|pneumatice|gumy|pneumatiky)|(?:praskla|ustrelila|bouchla) (?:mi )?(?:pneumatika|guma)|(?:kolo|pneumatika|guma) (?:mi )?(?:uchazi|splaskl\w*|praskl\w*|bouchl\w*))\b/.test(s) &&
           !/\b(?:jak opravit|jak ho opravit|cena|kolik stoji|oprava|opravit|pojistovn\w*|po oprave|bok\w*|bocnic\w*|rozriznut\w*|sada|sadu|lepen\w*)\b/.test(s));
       // The most serious danger decides the answer when several are reported together.
+      // Visible smoke or fire answers at once; brake failure and oil pressure are checked
+      // next, and only then a burning smell, overheating or a puncture.
       if (ownSmoke && !tunnel) return urgent(parked ? 'fireParked' : 'fire');
       if (!ownSmoke && otherSmoke && !burning && !fuel) return urgent('otherFire');
       // An auxiliary heater has its own fuel and smoke advice further on.
       const heater = /\b(?:webasto|eberspacher|nezavisl\w* topen\w*|prid\w* topen\w*)\b/.test(q);
       const flames = now.some(s => /\b(?:plamen\w*|hori|horet|kour\w*|dym\w*)\b/.test(s) && !smokeDenied.test(s) && !exhaust.test(s) && !foreign.test(s));
-      if (!heater && fuel && (burning || flames)) return urgent(tunnel ? 'burningTunnel' : parked ? 'fireParked' : 'fire');
-      if (burning) return urgent(tunnel ? 'burningTunnel' : parked ? 'burningParked' : 'burning');
-      if (hot) return urgent('cool');
-      if (tyre) return urgent(tunnel ? 'tunnelStop' : 'tyre');
+      if (!heater && fuel && (burning || flames)) deferredDanger = tunnel ? 'burningTunnel' : parked ? 'fireParked' : 'fire';
+      else if (burning) deferredDanger = tunnel ? 'burningTunnel' : parked ? 'burningParked' : 'burning';
+      else if (hot) deferredDanger = 'cool';
+      else if (tyre) deferredDanger = tunnel ? 'tunnelStop' : 'tyre';
     }
     const brakeFailure = /\b(?:nebrzdi|selhal[ay]? (?:mi )?brzdy|brzdy (?:mi )?nefunguji|brzdov\w* pedal (?:se )?(?:propad\w*|pada (?:az |skoro )?(?:k podlaze|na podlahu|na zem)|jde (?:az |skoro )?(?:k podlaze|na zem)|zabira (?:az |skoro )?u (?:zeme|podlahy)|ztvrdl)|(?:car |vehicle )?(?:will not|won t|cannot|can t) brake|no brakes|brakes? (?:(?:are|have) )?(?:(?:just|suddenly|completely) )?(?:not working|fail|failed|failing)|brake pedal (?:suddenly |just )?(?:sinks|goes) (?:all the way )?(?:to the floor|down)|bremst (?:gar |uberhaupt |ueberhaupt |plotzlich |ploetzlich )?nicht(?: mehr)?\b(?! (?:mehr )?(?:automatisch|selbststandig|selbststaendig|von allein|mit dem motor|beim loslassen|so (?:gut|stark)))|bremsen (?:funktionieren nicht|versagen|ausgefallen)|keine bremswirkung|ausfall der bremse|bremspedal (?:sinkt|fallt) (?:bis )?zum boden|(?:sinkt|fallt|faellt) (?:mir )?(?:mein|das) bremspedal (?:bis )?zum boden)\b/;
     // Require a loss of braking itself. A blown brake-light bulb, an EPB
@@ -2325,6 +2330,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const lowPressure = /\b(?:nizk\w* tlak (?:motorov\w* )?oleje|low (?:engine )?oil pressure|(?:engine )?oil pressure (?:too )?low|(?:oel|ol)druck (?:ist )?(?:zu )?niedrig|niedrig\w* (?:oel|ol)druck)\b/;
     const oilStop = /\b(?:stop (?:tlak\w* (?:motorov\w* )?oleje|(?:engine )?oil pressure|(?:oe|o)ldruck)|(?:tlak\w* (?:motorov\w* )?oleje|(?:engine )?oil pressure(?: (?:warning|light))?|(?:oe|o)ldruck(?:warnung)?) (?:(?:hlasi|ukazuje|says|shows|reads|zeigt|meldet) )?stop)\b/;
     if (clauses.some(s=>oilStop.test(s.replace(/\bstart stop\b/g,' ')) || lowPressure.test(s) || movingOil.test(s) || pressureWarning.test(s) || redOil.test(s) && !/\b(?:red oil level|cerven\w* (?:kontrolk\w* )?hladin\w*|rote?[nrs]? (?:oel|ol)stand\w*)\b/.test(s))) return urgent('oil');
+    if (deferredDanger) return urgent(deferredDanger);
     const redCool = /\b(?:rucicka|ukazatel) teploty (?:motoru |vody |chladici kapaliny )?(?:je |stoji |zustala )?v cerven(?:em|ym|e zone)\b|\b(?:(?:sviti|blika) (?:mi )?cerven\w* voda|cerven\w* (?:kontrolk\w*|vystrah\w*|symbol) (?:chladici kapal\w*|chlazen\w*|teplot\w*|teplomer\w*)|cerven\w* (?:(?:mi )?(?:blika|sviti) (?:mi )?)?(?:teplot\w* (?:motor\w*|vody)|teplomer\w*)|teplomer (?:mi )?(?:blika|sviti) cervene|red (?:(?:engine|coolant) )?(?:coolant|cooling(?: system)?|temperature) (?:warn\w*|light|lamp|symbol|icon)|red thermometer(?: symbol| icon)?|rot\w* (?:ku(?:e)?hl(?:mittel|wasser)|motortemperatur|temperatur)(?:warn\w*|leucht\w*|kontroll\w*)|rot\w* warn(?:leuchte|lampe|ung) (?:fur |fuer )?(?:ku(?:e)?hlmittel|motortemperatur))\b/;
     const overheats = /\b(?:prehr(?:iva|ejva) se (?:mi )?motor|motor (?:se )?(?:prehriva|prehrejva|prehral|vari)|(?:auto|vuz) (?:se )?(?:prehriva|prehrejva)|prehraty motor|vari (?:mi )?motor|engine (?:is |has )?overheat\w*|overheating engine|motor (?:ist |wird )?(?:uberhitzt|ueberhitzt|(?:viel )?zu heiss))\b/;
     // Coolant boiling or steam in the engine bay is distinct from water
