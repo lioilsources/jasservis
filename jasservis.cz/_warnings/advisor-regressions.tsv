@@ -783,3 +783,41 @@ cs	urgent	1	Včera DSG přestalo zabírat, teď se od kola kouří.	rady-pro-rid
 cs	urgent	1	Převodovka se odpojila při předjíždění, po chvíli zase zabrala.	rady-pro-ridice/prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/#article-action	dál nejeďte	""
 cs	urgent	1	Před týdnem přestalo zabírat DSG, ale právě teď se kouří z pravého zadního kola.	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	(?=.*opusťte)(?=.*112)	""
 cs	urgent	1	Za jízdy se mi odpojilo DSG, za chvíli zase jede.	rady-pro-ridice/prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/#article-action	dál nejeďte	""
+cs	urgent	1	Jedu v protisměru na dálnici	rady-pro-ridice/dopravni-nehoda-v-cesku/#article-wrong-way-self	(?=.*bezpečně zastavte)(?=.*výstražná)(?=.*neotáčejte)(?=.*necouvejte)(?=.*158)	držte se vpravo|nepředjíždějte
+cs	urgent	1	Na dálnici jsem v protisměru a proti mně jede auto	rady-pro-ridice/dopravni-nehoda-v-cesku/#article-wrong-way-self	(?=.*bezpečně zastavte)(?=.*výstražná)(?=.*neotáčejte)(?=.*necouvejte)(?=.*158)	držte se vpravo|nepředjíždějte
+cs	urgent	1	Protisměrem na dálnici jedu já	rady-pro-ridice/dopravni-nehoda-v-cesku/#article-wrong-way-self	(?=.*bezpečně zastavte)(?=.*výstražná)(?=.*neotáčejte)(?=.*necouvejte)(?=.*158)	držte se vpravo|nepředjíždějte
+cs	urgent	1	Na dálnici jsem omylem najela do protisměru	rady-pro-ridice/dopravni-nehoda-v-cesku/#article-wrong-way-self	(?=.*bezpečně zastavte)(?=.*výstražná)(?=.*neotáčejte)(?=.*necouvejte)(?=.*158)	držte se vpravo|nepředjíždějte
+cs	urgent	1	Na dálnici jsem omylem vjel do protisměru a vidím proti sobě auto	rady-pro-ridice/dopravni-nehoda-v-cesku/#article-wrong-way-self	(?=.*bezpečně zastavte)(?=.*výstražná)(?=.*neotáčejte)(?=.*necouvejte)(?=.*158)	držte se vpravo|nepředjíždějte
+cs	urgent	1	Na dálnici jsem vjel do protisměru, nejede proti mně nikdo	rady-pro-ridice/dopravni-nehoda-v-cesku/#article-wrong-way-self	(?=.*bezpečně zastavte)(?=.*výstražná)(?=.*neotáčejte)(?=.*necouvejte)(?=.*158)	držte se vpravo|nepředjíždějte
+cs	urgent	1	Omylem jsem najel na D1 do protisměru, nevidím kvůli husté mlze	rady-pro-ridice/dopravni-nehoda-v-cesku/#article-wrong-way-self	(?=.*bezpečně zastavte)(?=.*výstražná)(?=.*neotáčejte)(?=.*necouvejte)(?=.*158)	držte se vpravo|nepředjíždějte
+cs	link	1	Viděl jsem auto na dálnici v protisměru	rady-pro-ridice/dopravni-nehoda-v-cesku/#article-wrong-way	(?=.*zpomalte)(?=.*nepředjíždějte)(?=.*158)	neotáčejte|necouvejte|ihned bezpečně zastavte
+cs	link	1	Jedu po dálnici a auto proti mně jede v protisměru	rady-pro-ridice/dopravni-nehoda-v-cesku/#article-wrong-way	(?=.*zpomalte)(?=.*nepředjíždějte)(?=.*158)	neotáčejte|necouvejte|ihned bezpečně zastavte
+cs	link	1	Vjel jsem na D1 a proti mně jede v protisměru auto	rady-pro-ridice/dopravni-nehoda-v-cesku/#article-wrong-way	(?=.*zpomalte)(?=.*nepředjíždějte)(?=.*158)	neotáčejte|necouvejte|ihned bezpečně zastavte
+cs	link	1	Jedu na dálnici, v protisměru jede auto	rady-pro-ridice/dopravni-nehoda-v-cesku/#article-wrong-way	(?=.*zpomalte)(?=.*nepředjíždějte)(?=.*158)	neotáčejte|necouvejte|ihned bezpečně zastavte
+cs	link	1	Na D1 nejsem v protisměru, ale jiné auto ano	rady-pro-ridice/dopravni-nehoda-v-cesku/#article-wrong-way	(?=.*zpomalte)(?=.*nepředjíždějte)(?=.*158)	neotáčejte|necouvejte|ihned bezpečně zastavte
+cs	link	1	Na D1 vidim auto jet v protismeru	rady-pro-ridice/dopravni-nehoda-v-cesku/#article-wrong-way	(?=.*zpomalte)(?=.*nepředjíždějte)(?=.*158)	neotáčejte|necouvejte|ihned bezpečně zastavte
+cs	link	1	Na dálnici jsem v protisměru potkal auto	rady-pro-ridice/dopravni-nehoda-v-cesku/#article-wrong-way	(?=.*zpomalte)(?=.*nepředjíždějte)(?=.*158)	neotáčejte|necouvejte|ihned bezpečně zastavte
+cs	link	1	V protisměru jsem na D1 potkal kamion	rady-pro-ridice/dopravni-nehoda-v-cesku/#article-wrong-way	(?=.*zpomalte)(?=.*nepředjíždějte)(?=.*158)	neotáčejte|necouvejte|ihned bezpečně zastavte
+cs	link	1	Jedu po dálnici, v protisměru auto	rady-pro-ridice/dopravni-nehoda-v-cesku/#article-wrong-way	(?=.*zpomalte)(?=.*nepředjíždějte)(?=.*158)	neotáčejte|necouvejte|ihned bezpečně zastavte
+cs	link	1	Vjel jsem na dálnici, v protisměru jede auto	rady-pro-ridice/dopravni-nehoda-v-cesku/#article-wrong-way	(?=.*zpomalte)(?=.*nepředjíždějte)(?=.*158)	neotáčejte|necouvejte|ihned bezpečně zastavte
+cs	link	1	Jedu po D1, v protisměru se na mne řítí auto	rady-pro-ridice/dopravni-nehoda-v-cesku/#article-wrong-way	(?=.*zpomalte)(?=.*nepředjíždějte)(?=.*158)	neotáčejte|necouvejte|ihned bezpečně zastavte
+cs	link	1	Na D1 jsem v protisměru potkal kamion, já jedu správně	rady-pro-ridice/dopravni-nehoda-v-cesku/#article-wrong-way	(?=.*zpomalte)(?=.*nepředjíždějte)(?=.*158)	neotáčejte|necouvejte|ihned bezpečně zastavte
+cs	link	1	Protisměr na dálnici	rady-pro-ridice/dopravni-nehoda-v-cesku/#article-wrong-way	(?=.*zastavte)(?=.*neotáčejte)(?=.*zpomalte)(?=.*158)(?=.*vy, nebo jiné auto)	držte se vpravo
+cs	link	1	Na D1 Enyaq defekt kola potřebuji odtah	rady-pro-ridice/defekt-pneumatiky/#article-now	(?=.*kolo neměňte)(?=.*svodidla)	dobití
+cs	link	1	Na dálnici je můj elektromobil porucha vysokonapěťového systému odtah	rady-pro-ridice/odtah-nepojizdneho-vozu/#article-ev-empty	(?=.*nenabíjejte)(?=.*nedotýkejte)	přepravy na plošině k nabíječce
+cs	link	1	Elektromobil baterie syčí ale bez kouře	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	(?=.*opusťte vůz)(?=.*112)	dobití
+cs	link	1	Na dálnici auto v protisměru a syčí baterie elektromobilu	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	(?=.*opusťte vůz)(?=.*112)	nepředjíždějte
+cs	link	1	Na D1 jedu v protisměru a auto nebrzdí	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	(?=.*zastavte)(?=.*112)	držte se vpravo
+cs	link	1	Prší a přestalo zabírat DSG při předjíždění	rady-pro-ridice/prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/#article-action	(?=.*dál nejeďte)(?=.*odtah)	rychlé stírání
+cs	link	1	Na dálnici mi došel benzín	rady-pro-ridice/odtah-nepojizdneho-vozu/#article-fuel	(?=.*nechoďte)(?=.*1224)	dobití
+cs	link	1	Jedu po dálnici a hustě prší a nestíhají stěrače	rady-pro-ridice/sterace-prestaly-stirat/#article-downpour	(?=.*zpomalte)(?=.*odstup)(?=.*rychlé stírání)	přidejte plyn
+cs	link	1	Přede mnou je velká louže, můžu ji projet?	rady-pro-ridice/aquaplaning/#article-standing-water	(?=.*nevjíždějte)	projeďte
+cs	link	1	Přejel jsem psa	rady-pro-ridice/dopravni-nehoda-v-cesku/#article-animal	(?=.*158)(?=.*nesahejte)	naložte
+cs	link	1	Auto mě vybržďuje	rady-pro-ridice/dopravni-nehoda-v-cesku/#article-brake-check	(?=.*brzděte)(?=.*neoplácejte)	zrychlete
+cs	link	1	Lepí se mi na zadek	rady-pro-ridice/dopravni-nehoda-v-cesku/#article-tailgating	(?=.*nebrzděte naschvál)	zrychlete
+cs	link	1	Z auta přede mnou něco upadlo a rozbilo mi okno	rady-pro-ridice/poskozene-celni-sklo/#article-falling-load	(?=.*112)(?=.*158)(?=.*nepronásledujte)	dojeďte
+cs	link	1	Na dálnici mi došla baterka v elektromobilu	rady-pro-ridice/odtah-nepojizdneho-vozu/#article-ev-empty	(?=.*nedobíjejte)(?=.*plošině)	roztáhněte
+cs	link	1	Proč netáhnout elektromobil na laně?	rady-pro-ridice/odtah-nepojizdneho-vozu/#article-ev-rope	(?=.*elektromotor)(?=.*poškození)(?=.*plošinu)	roztáhněte
+cs	link	1	Na dálnici se mi v Enyaqu vybila 12V baterie	rady-pro-ridice/odtah-nepojizdneho-vozu/#article-locked-tow-12v	(?=.*12V)(?=.*asistenci)	dobití
+cs	link	1	Auto přede mnou kličkuje a chvíli jede pomalu pak rychle	rady-pro-ridice/dopravni-nehoda-v-cesku/#article-erratic	(?=.*odstup)(?=.*158)	zastavte ho
+cs	link	1	Na dálnici jsem uvízl v zaplaveném podjezdu	rady-pro-ridice/auto-v-hluboke-vode/#article-now	(?=.*112)(?=.*nestartujte)	projeďte
