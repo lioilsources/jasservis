@@ -896,7 +896,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     function consider(result) {
       if (!result?.drivingAdvice && !result?.emergency) return;
       const link=result.items?.[0]?.href || '';
-      const score=/kour-nebo-pozar|zeleznicni-prejezd|pozar-|v-tunelu/.test(link) ? 5 :
+      const score=result.otherVehicle ? 0.5 : /kour-nebo-pozar|zeleznicni-prejezd|pozar-|v-tunelu/.test(link) ? 5 :
         link.includes('/brzdovy-pedal-ztvrdl-nebo-se-propada/') ? 4 :
         result.emergency ? 3 : link.includes('/nesviti-brzdova-svetla-auta/') ? 1 : 2;
       if (score>rank) {
@@ -1875,20 +1875,25 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
   // a statement is followed by a new time ("včera … dnes …").
   const timeShift = /\b(?:dnes|dneska|ted|nyni|vcera|predevcirem|loni)\b/g;
   const vehiclePhrase = /\b(?:(?:z |ze |u |v )?(?:moje|meho|mem|muj|me|nase|naseho) (?:auto|auta|aute|vuz|vozu|vozidlo)|ja|(?:z |ze )?(?:auto|auta|vuz|vozu|vozidlo|kamion\w*|autobus\w*|nakladak\w*|dodavk\w*|motork\w*) (?:prede mnou|pred nami|za mnou|za nami|vedle (?:meho|naseho)(?: auta| vozu)?|vedle me|vedle mne|vedle nas|v protismeru)|protijedouc\w* (?:auto|vuz|kamion\w*)|sousedov\w* (?:auto|vuz)|(?:jine|cizi|druhe) auto)\b/g;
-  const statement = /\b(?:ne)?(?:hori|horelo|kouri|kourilo|dymi|brzdi|sviti|svitila|blika|blikala|jede|stoji|smrdi|tece|funguje)\b|\b(?:jde|stoupa|unika|vali se) (?:kour|dym)\b|\b(?:je|jsou) (?:v poradku|ok)\b|\b(?:mam|citim|vidim)\b/;
+  const statement = /\b(?:ne)?(?:hori|horelo|kouri|kourilo|dymi|brzdi|sviti|svitila|blika|blikala|jede|stoji|stojim|stojime|smrdi|tece|funguje|funguji|jdou)\b|\b(?:jsem|jsme)\b|\b(?:jde|stoupa|unika|vali se) (?:kour|dym)\b|\b(?:je|jsou) (?:v poradku|ok)\b|\b(?:mam|citim|vidim)\b/;
   const dangerAt = /\b(?:ne)?(?:hori|kouri|dymi|brzdi)\b/g;
+  // "mně nefungují brzdy", "mám kouř v kabině", "stojím na parkovišti": the driver's own statement.
+  const personAt = /\b(?:mne|mi|ja|mam|mame|stojim|stojime|jsem|jsme|nefunguj\w*|nejdou)\b/g;
+  const ownStatement = /\b(?:mne|mi|ja|mam|mame|stojim|stojime|jsem|jsme|moje|muj|meho|mem|v kabine|v aute|uvnitr)\b/;
   function cutSpoken(piece) {
     const marks = [];
     for (const m of piece.matchAll(timeShift)) marks.push([m.index, 'time']);
     for (const m of piece.matchAll(vehiclePhrase)) marks.push([m.index, 'vehicle']);
     for (const m of piece.matchAll(dangerAt)) marks.push([m.index, 'verb']);
+    for (const m of piece.matchAll(personAt)) marks.push([m.index, 'person']);
     marks.sort((a, b) => a[0] - b[0]);
     const out = [];
     let start = 0;
     for (const [at, mark] of marks) {
       if (at <= start) continue;
       const before = piece.slice(start, at).trim();
-      const complete = statement.test(before) && before.search(vehiclePhrase) >= 0;
+      // Complete: something happens, and we know to whom (a named vehicle or the driver).
+      const complete = statement.test(before) && (before.search(vehiclePhrase) >= 0 || ownStatement.test(before));
       const cut = mark === 'time' ? statement.test(before) && before.includes(' ') && !/\b(?:od|uz od|i)$/.test(before)
         : complete;
       if (cut) { out.push(before); start = at; }
@@ -2027,7 +2032,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         source.querySelector('a[href^="'+path+'"]:not([aria-label])') || stopHelp;
       const items = link ? [{...fromAnchor(link,make), href:guideHref(path+'#'+anchor,make)}] : [];
       if (lang === 'cs' && kind === 'oil') items.push(roadsideHelp());
-      return {query:q,result:{message:texts[kind], noIntake:true, drivingAdvice:true, emergency:kind==='fire' || kind==='chargingFire' || kind==='fuel' || kind==='gas' || kind==='wheel' || kind==='burning' || kind==='burningTunnel' || kind==='tyre' || kind==='fireParked' || kind==='burningParked' || kind==='otherFire' || kind==='otherFireParked' || kind==='tunnelStop', items}};
+      return {query:q,result:{message:texts[kind], noIntake:true, drivingAdvice:true, otherVehicle:kind==='otherFire' || kind==='otherFireParked', emergency:kind==='fire' || kind==='chargingFire' || kind==='fuel' || kind==='gas' || kind==='wheel' || kind==='burning' || kind==='burningTunnel' || kind==='tyre' || kind==='fireParked' || kind==='burningParked' || kind==='otherFire' || kind==='otherFireParked' || kind==='tunnelStop', items}};
     }
     const clauses = sections.map(part => part.replace(/ß/g,'ss')
       .replace(/\bcer ven(\w*)\b/g,'cerven$1').replace(/\b(?:olej nick\w*|olejnik[auy]|olejnika)\b/g,'olejnicka')
@@ -2057,7 +2062,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         if (!verb && !dangerVerb.test(p) && last.verb && (other || own) && bare &&
             (last.negated || /\b(?:taky|tez|take|rovnez|ano|i)\b/.test(p))) {
           elliptic = true;
-          text = last.verb.replace(/^ne/, '') + ' ' + p;
+          text = last.verb.replace(/^ne/, '') + ' ' + p + (/\b(?:auto|auta|vuz|vozu)\b/.test(p) ? '' : ' auto');
         }
         if (verb) last = {verb, negated:verb.startsWith('ne'), other};
         else if (dangerVerb.test(p)) last = {verb:'', negated:false, other};
@@ -2244,7 +2249,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       const heater = /\b(?:webasto|eberspacher|nezavisl\w* topen\w*|prid\w* topen\w*)\b/.test(q);
       // A fuel-fired heater is expected to give off some smoke at start; its own guide answers that.
       const smokeFrom = /\b(?:kour\w*|dym\w*) (?:se )?(?:mi )?(?:z|ze|zpod|pod) (?:kapot\w*|motor\w*|auta|vozu|palubn\w*|kabin\w*)\b|\b(?:zacal\w*|zacina) (?:se )?(?:mi )?(?:kourit|dymit)\b/;
-      const smokeWord = /\b(?:kouri|dymi) (?:se )?(?:mi )?(?:z )?(?:moje|meho|muj|me|nase|naseho) (?:auto|auta|vuz|vozu)\b|\b(?:v aute|v kabine|v interieru|uvnitr)\b.{0,20}\b(?:kour\w*|dym\w*)\b|\b(?:kour|dym)\b.{0,15}\b(?:v aute|v kabine|v interieru|uvnitr)\b|\b(?:vidim|je videt|jde|vali se|stoupa|unika)\b.{0,30}\b(?:kour\w*|dym\w*)\b|\b(?:kour\w*|dym\w*)\b.{0,25}\b(?:jde|stoupa|se vali|unika|je videt)\b|\b(?:auto|vuz|motor|kapot\w*|palubni desk\w*|baterie) (?:mi )?(?:se )?(?:kouri|dymi)\b|\b(?:kouri|dymi) se\b|\b(?:kour|dym) (?:v kabine|pod kapotou|z kapoty|z motoru)\b|\b(?:kour nebo para|para nebo kour)\b/;
+      const smokeWord = /\b(?:kouri|dymi) (?:se )?(?:mi )?(?:i |taky |tez |take )?(?:z )?(?:moje|meho|muj|me|nase|naseho) (?:auto|auta|vuz|vozu)\b|\b(?:moje|muj|nase) (?:auto|vuz)(?: \w+){0,3} (?:kouri|dymi)\b|\b(?:v aute|v kabine|v interieru|uvnitr)\b.{0,20}\b(?:kour\w*|dym\w*)\b|\b(?:kour|dym)\b.{0,15}\b(?:v aute|v kabine|v interieru|uvnitr)\b|\b(?:vidim|je videt|jde|vali se|stoupa|unika)\b.{0,30}\b(?:kour\w*|dym\w*)\b|\b(?:kour\w*|dym\w*)\b.{0,25}\b(?:jde|stoupa|se vali|unika|je videt)\b|\b(?:auto|vuz|motor|kapot\w*|palubni desk\w*|baterie) (?:mi )?(?:se )?(?:kouri|dymi)\b|\b(?:kouri|dymi) se\b|\b(?:kour|dym) (?:v kabine|pod kapotou|z kapoty|z motoru)\b|\b(?:kour nebo para|para nebo kour)\b/;
       const fireWord = /\b(?:hori|horet|v plamenech|plameny (?:z|pod|v)|ohen (?:z|pod|v)|pozar (?:auta|vozu|motoru))\b/;
       const denied = deniedDanger;
       const own = p => !denied.test(p) && !exhaust.test(p) && !notVehicle.test(p) && !isOther(p);
@@ -6353,7 +6358,8 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     }
     if(!stripped || stripped===customer || informational(stripped)) return;
     return roadsideEmergency(stripped,make) || shortHazard(stripped,make) ||
-      localizedSafety(stripped,make) || criticalDrivingWarning(stripped,make).result;
+      // Another vehicle's fire needs to know that the driver is parked, so keep the whole clause then.
+      localizedSafety(stripped,make) || criticalDrivingWarning(parked.test(clause) && stripped.search(otherVehicle) >= 0 ? clause : stripped,make).result;
   }
   const noLongerHot=/^(?:der )?motor uberhitzt nicht mehr$/;
   // Total or intermittent loss of drive is not a request for a repair quote.
