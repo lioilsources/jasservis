@@ -1042,7 +1042,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     if (/^(mu[sz]u jet|je to nebezpecny|je to nebezpecne|mohu jet)$/.test(q))
       return {...flow('-'),message:'Nedostatek informací. Pokud máte pochybnosti, bezpečně zastavte. Co se s autem děje?'};
     if (/^(pomoc|rychle|bojim se|nevim co delat|mam v aute deti|stojim na silnici|jedu a neco se pokazilo|jsem na dalnici|jsem v tunelu)$/.test(q)) {
-      const place=q.includes('tunelu')?'V tunelu se řiďte světelnými pokyny. ':q.includes('dalnici')?'Při poruše se dostaňte mimo jízdní pruhy a pokud je to bezpečné, za svodidla. ':'';
+      const place=q.includes('tunelu')?'V tunelu se řiďte světelnými pokyny. ':q.includes('dalnici')?'Při poruše se dostaňte mimo jízdní pruhy, a pokud je to bezpečné, za svodidla. ':'';
       return {...flow('-'),message:'Pokud řídíte, nepište. '+place+'Při bezprostředním ohrožení volejte 112. Jste už v bezpečí?'};
     }
     if (/^(auto nejede spravne|auto jede spatne)$/.test(q)) return flow('pow');
@@ -1893,7 +1893,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         mat:'Bezpečně zastavte. Za jízdy kobereček neupravujte. Než se znovu rozjedete, ověřte, že je pevně uchycený a nebrání pohybu žádného pedálu.',
         openedDoor:'Bezpečně zastavte. Nepokračujte v jízdě, dokud dveře spolehlivě nedrží v zámku. Pokud je bezpečně nezajistíte, zavolejte asistenci.',
         poorView:'Bezpečně zpomalte a zastavte, jakmile to jde. Pokud přes čelní sklo dobře nevidíte, dál nejeďte. Stěrače a ostřikování kontrolujte až po zastavení.',
-        steering:'Držte volant, plynule zpomalte a jakmile to jde, bezpečně zastavte. Za jízdy nevypínejte zapalování ani pohon. Po zastavení dál nejeďte a volejte asistenci.',
+        steering:'Držte volant, plynule zpomalte, a jakmile to jde, bezpečně zastavte. Za jízdy nevypínejte zapalování ani pohon. Po zastavení dál nejeďte a volejte asistenci.',
         gas:'Bezpečně zastavte na otevřeném místě, vypněte motor a znovu nestartujte. Všichni vystupte a vzdalte se od vozu. Nekuřte, nepoužívejte otevřený oheň a nemanipulujte s plynovým rozvodem. Při podezření na únik plynu volejte z bezpečného místa 112 a uveďte druh paliva.',
         fuel:'Bezpečně zastavte. Po zastavení vypněte motor a znovu ho nestartujte. Nejeďte dál a zavolejte asistenci. Pokud unikající palivo bezprostředně ohrožuje posádku nebo vůz, vzdalte se, pokud je to bezpečné, a v Česku volejte 112.',
         oil:oilPressureAction(input),
@@ -2073,14 +2073,14 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     if (lang === 'cs') {
       const current = clauses.filter(s => !/\b(?:bez|zadny|zadna|nejde o|vyloucen\w*|po oprave|loni|drive|uz ne|neni|nebyl\w*)\b/.test(s));
       if (current.some(s => /\b(?:(?:smrdi|zapacha|citim|citit|smrad|zapach|unik|unika) (?:to |mi |po |z )*(?:plyn(?:u|em)?|cng|lpg)|(?:plyn|cng|lpg) (?:mi )?(?:unika|smrdi|zapacha))\b/.test(s))) return urgent('gas');
-      if (current.some(s => /\bunik (?:benzinu|nafty|paliva)\b/.test(s))) return urgent('fuel');
+      if (current.some(s => /\b(?:unik (?:benzinu|nafty|paliva)|unikajic\w* (?:benzin|nafta|naftu|palivo))\b/.test(s))) return urgent('fuel');
       if (current.some(s => /\b(?:(?:nejde|nefunguje|selhalo) (?:mi )?rizeni(?! (?:motoru|klimatizace|tempomatu|svetel|prevodovky|hlasem))|(?:ztuhl|ztuhnul|ztezkl) (?:mi )?volant|volant (?:mi )?(?:ztuhl|ztuhnul|ztezkl))\b/.test(s) &&
           !/\b(?:zamek|zamceny|nedrzi smer|zaparkovan\w*|po vypnuti|pred startem|pri startu)\b/.test(s))) return urgent('steering');
       if (current.some(s => /\b(?:(?:zhave|rozpalene|prehrate) (?:(?:leve|prave|predni|zadni) ){0,2}kolo|kolo (?:je )?(?:zhave|rozpalene|prehrate))\b/.test(s))) return urgent('wheel');
     }
     if (clauses.some(s => leakingFuel.some(re => re.test(s.replace(deniedFuel,' '))))) return urgent('fuel');
     if (lang === 'cs' && clauses.some(s =>
-      /\b(?:smrdi|zapacha) (?:to |mi |tu |tady |v aute |z auta |silne |po )*(?:benzinem|benzinu|naftou|nafte|palivem|palivu)\b/.test(s) &&
+      /\b(?:smrdi|zapacha) (?:to |mi |tu |tady |v aute |z auta |silne |po )*(?:benzin|benzinem|benzinu|nafta|naftou|nafte|palivo|palivem|palivu)\b/.test(s) &&
       !/\b(?:olej\w*|merka|vyfuk\w*|nesmrdi|nezapacha|uz ne|neni pravda|drive|vcera|loni)\b/.test(s))) return urgent('fuel');
     if (lang==='cs' && clauses.some(s=>/^citim (?:silne )?(?:benzin|naftu|palivo)$/.test(s))) return urgent('fuel');
     if (lang==='cs' && (q==='zapach paliva' || /^(?:puch|smrad|zapach) (?:z )?(?:benzinu|nafty|paliva)$/.test(q))) return urgent('fuel');
@@ -2405,7 +2405,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         /\b(?:tahne|tahlo|tahnout|uhyba|strhava)\b(?: (?:mi|me|auto|vuz|volant|najednou|nahle|prudce|silne)){0,4} (?:doleva|doprava|vlevo|vpravo|(?:ke? |na )(?:jedne |jednu |leve |prave )?stran[eu])\b/.test(s) &&
         !/\b(?:neni pravda|kdyby|ve hre|simulace|prives|lano|odtahuje)\b/.test(s))) {
       const first = stoppedCar(input) ? 'Zůstaňte stát. ' :
-        'Pevně držte volant, plynule zpomalte a jakmile je to bezpečné, zastavte mimo provoz. ';
+        'Pevně držte volant, plynule zpomalte, a jakmile je to bezpečné, zastavte mimo provoz. ';
       return {query:q,result:{message:first+'Dál nejeďte. Zavolejte asistenční službu a domluvte odtah. V ČR vás linka 1224 spojí s asistencí vaší pojišťovny. Na horké kolo nesahejte.',
         noIntake:true, noTopicAI:true, drivingAdvice:true, items:[
           {title:'Auto najednou táhne ke straně',href:guideHref('../rady-pro-ridice/auto-tahne-ke-strane/#article-sudden-pull',make),description:ui.guide},
@@ -5017,7 +5017,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     } else if (/\bstk\b/.test(q) && /\b(?:neprose\w*|nepros\w*|neuspesn\w*)\b/.test(q) &&
         !/\b(?:termin|cena|cenik)\b/.test(q)) {
       name='Vůz neprošel STK: začněte protokolem';
-      message='Podívejte se, zda je v protokolu vážná závada B, nebo nebezpečná závada C. Se závadou C neodjíždějte, zajistěte odtah. U závady B začněte domluvou opravy a opakované prohlídky; z protokolu ověřte termín a pokud je jízda nebezpečná, využijte odtah.';
+      message='Podívejte se, zda je v protokolu vážná závada B, nebo nebezpečná závada C. Se závadou C neodjíždějte, zajistěte odtah. U závady B začněte domluvou opravy a opakované prohlídky; z protokolu ověřte termín, a pokud je jízda nebezpečná, využijte odtah.';
       href=guide('co-delat-po-neuspesne-stk','#article-now');
     } else if (/\b(?:kdy|interval\w*)\b/.test(q) && /\b(?:prohlidk\w*|servis\w*)\b/.test(q) &&
         /\benyaq\w*\b/.test(q) && /\b(?:phev|plug in)\b/.test(q) && !/\b(?:cena|cenik)\b/.test(q)) {
@@ -5281,7 +5281,8 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const rattle = rattleIntent(q, make);
     if (rattle) return rattle;
     if (!squeakWord.test(q) || /\b(?:nepiska\w*|nepisti|bez piskani|zadn\w* piskot\w*)\b/.test(q)) return;
-    if (/\b(?:alarm\w*|parkovaci senzor\w*)\b/.test(q)) return;
+    // A named belt has its own guide; a generic noise question would only delay it.
+    if (/\b(?:alarm\w*|parkovaci senzor\w*|remen\w*)\b/.test(q)) return;
     const whistle = /\b(?:pisk\w*|pist(?:i|eni|et)?)\b/.test(q);
     const title = whistle ? 'Pískání' : 'Skřípání';
     const choices = whistle ? whistleChoices : squeakChoices;
@@ -6056,7 +6057,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       if (burntWheel || /\b(?:kolo (?:je )?(?:nezvykle |velmi |hodne )?(?:horke|rozpalen\w*)|(?:nezvykle |velmi |hodne )?(?:horke|rozpalen\w*) kolo|(?:siln\w* kovov\w*|kovov\w* siln\w*) drhn\w*|vyrazne tahne|(?:splaskl\w*|prazdn\w*|poskozen\w*) pneumat\w*)\b/.test(active) &&
           !/\b(?:kolo neni|neni horke|netahne|neni poskozen\w*)\b/.test(active))
         return reply('Závažný příznak při výstraze ABS nebo ESC','Bezpečně zastavte a dál nejeďte. Zavolejte asistenci. Horkého kola ani brzdy se nedotýkejte. Při kouři či plamenech vůz opusťte, vzdalte se a volejte 112.',multiple,true);
-      return reply('Souběh výstrah ABS a ESC','Bezpečně zastavte a přečtěte přesné hlášení. Při červené výstraze brzd, pokynu STOP nebo zhoršeném brzdění dál nejeďte a volejte asistenci. Pokud svítí jen žluté výstrahy, změřte tlak a zkontrolujte stav všech pneumatik. Opatrně do servisu pouze pokud to dovolují návod i podmínky, brzdy a řízení fungují normálně a pneumatiky jsou v pořádku. Při pochybnostech zvolte asistenci. Souběh výstrah sám o sobě neurčuje vadný díl.',multiple,true);
+      return reply('Souběh výstrah ABS a ESC','Bezpečně zastavte a přečtěte přesné hlášení. Při červené výstraze brzd, pokynu STOP nebo zhoršeném brzdění dál nejeďte a volejte asistenci. Pokud svítí jen žluté výstrahy, změřte tlak a zkontrolujte stav všech pneumatik. Opatrně do servisu, pouze pokud to dovolují návod i podmínky, brzdy a řízení fungují normálně a pneumatiky jsou v pořádku. Při pochybnostech zvolte asistenci. Souběh výstrah sám o sobě neurčuje vadný díl.',multiple,true);
     }
     if (stability.test(active) && mentioned.test(active)) {
       if (/\b(?:esp|esc)\b/.test(active) && !/\babs\b/.test(active))
@@ -6533,10 +6534,12 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     if (has(/posilovac\w* rizeni|snimac\w* uhlu (?:natoceni )?volantu|\bg85\b/)) return topic('volant-za-jizdy-ztezkne','diagnosis');
     if (has(/panoramatick\w* (?:stres|okn)|panoram\w*.*(?:listy|odtok|rolet)/)) return topic('voda-v-interieru-a-elektricke-zavady','sunroof-stuck-maintenance');
     if (has(/couvaci kamer/) && !has(/parkovac|parkpilot/)) return topic('infotainment-nefunguje-spravne','parking-assist');
-    if (!has(/pipa\w* naprazdno/) && has(/parkpilot|parkovac\w* (?:senzor|cidl)|couvaci kamer/)) return topic('acc-front-assist-nedostupny','parking-pdc-camera');
+    if (!has(/pipa\w* naprazdno/) && has(/parkpilot|parkovac\w* (?:senzor|cidl)|couvaci kamer/))
+      return has(/pipa\w*|nefung\w*|falesn\w*/) && !has(/kamer|obraz|dlouh\w* ton|neprerus\w*|parkpilot|lakuj\w*|ktery\w* .*senzor|vypne/) ? topic('parkovaci-senzory-pipaji','now') : topic('acc-front-assist-nedostupny','parking-pdc-camera');
     if (has(/(?:cep|tahl)\w* rizeni|axialni\w* tahl|manzet\w*.*hreben/)) return topic('auto-tahne-ke-strane','steering-linkage-play');
     if (has(/lozisk\w*.*naboj kol|lozisk\w* (?:predniho |zadniho )?kol|magnetick\w* krouz/)) return topic('huceni-od-kola-za-jizdy','abs-bearing-encoder');
-    if (has(/volnobezk\w* alternator|drazkov\w* (?:klinovy )?rem|remen\w* prislusenstvi/)) return topic('kontrolka-dobijeni-za-jizdy','alternator-overrunning-pulley');
+    if (has(/volnobezk\w* alternator|drazkov\w* (?:klinovy )?rem|remen\w* prislusenstvi/))
+      return has(/pisk\w*|pisti\w*|vrz\w*|skrip\w*/) && !has(/volnobezk|alternator/) ? topic('piskani-remene-prislusenstvi','now') : topic('kontrolka-dobijeni-za-jizdy','alternator-overrunning-pulley');
   }
 
   async function focusedGuide(raw,make) {
