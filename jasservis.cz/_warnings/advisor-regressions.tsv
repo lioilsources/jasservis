@@ -820,3 +820,7 @@ cs	link	1	Pchl jsem kolo na dálnici	rady-pro-ridice/defekt-pneumatiky/#article-
 cs	link	1	Pcíhl jsem kolo na dálnici	rady-pro-ridice/defekt-pneumatiky/#article-now		
 cs	link	1	Auto stojí ve vdě	rady-pro-ridice/auto-v-hluboke-vode/		
 cs	link	1	Auto stojí ve voěd	rady-pro-ridice/auto-v-hluboke-vode/		
+cs	urgent	1	Vidím kouř	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	(?=.*opusťte vůz)(?=.*112)	""
+cs	urgent	1	kouří se mi z kapoty	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	(?=.*opusťte vůz)	""
+cs	urgent	1	Píchl jsem kolo na dálnici	rady-pro-ridice/defekt-pneumatiky/#article-now	(?=.*výstražná světla)(?=.*svodidla)	""
+cs	urgent	1	Píská řemen a roste teplota	rady-pro-ridice/motor-se-prehriva/#article-now	(?=.*zastavte)	""
