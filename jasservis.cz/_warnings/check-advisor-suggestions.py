@@ -155,7 +155,7 @@ def run(origin, engine):
                     ('Mám defekt, stojím bezpečně na parkovišti.', r'^Na poškozené pneumatice dál nejeďte.*mimo provoz.*asistenční službu.*1224'),
                     ('Stojím a svítí mi červená olejnička.', r'^Zůstaňte stát\..*vypněte\. Znovu nestartujte\. Zavolejte asistenční službu'),
                     ('Jedu a svítí mi červená olejnička.', r'^Bezpečně zastavte a ihned vypněte motor\. Znovu nestartujte\. Zavolejte asistenční službu'),
-                    ('Už stojíme v tunelu a hoří nám auto.', r'^Všichni ihned opusťte vůz.*únikové cestě.*112'),
+                    ('Už stojíme v tunelu a hoří nám auto.', r'^Pokud to nezdrží únik, zajistěte vozidlo proti pohybu, vypněte motor.*Všichni okamžitě vystupte.*únikovou cestu mimo kouř.*112.*obsluhy tunelu'),
                     ('Mám defekt a stojím na bezpečném parkovišti.', r'^Na poškozené pneumatice dál nejeďte.*asistenční službu.*1224'),
                     ('Stojím na parkovišti a mám defekt, auto hoří.', r'opusťte vůz'),
                 ):
