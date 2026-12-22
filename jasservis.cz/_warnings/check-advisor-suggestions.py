@@ -185,7 +185,12 @@ def run(origin, engine):
                     expect(d.locator('.advisor-hints [aria-live]')).to_contain_text('dál nejeďte')
                     f.press('Enter')
                     expect(status).to_contain_text('dál nejeďte')
-                    expect(status).to_contain_text('asistenci')
+                    # A hard pedal while driving: press much harder, no pumping (owner review of #690).
+                    if 'ztvrdl' in typed:
+                        expect(status).to_contain_text('výrazně větší silou')
+                        expect(status).not_to_contain_text('rychle sešlápnout')
+                    else:
+                        expect(status).to_contain_text('asistenci')
                     expect(d.locator('li a').first).to_have_attribute('href',re.compile('brzdovy-pedal-ztvrdl-nebo-se-propada'))
                     d.locator('.advisor-new').tap()
                 for typed,first in (
