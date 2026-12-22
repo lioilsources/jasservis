@@ -617,7 +617,16 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const pedalSinks=/\b(?:(?:brzdov\w* )?pedal\w*(?: brzdy)? (?:se )?(?:mi )?(?:pada|propada|zajizdi|sjizdi|klesa|jde|spadl|propadl) (?:se )?(?:az )?(?:na|k|do) (?:podlahu|podlaze|zem|zemi)|propada (?:se )?(?:mi )?(?:brzdov\w* )?pedal\w*(?: brzdy)?|(?:brzdov\w* )?pedal\w*(?: brzdy)? (?:se )?(?:mi )?propada)\b/;
     const standingNow=/\b(?:stojim|stojime|uz stojim|auto (?:uz )?stoji|zastavil\w*|zaparkova\w*|odstavil\w*|stojim na brzde)\b/;
     // Other brake topics (warning lights, pads, fluid) keep their own combined answers.
-    if (pedalSinks.test(q) && !rolling.test(q) && !standingNow.test(q) && !/\b(?:svetl\w*|kontrolk\w*|abs|esc|destick\w*|kapalin\w*|spojk\w*)\b/.test(q)) {
+    const pedalState = ownCarStanding(q);
+    if (pedalSinks.test(q) && pedalState === true && !/\b(?:svetl\w*|kontrolk\w*|abs|esc|destick\w*|kapalin\w*|spojk\w*)\b/.test(q)) {
+      return {...guideTurn(make,'brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action',
+        shopText('Porucha brzd','Brake failure','Bremsausfall'),
+        shopText('Zůstaňte stát. Vůz zajistěte proti pohybu a domluvte odtah. Nezkoušejte účinek brzd další jízdou.',
+        'Stay parked. Secure the vehicle and arrange recovery. Do not drive to test the brakes.',
+        'Bleiben Sie stehen. Fahrzeug sichern und abschleppen lassen. Keine Probefahrt machen.')),
+        drivingAdvice:true,noIntake:true,noTopicAI:true};
+    }
+    if (pedalSinks.test(q) && pedalState === undefined && !rolling.test(q) && !standingNow.test(q) && !/\b(?:svetl\w*|kontrolk\w*|abs|esc|destick\w*|kapalin\w*|spojk\w*)\b/.test(q)) {
       return {...guideTurn(make,'brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action',
         shopText('Selhání brzd za jízdy','Brake failure while driving','Bremsausfall während der Fahrt'),
         shopText('Bezpečně zastavte a dál nejeďte. Pokud ještě jedete: za jízdy nepište, uvolněte plynový pedál, varujte okolí klaksonem a směřujte do volného prostoru mimo provoz. Pokud to vůz umožňuje, postupně podřazujte. Stojí-li vůz, zajistěte ho proti pohybu. Zajistěte odtah. Při ohrožení volejte 112, jakmile je to bezpečné.',
@@ -626,7 +635,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         drivingAdvice:true,emergency:true,noIntake:true,noTopicAI:true};
     }
     const noResponse=/\b(?:(?:brzdim|pedal (?:je )?na (?:zemi|podlaze)) (?:a |ale )?(?:auto |vuz )?(?:vubec )?nezpomaluje|brake pedal (?:on (?:the )?floor|down) (?:and )?(?:the )?car (?:is )?not slowing down|bremspedal am boden (?:und )?(?:das )?auto wird nicht langsamer)\b/;
-    if (/\b(?:uz stojim|stojim na parkovisti|bezpecne stojim|stojim bezpecne|zaparkova\w*|safely parked|sicher geparkt)\b/.test(q) || !(rolling.test(q) && loss.test(q) || noResponse.test(q))) return;
+    if (/\b(?:uz stojim|stojim na parkovisti|bezpecne stojim|stojim bezpecne|zaparkova\w*|safely parked|sicher geparkt)\b/.test(q) || !((rolling.test(q) || pedalState === false) && loss.test(q) || noResponse.test(q))) return;
     const emergency=/^(?:jedu (?:a )?auto (?:vubec )?nebrzdi|jedu bez brzd|za jizdy mi selhaly brzdy|brzdim ale auto (?:vubec )?nezpomaluje|my brakes failed while driving|i am driving and have no brakes|ich fahre ohne bremsen|meine bremsen versagen wahrend der fahrt)$/;
     const handbook=brakeHandbook(q,make);
     const message=handbook && emergency.test(handbook.question) ?
@@ -1925,9 +1934,11 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
   // even next to another vehicle; a vehicle in the third person ("dodávka stojí") counts only
   // when it is the driver's own ("moje dodávka stojí").
   const personalStop = /\b(?:(?:uz )?(?:stojim|stojime)|(?:jsem|jsme) (?:uz )?(?:zastavil\w*|odstavil\w*|zaparkoval\w*)|(?:zastavil\w*|odstavil\w*|zaparkoval\w*) (?:jsem|jsme)|(?:uz )?(?:nejsem|nejsme) v pohybu|(?:uz )?(?:nejedu|nejedeme)|stojime na miste|i am standing|we are standing|i have stopped|we have stopped|ich stehe|wir stehen|ich habe angehalten)\b/;
-  const personalMove = /\b(?:jedu|jedeme|zase jedu|porad jedu|stale jedu|(?:jsem|jsme) (?:porad |stale )?v pohybu|(?:jsem|jsme) se (?:znovu |zase )?rozjel\w*|rozjel\w* (?:jsem|jsme)|rozjizdim se|rozjizdime se|i am driving|we are driving|ich fahre|wir fahren)\b/;
-  const vehicleStop = /\b(?:(?:moje |muj |nase |nas )?(?:auto|vuz|vozidlo|dodavk\w*|kamion\w*|autobus\w*|nakladak\w*|nakladni auto|motork\w*|tahac\w*|karavan\w*|obytak\w*) (?:mi |nam )?(?:uz )?(?:stoji|zastavil\w*|nejede|se nehybe|neni v pohybu)|(?:auto|vuz) se (?:uz )?nehybe)\b/;
-  const vehicleMove = /\b(?:moje|muj|nase|nas) (?:auto|vuz|vozidlo|dodavk\w*|kamion\w*|autobus\w*|nakladak\w*|nakladni auto|motork\w*|tahac\w*|karavan\w*|obytak\w*) (?:porad |stale |zase )?jede\b/;
+  // Moving: also a denied stop ("ještě jsem nezastavil", "nejsem ještě zastavený") and "still moving".
+  const personalMove = /\b(?:jedu|jedeme|zase jedu|porad jedu|stale jedu|jeste jedu|(?:jsem|jsme) (?:jeste |porad |stale )?v pohybu|(?:jeste |porad |stale )?(?:se )?pohybuj\w*|pohybuj\w* se|zpomaluj\w*|(?:jeste )?(?:jsem |jsme )?(?:jeste )?nezastavil\w*|(?:nejsem|nejsme) (?:jeste |uz )?zastaven\w*|(?:jeste )?nestojim|(?:jsem|jsme) se (?:znovu |zase )?rozjel\w*|rozjel\w* (?:jsem|jsme)|rozjizdim se|rozjizdime se|i am driving|we are driving|ich fahre|wir fahren)\b/;
+  // A vehicle in the third person counts only as the driver's own: "moje dodávka stojí", "auto mi stojí".
+  const vehicleStop = /\b(?:(?:moje|muj|nase|nas|me) (?:auto|vuz|vozidlo|dodavk\w*|kamion\w*|autobus\w*|nakladak\w*|nakladni auto|motork\w*|tahac\w*|karavan\w*|obytak\w*) (?:mi |nam )?(?:uz )?(?:stoji|zastavil\w*|nejede|se (?:mi )?nehybe|neni v pohybu)|(?:auto|vuz|vozidlo|dodavk\w*|kamion\w*|autobus\w*|nakladak\w*|nakladni auto|motork\w*|tahac\w*|karavan\w*|obytak\w*) (?:mi|nam) (?:uz )?(?:stoji|zastavil\w*|nejede|se nehybe))\b/;
+  const vehicleMove = /\b(?:(?:moje|muj|nase|nas|me) (?:auto|vuz|vozidlo|dodavk\w*|kamion\w*|autobus\w*|nakladak\w*|nakladni auto|motork\w*|tahac\w*|karavan\w*|obytak\w*) (?:mi )?(?:jeste |porad |stale |zase )?(?:jede|se (?:jeste |porad )?pohybuje)|(?:auto|vuz|vozidlo|dodavk\w*|kamion\w*|autobus\w*|nakladak\w*|nakladni auto|motork\w*|tahac\w*|karavan\w*|obytak\w*) (?:mi|nam) (?:jeste |porad |stale |zase )?jede)\b/;
   function ownCarStanding(text) {
     let state;
     for (const part of segmentReport(text)) {
