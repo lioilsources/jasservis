@@ -147,70 +147,70 @@ const catalogueSlugs = new Set(brands.map(brand => `kontrolky-${brand}`));
 const supplements = JSON.parse(readFileSync(new URL('./guide-supplements.json', import.meta.url), 'utf8'));
 const guideKeywords = {
   'skoda-fabia-4': {
-    cs: ['Škoda Fabia rady pro řidiče', 'Škoda Fabia (4. generace) návod k obsluze', 'Škoda Fabia nejčastější problémy'],
+    cs: ['Škoda Fabia rady pro řidiče', 'Škoda Fabia (4. generace) návod k obsluze', 'Škoda Fabia nejčastější problémy', 'fabia 4 rady', 'rady pro fabia 4', 'rady fabia 4', 'fabia 4 návod', 'návod fabia 4', 'fabia 4 problémy', 'fabia 4 poradna', 'fabia iv rady', 'rady pro fabia iv', 'rady fabia iv', 'fabia iv návod', 'návod fabia iv', 'fabia iv problémy', 'fabia iv poradna', 'fabia čtvrté generace rady', 'rady pro fabia čtvrté generace', 'rady fabia čtvrté generace', 'fabia čtvrté generace návod', 'návod fabia čtvrté generace', 'fabia čtvrté generace problémy', 'fabia čtvrté generace poradna'],
   },
   'skoda-scala': {
-    cs: ['Škoda Scala rady pro řidiče', 'Škoda Scala návod k obsluze', 'Škoda Scala nejčastější problémy'],
+    cs: ['Škoda Scala rady pro řidiče', 'Škoda Scala návod k obsluze', 'Škoda Scala nejčastější problémy', 'scala rady', 'rady pro scala', 'rady scala', 'scala návod', 'návod scala', 'scala problémy', 'scala poradna'],
   },
   'skoda-kamiq': {
-    cs: ['Škoda Kamiq rady pro řidiče', 'Škoda Kamiq návod k obsluze', 'Škoda Kamiq nejčastější problémy'],
+    cs: ['Škoda Kamiq rady pro řidiče', 'Škoda Kamiq návod k obsluze', 'Škoda Kamiq nejčastější problémy', 'kamiq rady', 'rady pro kamiq', 'rady kamiq', 'kamiq návod', 'návod kamiq', 'kamiq problémy', 'kamiq poradna'],
   },
   'skoda-karoq': {
-    cs: ['Škoda Karoq rady pro řidiče', 'Škoda Karoq návod k obsluze', 'Škoda Karoq nejčastější problémy'],
+    cs: ['Škoda Karoq rady pro řidiče', 'Škoda Karoq návod k obsluze', 'Škoda Karoq nejčastější problémy', 'karoq rady', 'rady pro karoq', 'rady karoq', 'karoq návod', 'návod karoq', 'karoq problémy', 'karoq poradna'],
   },
   'skoda-octavia-4': {
-    cs: ['Škoda Octavia IV rady pro řidiče', 'Škoda Octavia IV návod k obsluze', 'Škoda Octavia IV nejčastější problémy'],
+    cs: ['Škoda Octavia IV rady pro řidiče', 'Škoda Octavia IV návod k obsluze', 'Škoda Octavia IV nejčastější problémy', 'octavia 4 rady', 'rady pro octavia 4', 'rady octavia 4', 'octavia 4 návod', 'návod octavia 4', 'octavia 4 problémy', 'octavia 4 poradna', 'octavia iv rady', 'rady pro octavia iv', 'rady octavia iv', 'octavia iv návod', 'návod octavia iv', 'octavia iv problémy', 'octavia iv poradna', 'octavia čtvrté generace rady', 'rady pro octavia čtvrté generace', 'rady octavia čtvrté generace', 'octavia čtvrté generace návod', 'návod octavia čtvrté generace', 'octavia čtvrté generace problémy', 'octavia čtvrté generace poradna'],
   },
   'skoda-superb-4': {
-    cs: ['Škoda Superb rady pro řidiče', 'Škoda Superb (4. generace) návod k obsluze', 'Škoda Superb nejčastější problémy'],
+    cs: ['Škoda Superb rady pro řidiče', 'Škoda Superb (4. generace) návod k obsluze', 'Škoda Superb nejčastější problémy', 'superb 4 rady', 'rady pro superb 4', 'rady superb 4', 'superb 4 návod', 'návod superb 4', 'superb 4 problémy', 'superb 4 poradna', 'superb iv rady', 'rady pro superb iv', 'rady superb iv', 'superb iv návod', 'návod superb iv', 'superb iv problémy', 'superb iv poradna', 'superb čtvrté generace rady', 'rady pro superb čtvrté generace', 'rady superb čtvrté generace', 'superb čtvrté generace návod', 'návod superb čtvrté generace', 'superb čtvrté generace problémy', 'superb čtvrté generace poradna'],
   },
   'skoda-kodiaq-2': {
-    cs: ['Škoda Kodiaq rady pro řidiče', 'Škoda Kodiaq (2. generace) návod k obsluze', 'Škoda Kodiaq nejčastější problémy'],
+    cs: ['Škoda Kodiaq rady pro řidiče', 'Škoda Kodiaq (2. generace) návod k obsluze', 'Škoda Kodiaq nejčastější problémy', 'kodiaq 2 rady', 'rady pro kodiaq 2', 'rady kodiaq 2', 'kodiaq 2 návod', 'návod kodiaq 2', 'kodiaq 2 problémy', 'kodiaq 2 poradna', 'kodiaq druhé generace rady', 'rady pro kodiaq druhé generace', 'rady kodiaq druhé generace', 'kodiaq druhé generace návod', 'návod kodiaq druhé generace', 'kodiaq druhé generace problémy', 'kodiaq druhé generace poradna'],
   },
   'skoda-enyaq': {
-    cs: ['Škoda Enyaq rady pro řidiče', 'Škoda Enyaq návod k obsluze', 'Škoda Enyaq nejčastější problémy'],
+    cs: ['Škoda Enyaq rady pro řidiče', 'Škoda Enyaq návod k obsluze', 'Škoda Enyaq nejčastější problémy', 'enyaq rady', 'rady pro enyaq', 'rady enyaq', 'enyaq návod', 'návod enyaq', 'enyaq problémy', 'enyaq poradna'],
   },
   'skoda-elroq': {
-    cs: ['Škoda Elroq rady pro řidiče', 'Škoda Elroq návod k obsluze', 'Škoda Elroq nejčastější problémy'],
+    cs: ['Škoda Elroq rady pro řidiče', 'Škoda Elroq návod k obsluze', 'Škoda Elroq nejčastější problémy', 'elroq rady', 'rady pro elroq', 'rady elroq', 'elroq návod', 'návod elroq', 'elroq problémy', 'elroq poradna'],
   },
   'skoda-epiq': {
-    cs: ['Škoda Epiq rady pro řidiče', 'Škoda Epiq návod k obsluze', 'Škoda Epiq nejčastější problémy'],
+    cs: ['Škoda Epiq rady pro řidiče', 'Škoda Epiq návod k obsluze', 'Škoda Epiq nejčastější problémy', 'epiq rady', 'rady pro epiq', 'rady epiq', 'epiq návod', 'návod epiq', 'epiq problémy', 'epiq poradna'],
   },
   'skoda-peaq': {
-    cs: ['Škoda Peaq rady pro řidiče', 'Škoda Peaq návod k obsluze', 'Škoda Peaq nejčastější problémy'],
+    cs: ['Škoda Peaq rady pro řidiče', 'Škoda Peaq návod k obsluze', 'Škoda Peaq nejčastější problémy', 'peaq rady', 'rady pro peaq', 'rady peaq', 'peaq návod', 'návod peaq', 'peaq problémy', 'peaq poradna'],
   },
   'seat-ibiza': {
-    cs: ['SEAT Ibiza rady pro řidiče', 'SEAT Ibiza návod k obsluze', 'SEAT Ibiza nejčastější problémy'],
+    cs: ['SEAT Ibiza rady pro řidiče', 'SEAT Ibiza návod k obsluze', 'SEAT Ibiza nejčastější problémy', 'ibiza rady', 'rady pro ibiza', 'rady ibiza', 'ibiza návod', 'návod ibiza', 'ibiza problémy', 'ibiza poradna'],
   },
   'seat-arona': {
-    cs: ['SEAT Arona rady pro řidiče', 'SEAT Arona návod k obsluze', 'SEAT Arona nejčastější problémy'],
+    cs: ['SEAT Arona rady pro řidiče', 'SEAT Arona návod k obsluze', 'SEAT Arona nejčastější problémy', 'arona rady', 'rady pro arona', 'rady arona', 'arona návod', 'návod arona', 'arona problémy', 'arona poradna'],
   },
   'seat-leon': {
-    cs: ['SEAT Leon rady pro řidiče', 'SEAT Leon (4. generace) návod k obsluze', 'SEAT Leon nejčastější problémy'],
+    cs: ['SEAT Leon rady pro řidiče', 'SEAT Leon (4. generace) návod k obsluze', 'SEAT Leon nejčastější problémy', 'seat leon rady', 'rady pro seat leon', 'rady seat leon', 'seat leon návod', 'návod seat leon', 'seat leon problémy', 'seat leon poradna'],
   },
   'seat-ateca': {
-    cs: ['SEAT Ateca rady pro řidiče', 'SEAT Ateca návod k obsluze', 'SEAT Ateca nejčastější problémy'],
+    cs: ['SEAT Ateca rady pro řidiče', 'SEAT Ateca návod k obsluze', 'SEAT Ateca nejčastější problémy', 'ateca rady', 'rady pro ateca', 'rady ateca', 'ateca návod', 'návod ateca', 'ateca problémy', 'ateca poradna'],
   },
   'cupra-formentor': {
-    cs: ['CUPRA Formentor rady pro řidiče', 'CUPRA Formentor návod k obsluze', 'CUPRA Formentor nejčastější problémy'],
+    cs: ['CUPRA Formentor rady pro řidiče', 'CUPRA Formentor návod k obsluze', 'CUPRA Formentor nejčastější problémy', 'formentor rady', 'rady pro formentor', 'rady formentor', 'formentor návod', 'návod formentor', 'formentor problémy', 'formentor poradna'],
   },
   'cupra-leon': {
-    cs: ['CUPRA Leon rady pro řidiče', 'CUPRA Leon návod k obsluze', 'CUPRA Leon nejčastější problémy'],
+    cs: ['CUPRA Leon rady pro řidiče', 'CUPRA Leon návod k obsluze', 'CUPRA Leon nejčastější problémy', 'cupra leon rady', 'rady pro cupra leon', 'rady cupra leon', 'cupra leon návod', 'návod cupra leon', 'cupra leon problémy', 'cupra leon poradna'],
   },
   'cupra-terramar': {
-    cs: ['CUPRA Terramar rady pro řidiče', 'CUPRA Terramar návod k obsluze', 'CUPRA Terramar nejčastější problémy'],
+    cs: ['CUPRA Terramar rady pro řidiče', 'CUPRA Terramar návod k obsluze', 'CUPRA Terramar nejčastější problémy', 'terramar rady', 'rady pro terramar', 'rady terramar', 'terramar návod', 'návod terramar', 'terramar problémy', 'terramar poradna'],
   },
   'cupra-born': {
-    cs: ['CUPRA Born rady pro řidiče', 'CUPRA Born návod k obsluze', 'CUPRA Born nejčastější problémy'],
+    cs: ['CUPRA Born rady pro řidiče', 'CUPRA Born návod k obsluze', 'CUPRA Born nejčastější problémy', 'cupra born rady', 'rady pro cupra born', 'rady cupra born', 'cupra born návod', 'návod cupra born', 'cupra born problémy', 'cupra born poradna'],
   },
   'cupra-tavascan': {
-    cs: ['CUPRA Tavascan rady pro řidiče', 'CUPRA Tavascan návod k obsluze', 'CUPRA Tavascan nejčastější problémy'],
+    cs: ['CUPRA Tavascan rady pro řidiče', 'CUPRA Tavascan návod k obsluze', 'CUPRA Tavascan nejčastější problémy', 'tavascan rady', 'rady pro tavascan', 'rady tavascan', 'tavascan návod', 'návod tavascan', 'tavascan problémy', 'tavascan poradna'],
   },
   'cupra-raval': {
-    cs: ['CUPRA Raval rady pro řidiče', 'CUPRA Raval návod k obsluze', 'CUPRA Raval nejčastější problémy'],
+    cs: ['CUPRA Raval rady pro řidiče', 'CUPRA Raval návod k obsluze', 'CUPRA Raval nejčastější problémy', 'raval rady', 'rady pro raval', 'rady raval', 'raval návod', 'návod raval', 'raval problémy', 'raval poradna'],
   },
   'vw-multivan': {
-    cs: ['Volkswagen Multivan rady pro řidiče', 'Volkswagen Multivan (T7) návod k obsluze', 'Volkswagen Multivan nejčastější problémy'],
+    cs: ['Volkswagen Multivan rady pro řidiče', 'Volkswagen Multivan (T7) návod k obsluze', 'Volkswagen Multivan nejčastější problémy', 'multivan rady', 'rady pro multivan', 'rady multivan', 'multivan návod', 'návod multivan', 'multivan problémy', 'multivan poradna'],
   },
   'audi-q7-asistent-jizdy-ze-svahu': {
     cs: ['Audi Q7 asistent jízdy ze svahu', 'Audi Q7 asistent sjíždění svahu', 'Audi Q7 offroad sjezd z kopce'],

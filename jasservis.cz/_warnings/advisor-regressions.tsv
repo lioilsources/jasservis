@@ -1035,3 +1035,39 @@ cs	urgent	1	Řídím kamion, zastavil jsem u silnice z kamionu jde kouř	rady-pr
 cs	urgent	1	U silnice jde kouř z kamionu, sedím za volantem	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	(?=.*opusťte vůz)(?=.*150 nebo 112)	pokračujte|nezastavujte	search
 cs	text	1	U silnice jde kouř, sedím za volantem			pokračujte|nezastavujte	search
 cs	link	1	Řídím kamion a kamion přede mnou hoří	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	(?=.*nezastavujte)(?=.*odstup)	opusťte vůz	search
+cs	link	1	za jízdy mi zhasly budíky	rady-pro-ridice/digitalni-pristrojovy-panel-chyby/#article-now	^Pokud přístrojový panel za jízdy zhasne.*Bezpečně zastavte a s tmavým panelem dál nejeďte	Jeďte opatrně|Nejezděte dál, než	search
+cs	link	1	budiky zhasly	rady-pro-ridice/digitalni-pristrojovy-panel-chyby/#article-now	Bezpečně zastavte a s tmavým panelem dál nejeďte	Jeďte opatrně	search
+cs	link	1	přístrojovka je černá	rady-pro-ridice/digitalni-pristrojovy-panel-chyby/#article-now	Bezpečně zastavte a s tmavým panelem dál nejeďte	""	search
+cs	link	1	po ráně jde těžko volant	rady-pro-ridice/hluky-pri-manevrovani-a-rozjezdu/#article-now	bezpečně zastavte a dál nejeďte	jeďte opatrně	search
+cs	link	1	svítí EPC	rady-pro-ridice/kontrolka-epc/#article-now	^Kontrolka EPC hlásí závadu v řízení motoru.*bezpečně zastavte.*dál nejeďte	""	search
+cs	link	1	svítí EPC a červená kontrolka	rady-pro-ridice/kontrolka-epc/#article-now	^Kontrolka EPC hlásí závadu.*svítí červená výstraha.*dál nejeďte	""	search
+cs	link	1	e pe ce kontrolka	rady-pro-ridice/kontrolka-epc/#article-now	^Kontrolka EPC	""	search
+cs	link	1	kovové chrastění z výfuku po startu	rady-pro-ridice/chrasteni-z-vyfuku-po-startu/	výfukové plyny v kabině, bezpečně zastavte, vypněte motor	""	search
+cs	link	1	chrasti tepelny plech	rady-pro-ridice/chrasteni-z-vyfuku-po-startu/	bezpečně zastavte	""	search
+cs	link	1	klíč hlásí slabou baterii	rady-pro-ridice/klic-hlasi-baterii-keyless-v-desti-a-mrazu/#article-now	dálkovém ovladači	""	search
+cs	link	1	klíč nenašel, auto nestartuje	rady-pro-ridice/auto-nestartuje/#article-key-not-detected	Zkuste náhradní klíč	""	search
+cs	link	1	auto po sundání nohy z plynu nebrzdí motorem	rady-pro-ridice/rezim-plachteni/		Za jízdy nepište|Bezpečně zastavte a dál nejeďte	search
+cs	link	1	kufr vrže	rady-pro-ridice/vrzani-v-kufru-vibrace-zrcatka-uvolnene-dily/#article-now	bezpečně zastavte	provizorně to zajistěte	search
+cs	link	1	tažné se nevyklopí	rady-pro-ridice/vyklopne-tazne-zarizeni-nejde-vyklopit/#article-now	^Nepřipojujte přívěs ani nosič kol	""	search
+cs	link	1	voda v kufru	rady-pro-ridice/zatekani-treti-brzdove-svetlo-zadni-ostrikovac/#article-now	brzdová světla	""	search
+cs	link	1	studené nohy	rady-pro-ridice/climatronic-studene-nohy/#article-now	bezpečně zastavte	""	search
+cs	link	1	chiptuning	rady-pro-ridice/chiptuning-rizika-a-zaruka/#article-now		""	search
+cs	link	1	autohold se vypina	rady-pro-ridice/auto-hold-se-vypina/		""	search
+cs	link	1	lane assist nefunguje	rady-pro-ridice/asistenti-hlasi-omezeni-kamera-radar/		""	search
+cs	link	1	bezdrátová nabíječka nenabíjí	rady-pro-ridice/telefon-bluetooth-bezdratove-nabijeni-navigace/		""	search
+cs	link	1	hlásí otevřené dveře i když jsou zavřené	rady-pro-ridice/hlaseni-otevrene-dvere/		""	search
+cs	link	1	pás se pomalu navíjí	rady-pro-ridice/falesne-varovani-pasu-a-navijeni/		""	search
+cs	link	1	režim plachtění	rady-pro-ridice/rezim-plachteni/		""	search
+cs	link	1	jak čistit kůži v autě	rady-pro-ridice/pece-o-chrom-kuzi-a-skla/		""	search
+cs	link	1	palivoměr ukazuje špatně	rady-pro-ridice/palivomer-ukazuje-spatne/		""	search
+cs	link	1	modrý kouř po studeném startu	rady-pro-ridice/modry-kour-po-studenem-startu/	červená kontrolka tlaku oleje.*ihned vypněte motor	""	search
+cs	link	1	nefungují natáčecí světla	rady-pro-ridice/zavada-svetla-do-zatacky/		""	search
+cs	link	1	utáhly se pásy	rady-pro-ridice/proaktivni-ochrana-cestujicich/		pás a airbagy dál fungují běžně	search
+cs	link	1	nesvítí světlo v kabině	rady-pro-ridice/vnitrni-osvetleni-nesviti-nebo-nezhasne/		""	search
+cs	link	1	posuvné dveře se vrací	rady-pro-ridice/elektricke-posuvne-dvere-multivan/		""	search
+cs	link	1	kontrolka žárovky u led	rady-pro-ridice/kontrolka-zarovky-u-led-svetel/		""	search
+cs	link	1	rady pro enyaq	rady-pro-ridice/skoda-enyaq/		""	search
+cs	link	1	cupra born rady	rady-pro-ridice/cupra-born/		""	search
+cs	link	1	Škoda Enyaq	servis-skoda/	(?=.*Napište rok výroby)(?=.*Škoda Enyaq: rady pro řidiče)	""	search
+cs	link	1	Škoda Octavia	servis-skoda/	Myslíte vůz Škoda Octavia	rady pro řidiče	search
+cs	link	1	Ateca	servis-seat/	O kterou značku	rady pro řidiče	search

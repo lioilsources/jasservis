@@ -3197,12 +3197,12 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
   // Match a model only as a whole word. Ambiguous models lead to both makes.
   // Never use a model nickname alone to infer a gearbox, part or labour rate.
   const vehiclePages = [
-    [/\b(?:skoda|skodu|skody|skodovk[auy]|octavi[aei]|fabi[aei]|fabii|superb[au]?|kodiaq[au]?|karoq[au]?|kamiq|scala|rapid|roomster|yeti|enyaq[au]?|elroq)\b/, 'Škoda', 'servis-skoda'],
+    [/\b(?:skoda|skodu|skody|skodovk[auy]|octavi[aei]|fabi[aei]|fabii|superb[au]?|kodiaq[au]?|karoq[au]?|kamiq|scala|rapid|roomster|yeti|enyaq[au]?|elroq|epiq|peaq)\b/, 'Škoda', 'servis-skoda'],
     [/\b(?:crafter[au]?|transporter[au]?|multivan[au]?|caddy|amarok|caravelle|california|id buzz)\b/, 'Volkswagen Užitkové vozy', 'servis-volkswagen-uzitkove-vozy'],
     [/\b(?:vw|volkswagen[au]?|passat[au]?|golf[au]?|polo|tiguan[au]?|touran[au]?|touareg[au]?|phaeton[au]?|arteon|t roc|t cross|id ?[3457])\b/, 'Volkswagen', 'autoservis/servis-vw'],
     [/\b(?:audi|audina|audinu|[aq][1-8]|e tron)\b/, 'Audi', 'servis-audi'],
     [/\b(?:seat[au]?|ibiza|ibizu|arona|tarraco|alhambra)\b/, 'SEAT', 'servis-seat'],
-    [/\b(?:cupr[auy]|formentor[au]?|born[au]?|terramar|tavascan)\b/, 'CUPRA', 'servis-cupra'],
+    [/\b(?:cupr[auy]|formentor[au]?|born[au]?|terramar|tavascan|raval)\b/, 'CUPRA', 'servis-cupra'],
   ];
   const sharedModel = /\b(?:leon[au]?|atec[au])\b/;
   const vehicleTerms = new RegExp([...vehiclePages.map(([pattern]) => pattern.source), sharedModel.source].join('|'), 'g');
@@ -3216,6 +3216,20 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     return {title:'Servis Volkswagen ID.'+(model || ''),href:'../servis-hybridnich-a-elektrickych-vozidel/',description:serviceConfig.label};
   }
 
+  // Model pages with the owner's-manual procedures (Czech edition only). Generation-specific
+  // pages need the generation, so an older Octavia is not sent to the Octavia IV page.
+  const modelGuides = [
+    [/\bfabi[aei]\b.*\b(?:4|iv)\b/, 'skoda-fabia-4', 'Škoda Fabia (4. generace)'], [/\bscal[auy]\b/, 'skoda-scala', 'Škoda Scala'],
+    [/\bkamiq\b/, 'skoda-kamiq', 'Škoda Kamiq'], [/\bkaroq[au]?\b/, 'skoda-karoq', 'Škoda Karoq'],
+    [/\boctavi[aei]\b.*\b(?:4|iv)\b/, 'skoda-octavia-4', 'Škoda Octavia IV'], [/\bsuperb[au]?\b.*\b(?:4|iv)\b/, 'skoda-superb-4', 'Škoda Superb (4. generace)'],
+    [/\bkodiaq[au]?\b.*\b(?:2|ii)\b/, 'skoda-kodiaq-2', 'Škoda Kodiaq (2. generace)'], [/\benyaq[au]?\b/, 'skoda-enyaq', 'Škoda Enyaq'],
+    [/\belroq\b/, 'skoda-elroq', 'Škoda Elroq'], [/\bepiq\b/, 'skoda-epiq', 'Škoda Epiq'], [/\bpeaq\b/, 'skoda-peaq', 'Škoda Peaq'],
+    [/\bformentor[au]?\b/, 'cupra-formentor', 'CUPRA Formentor'], [/\bcupr[auy]\b.*\bleon[au]?\b|\bleon[au]?\b.*\bcupr[auy]\b/, 'cupra-leon', 'CUPRA Leon'],
+    [/\bterramar\b/, 'cupra-terramar', 'CUPRA Terramar'], [/\bborn[au]?\b/, 'cupra-born', 'CUPRA Born'], [/\btavascan\b/, 'cupra-tavascan', 'CUPRA Tavascan'],
+    [/\braval\b/, 'cupra-raval', 'CUPRA Raval'], [/\bibiz[auy]\b/, 'seat-ibiza', 'SEAT Ibiza'], [/\barona\b/, 'seat-arona', 'SEAT Arona'],
+    [/\bseat[au]?\b.*\bleon[au]?\b|\bleon[au]?\b.*\bseat[au]?\b/, 'seat-leon', 'SEAT Leon'], [/\bseat[au]?\b.*\batec[au]\b|\batec[au]\b.*\bseat[au]?\b/, 'seat-ateca', 'SEAT Ateca'],
+    [/\bmultivan[au]?\b/, 'vw-multivan', 'Volkswagen Multivan'],
+  ];
   function vehicleQuestion(q) {
     const name = q.replace(/^(?:(?:delate|berete|opravujete|servisujete|mam|servis pro|servis) (?:i )?)/, '');
     const pages = vehiclePages.filter(([pattern]) => pattern.test(name));
@@ -3229,8 +3243,11 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       links.push({title:'VW Crafter: co prověřit při údržbě',href:'../rady-pro-ridice/servisni-intervaly/#article-crafter-tge',description:ui.guide});
     const model = /\boctavi[aei]\b/.test(name) ? 'Škoda Octavia' : /\bsuperb[au]?\b/.test(name) ? 'Škoda Superb' :
       /\bpassat[au]?\b/.test(name) ? 'Volkswagen Passat' : '';
-    return answer(pages.length > 1 ? 'O kterou značku jde a co potřebujete s vozem vyřešit?' :
-      (model ? 'Myslíte vůz ' + model + '? ' : '') + 'Napište rok výroby, motor a požadovanou práci nebo projev závady.', ...links);
+    const guide = czech && modelGuides.find(([pattern]) => pattern.test(name));
+    if (guide) links.splice(1, 0, {title:guide[2] + ': rady pro řidiče podle návodu', href:'../rady-pro-ridice/' + guide[1] + '/', description:ui.guide});
+    return answer(pages.length > 1 && !guide ? 'O kterou značku jde a co potřebujete s vozem vyřešit?' :
+      (model && !guide ? 'Myslíte vůz ' + model + '? ' : '') + 'Napište rok výroby, motor a požadovanou práci nebo projev závady.' +
+      (guide ? ' Postupy podle návodu k obsluze pro tento model najdete v odkazu „' + guide[2] + ': rady pro řidiče“.' : ''), ...links);
   }
 
   // Only strip known qualifiers for short service requests. Longer descriptions
@@ -4759,7 +4776,10 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     if (mentionsKey && /\b(?:kessy|keyless|nouzov\w*)\b/.test(q) && /\b(?:vybit\w*|nouzov\w*)\b/.test(q)) {
       return guide('keyless-nereaguje-na-kliku','article-emergency-key','Vybitá baterie v klíči: postup podle vozu','Použijte mechanický klíč a místo nouzového rozpoznání podle návodu pro váš model. Krytku nepáčte silou. Jestli je vybitá 12V baterie vozu, nouzové rozpoznání klíče ji nenahradí.');
     }
-    if (mentionsKey && !doorOnly && (noKey || turnKey && !wheelLocked))
+    // "Klíč hlásí slabou baterii" without a start problem belongs to the key-battery guide.
+    const batteryNotice = czech && /\bbateri\w*/.test(q) && /\b(?:hlas\w*|hlaseni|ukazuje|upozorn\w*|vymen\w*)\b/.test(q) &&
+      !/\b(?:start\w*|nastart\w*|nenastart\w*|nejede|zapalov\w*|nenalez\w*|nerozpozn\w*|nejde otocit)\b/.test(q);
+    if (mentionsKey && !doorOnly && !batteryNotice && (noKey || turnKey && !wheelLocked))
       return guide('auto-nestartuje','article-key-not-detected','Klíč nenalezen nebo nejde otočit klíčkem','Zkuste náhradní klíč. Pokud ho nemáte, v návodu hledejte nouzové rozpoznání klíče pro svůj model. U mechanického klíčku nepoužívejte sílu.');
     const selector = 'prevodovka-dsg-nebo-s-tronic-hlasi-zavadu';
     const selectorWord = /\b(?:volic\w*|radic\w* pak\w*|paka|automat\w*|dsg|s tronic|prevodovk\w*)\b/.test(q);
@@ -4916,6 +4936,9 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       'Mění se zvuk s otáčkami motoru, nebo spíš s rychlostí jízdy? Je slyšet i při ubrání plynu? Napište, odkud přibližně jde.');
     if (/\b(?:v kabine|z kabiny|z palubky|z palubni desky|z vydechu|ventilator\w*|v palubce)\b/.test(q)) return result('Chrastění nebo klapání v kabině',
       'Ozve se zvuk i na místě při změně rychlosti ventilátoru, nebo jen při jízdě přes nerovnosti? Napište, kde je nejlépe slyšet.');
+    if (czech && /\b(?:vyfuk\w*|tepeln\w* (?:plech\w*|stit\w*)|zpod (?:auta|vozu)|pod autem|pod vozem|zespod\w*|katalyzator\w*)\b/.test(q)) return result('Chrastění zpod vozu nebo od výfuku',
+      'Chrastí jen chvíli po studeném startu, nebo i za jízdy? Pokud cítíte výfukové plyny v kabině, bezpečně zastavte, vypněte motor a všichni vystupte na čerstvý vzduch. Pokud něco zpod vozu visí, dál nejeďte. Samotný zvuk nestačí k určení příčiny.',
+      guide('chrasteni-z-vyfuku-po-startu/','Kovový zvuk zpod auta po studeném startu'));
     if (/\b(?:pri startu|po startu|pri nastartovani|po nastartovani|na volnobeh|za studena|od motoru|z motoru|motor)\b/.test(q)) return result('Chrastění nebo klapání od motoru',
       'Ozve se chrastění nebo klapání jen po studeném startu, nebo pokračuje i na volnoběh? Napište, jak dlouho trvá a jestli se mění s otáčkami. Samotný zvuk nestačí k určení příčiny.', diagnosticService);
     return {label:'Upřesnit chrastění nebo klapání',query:/\bklap\w*\b/.test(q)?'Klapání':'Chrastění',result:{
@@ -6692,6 +6715,29 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     ["jizda-s-privesem-nebo-karavanem", "article-towbar-lock", "vyklopne tazne zarizeni|nezajistene tazne zarizeni"],
     ["vyklopne-tazne-zarizeni-nejde-vyklopit", "article-now", "vyklopna koule pro prives se nevyklopi ani nezajisti|koule tazneho se nevyklopi|tazne zarizeni se nevyklopi|tazne zarizeni nejde vyklopit"],
     ["hlaseni-otevrene-dvere", "article-now", "falesne hlaseni otevrenych dveri zamek a spinac|falesne hlaseni otevrenych dveri|hlasi otevrene dvere i kdyz jsou zavrene|ukazuje otevrene dvere"],
+    ["klic-hlasi-baterii-keyless-v-desti-a-mrazu", "article-now", "klic hlasi slabou baterii|slaba baterie v klici|baterie v klici|vybita baterie v klici|keyless nefunguje v desti|vypadla planzeta z klice"],
+    ["chiptuning-rizika-a-zaruka", "article-now", "chiptuning|chip tuning|cipovani auta|chiptuning a zaruka"],
+    ["digitalni-pristrojovy-panel-chyby", "article-now", "pruhy na budicich|vadne pixely na budicich|pristrojovka ukazuje 0 00|praska pristrojova deska"],
+    ["auto-hold-se-vypina", "article-now", "auto hold nefunguje|autohold nefunguje|auto hold se vypina|autohold se vypina|auto hold nedrzi"],
+    ["asistenti-hlasi-omezeni-kamera-radar", "article-now", "asistent je omezeny|lane assist nefunguje|side assist nefunguje|nefunguje rozpoznavani znacek|zpetna kamera blika"],
+    ["telefon-bluetooth-bezdratove-nabijeni-navigace", "article-now", "bezdratova nabijecka nenabiji|nefunguje bezdratove nabijeni|navigace nevi kde jsem|druhy telefon se nepripoji"],
+    ["hlaseni-otevrene-dvere", "article-now", "dvere jsou zavrene ale hlasi otevrene|kontrolka dveri sviti i kdyz jsou zavrene"],
+    ["falesne-varovani-pasu-a-navijeni", "article-now", "pas pipa i kdyz nikdo nesedi|pas se pomalu naviji|pas se nenaviji|pipa pas"],
+    ["vyklopne-tazne-zarizeni-nejde-vyklopit", "article-now", "tazne se nevyklopi|tazne nejde vyklopit"],
+    ["zatekani-treti-brzdove-svetlo-zadni-ostrikovac", "article-now", "voda v kufru|zateka do kufru|zateka treti brzdove svetlo|zadni ostrikovac tece do kufru"],
+    ["rezim-plachteni", "article-now", "rezim plachteni|auto plachti|nebrzdi motorem"],
+    ["vrzani-v-kufru-vibrace-zrcatka-uvolnene-dily", "article-now", "kufr vrze|vrze v kufru|zrcatko vibruje|zrcatko se chveje|uvolneny spoiler"],
+    ["pece-o-chrom-kuzi-a-skla", "article-now", "jak cistit kuzi v aute|pece o kuzi|skvrny na chromu|matne chromove listy"],
+    ["palivomer-ukazuje-spatne", "article-now", "palivomer ukazuje spatne|palivomer nefunguje|dojezd skace"],
+    ["modry-kour-po-studenem-startu", "article-now", "modry kour po startu|modry kour po studenem startu|modre kouri po nastartovani"],
+    ["zavada-svetla-do-zatacky", "article-now", "zavada svetla do zatacky|nefunguji nataceci svetla|nefunguje prisviceni zatacek"],
+    ["proaktivni-ochrana-cestujicich", "article-now", "utahly se pasy|pasy se utahly pri brzdeni|proaktivni ochrana cestujicich"],
+    ["vnitrni-osvetleni-nesviti-nebo-nezhasne", "article-now", "nesviti svetlo v kabine|nezhasina svetlo v kabine|stropni svetlo nezhasne"],
+    ["elektricke-posuvne-dvere-multivan", "article-now", "posuvne dvere se vraci|posuvne dvere nejdou zavrit|soupacky se vraci"],
+    ["climatronic-studene-nohy", "article-now", "studene nohy|netopi do nohou|climatronic netopi na nohy"],
+    ["kontrolka-zarovky-u-led-svetel", "article-now", "hlasi vadnou zarovku ale mam led|kontrolka zarovky u led"],
+    ["kontrolka-epc", "article-now", "kontrolka epc|sviti epc"],
+    ["chrasteni-z-vyfuku-po-startu", "article-now", "chrasti tepelny stit|chrasti z vyfuku po startu"],
     ["auto-ztraci-vykon", "article-topic-403", "p2015"],
   ];
   const byPhrase = new Map();
@@ -6700,11 +6746,21 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
   }
   // Czech component questions. Keep emergency triage and explicit pricing ahead of these.
   function componentGuide(q) {
+    // EPC together with a red warning: the EPC guide starts with when to stop and not drive on.
+    if (czech && /\b(?:epc|e pe ce)\b/.test(q) && /\bcerven\w*/.test(q) && !/\b(?:cen[auy]|cenik|pozar|hori|nehoda)\b/.test(q))
+      return {slug:'kontrolka-epc', id:'article-now'};
     if (!czech || /\b(cen[auy]|cenik|kolik (stoji|zaplatim|za)|objednat|termin|kontakt|odtah|mu[zs]u jet|mohu jet|cervena|stop motor|pozar|hori|nehoda)\b/.test(q)) return;
     const topic = (slug, id) => ({slug, id:'article-'+id});
     const has = re => re.test(q);
     // Retain more specific existing answers for equipment, starting and accessory faults.
     if (has(/\bhud\b|\bj500\b|ostrikovac\w* couvaci kamer|madl\w* patych dver|vysokotlak\w* vstrikov|starter\w* (?:pomalu|tezko) toci|vynechav\w* valc/)) return;
+    // New practice guides (December 2026): the first paragraph of "Co udělat hned" is the answer.
+    if (has(/\b(?:budik\w*|pristrojov\w* (?:panel\w*|desk\w*|stit\w*)|pristrojovk\w*|tachometr\w*|rychlomer\w*|virtual\w* cockpit\w*|digitaln\w* (?:budik\w*|panel\w*))\b/) &&
+        has(/\b(?:zhasl\w*|zhasn\w*|zhasin\w*|nesviti|cern\w*|tmav\w*|nefung\w*|vypadl\w*|pruh\w*|car[ay]|pixel\w*|odlupuj\w*|0 00|prask\w*)\b/) &&
+        !has(/\b(?:kontrolk\w*|kapalin\w*|olej\w*|teplot\w*)\b/)) return topic('digitalni-pristrojovy-panel-chyby','now');
+    if (has(/\b(?:epc|e pe ce)\b/)) return topic('kontrolka-epc','now');
+    if (has(/\b(?:volant\w*|rizeni)\b/) && has(/\b(?:tezko|ztezk\w*|ztuh\w*|tuh\w*|tahne|tahl\w*|stoci|zataci sam\w*)\b/) &&
+        has(/\b(?:rane|ranu|rana|ranou|bouch\w*|naraz\w*|obrubn\w*|vymol\w*)\b/)) return topic('hluky-pri-manevrovani-a-rozjezdu','now');
     const start = id => topic('auto-nestartuje',id);
     const glass = id => topic('vymena-celniho-skla-a-kalibrace-kamery',id);
     const van = id => topic('auto-se-houpe-nebo-je-nestabilni',id);
