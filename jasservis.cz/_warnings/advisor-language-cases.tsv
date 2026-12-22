@@ -144,7 +144,7 @@ en	urgent	1	The brake pedal dropped to the floor	rady-pro-ridice/brzdovy-pedal-z
 en	urgent	1	My brake hose burst	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	do not drive on
 de	urgent	1	Was kostet die Reparatur? Meine Bremsen haben versagt.	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	nicht weiterfahren
 de	urgent	1	Ich trete auf die Bremse, aber das Auto wird nicht langsamer	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	nicht weiterfahren
-de	urgent	1	Das Bremspedal ist bis zum Boden durchgefallen	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	nicht weiterfahren
+de	link	1	Das Bremspedal ist bis zum Boden durchgefallen	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	nicht weiterfahren
 de	urgent	1	Mein Bremsschlauch ist geplatzt	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	nicht weiterfahren
 cs	not_brake_failure	1	Selhala brzdová světla, ale vůz brzdí normálně.
 cs	not_brake_failure	1	Parkovací brzda nebrzdí, nožní brzda funguje normálně.
