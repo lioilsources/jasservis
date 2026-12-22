@@ -5617,7 +5617,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     } else if (/\b(?:nabijec\w* (?:kabel|konektor)\w*|kabel (?:od nabijeni|od nabijecky)|type ?2 (?:kabel|konektor))\b/.test(q) &&
         /\b(?:(?:nejde|nelze|nemuzu|nemohu) (?:mi )?(?:vytahnout|odpojit|odemknout|uvolnit)|zasekl\w*|zustal\w* zamceny)\b/.test(q)) {
       name='Nabíjecí kabel nejde odpojit';
-      message='Ověřte na voze i stanici, zda nabíjení skutečně skončilo a zda kabel drží u auta, nebo u stojanu. Konektor nepáčte a řiďte se návodem vozu a obsluhou stanice. Při poškození, kouři, zápachu spáleniny nebo nezvyklém zahřívání se ho nedotýkejte a vzdalte se.';
+      message='Ověřte na voze i stanici, zda nabíjení skutečně skončilo a zda kabel drží u auta, nebo u stojanu. Konektor nepáčte a řiďte se návodem vozu a obsluhou stanice. Při poškození, zápachu spáleniny nebo neobvyklém zahřívání se ho nedotýkejte a ustupte. Při kouři, doutnání nebo jiskření se vzdalte a z bezpečí volejte 112.';
       href=guideHref('../rady-pro-ridice/elektromobil-nenabiji/#article-locked-plug',make);
     } else if (/^(?:(?:u auta|mi|nejde mi) )?(?:(?:se )?neodemkne (?:se )?(?:mi )?volant|(?:volant|zamek rizeni) (?:mi )?(?:se )?neodemkne|zamek rizeni (?:mi )?(?:se )?neuvolni|nejde (?:mi )?odemknout volant)$/.test(q)) {
       name='Zámek řízení se neuvolní';
@@ -7130,12 +7130,12 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
             {title:'Škoda Octavia iV: nabíjení podle návodu',href:guideHref('../rady-pro-ridice/elektromobil-nenabiji/#skoda-nabijeni-octavia-iv',make),description:ui.guide},
             {title:'Slabá 12V baterie',href:guideHref('../rady-pro-ridice/slaba-12v-baterie/',make),description:ui.guide}),noIntake:true,noTopicAI:true};
         return guideTurn(make,'elektromobil-nenabiji/#skoda-nabijeni-octavia-iv','Škoda Octavia iV: nabíjení podle návodu',
-          'Ověřte, že je konektor zasunutý až na doraz, stanice nebo zásuvka je pod napětím a vůz ani stanice nehlásí chybu. Konektor nevytahujte silou. Při kouři, neobvyklém teple nebo poškození konektoru na kabel nesahejte, nic neodpojujte, vzdalte se a z bezpečí volejte 112.');
+          'Ověřte, že je konektor zasunutý až na doraz, stanice nebo zásuvka je pod napětím a vůz ani stanice nehlásí chybu. Konektor nevytahujte silou. Při poškození nebo neobvyklém zahřívání konektoru se ho nedotýkejte a kontaktujte obsluhu stanice nebo asistenci. Při kouři, doutnání nebo jiskření nic neodpojujte, vzdalte se a z bezpečí volejte 112.');
       }
       if (/\bid ?[37]\b/.test(q) && /\b(?:nenabij\w*|nejde (?:nabit|nabijet)|nabijeni (?:nejde|nefunguje|nezacne|se nespusti\w*))\b/.test(q) && !danger) {
         const id7 = /\bid ?7\b/.test(q);
         return guideTurn(make,'elektromobil-nenabiji/#vw-nabijeni-' + (id7 ? 'id7' : 'id3'),'Volkswagen ID.' + (id7 ? '7' : '3') + ': nabíjení podle návodu',
-          'Ověřte, že je konektor zasunutý až na doraz, vůz je odemčený, stanice nebo zásuvka je pod napětím a vůz ani stanice nehlásí chybu. Konektor nevytahujte silou. Při kouři, neobvyklém teple nebo poškození konektoru na kabel nesahejte, nic neodpojujte, vzdalte se a z bezpečí volejte 112.');
+          'Ověřte, že je konektor zasunutý až na doraz, vůz je odemčený, stanice nebo zásuvka je pod napětím a vůz ani stanice nehlásí chybu. Konektor nevytahujte silou. Při poškození nebo neobvyklém zahřívání konektoru se ho nedotýkejte a kontaktujte obsluhu stanice nebo asistenci. Při kouři, doutnání nebo jiskření nic neodpojujte, vzdalte se a z bezpečí volejte 112.');
       }
       // Model paragraphs about the manual release carry their own safety condition; the answer repeats it.
       const plugModel = [[/\bid ?3\b/,'vw-nabijeni-id3'],[/\bid ?7\b/,'vw-nabijeni-id7'],[/\benyaq\w*\b/,'skoda-nabijeni-enyaq'],
@@ -7149,7 +7149,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
           !(!plugRelease && !plugModel && /\b(?:nabijec\w* (?:kabel|konektor)\w*|kabel (?:od nabijeni|od nabijecky)|type ?2 (?:kabel|konektor))\b/.test(q))) {
         const anchor = plugModel || 'article-locked-plug';
         return guideTurn(make,'elektromobil-nenabiji/#'+anchor,'Nabíjecí konektor nejde vytáhnout',
-          'Pokud se nic nekouří a konektor není horký ani poškozený, ověřte, že nabíjení skončilo ve voze i na stanici, a vůz odemkněte. Konektor nevytahujte silou. Nouzové odjištění použijte jen přesně podle návodu k vašemu vozu. Při kouři, jiskření nebo zápachu spáleniny na kabel nesahejte, nic neodpojujte, vzdalte se a z bezpečí volejte 112.');
+          'Pokud se nic nekouří a konektor není poškozený ani přehřátý, ověřte ve voze i na stanici, že nabíjení skončilo, a vůz odemkněte. Pokud to nelze potvrdit na obou, konektor neuvolňujte. Konektor nevytahujte silou, nouzové odjištění použijte jen přesně podle návodu k vašemu vozu. Při poškození, zápachu spáleniny nebo neobvyklém zahřívání se konektoru nedotýkejte, ustupte a kontaktujte obsluhu stanice nebo asistenci. Při kouři, doutnání nebo jiskření se vzdalte od vozu i stanice a z bezpečí volejte 112.');
       }
       const filterModel = [[/\bformentor\w*\b/,'cupra-dpf-formentor'],[/\bterramar\w*\b/,'cupra-dpf-terramar'],[/\bcupra leon\w*\b|\bleon\w* cupra\b/,'cupra-dpf-leon'],
         [/\bateca\w*\b/,'seat-dpf-ateca'],[/\bseat leon\w*\b|\bleon\w* seat\b/,'seat-dpf-leon']].find(([pattern]) => pattern.test(q))?.[1];
