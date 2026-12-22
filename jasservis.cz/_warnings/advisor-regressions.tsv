@@ -1240,8 +1240,8 @@ cs	message	1	Z nabíjecího konektoru jde kouř nejde vytáhnout kabel	rady-pro-
 cs	link	1	Nabíjení skončilo konektor nejde vytáhnout nic se nekouří	rady-pro-ridice/elektromobil-nenabiji/#article-locked-plug	nevytahujte silou	""	search
 cs	link	1	Octavia IV jak nabíjet	rady-pro-ridice/elektromobil-nenabiji/#skoda-nabijeni-octavia-iv	Máte plug-in hybrid\?	""	search
 cs	link	1	Octavia iV plug in nenabíjí	rady-pro-ridice/elektromobil-nenabiji/#skoda-nabijeni-octavia-iv	(?=.*nevytahujte silou)(?=.*112)	""	search
-cs	link	1	VW ID.7 nenabíjí	rady-pro-ridice/elektromobil-nenabiji/#vw-nabijeni-id7		""	search
-cs	link	1	VW ID.3 nenabíjí	rady-pro-ridice/elektromobil-nenabiji/#vw-nabijeni-id3		""	search
+cs	link	1	VW ID.7 nenabíjí	rady-pro-ridice/elektromobil-nenabiji/#vw-nabijeni-id7	(?=.*nevytahujte silou)(?=.*112)	""	search
+cs	link	1	VW ID.3 nenabíjí	rady-pro-ridice/elektromobil-nenabiji/#vw-nabijeni-id3	(?=.*nevytahujte silou)(?=.*112)	""	search
 cs	link	1	Fabia 4 benzín svítí filtr sazí	rady-pro-ridice/cisteni-vyfukovych-plynu/#skoda-dpf-fabia	filtr GPF	""	search
 cs	link	1	po startu černá obrazovka rádia budíky fungují	rady-pro-ridice/infotainment-nefunguje-spravne/#article-now		""	search
 cs	link	1	není žádný kouř auto hold nedrží v kopci	rady-pro-ridice/auto-hold-se-vypina/#article-now	brzdovým pedálem	""	search
@@ -1256,3 +1256,16 @@ cs	link	1	elektronická parkovací brzda hlásí závadu	rady-pro-ridice/parkova
 cs	link	1	vybitá 12V baterie startování z cizího zdroje	rady-pro-ridice/slaba-12v-baterie/#article-now		""	search
 cs	link	1	Multivan	rady-pro-ridice/vw-multivan/	^Postupy podle návodu k obsluze najdete v prvním odkazu	""	search
 cs	urgent	1	z motoru jde modrý kouř	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	(?=.*opusťte)(?=.*112)	""	search
+cs	link	1	CUPRA Formentor svítí filtr pevných částic	rady-pro-ridice/cisteni-vyfukovych-plynu/#cupra-dpf-formentor	^Filtr čistěte jízdou jen tehdy, když svítí samostatně žlutá kontrolka filtru, nesvítí žádná jiná výstraha	""	search
+cs	link	1	Terramar svítí kontrolka filtru	rady-pro-ridice/cisteni-vyfukovych-plynu/#cupra-dpf-terramar	samostatně žlutá kontrolka filtru	""	search
+cs	link	1	CUPRA Leon regenerace filtru	rady-pro-ridice/cisteni-vyfukovych-plynu/#cupra-dpf-leon	samostatně žlutá kontrolka filtru	""	search
+cs	link	1	leon seat svítí filtr	rady-pro-ridice/cisteni-vyfukovych-plynu/#seat-dpf-leon	samostatně žlutá kontrolka filtru	""	search
+cs	message	1	Formentor svítí filtr a červená kontrolka	rady-pro-ridice/cisteni-vyfukovych-plynu/#cupra-dpf-formentor	^Filtr jízdou nečistěte(?=.*bezpečně zastavte)	samostatně žlutá	search
+cs	message	1	Leon cupra regenerace filtru a kouř z výfuku	rady-pro-ridice/cisteni-vyfukovych-plynu/#cupra-dpf-leon	^Filtr jízdou nečistěte(?=.*112)	samostatně žlutá	search
+cs	link	1	svítí žlutá kontrolka filtru	rady-pro-ridice/cisteni-vyfukovych-plynu/	samostatně žlutá kontrolka filtru	""	search
+cs	text	1	svítí filtr a červená kontrolka		^Červená výstraha má přednost\. Bezpečně zastavte	""	search
+en	text	1	red light and filter light on		^A red warning comes first\. Stop safely	""	
+cs	link	1	Enyaq nouzové odjištění konektoru	rady-pro-ridice/elektromobil-nenabiji/#skoda-nabijeni-enyaq	^Pokud se nic nekouří(?=.*nevytahujte silou)(?=.*112)	""	search
+cs	link	1	Octavia iV nouzové odjištění	rady-pro-ridice/elektromobil-nenabiji/#skoda-nabijeni-octavia-iv	^Pokud se nic nekouří(?=.*112)	""	search
+cs	link	1	Cupra Born konektor nejde vytáhnout	rady-pro-ridice/elektromobil-nenabiji/#cupra-nabijeni-born	^Pokud se nic nekouří(?=.*112)	""	search
+cs	link	1	ID.7 konektor nejde vytáhnout	rady-pro-ridice/elektromobil-nenabiji/#vw-nabijeni-id7	^Pokud se nic nekouří(?=.*112)	""	search

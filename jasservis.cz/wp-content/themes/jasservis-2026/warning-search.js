@@ -7132,12 +7132,35 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         return guideTurn(make,'elektromobil-nenabiji/#skoda-nabijeni-octavia-iv','Škoda Octavia iV: nabíjení podle návodu',
           'Ověřte, že je konektor zasunutý až na doraz, stanice nebo zásuvka je pod napětím a vůz ani stanice nehlásí chybu. Konektor nevytahujte silou. Při kouři, neobvyklém teple nebo poškození konektoru na kabel nesahejte, nic neodpojujte, vzdalte se a z bezpečí volejte 112.');
       }
-      if (/\b(?:konektor\w*|nabijeci kabel\w*|kabel\w* od nabijeni)\b/.test(q) && /\b(?:nejde (?:vytahnout|odpojit|vyndat|uvolnit)|nevytahn\w*|nemuzu vytahnout|zaseknut\w*|zustal\w* zamcen\w*|zamcen\w*|zajisten\w*)\b/.test(q) && !danger &&
-          !(/\b(?:nabijec\w* (?:kabel|konektor)\w*|kabel (?:od nabijeni|od nabijecky)|type ?2 (?:kabel|konektor))\b/.test(q) && !/\bid ?[37]\b/.test(q))) {
-        const anchor = /\bid ?3\b/.test(q) ? 'vw-nabijeni-id3' : /\bid ?7\b/.test(q) ? 'vw-nabijeni-id7' : 'article-locked-plug';
+      if (/\bid ?[37]\b/.test(q) && /\b(?:nenabij\w*|nejde (?:nabit|nabijet)|nabijeni (?:nejde|nefunguje|nezacne|se nespusti\w*))\b/.test(q) && !danger) {
+        const id7 = /\bid ?7\b/.test(q);
+        return guideTurn(make,'elektromobil-nenabiji/#vw-nabijeni-' + (id7 ? 'id7' : 'id3'),'Volkswagen ID.' + (id7 ? '7' : '3') + ': nabíjení podle návodu',
+          'Ověřte, že je konektor zasunutý až na doraz, vůz je odemčený, stanice nebo zásuvka je pod napětím a vůz ani stanice nehlásí chybu. Konektor nevytahujte silou. Při kouři, neobvyklém teple nebo poškození konektoru na kabel nesahejte, nic neodpojujte, vzdalte se a z bezpečí volejte 112.');
+      }
+      // Model paragraphs about the manual release carry their own safety condition; the answer repeats it.
+      const plugModel = [[/\bid ?3\b/,'vw-nabijeni-id3'],[/\bid ?7\b/,'vw-nabijeni-id7'],[/\benyaq\w*\b/,'skoda-nabijeni-enyaq'],
+        [/\belroq\w*\b/,'skoda-nabijeni-elroq'],[/\bepiq\w*\b/,'skoda-nabijeni-epiq'],[/\bpeaq\w*\b/,'skoda-nabijeni-peaq'],
+        [/\bkodiaq\w*\b/,'skoda-nabijeni-kodiaq-iv'],[/\bsuperb\w*\b/,'skoda-nabijeni-superb-iv'],[/\boctavi\w*\b/,'skoda-nabijeni-octavia-iv'],
+        [/\bborn\b/,'cupra-nabijeni-born'],[/\btavascan\w*\b/,'cupra-nabijeni-tavascan'],[/\braval\w*\b/,'cupra-nabijeni-raval'],
+        [/\bformentor\w*\b/,'cupra-nabijeni-formentor'],[/\bterramar\w*\b/,'cupra-nabijeni-terramar'],[/\bcupra leon\w*\b|\bleon\w* (?:e ?hybrid|cupra)\b/,'cupra-nabijeni-leon']]
+        .find(([pattern]) => pattern.test(q))?.[1];
+      const plugRelease = /\bnouzov\w* (?:odjist\w*|odemk\w*|odemc\w*|uvoln\w*)|\brucni\w* odjist\w*/.test(q) && (/\b(?:konektor\w*|kabel\w*|zasuvk\w*|nabij\w*)\b/.test(q) || plugModel);
+      if ((plugRelease || /\b(?:konektor\w*|nabijeci kabel\w*|kabel\w* od nabijeni)\b/.test(q) && /\b(?:nejde (?:vytahnout|odpojit|vyndat|uvolnit)|nevytahn\w*|nemuzu vytahnout|zaseknut\w*|zustal\w* zamcen\w*|zamcen\w*|zajisten\w*)\b/.test(q)) && !danger &&
+          !(!plugRelease && !plugModel && /\b(?:nabijec\w* (?:kabel|konektor)\w*|kabel (?:od nabijeni|od nabijecky)|type ?2 (?:kabel|konektor))\b/.test(q))) {
+        const anchor = plugModel || 'article-locked-plug';
         return guideTurn(make,'elektromobil-nenabiji/#'+anchor,'Nabíjecí konektor nejde vytáhnout',
           'Pokud se nic nekouří a konektor není horký ani poškozený, ověřte, že nabíjení skončilo ve voze i na stanici, a vůz odemkněte. Konektor nevytahujte silou. Nouzové odjištění použijte jen přesně podle návodu k vašemu vozu. Při kouři, jiskření nebo zápachu spáleniny na kabel nesahejte, nic neodpojujte, vzdalte se a z bezpečí volejte 112.');
       }
+      const filterModel = [[/\bformentor\w*\b/,'cupra-dpf-formentor'],[/\bterramar\w*\b/,'cupra-dpf-terramar'],[/\bcupra leon\w*\b|\bleon\w* cupra\b/,'cupra-dpf-leon'],
+        [/\bateca\w*\b/,'seat-dpf-ateca'],[/\bseat leon\w*\b|\bleon\w* seat\b/,'seat-dpf-leon']].find(([pattern]) => pattern.test(q))?.[1];
+      if (filterModel && /\b(?:filtr\w*|gpf|opf|dpf|regenerac\w*)\b/.test(q) && !/\b(?:vzduch\w*|kabin\w*|pyl\w*|olej\w* filtr|palivov\w*)\b/.test(q) &&
+          /\b(?:cerven\w*|stop|kour\w*|prehr\w*|nepravideln\w*|vynechav\w*|cuka|nouzov\w*|zhavic\w*|zhaveni)\b/.test(q) && !/\btlak\w* oleje|olejnick\w*\b/.test(q))
+        return guideTurn(make,'cisteni-vyfukovych-plynu/#'+filterModel,'Vyčištění filtru pevných částic jízdou',
+          'Filtr jízdou nečistěte. Při kouři, červené nebo další výstraze, přehřátí či nepravidelném chodu motoru bezpečně zastavte, vypněte motor a zavolejte asistenci. Při plamenech nebo hustém kouři všichni opusťte vůz, vzdalte se a volejte 112.');
+      if (filterModel && /\b(?:filtr\w*|gpf|opf|dpf|regenerac\w*)\b/.test(q) && !/\b(?:vzduch\w*|kabin\w*|pyl\w*|olej\w* filtr|palivov\w*)\b/.test(q) &&
+          !/\b(?:cerven\w*|stop|kour\w*|prehr\w*|nepravideln\w*|vynechav\w*|cuka|tlak oleje|nouzov\w*|zhavic\w*|zhaveni)\b/.test(q))
+        return guideTurn(make,'cisteni-vyfukovych-plynu/#'+filterModel,'Vyčištění filtru pevných částic jízdou',
+          'Filtr čistěte jízdou jen tehdy, když svítí samostatně žlutá kontrolka filtru, nesvítí žádná jiná výstraha a motor běží normálně. Postup pro váš model najdete v odkazu. Při kouři, přehřátí, nepravidelném chodu motoru nebo další výstraze jízdou nečistěte, bezpečně zastavte a zavolejte pomoc.');
       if (/\b(?:filtr\w* (?:saz\w*|pevnych castic)|gpf|opf|dpf)\b/.test(q) && /\b(?:benzin\w*|tsi|zazehov\w*|gpf|opf)\b/.test(q) &&
           /\b(?:sviti|blika|kontrolk\w*|hlasi|zanesen\w*|ucpan\w*|regenerac\w*)\b/.test(q) &&
           !/\b(?:cerven\w*|stop|kour\w*|prehr\w*|nepravideln\w*|vynechav\w*|cuka|olej\w*|tlak oleje)\b/.test(q)) {
@@ -8672,6 +8695,15 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     ranked.sort((a, b) => b.score - a.score);
     if (direct) ranked.unshift({href:guideHref(direct.href, selectedBrand), title:direct.title, description:ui.guide});
     let emptyStatus = requestedColours.length ? (ui.no_colour_match ?? ui.zero) : ui.zero;
+    // An unmatched red warning still gets the stop instruction, not only a request for more detail.
+    if (!ranked.length && requestedColours.includes('red') && !/\b(?:ne(?:sviti|blika|rozsvitil\w*)|zadn\w*|bez|not|no|kein\w*|nicht)(?: \w+){0,2} (?:cerven\w*|red|rot\w*)\b/.test(query))
+      emptyStatus = {cs:'Červená výstraha má přednost. Bezpečně zastavte a dokud její význam neznáte, dál nejeďte. Až budete v bezpečí, popište symbol červené kontrolky a opište přesné hlášení z displeje.',
+        en:'A red warning comes first. Stop safely and do not drive on until you know what it means. Once you are safe, describe the red symbol and copy the exact message from the display.',
+        de:'Eine rote Warnung hat Vorrang. Halten Sie sicher an und fahren Sie nicht weiter, solange Sie ihre Bedeutung nicht kennen. Beschreiben Sie in Sicherheit das rote Symbol und notieren Sie die genaue Meldung im Display.'}[language] || emptyStatus;
+    if (czech && !ranked.length && requestedColours.every(colour => colour === 'amber') && /\b(?:filtr\w* (?:pevnych castic|saz\w*)|kontrolk\w* (?:filtr\w*|dpf|gpf|opf)|dpf|gpf|opf)\b/.test(query) &&
+        !/\b(?:vzduch\w*|kabin\w*|pyl\w*|olej\w*|palivov\w*|cerven\w*|stop|kour\w*|prehr\w*|nepravideln\w*|vynechav\w*|cuka|nouzov\w*|zhav\w*)\b/.test(query))
+      return {items:[{href:guideHref('../rady-pro-ridice/cisteni-vyfukovych-plynu/', selectedBrand), title:'Systém čištění výfukových plynů (DPF, GPF, SCR/AdBlue)', description:ui.guide}],
+        message:'Filtr čistěte jízdou jen tehdy, když svítí samostatně žlutá kontrolka filtru, nesvítí žádná jiná výstraha a motor běží normálně. Postup se liší podle značky a motoru, najdete ho v odkazu. Při kouři, přehřátí, nepravidelném chodu motoru nebo další výstraze jízdou nečistěte, bezpečně zastavte a zavolejte pomoc.'};
     if (czech && requestedColours.length === 1 && requestedColours[0] === 'amber' && !ranked.length && /\bzlut\w*\b/.test(query))
       emptyStatus = 'Pokud jedete, nejprve bezpečně zastavte. Až na bezpečném místě popište symbol žluté kontrolky, zda svítí nebo bliká, a opište přesné hlášení z displeje.';
     let message = ranked[0]?.service && ranked.length > 1 ? local.services.choose : '';
