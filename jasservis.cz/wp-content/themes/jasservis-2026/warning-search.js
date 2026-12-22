@@ -4803,18 +4803,18 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     // A current smoke/spark report at charging equipment is an emergency,
     // not a search for the normal EV noises article. The tunnel branch stays first.
     const chargingPlace = {
-      cs:/\b(?:u nabijecky|pri nabijeni|nabijec\w* (?:stojan\w*|kabel\w*|konektor\w*|zasuvk\w*|port\w*)|(?:kabel\w*|konektor\w*) (?:od nabijeni|od nabijecky|nabijeni|nabijecky)|konektor\w*|nabijeck\w*|wallbox\w*)\b/,
-      en:/\b(?:while charging|at (?:a |the )?(?:charge point|charging station|charger)|charg(?:ing|e) (?:point|station|connector|plug|cable|port))\b/,
-      de:/\b(?:beim laden|ladestation\w*|ladesaul\w*|ladestecker\w*|ladekabel\w*|ladeanschluss\w*|ladebuchs\w*)\b/
+      cs:/\b(?:u nabijecky|pri nabijeni|nabijec\w* (?:stojan\w*|kabel\w*|konektor\w*|zasuvk\w*|port\w*|stanic\w*|bod\w*)|(?:kabel\w*|konektor\w*) (?:od nabijeni|od nabijecky|nabijeni|nabijecky)|konektor\w*|nabijeck\w*|wallbox\w*)\b/,
+      en:/\b(?:while charging|at (?:a |the )?(?:charge point|charging station|charger)|charg(?:ing|e) (?:point|station|connector|plug|cable|port|lead|socket|unit)|wallbox\w*|(?:home |ev |car )?charger|connector)\b/,
+      de:/\b(?:beim laden|ladestation\w*|ladesaul\w*|ladestecker\w*|ladekabel\w*|ladeanschluss\w*|ladebuchs\w*|ladedose\w*|wallbox\w*|ladeger(?:a|ae)t\w*|stecker\w*)\b/
     }[language];
     const chargingActive = {
-      cs:/\b(?:kouri|dymi|jiskri|hori|doutna|srsi jiskry|(?:kour|dym) (?:jde|stoupa|unika)|(?:jde|stoupa|unika|vali se) (?:z \w+ )?(?:\w+ )?(?:kour|dym))\b/,
-      en:/\b(?:(?:car|vehicle|ev|connector|plug|charger|cable|charge point|charging station) (?:is )?(?:smoking|sparking|burning|on fire)|(?:smoke|sparks) (?:is |are )?(?:coming|pouring|rising|flying) (?:from|out of))\b/,
-      de:/\b(?:(?:elektroauto|auto|fahrzeug|ladestecker|ladekabel|ladestation|ladesaule) (?:raucht|qualmt|brennt|funkt)(?! (?:nicht|gar nicht|nicht mehr)\b)|funken (?:spruhen|fliegen)|(?:spruhen|fliegen) funken|rauch (?:kommt|steigt|quillt) (?:aus|vom|von))\b/
+      cs:/\b(?:kouri|dymi|jiskri|hori|doutna|srsi jiskry|(?:kour|dym) (?:jde|stoupa|unika)|(?:jde|stoupa|unika|vali se) (?:z \w+ )?(?:\w+ )?(?:kour|dym)|kour\w*|dym\w*|jiskr\w*|plamen\w*|ohen|pozar\w*|doutn\w*)\b/,
+      en:/\b(?:(?:car|vehicle|ev|connector|plug|charger|cable|charge point|charging station|wallbox|socket) (?:is )?(?:smoking|sparking|burning|smouldering|on fire)|(?:smoke|sparks) (?:is |are )?(?:coming|pouring|rising|flying) (?:from|out of)|smok\w*|spark\w*|flames?|fire|burning|smoulder\w*)\b/,
+      de:/\b(?:(?:elektroauto|auto|fahrzeug|ladestecker|ladekabel|ladestation|ladesaule|wallbox|stecker) (?:raucht|qualmt|brennt|funkt)(?! (?:nicht|gar nicht|nicht mehr)\b)|funken (?:spruhen|fliegen)|(?:spruhen|fliegen) funken|rauch (?:kommt|steigt|quillt) (?:aus|vom|von)|rauch\w*|qualm\w*|funk(?:en|t)|flamm\w*|feuer|brand|brennt|glimm\w*)(?! (?:nicht|gar nicht|nicht mehr)\b)\b/
     }[language];
     const presentChargingReport = fireReport
       .replace(/\b(?:neni pravda ze|neni to tak ze|it is not true that|es stimmt nicht dass)\b[^.?!]*/g,' ')
-      .replace(/\b(?:not|isn t|is not|no longer) (?:smoking|sparking|burning)\b|\b(?:kein\w*|ohne) (?:sichtbar\w* )?funken\b|\b(?:zadn\w*|bez) jisk\w*\b/g,' ');
+      .replace(/\b(?:not|isn t|is not|no longer) (?:smoking|sparking|burning|smouldering)\b|\b(?:no|without) (?:sparks?|smoke|flames?|fire)\b|\b(?:kein\w*|ohne) (?:sichtbar\w* )?(?:funken|rauch|flamm\w*|feuer)\b|\b(?:zadn\w*|bez|nevidim) (?:jisk\w*|kour\w*|dym\w*|plamen\w*|ohen)\b|\b(?:nic se nekouri|nic nejiskri)\b/g,' ');
     const exampleOnly = /^(?:(?:co kdyz|kdyby|ve filmu|how to|what if|what to do if|in (?:a|the) (?:video|movie|film)|was wenn|was tun wenn|im film|im video)\b)/.test(q);
     if (!exampleOnly && chargingPlace.test(q) && chargingActive.test(presentChargingReport)) {
       return urgent(shopText(
@@ -7123,7 +7123,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         {title:'Kontakt',href:'../kontakt/',description:serviceConfig.label}),noIntake:true,noTopicAI:true};
     if (czech) {
       const plugIn = /\b(?:plug ?in\w*|phev|nabijeci hybrid\w*)\b/.test(q);
-      const danger = /\b(?:kour\w*|dym\w*|jiskr\w*|hori|doutn\w*|spalen\w*|horky|horka|horke|plamen\w*)\b/.test(q) && !/\b(?:nic se nekouri|nekouri|bez koure|zadny kour)\b/.test(q);
+      const danger = /\b(?:kour\w*|dym\w*|jiskr\w*|hori|doutn\w*|spalen\w*|horky|horka|horke|plamen\w*)\b/.test(q.replace(/\b(?:neni|nejsou|bez|zadn\w*) (?:\w+ )?(?:poskozen\w*|prehrat\w*|hork\w*|natav\w*|spalen\w*|kour\w*|jisk\w*)(?: (?:ani|a|nebo|ci) (?:\w+ )?(?:poskozen\w*|prehrat\w*|hork\w*|natav\w*|spalen\w*|kour\w*|jisk\w*))*\b/g,' ')) && !/\b(?:nic se nekouri|nekouri|bez koure|zadny kour)\b/.test(q);
       if (/\boctavi\w*\b/.test(q) && /\b(?:4|iv)\b/.test(q) && /nabij|nabit/.test(q) && !danger) {
         if (!plugIn && !/\b(?:nenabij\w*|nejde nabit|konektor\w*|kabel\w*)\b/.test(q))
           return {...answer('Ze zásuvky nebo nabíjecí stanice se nabíjí jen Octavia iV, tedy plug-in hybrid. Benzinová, naftová a mild hybridní Octavia IV se nenabíjí, u nich jde nanejvýš o dobití 12V baterie nabíječkou. Máte plug-in hybrid?',
@@ -7137,11 +7137,6 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         return guideTurn(make,'elektromobil-nenabiji/#vw-nabijeni-' + (id7 ? 'id7' : 'id3'),'Volkswagen ID.' + (id7 ? '7' : '3') + ': nabíjení podle návodu',
           'Ověřte, že je konektor zasunutý až na doraz, vůz je odemčený, stanice nebo zásuvka je pod napětím a vůz ani stanice nehlásí chybu. Konektor nevytahujte silou. Při poškození nebo neobvyklém zahřívání konektoru se ho nedotýkejte a kontaktujte obsluhu stanice nebo asistenci; ani vychladnutí přehřátého konektoru neznamená, že je bezpečný. Při kouři, doutnání, jiskření, ohni nebo jiném bezprostředním ohrožení nic neodpojujte, vzdalte se a z bezpečí volejte 112.');
       }
-      // A damaged or overheated connector comes first: no release, contact the operator or assistance.
-      if (/\b(?:konektor\w*|nabijeci kabel\w*|kabel\w* od nabijeni|nabijeci zasuvk\w*)\b/.test(q) && /\b(?:prehrat\w*|poskozen\w*|natav\w*|horky|horka|horke|spalen\w*|spaleninou)\b/.test(q) &&
-          !/\b(?:kour\w*|dym\w*|jiskr\w*|hori|doutn\w*|plamen\w*|ohen|pozar\w*)\b/.test(q))
-        return guideTurn(make,'elektromobil-nenabiji/#article-locked-plug','Poškozený nebo přehřátý konektor',
-          'Přehřátého ani poškozeného konektoru se nedotýkejte, nepoužívejte nouzové odjištění a kontaktujte obsluhu stanice nebo asistenci. Ani když konektor vychladne, nepovažujte ho za bezpečný. Při kouři, doutnání, jiskření, ohni nebo jiném bezprostředním ohrožení se vzdalte od vozu i stanice a z bezpečí volejte 112.');
       // Model paragraphs about the manual release carry their own safety condition; the answer repeats it.
       const plugModel = [[/\bid ?3\b/,'vw-nabijeni-id3'],[/\bid ?7\b/,'vw-nabijeni-id7'],[/\benyaq\w*\b/,'skoda-nabijeni-enyaq'],
         [/\belroq\w*\b/,'skoda-nabijeni-elroq'],[/\bepiq\w*\b/,'skoda-nabijeni-epiq'],[/\bpeaq\w*\b/,'skoda-nabijeni-peaq'],
@@ -7498,6 +7493,42 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
   }
 
   // Keep the immediate advice first. Never wait for the catalogue on an urgent turn.
+  // Damaged or overheated charging equipment, and a stuck connector without danger, in every language.
+  // Runs before every other answer so a model-specific charging tip cannot come first.
+  function damagedCharging(raw, make) {
+    const q = fold(raw).replace(/ß/g,'ss');
+    // People first: an accident or an injured person is handled by the emergency answers.
+    if (/\b(?:nehod|zranen|krvac|bezvedom|nedycha|accident|crash|injur|unconscious|bleeding|unfall|verletz|bewusstlos|blut)\w*/.test(q)) return;
+    const guide = (slug, anchor, title) => ({title, href:guideHref('../rady-pro-ridice/'+slug+'/#'+anchor,make),description:ui.guide});
+      // A damaged or overheated connector, charger or wallbox comes before any model-specific charging advice.
+    const plugWord = {cs:/\b(?:konektor\w*|nabijec\w* (?:kabel\w*|konektor\w*|zasuvk\w*|stanic\w*)|nabijeck\w*|wallbox\w*|kabel\w* od nabijeni)\b/,
+      en:/\b(?:connector|plug|charging (?:cable|lead|socket|station)|charge (?:cable|point)|charger|wallbox)\b/,
+      de:/\b(?:ladestecker|stecker|ladekabel|ladedose|ladestation|ladesaule|wallbox|ladegerat|ladegeraet)\w*\b/}[language];
+    const damageWord = {cs:/\b(?:prehrat\w*|prehriv\w*|poskozen\w*|natav\w*|roztav\w*|horky|horka|horke|horkou|spalen\w*|spaleninou|zdeformovan\w*|praskl\w*|ohoren\w*)\b/,
+      en:/\b(?:damaged|overheat\w*|hot|melted|burnt|scorched|cracked)\b/,
+      de:/\b(?:beschadigt\w*|ueberhitzt\w*|uberhitzt\w*|hei(?:ss|ß)\w*|geschmolzen\w*|verschmort\w*|angeschmort\w*|brandgeruch|gerissen\w*)\b/}[language];
+    const denied = {cs:/\b(?:neni|nejsou|bez|zadn\w*) (?:\w+ )?(?:poskozen\w*|prehrat\w*|hork\w*|natav\w*|spalen\w*)(?: (?:ani|a|nebo|ci) (?:\w+ )?(?:poskozen\w*|prehrat\w*|hork\w*|natav\w*|spalen\w*))*\b/g,
+      en:/\b(?:not|isn t|no|without) (?:\w+ )?(?:damaged|overheat\w*|hot|melted|burnt)(?: (?:or|and|nor) (?:\w+ )?(?:damaged|overheat\w*|hot|melted|burnt))*\b/g,
+      de:/\b(?:nicht|kein\w*|ohne) (?:\w+ )?(?:beschadigt\w*|uberhitzt\w*|ueberhitzt\w*|hei(?:ss|ß)\w*|geschmolzen\w*|verschmort\w*)(?: (?:oder|und|noch) (?:\w+ )?(?:beschadigt\w*|uberhitzt\w*|ueberhitzt\w*|hei(?:ss|ß)\w*|geschmolzen\w*|verschmort\w*))*\b/g}[language];
+    const fire = {cs:/\b(?:kour\w*|dym\w*|jiskr\w*|hori|doutn\w*|plamen\w*|ohen|pozar\w*)\b/,en:/\b(?:smok\w*|spark\w*|flames?|fire|burning|smoulder\w*)\b/,de:/\b(?:rauch\w*|qualm\w*|funk(?:en|t)|flamm\w*|feuer|brand|brennt|glimm\w*)\b/}[language];
+    // Deny only within one clause: folding drops the comma in "lädt nicht, Stecker beschädigt".
+    const reported = String(raw).split(/[,.;!?\n]+/).map(part => fold(part).replace(/ß/g,'ss').replace(denied,' ')).join(' ; ');
+    const fireNow = String(raw).split(/[,.;!?\n]+/).some(part => fire.test(fold(part).replace(/ß/g,'ss').replace(/\b(?:bez|zadn\w*|nevidim|neni|no|without|not|kein\w*|ohne) (?:\w+ )?(?:kour\w*|dym\w*|jisk\w*|plamen\w*|ohen|smoke|sparks?|flames?|fire|rauch|funken|feuer|flamm\w*)\b|\b(?:nic se nekouri|nic nejiskri)\b|\b(?:not|isn t) (?:smoking|sparking|burning)\b|\b(?:raucht|brennt|funkt) nicht\b/g,' ')));
+    if (plugWord && plugWord.test(q) && damageWord.test(reported) && !fireNow)
+      return {...answer(shopText('Přehřátého ani poškozeného konektoru se nedotýkejte, nepoužívejte nouzové odjištění a kontaktujte obsluhu stanice nebo asistenci. Ani když konektor vychladne, nepovažujte ho za bezpečný. Při kouři, doutnání, jiskření, ohni nebo jiném bezprostředním ohrožení se vzdalte od vozu i stanice a z bezpečí volejte 112.',
+          'Do not touch an overheated or damaged connector, do not use the emergency release, and contact the charge point operator or roadside assistance. Even if the connector cools down, do not treat it as safe. If there is smoke, smouldering, sparks, fire or another immediate danger, move away from the car and the charging station and call 112 from a safe place.',
+          'Einen überhitzten oder beschädigten Stecker nicht berühren, keine Notentriegelung verwenden und den Betreiber der Ladestation oder die Pannenhilfe kontaktieren. Auch wenn der Stecker abgekühlt ist, gilt er nicht als sicher. Bei Rauch, Glimmen, Funken, Feuer oder einer anderen unmittelbaren Gefahr Abstand zu Fahrzeug und Ladestation halten und von einem sicheren Ort aus 112 wählen.'),
+        guide('elektromobil-nenabiji','article-locked-plug',shopText('Poškozený nebo přehřátý konektor','Damaged or overheated connector','Beschädigter oder überhitzter Stecker'))),noIntake:true,noTopicAI:true};
+    // A stuck connector without danger: same order of checks as the Czech answer.
+    const stuck = {en:/\b(?:stuck|locked|won t (?:come out|release|unlock)|can t (?:remove|unplug|pull (?:it )?out|release|get (?:it )?out)|(?:will not|does not|doesn t) (?:release|unlock|come out))\b/,
+      de:/\b(?:steckt (?:\w+ )?fest|klemmt|verriegelt|l(?:a|ae)sst sich nicht (?:l(?:o|oe)sen|entriegeln|abziehen|herausziehen)|nicht (?:raus|heraus|ab)ziehen)\b/}[language];
+    if (!czech && stuck && plugWord.test(q) && stuck.test(q))
+      return {...answer(shopText('',
+          'If there is no smoke and the connector is neither damaged nor overheated, check in the car and at the station that charging has ended, then unlock the car. If you cannot confirm it on both, do not release the connector. Do not pull it out by force; use the emergency release only exactly as described in your car’s manual. If it is damaged, smells burnt or is unusually hot, do not touch it, step back and contact the charge point operator or roadside assistance. If there is smoke, smouldering, sparks, fire or another immediate danger, move away from the car and the station and call 112 from a safe place.',
+          'Wenn nichts raucht und der Stecker weder beschädigt noch überhitzt ist, prüfen Sie im Fahrzeug und an der Ladestation, dass der Ladevorgang beendet ist, und entriegeln Sie das Fahrzeug. Lässt sich das nicht an beiden bestätigen, den Stecker nicht lösen. Nicht mit Gewalt ziehen; die Notentriegelung nur genau nach der Betriebsanleitung Ihres Fahrzeugs verwenden. Ist der Stecker beschädigt, riecht er verschmort oder ist er ungewöhnlich heiß, nicht berühren, Abstand halten und den Betreiber der Ladestation oder die Pannenhilfe kontaktieren. Bei Rauch, Glimmen, Funken, Feuer oder einer anderen unmittelbaren Gefahr Abstand zu Fahrzeug und Ladestation halten und von einem sicheren Ort aus 112 wählen.'),
+        guide('elektromobil-nenabiji','article-locked-plug',shopText('','Charging connector will not come out','Ladestecker lässt sich nicht lösen'))),noIntake:true,noTopicAI:true};
+  }
+
   async function lookup(raw, selectedBrand, original = raw, interactive = false) {
     typedQuestion = original;
     if (noLongerHot.test(fold(original))) return {...answer(shopText(
@@ -7505,7 +7536,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       'The overheating has stopped. The cause may still be present. Have the vehicle checked before driving again. What does the display show now?',
       'Die Überhitzung ist abgeklungen. Die Ursache kann weiterhin bestehen. Lassen Sie das Fahrzeug vor der Weiterfahrt prüfen. Was zeigt das Display jetzt an?'
     )),noIntake:true,noTopicAI:true};
-    const emergency=incidentPriority(original,selectedBrand) || separateWarning(original,selectedBrand) || current12vWarning(original,selectedBrand);
+    const emergency=damagedCharging(original,selectedBrand) || incidentPriority(original,selectedBrand) || separateWarning(original,selectedBrand) || current12vWarning(original,selectedBrand);
     if (emergency) return emergency;
     let result = await lookupAdvice(raw, selectedBrand, original, interactive);
     // Resolve two independent reports without assuming a common cause.
@@ -9251,7 +9282,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       // Only a new, standalone knowledge question can replace the generic
       // brake hint. An active case and independent safety rules stay first.
       const descentQuestion = !topic && !locked && q7DescentHeadline(value,brand.value);
-      const immediate = incidentPriority(value,brand.value) || separateWarning(value,brand.value) || current12vWarning(value,brand.value) ||
+      const immediate = damagedCharging(value,brand.value) || incidentPriority(value,brand.value) || separateWarning(value,brand.value) || current12vWarning(value,brand.value) ||
         (!descentQuestion ? drivingPriority(customer,brand.value,critical) : undefined) ||
         (czech && /\bbrzdov\w* svet\w*/.test(typed) && /\b(?:nesviti|nefunguji|nejdou)\b/.test(typed) &&
           !/\b(?:nerikam|netvrdim|neni pravda|uz zase|auto brzdi|loni|vcera|prives\w*|vozik\w*|nosic\w*)\b/.test(typed) ?
@@ -10014,7 +10045,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       const brakeQuery = brakeFollowup(topic,customer);
       const sign=czech&&!pickedAnswer ? traffic(fold(field.value),fromButton?undefined:priorSign) : undefined;
       const signReply=sign ? {...answer(sign.msg),noTopicAI:true,noIntake:true,signIds:sign.ids} : undefined;
-      const priority = incidentPriority(field.value,brand.value) || signReply || separateWarning(field.value,brand.value) || current12vWarning(field.value,brand.value) || (topic || pickedAnswer || locked ?
+      const priority = damagedCharging(field.value,brand.value) || incidentPriority(field.value,brand.value) || signReply || separateWarning(field.value,brand.value) || current12vWarning(field.value,brand.value) || (topic || pickedAnswer || locked ?
         drivingPriority(customer, brand.value, criticalDrivingWarning(customer, brand.value)) ||
           (brakeQuery ? criticalDrivingWarning(fold(brakeQuery),brand.value).result : undefined) : undefined);
       const follow=priority ? undefined : caseReply(query);

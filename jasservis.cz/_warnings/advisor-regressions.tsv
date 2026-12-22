@@ -1274,3 +1274,43 @@ cs	message	1	wallbox jiskří	rady-pro-ridice/elektromobil-nenabiji/#article-loc
 cs	link	1	konektor je přehřátý a nejde vytáhnout	rady-pro-ridice/elektromobil-nenabiji/#article-locked-plug	^Přehřátého ani poškozeného konektoru se nedotýkejte(?=.*obsluhu stanice nebo asistenci)(?=.*vychladne)(?=.*bezprostředním ohrožení)	Pokud se nic nekouří	search
 cs	link	1	horký konektor nejde vytáhnout	rady-pro-ridice/elektromobil-nenabiji/#article-locked-plug	^Přehřátého ani poškozeného konektoru(?=.*obsluhu stanice nebo asistenci)	Pokud se nic nekouří	search
 cs	link	1	Cupra Born nouzové odjištění konektoru	rady-pro-ridice/elektromobil-nenabiji/#cupra-nabijeni-born	(?=.*ve voze i na stanici)(?=.*obsluhu stanice nebo asistenci)(?=.*vychladnutí)(?=.*bezprostředním ohrožení)	""	search
+cs	message	1	kouř z wallboxu	rady-pro-ridice/elektromobil-nenabiji/#article-locked-plug	(?=.*vzdalte se)(?=.*112)	Přehřátého ani poškozeného	search
+cs	message	1	wallbox se kouří	rady-pro-ridice/elektromobil-nenabiji/#article-locked-plug	(?=.*vzdalte se)(?=.*112)	Přehřátého ani poškozeného	search
+cs	message	1	jiskry z nabíječky	rady-pro-ridice/elektromobil-nenabiji/#article-locked-plug	(?=.*vzdalte se)(?=.*112)	Přehřátého ani poškozeného	search
+cs	message	1	nabíječka hoří	rady-pro-ridice/elektromobil-nenabiji/#article-locked-plug	(?=.*vzdalte se)(?=.*112)	Přehřátého ani poškozeného	search
+cs	message	1	z nabíjecí stanice jde dým	rady-pro-ridice/elektromobil-nenabiji/#article-locked-plug	(?=.*vzdalte se)(?=.*112)	Přehřátého ani poškozeného	search
+cs	message	1	konektor doutná	rady-pro-ridice/elektromobil-nenabiji/#article-locked-plug	(?=.*vzdalte se)(?=.*112)	Přehřátého ani poškozeného	search
+cs	message	1	plameny u nabíjecího kabelu	rady-pro-ridice/elektromobil-nenabiji/#article-locked-plug	(?=.*vzdalte se)(?=.*112)	Přehřátého ani poškozeného	search
+cs	message	1	ID.7 nenabíjí a z konektoru jde kouř	rady-pro-ridice/elektromobil-nenabiji/#article-locked-plug	(?=.*vzdalte se)(?=.*112)	Přehřátého ani poškozeného	search
+cs	message	1	auto nenabíjí, z wallboxu jde kouř, konektor je poškozený	rady-pro-ridice/elektromobil-nenabiji/#article-locked-plug	(?=.*vzdalte se)(?=.*112)	Přehřátého ani poškozeného	search
+cs	message	1	není poškozený, ale z konektoru jde kouř	rady-pro-ridice/elektromobil-nenabiji/#article-locked-plug	(?=.*vzdalte se)(?=.*112)	Přehřátého ani poškozeného	search
+cs	link	1	ID.7 nenabíjí, konektor je poškozený	rady-pro-ridice/elektromobil-nenabiji/#article-locked-plug	^Přehřátého ani poškozeného konektoru se nedotýkejte(?=.*obsluhu stanice nebo asistenci)(?=.*vychladne)	Ověřte, že je konektor zasunutý	search
+cs	link	1	Octavia IV nenabíjí, konektor je přehřátý	rady-pro-ridice/elektromobil-nenabiji/#article-locked-plug	^Přehřátého ani poškozeného konektoru se nedotýkejte(?=.*obsluhu stanice nebo asistenci)(?=.*vychladne)	Ověřte, že je konektor zasunutý	search
+cs	link	1	ID.3 nejde nabít, nabíjecí kabel je natavený	rady-pro-ridice/elektromobil-nenabiji/#article-locked-plug	^Přehřátého ani poškozeného konektoru se nedotýkejte(?=.*obsluhu stanice nebo asistenci)(?=.*vychladne)	Ověřte, že je konektor zasunutý	search
+cs	link	1	wallbox je poškozený	rady-pro-ridice/elektromobil-nenabiji/#article-locked-plug	^Přehřátého ani poškozeného konektoru se nedotýkejte(?=.*obsluhu stanice nebo asistenci)(?=.*vychladne)	Ověřte, že je konektor zasunutý	search
+cs	link	1	nabíjecí kabel páchne spáleninou	rady-pro-ridice/elektromobil-nenabiji/#article-locked-plug	^Přehřátého ani poškozeného konektoru se nedotýkejte(?=.*obsluhu stanice nebo asistenci)(?=.*vychladne)	Ověřte, že je konektor zasunutý	search
+cs	link	1	Enyaq nouzové odjištění, konektor je poškozený	rady-pro-ridice/elektromobil-nenabiji/#article-locked-plug	^Přehřátého ani poškozeného konektoru se nedotýkejte(?=.*obsluhu stanice nebo asistenci)(?=.*vychladne)	Ověřte, že je konektor zasunutý	search
+cs	link	1	poškozená nabíječka	rady-pro-ridice/elektromobil-nenabiji/#article-locked-plug	^Přehřátého ani poškozeného konektoru se nedotýkejte(?=.*obsluhu stanice nebo asistenci)(?=.*vychladne)	Ověřte, že je konektor zasunutý	search
+cs	link	1	konektor se přehřívá	rady-pro-ridice/elektromobil-nenabiji/#article-locked-plug	^Přehřátého ani poškozeného konektoru se nedotýkejte(?=.*obsluhu stanice nebo asistenci)(?=.*vychladne)	Ověřte, že je konektor zasunutý	search
+cs	link	1	konektor není poškozený ani horký, ale nejde vytáhnout	rady-pro-ridice/elektromobil-nenabiji/#article-locked-plug	^Pokud se nic nekouří(?=.*ve voze i na stanici)	Přehřátého ani poškozeného	search
+cs	link	1	nic se nekouří, konektor nejde vytáhnout	rady-pro-ridice/elektromobil-nenabiji/#article-locked-plug	^Pokud se nic nekouří(?=.*ve voze i na stanici)	Přehřátého ani poškozeného	search
+en	message	1	The wallbox is sparking	rady-pro-ridice/elektromobil-nenabiji/#article-locked-plug	(?=.*move away)(?=.*112)	Do not touch an overheated	
+en	message	1	smoke from the wallbox	rady-pro-ridice/elektromobil-nenabiji/#article-locked-plug	(?=.*move away)(?=.*112)	Do not touch an overheated	
+en	message	1	my charger is smoking	rady-pro-ridice/elektromobil-nenabiji/#article-locked-plug	(?=.*move away)(?=.*112)	Do not touch an overheated	
+en	message	1	the charging cable is on fire	rady-pro-ridice/elektromobil-nenabiji/#article-locked-plug	(?=.*move away)(?=.*112)	Do not touch an overheated	
+en	message	1	not charging, smoke from the wallbox and the connector is damaged	rady-pro-ridice/elektromobil-nenabiji/#article-locked-plug	(?=.*move away)(?=.*112)	Do not touch an overheated	
+en	link	1	ID.7 not charging, connector is damaged	rady-pro-ridice/elektromobil-nenabiji/#article-locked-plug	^Do not touch an overheated or damaged connector(?=.*operator or roadside assistance)(?=.*cools down)	""	
+en	link	1	the connector is overheated and stuck	rady-pro-ridice/elektromobil-nenabiji/#article-locked-plug	^Do not touch an overheated or damaged connector(?=.*operator or roadside assistance)(?=.*cools down)	""	
+en	link	1	charging cable melted	rady-pro-ridice/elektromobil-nenabiji/#article-locked-plug	^Do not touch an overheated or damaged connector(?=.*operator or roadside assistance)(?=.*cools down)	""	
+en	link	1	no smoke, the connector is stuck	rady-pro-ridice/elektromobil-nenabiji/#article-locked-plug	^If there is no smoke(?=.*in the car and at the station)	Do not touch an overheated	
+en	link	1	the connector is not damaged or hot but it is stuck	rady-pro-ridice/elektromobil-nenabiji/#article-locked-plug	^If there is no smoke(?=.*in the car and at the station)	Do not touch an overheated	
+de	message	1	Die Wallbox raucht	rady-pro-ridice/elektromobil-nenabiji/#article-locked-plug	(?=.*Abstand)(?=.*112)	Einen überhitzten	
+de	message	1	Rauch aus der Wallbox	rady-pro-ridice/elektromobil-nenabiji/#article-locked-plug	(?=.*Abstand)(?=.*112)	Einen überhitzten	
+de	message	1	Funken an der Ladestation	rady-pro-ridice/elektromobil-nenabiji/#article-locked-plug	(?=.*Abstand)(?=.*112)	Einen überhitzten	
+de	message	1	Ladekabel brennt	rady-pro-ridice/elektromobil-nenabiji/#article-locked-plug	(?=.*Abstand)(?=.*112)	Einen überhitzten	
+de	message	1	lädt nicht, Rauch aus der Wallbox, Stecker beschädigt	rady-pro-ridice/elektromobil-nenabiji/#article-locked-plug	(?=.*Abstand)(?=.*112)	Einen überhitzten	
+de	link	1	ID.7 lädt nicht, Stecker beschädigt	rady-pro-ridice/elektromobil-nenabiji/#article-locked-plug	^Einen überhitzten oder beschädigten Stecker nicht berühren(?=.*Pannenhilfe)(?=.*abgekühlt)	""	
+de	link	1	Stecker ist überhitzt und steckt fest	rady-pro-ridice/elektromobil-nenabiji/#article-locked-plug	^Einen überhitzten oder beschädigten Stecker nicht berühren(?=.*Pannenhilfe)(?=.*abgekühlt)	""	
+de	link	1	Ladekabel geschmolzen	rady-pro-ridice/elektromobil-nenabiji/#article-locked-plug	^Einen überhitzten oder beschädigten Stecker nicht berühren(?=.*Pannenhilfe)(?=.*abgekühlt)	""	
+de	link	1	kein Rauch, Stecker lässt sich nicht lösen	rady-pro-ridice/elektromobil-nenabiji/#article-locked-plug	^Wenn nichts raucht(?=.*im Fahrzeug und an der Ladestation)	Einen überhitzten	
+de	link	1	Stecker ist nicht beschädigt oder heiß, steckt aber fest	rady-pro-ridice/elektromobil-nenabiji/#article-locked-plug	^Wenn nichts raucht(?=.*im Fahrzeug und an der Ladestation)	Einen überhitzten	
