@@ -155,7 +155,7 @@ def run(origin, engine):
                     ('Mám defekt, stojím bezpečně na parkovišti.', r'^Na poškozené pneumatice dál nejeďte.*mimo provoz.*asistenční službu.*1224'),
                     ('Stojím a svítí mi červená olejnička.', r'^Zůstaňte stát\..*vypněte\. Znovu nestartujte\. Zavolejte asistenční službu'),
                     ('Jedu a svítí mi červená olejnička.', r'^Bezpečně zastavte a ihned vypněte motor\. Znovu nestartujte\. Zavolejte asistenční službu'),
-                    ('Už stojíme v tunelu a hoří nám auto.', r'^Všichni ihned opusťte vůz.*únikové cestě.*112'),
+                    ('Už stojíme v tunelu a hoří nám auto.', r'^Pokud to nezdrží únik, zajistěte vozidlo proti pohybu, vypněte motor.*Všichni okamžitě vystupte.*únikovou cestu mimo kouř.*112.*obsluhy tunelu'),
                     ('Mám defekt a stojím na bezpečném parkovišti.', r'^Na poškozené pneumatice dál nejeďte.*asistenční službu.*1224'),
                     ('Stojím na parkovišti a mám defekt, auto hoří.', r'opusťte vůz'),
                 ):
@@ -185,7 +185,12 @@ def run(origin, engine):
                     expect(d.locator('.advisor-hints [aria-live]')).to_contain_text('dál nejeďte')
                     f.press('Enter')
                     expect(status).to_contain_text('dál nejeďte')
-                    expect(status).to_contain_text('asistenci')
+                    # A hard pedal while driving: press much harder, no pumping (owner review of #690).
+                    if 'ztvrdl' in typed:
+                        expect(status).to_contain_text('výrazně větší silou')
+                        expect(status).not_to_contain_text('rychle sešlápnout')
+                    else:
+                        expect(status).to_contain_text('asistenci')
                     expect(d.locator('li a').first).to_have_attribute('href',re.compile('brzdovy-pedal-ztvrdl-nebo-se-propada'))
                     d.locator('.advisor-new').tap()
                 for typed,first in (
@@ -282,13 +287,15 @@ def run(origin, engine):
                 f.fill('a teď se pedál propadá')
                 expect(opts.first).to_contain_text('Co udělat hned')
                 opts.first.tap()
-                expect(d.locator('[role=status]').first).to_contain_text('dál nejeďte')
-                for typed in ('špatně brzdí','spatne brzdi','propadá se brzdový pedál','propada se brzdovy pedal'):
+                # A sinking pedal without saying whether the car moves gets the approved answer for both states.
+                expect(d.locator('[role=status]').first).to_contain_text('nepokračujte v jízdě')
+                for typed,said in (('špatně brzdí','dál nejeďte'),('spatne brzdi','dál nejeďte'),
+                                   ('propadá se brzdový pedál','nepokračujte v jízdě'),('propada se brzdovy pedal','nepokračujte v jízdě')):
                     d.locator('.advisor-new').tap()
                     f.fill(typed)
                     expect(opts.first).to_contain_text('Co udělat hned')
                     opts.first.tap()
-                    expect(d.locator('[role=status]').first).to_contain_text('dál nejeďte')
+                    expect(d.locator('[role=status]').first).to_contain_text(said)
                 d.locator('.advisor-new').tap()
                 for typed in ('brzdový pedál se nepropadá, jen brzdy pískají','propadá se spojkový pedál','parkovací brzda špatně brzdí','brzdová světla nesvítí'):
                     f.fill(typed)
