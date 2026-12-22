@@ -19,7 +19,7 @@ cs	price	1	Cena za kalibracii kamery	cenik/#polozka-kalibrace-asistent
 cs	price	1	kALibRacE ceNa	cenik/#polozka-kalibrace-asistent
 cs	price	1	cena serizeni matrix svetel	cenik/#polozka-svetlomety-matrix
 cs	urgent	1	Nizky tlak oleje STOP chyba P0301	rady-pro-ridice/cervena-vystraha-tlaku-oleje/
-cs	urgent	1	Hlásí to P2002, navíc brzdovej pedál padá až na podlahu	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/
+cs	link	1	Hlásí to P2002, navíc brzdovej pedál padá až na podlahu	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/
 cs	urgent	1	Při sešlápnutí brzdy se mi propadne pedál	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/
 cs	urgent	1	horke jedno kolo a smrad brzdy	rady-pro-ridice/jedno-kolo-je-nezvykle-horke/
 cs	urgent	1	P99999 přehřívá se motor	rady-pro-ridice/motor-se-prehriva/

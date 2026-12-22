@@ -282,13 +282,15 @@ def run(origin, engine):
                 f.fill('a teď se pedál propadá')
                 expect(opts.first).to_contain_text('Co udělat hned')
                 opts.first.tap()
-                expect(d.locator('[role=status]').first).to_contain_text('dál nejeďte')
-                for typed in ('špatně brzdí','spatne brzdi','propadá se brzdový pedál','propada se brzdovy pedal'):
+                # A sinking pedal without saying whether the car moves gets the approved answer for both states.
+                expect(d.locator('[role=status]').first).to_contain_text('nepokračujte v jízdě')
+                for typed,said in (('špatně brzdí','dál nejeďte'),('spatne brzdi','dál nejeďte'),
+                                   ('propadá se brzdový pedál','nepokračujte v jízdě'),('propada se brzdovy pedal','nepokračujte v jízdě')):
                     d.locator('.advisor-new').tap()
                     f.fill(typed)
                     expect(opts.first).to_contain_text('Co udělat hned')
                     opts.first.tap()
-                    expect(d.locator('[role=status]').first).to_contain_text('dál nejeďte')
+                    expect(d.locator('[role=status]').first).to_contain_text(said)
                 d.locator('.advisor-new').tap()
                 for typed in ('brzdový pedál se nepropadá, jen brzdy pískají','propadá se spojkový pedál','parkovací brzda špatně brzdí','brzdová světla nesvítí'):
                     f.fill(typed)
