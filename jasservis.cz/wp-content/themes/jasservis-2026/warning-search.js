@@ -643,7 +643,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     ['fire_garage', /\b(?:auto hori v (?:podzemni )?garazi|car (?:is )?on fire in (?:an? )?(?:underground )?garage|auto brennt in der (?:tief)?garage)\b/],
     ['burn', /\b(?:kouri|dymi|smoking|smoke|raucht|rauch)\b/, /\b(?:pri nabijeni|while charging|beim laden)\b/],
     ['burn', /\b(?:(?:pri nabijeni|while charging|beim laden).{0,32}(?:horet|hori|fire|brennt)|(?:hori|fire|brennt).{0,32}(?:pri nabijeni|while charging|beim laden))\b/],
-    ['ev_smoke', /\b(?:(?:bater\w*|akku\w*|battery|hochvoltbatterie).{0,40}(?:kouri|dymi|smoking|rauch[t]?)|(?:kouri|dymi|smoke from|rauch aus).{0,25}(?:bater\w*|battery|akku\w*|hochvoltbatterie))\b/, /\b(?:trakcni|elektroaut\w*|traction|ev|hv|hochvoltbatterie|antriebsbatterie)\b/],
+    ['ev_smoke', /\b(?:(?:bater\w*|akku\w*|battery|hochvoltbatterie).{0,40}\b(?:kouri|dymi|smoking|rauch[t]?)|(?:kouri|dymi|smoke from|rauch aus).{0,25}(?:bater\w*|battery|akku\w*|hochvoltbatterie))\b/, /\b(?:trakcni|elektroaut\w*|traction|ev|hv|hochvoltbatterie|antriebsbatterie)\b/],
     ['fire_smoke', /\b(?:kouri (?:se )?z baterie|baterie kouri|battery is smoking|akku raucht)\b/],
     ['sinking', /\b(?:auto se potapi|vuz se potapi|(?:car|vehicle) (?:is )?sinking|auto (?:versinkt|geht unter))\b/],
     ['shock', /\b(?:zasah elektrickym proudem|zasahl \w+ (?:elektricky )?proud|(?:received|got|had) an electric shock|stromschlag (?:bekommen|erlitten))\b/],
@@ -3995,6 +3995,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
   }
   function fixCrisisTypos(q) {
     return q.replace(/\bvyukove (?=plyn)/g, 'vyfukove ')
+      .replace(/\b(srazil\w*|trefil\w*)( jsem| jsme)? snu\b/g, '$1$2 srnu')
       .replace(/\b\p{L}{3,}\b/gu, token => crisisTypos.get(token) || token);
   }
 
@@ -7336,6 +7337,153 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       /^proc (?:moje )?audi q ?7 pri jizde ze svahu samo nebrzdi$/.test(fold(text));
   }
 
+  function wrongWayAdvice(q, motorway, reply) {
+    // „Jedu po dálnici“ samo neurčuje, kdo jede v protisměru.
+    const s = q.replace(/\b(?:na|po) (?:dalnici|d ?\d{1,2})\b/g,' ').replace(/\s+/g,' ').trim();
+    const oncoming = /\b(?:proti (?:mne|me|nam) (?:se )?(?:jede|jelo|riti|jel|vyjel)\w*|(?:jede|jelo|riti(?: se)?|jel|vyjel)\w* (?:auto |vozidlo |kamion )?proti (?:mne|nam|me))\b/.test(s);
+    if (!/\b(?:proti ?smer\w*|v opacnem smeru)\b/.test(s) &&
+        !(motorway && (oncoming || /\b(?:obracene|spatnym smerem)\b/.test(s)))) return;
+    if (/\b(?:prednost|nehoda|srazil|srazka|predjizdeni|obousmern\w*|uzavirk\w*|neni pravda|netvrdim)\b/.test(q) ||
+        /(?:jaka|co znamena|ukaz|dopravni) (?:mi )?znack/.test(s) ||
+        (!motorway && /osln|oslep|do oci/.test(s))) return;
+
+    // Sedačka proti směru jízdy patří do původních rad o airbagu.
+    if (/\b(?:autosedack\w*|sedack\w*|dite|deti|detskou|miminko|vajicko|air ?bag\w*)\b/.test(q) &&
+        /\bproti ?smeru\b/.test(q) && !/\b(?:v|do) proti ?smeru\b/.test(q) && !oncoming) return;
+    const road = 'dopravni-nehoda-v-cesku/';
+    const action = /\b(?:(?:vjel|najel|zajel|odbocil|dostal|ocitl)[ai]? (?:jsem|jsme)(?: se)?|(?:jsem|jsme) (?:se )?(?:omylem )?(?:vjel|najel|zajel|odbocil|dostal|ocitl)[ai]?) (?:omylem )?(?:do |v )?proti ?smer\w*\b/;
+    const driving = /\b(?:jedu|jedeme|jsem|jsme)(?: (?:omylem|sam|sama|ted|asi|prave)){0,3} (?:(?:v |do )?proti ?smer\w*|v opacnem smeru|obracene|spatnym smerem)\b/;
+    const reversed = /\b(?:v |do )?proti ?smer\w* (?:jedu|jedeme|jsem|jsme)\b(?! (?:videl|potkal|minul|spatril|zahledl|mijel|slysel|si vsiml))/;
+    const observes = /\b(?:vidim|videl\w*|spatril\w*|zahledl\w*|potkal\w*|mijim|minul\w*|potkavam|svedek)\b/.test(s) ||
+      (motorway && /\b(?:hlas[iy]\w*|varovani)\b/.test(s));
+    const vehicle = /\b(?:auto|vuz|ridic\w*|vozidlo|kamion|nekdo|dodavka|autobus|motorka|motorkar)\b/;
+    const passing = /\b(?:v proti ?smeru|proti ?smerem) (?:mi |ted |tu |tam )?(?:jede|jel\w*|se (?:na (?:me|mne|nas) )?riti|je|stoji|potkal\w*|videl\w*|spatril\w*|zahledl\w*|mijel\w*|minul\w*|miji|kamion|auto|vozidlo|vuz|dodavka|nekdo|ridic\w*)\b/.test(s);
+    const other = oncoming || passing || observes || (vehicle.test(s) &&
+      /\b(?:jede|jelo|jel\w*|vjel\w*|se riti|jine auto ano|nekdo jiny ano|auto naproti ano|miji|prede mnou|proti mne|auto v protismeru|kamion v protismeru|vozidlo v protismeru)\b/.test(s));
+    const denySelf = /\b(?:nejedu|nejsem|ne(?:v|na|za)?jel\w*|nejsme|nejedeme)\b/.test(s);
+    if (denySelf && !other) return;
+    if (!denySelf && !passing && (action.test(s) || reversed.test(s) || driving.test(s))) {
+      if (/\b(?:(?:zacinaji|zacaly) (?:mi )?horet brzdy|hori (?:mi )?brzdy|brzdy (?:mi )?hori)\b/.test(q)) {
+        const tunnel = /\btunel\w*/.test(q);
+        return {...reply(tunnel ? 'porucha-nehoda-pozar-v-tunelu/#article-now' : 'kour-nebo-pozar-auta/#article-now','Požár při jízdě',
+          'Ihned bezpečně zastavte mimo jízdní pruh, neotáčejte se ani necouvejte. Všichni opusťte vůz a vzdalte se od něj i kouře. '+(tunnel?'Sledujte únikové značení. ':'')+'Z bezpečí volejte 112 a nahlaste i jízdu v protisměru.'),emergency:true};
+      }
+      return reply(road+'#article-wrong-way-self','Sám jedu v protisměru','Ihned bezpečně zastavte mimo jízdní pruh u nejbližšího okraje. Zapněte výstražná světla. Neotáčejte se, necouvejte ani nepřejíždějte přes pruhy. Pokud to lze bezpečně, ve vestě se s posádkou přesuňte za svodidla. V Česku ihned volejte 158, sdělte polohu a vyčkejte pokynů.');
+    }
+    if (/\b(?:nevidel\w*|nevidim|nejede|nikdo|neni)\b/.test(s) && !/\bale\b/.test(s)) return;
+    if (other)
+      return reply(road+'#article-wrong-way','Jiné auto jede v protisměru','Zpomalte, zvětšete odstup a nepředjíždějte. Je-li vpravo volno a je to bezpečné, držte se vpravo. Nepronásledujte auto. V Česku ihned bezpečně volejte 158, i když už vás minulo. Ať volá spolujezdec, jinak použijte handsfree, pokud to zvládnete bezpečně. Uveďte silnici, směr, kilometr a popis vozu.');
+    if (motorway || /^(?:v )?proti ?smer\w*$/.test(s))
+      return reply(road+'#article-wrong-way','Kdo jede v protisměru?','Pokud jste v protisměru vy, ihned bezpečně zastavte mimo jízdní pruh, zapněte výstražná světla, neotáčejte se ani necouvejte. Pokud je to jiné auto, zpomalte a nepředjíždějte. V Česku ihned bezpečně volejte 158. Jste v protisměru vy, nebo jiné auto?');
+  }
+
+  // Short Czech answers for drivers. Keep incident and vehicle warnings ahead of weather.
+  function roadHazardAdvice(q, make) {
+    if (/\b(?:ve filmu|na videu|v serialu|v pocitacove hre)\b/.test(q)) return;
+    const reply = (path,title,message) => ({...guideTurn(make,path,title,message),drivingAdvice:true});
+    const wet = 'aquaplaning/';
+    const wipers = 'sterace-prestaly-stirat/';
+    const lights = 'svetlomety-sviti-nizko-nebo-oslnuji/';
+    const winter = 'kontrola-auta-pred-delsi-cestou/';
+    const ev = /\b(?:elektro ?(?:aut|mobil|vuz|vozidlo)\w*|elektrick\w* (?:auto|voz|vuz)\w*|elektriku|ev|enyaq\w*|elroq\w*|id ?[3457]|e tron|etron|cupra born|tesl[auy]|trakcni|vysokonapet\w*|hv bater\w*)\b/.test(q);
+    const motorway = /\b(?:dalnic\w*|d ?\d{1,2})\b/.test(q);
+    const abroad = foreignPlaces.some(place=>containsPhrase(q,place)) || abroadTerms.some(place=>containsPhrase(q,place));
+    const signs = q.replace(/\b(?:bez|zadny|zadne|neni|nejde|neni videt) (?:kour\w*|plamen\w*|syceni|jisker|zahrivani)\b/g,' ');
+    if (ev && /\b(?:bater\w*|akumulator\w*|elektromobil\w*)\b/.test(q) &&
+        /\b(?:kour|kouri|doutna|dymi|hori|horet|syci|syceni|jiskri|plameny|silne se zahriva)\b/.test(signs) &&
+        !/\b(?:nejde o pozar|ve filmu|na videu|vyfuk\w*|v pneumatice|z pneumatiky|klimatizace)\b/.test(q)) {
+      const tunnel = /\btunel\w*/.test(q);
+      return {...reply(tunnel ? 'porucha-nehoda-pozar-v-tunelu/#article-now' : 'kour-nebo-pozar-auta/#article-now','Nebezpečí u baterie elektromobilu',
+        'Pokud jedete, bezpečně zastavte. Všichni okamžitě opusťte vůz a vzdalte se od něj i od kouře. '+(tunnel?'V tunelu sledujte únikové značení. ':'')+'Z bezpečí volejte 112 a řekněte, že jde o elektromobil. K vozu se nevracejte.'),emergency:true};
+    }
+    const direction = wrongWayAdvice(q, motorway, reply);
+    if (direction) {
+      if (abroad) return {...direction,items:[],message:direction.message.split('V Česku')[0]+'Provozní pravidla ověřuji jen pro ČR. V nebezpečí volejte místní tísňovou linku, v EU 112.'};
+      return direction;
+    }
+    if (abroad) return;
+    const tow = 'odtah-nepojizdneho-vozu/';
+    const flat = /\b(?:dosl[ao]|dosel|vybit\w*|vybil\w*|prazdn\w* (?:trakcni )?(?:bater\w*|akumulator\w*)|bez energie|bez elektriny|dojezd (?:je )?(?:0|nul\w*)|(?:0|nulovy) (?:km|dojezd|procent)|nula procent|vycerpa\w*)\b/.test(q);
+    const cable = /\b(?:lan[eoau]|vlec\w*|odtah\w*|tahn\w*|tazeni\w*|tazenim|odtaz\w*|tahat|roztah\w*|tazn\w* tyc\w*)\b/.test(q);
+    const hazard = /kour|doutn|hori|pozar|plamen|dymi|syci|unik\w* (?:paliv|benzin|naft)|zapach|smrdi|citim benzin|nebrzdi|olejnick|v tunelu|prejezdu|nehod|nabour|po narazu|poskoz|prehriv|horka bater|bater\w* se hreje/.test(q);
+    if (ev && /\b(?:poruch\w*|zavad\w*|chyba|varovani)\b/.test(q) && /\b(?:vysokonapet\w*|trakcni|hv)\b/.test(q) && !hazard)
+      return reply(tow+'#article-ev-empty','Výstraha vysokonapěťového systému','Bezpečně zastavte a řiďte se hlášením vozu. Nenabíjejte, nedotýkejte se baterie ani oranžových kabelů. Z bezpečí volejte asistenci. Při ohrožení volejte 112.');
+    if (!hazard && !/spatn\w* (?:palivo|natank)|mist[o]|zamen|natankoval|do dieselu|do benzinu/.test(q)) {
+      if (/\b(?:benzin\w*|naft\w*|paliv\w*|pohonn\w* hmot\w*|nadrz\w*)\b/.test(q) &&
+          /dosel|dosl[aoiy]|dochazi|prazdn\w* nadrz|bez paliva|nemam (?:uz )?(?:benzin|naft|paliv)/.test(q))
+        return reply(tow+'#article-fuel','Došel benzín nebo nafta','Zapněte výstražná světla a bezpečně odstavte vůz mimo jízdní pruh. Pokud to jde bezpečně, ve vestě odejděte s posádkou za svodidla. Při ohrožení volejte 112. Po dálnici nechoďte pro palivo. V Česku volejte z bezpečí asistenci nebo 1224.');
+      if (ev && !/bater\w* (?:v )?(?:klic|mobil|telefon)|klicek|vybit\w* (?:mobil|telefon|klic)|powerbank|cena odtahu/.test(q)) {
+        const low = /\b12 ?v\b/.test(q) && !/trakcni|vysokonapet/.test(q);
+        if (low && flat && motorway)
+          return reply(tow+'#article-locked-tow-12v','Vybitá 12V baterie na dálnici','Pokud to jde, zapněte výstražná světla a dostaňte posádku bezpečně za svodidla. Při ohrožení volejte 112. Asistenci nahlaste problém s 12V baterií a zda lze uvolnit brzdu. Vůz neuvolňujte násilím.');
+        if (flat && !low && !/defekt|pneumatik|pichl|prazdne kolo|dojezd [1-9][0-9]+ km|nevybil|neni vybit/.test(q))
+          return reply(tow+'#article-ev-empty','Elektromobil bez energie','Zapněte výstražná světla. Pokud to jde bezpečně, odstavte vůz a na dálnici přejděte ve vestě s posádkou za svodidla. Při ohrožení volejte 112. Na laně nedobíjejte. Kola mohou roztáčet motor jako generátor a poškodit pohon. Z bezpečí ověřte u asistence možnost mobilního dobití nebo přepravy na plošině k nabíječce.');
+        if (motorway && cable && /defekt|pneumatik|pichl/.test(q))
+          return reply('defekt-pneumatiky/#article-now','Defekt na dálnici','Bezpečně zastavte mimo provoz a zapněte výstražná světla. Na dálnici kolo neměňte. Pokud to lze bezpečně, přesuňte se s posádkou za svodidla. Při ohrožení volejte 112, jinak asistenci.');
+        if (cable)
+          return reply(tow+'#article-ev-rope','Proč netáhnout elektromobil na laně?','Bez ověření v návodu elektromobil na laně netáhněte. Kola mohou roztáčet elektromotor, který pak vyrábí elektřinu. Hrozí přehřátí nebo poškození pohonu. Ani poloha N není zárukou. Žádejte plošinu se všemi koly mimo vozovku.');
+        if (/^(?:co (?:s )?)?(?:vysokonapet\w*|trakcni|hv) bater\w*$/.test(q))
+          return reply(tow+'#article-ev-empty','Vysokonapěťová baterie','Myslíte nulový dojezd, nebo výstrahu závady? Při poškození, kouři nebo zahřívání nenabíjejte, vzdalte se od auta a při ohrožení volejte 112. Vybitou trakční baterii startovacími kabely pro 12 V nedobijete.');
+      }
+    }
+    const glass = /\b(?:skl[oaue]|okn[oaue]|celnak|celniho skla)\b/.test(q);
+    const broken = /rozbi|rozby|roztri|rozmla|prask|poskod|zasah|trefi|vysyp|rozflak|vyskl/.test(q);
+    if (glass && broken && /\b(?:upadl|spadl|vypadl|odpadl|uletel|odletel|vyletel|sletel|naklad|predmet|kus ledu|zebrik|kolo)\w*/.test(q) &&
+        !/nespadl|neupadl|nerozbi|neroztri|ze stromu|okno spadlo do dveri/.test(q) && (!/kamin|sterk/.test(q) || /naklad|korby|vypadl/.test(q)))
+      return reply('poskozene-celni-sklo/#article-falling-load','Předmět z jiného auta rozbil sklo','Držte směr, plynule zpomalte a bezpečně zastavte mimo provoz. Zapněte výstražná světla. Při zranění volejte 112, nahlaste nehodu se zraněním a poskytněte první pomoc podle pokynů operátora. Pokud předmět ohrožuje provoz nebo druhý řidič odjel, v Česku volejte z bezpečí 158. Druhé auto nepronásledujte. Bez výhledu dál nejeďte.');
+    if (glass && broken && /kamin|sterk/.test(q))
+      return reply('poskozene-celni-sklo/#article-gritter-stone','Kamínek poškodil sklo','Při omezeném výhledu nebo šířící se prasklině bezpečně zastavte mimo provoz a zavolejte asistenci. Při zranění volejte 112, nahlaste nehodu se zraněním a poskytněte první pomoc podle pokynů operátora. Škodu foťte jen z bezpečného místa.');
+    const animal = /\b(?:psa|psu|psem|pejska|pejskem|pes|kock\w*|kocour\w*|zvir\w*|zver|zveri|srn\w*|jelen\w*|lan|lani|danek|danka|dankem|divocak\w*|prase\w*|prasat\w*|prasetem|zajic\w*|lisk\w*|kone|konem|kravu|kravou|jezk\w*)\b/.test(q);
+    if (animal && /\b(?:srazil\w*|srazk\w*|srazen\w*|prejel\w*|zajel\w*|porazil\w*|stret\w*|naboural\w*|narazil\w*|trefil\w*)\b/.test(q) &&
+        !/\b(?:malem|skoro|vymol|diru|obrubnik|retarder|tesne minul|vyhnul|ve filmu|neni to stret|rakousk\w*|nemeck\w*|zahranici|slovensk\w*)\b/.test(q))
+      return reply('dopravni-nehoda-v-cesku/#article-animal','Střet se zvířetem v Česku','Bezpečně zastavte, zapněte výstražná světla a zkontrolujte posádku. Při zranění člověka volejte 112 a poskytněte první pomoc podle pokynů operátora. Přesuňte se, pokud to jde bezpečně, mimo vozovku. V Česku oznamte střet na 158. Na zvíře nesahejte a nepronásledujte ho.');
+    if (/\b(?:uvizl\w*|uvazl\w*|zustal\w* stat|zhasl\w*)\b/.test(q) && /zaplaven|zatopen|ve vode|v hluboke vode/.test(q))
+      return reply('auto-v-hluboke-vode/#article-now','Auto uvázlo ve vodě','Při stoupající vodě nebo ohrožení volejte ihned 112. Řiďte se pokyny operátora. Pokud lze odejít suchou cestou, opusťte vůz. Do vody nevstupujte. Zhaslý motor znovu nestartujte.');
+    if (/\b(?:hori|pozar|doutna|kour|nehoda|nebrzdi|selhaly brzdy|stop|cervena olejnicka|tlak oleje|zhasl motor|motor zhasl|uvizl\w* ve vode)\b/.test(q)) return;
+    q = q.replace(/\b(?:neni|nebyla|nehrozi|nemam|nejde o|bez) (?:zadn\w* |hust\w* )?(?:mlh\w*|ledovk\w*|naledi|vanic\w*|krup\w*|louz\w*|aquaplan\w*|bocniho vetru)\b/g,' ');
+    const rain = /\b(?:prsi\w*|prselo|dest(?:e|em|i|u)?|lijak\w*|leje|slejvak\w*|prutrz|lije|privalovy dest)\b/.test(q);
+    const otherVehicle = /\b(?:prede? ?(?:mnou|nami)|pred mym autem|pred nasim autem|auto vpredu|ridic vpredu|jine auto|vedle me|za mnou|ten vpredu|vozidlo vpredu|ridic kamionu|ridic auta)\b/.test(q);
+    const unstable = /\b(?:klicku\w*|mota se|mota po|jede cik cak|jede cikcak|jezdi ze strany|prejizdi (?:z pruhu|mezi pruhy|caru)|nedrzi (?:se v )?pruh|vybocuje|prejizdi do protismeru|vln[iy] se|prudce meni rychlost)\b|(?:pomalu|zpomaluje|brzdi).{0,46}(?:rychle|zrychluje|prida)|(?:rychle|zrychluje).{0,46}(?:pomalu|zpomaluje|brzdi)/.test(q);
+    if (unstable && (otherVehicle || /\b(?:kamion|dodavka|ridic|autobus|auto) klickuje\b/.test(q)) &&
+        !/\b(?:moje auto|me auto|muj vuz|ja klickuji|neklickuje|ve filmu|na videu|cvicisti|srazka|narazil|nehoda)\b/.test(q))
+      return reply('dopravni-nehoda-v-cesku/#article-erratic','Jiné auto kličkuje nebo náhle mění rychlost','Zvětšete odstup, nepředjíždějte a nesnažte se auto zastavit ani sledovat. Pokud ohrožuje provoz v Česku, ať spolujezdec ihned volá 158. Sami volejte bezpečně přes handsfree nebo po bezpečném zastavení. Popište místo, směr, auto a jeho jízdu.');
+    if (!/\b(?:nevybrzd\w*|nelepi|nelepil|nevybrzu\w*|ve filmu|neni pravda|netvrdim)\b/.test(q)) {
+      if (/\b(?:vybrzd\w*|vybrzuj\w*|vytlacuje me ze silnice|vytlacuje z pruhu)\b/.test(q) ||
+          /(?:prede mnou|predemnou|ridic|auto).*(?:schvalne|naschval|bezduvodne|opakovane).*brzdi|vytlacuje.*(?:silnice|pruhu)/.test(q))
+        return reply('dopravni-nehoda-v-cesku/#article-brake-check','Řidič přede mnou mě vybržďuje','Hrozí-li náraz, ihned brzděte podle situace. Neuhýbejte naslepo. Zvětšete odstup, neoplácejte to a řidiče nepronásledujte. Při ohrožení v Česku ať spolujezdec volá 158. Jste-li sami, volejte bezpečně přes handsfree nebo po zastavení v bezpečí.');
+      if (/(?:lepi|nalepen|visi|sedi|jede|tlaci).*(?:na zadek|na zadku|na kufr|na naraznik|za zadkem|na prdeli|na prdel)|(?:za mnou|za mnou jedouci|za autem).*(?:lepi|tesne|moc blizko|nedodrzuje odstup)|(?:jede|jizda).*tesne za mnou/.test(q) && !/samolep|lepidl|lepim|nalepit|znacku na|lepi se mi brzdy/.test(q))
+        return reply('dopravni-nehoda-v-cesku/#article-tailgating','Auto za mnou jede příliš blízko','Jeďte předvídatelně. Nebrzděte naschvál a nenechte se tlačit do vyšší rychlosti. Nechte si víc místa před sebou. Jakmile je to bezpečné, umožněte řidiči předjet. Při bezprostředním ohrožení v Česku volejte bezpečně 158.');
+    }
+    const blind = /nevidim|neni videt|nic nevid|neni nic videt|nevidime|spatn\w* (?:vidim|vyhled|viditelnost)|ztratil jsem vyhled/.test(q);
+    if (/\b(?:(?:akv|aqu)a ?planin[gk]\w*|aquaplanink)\b/.test(q) && !/^co (?:je|znamena) /.test(q) ||
+        /(?:na vode|v louzi|na mokru|po vode)/.test(q) && /plav|klouz|smyk|nereaguj|ztrat.*prilnav|lehky volant/.test(q))
+      return reply(wet+'#article-now','Auto na vodě nereaguje na řízení','Držte volant oběma rukama, zvolna uberte plyn a prudce nezatáčejte. Nehrozí-li srážka, nebrzděte, dokud se nevrátí přilnavost. Pak plynule zpomalte.');
+    if (/\b(?:sterac\w*|stirani)\b/.test(q) && !/zadni sterac|zadniho sterace|nestih|nestac|nezvlad/.test(q) &&
+        /prestal\w*|nefungu|nejdou|nejede|nestira|zastavil|zasek|vypadl|selhal|porouch/.test(q) && (rain || blind || /za jizdy|jedu|dalnic|nahle|ted/.test(q)))
+      return reply(wipers+'#article-now','Stěrače se zastavily za jízdy','Plynule zpomalte a zachovejte směr. Pokud nevidíte, bezpečně zastavte co nejvíc mimo provoz. Za deště bez funkčních stěračů nepokračujte. Z bezpečí volejte asistenci.');
+    if (/\b(?:louz\w*|kaluz\w*)\b/.test(q) && /proje|proji|pred|velk|hlubok|silnic|vozov|cest|vjet|objet|dalnic/.test(q) && !/pod (?:aut|voz)|po projeti|projel|projela/.test(q) ||
+        /(?:zaplaven|zatopen|pod vodou|voda pres|voda na |voda stoji na |vody na |stojici vod)/.test(q) && /silnic|vozov|podjezd|cest|dalnic|pruh/.test(q))
+      return reply(wet+'#article-standing-water','Louže nebo zaplavená silnice','Zpomalte ještě před vodou. Nestrhávejte volant. Do zaplaveného úseku ani do vody neznámé hloubky nevjíždějte. Bezpečně zastavte před ní a zvolte jinou trasu.');
+    if (/\b(?:skl\w*|okn\w*|celnak|celniho)\b/.test(q) && /zamlz|mlzi|orosi|zapar/.test(q) && /nahle|najednou|nevid|za jizdy|jedu|rychle|ted|behem jizdy/.test(q) && !/svetlomet|kamera/.test(q))
+      return reply('opakovane-zamlzena-skla/#article-action','Náhle se zamlžilo čelní sklo','Zpomalte. Bez výhledu bezpečně zastavte mimo provoz. Zapněte odmlžování čelního skla, přívod venkovního vzduchu a klimatizaci, pokud funguje. Pokračujte až s čistým výhledem.');
+    if (/vodni clon|(?:kamion|nakladak|nakladni auto|autobus|tirak)/.test(q) && /vodni clon|strik|sprch|ohod|trist|hodil vodu/.test(q))
+      return reply(wipers+'#article-spray','Vodní clona od kamionu','Držte směr, zapněte rychlé stírání a plynule zpomalte. Zvětšete odstup. Dokud nevidíte do sousedního pruhu, nepřejíždějte do něj.');
+    if (/\b(?:kroup[ayue]|krupobiti|padaji kroupy|krupy|kroupami|kroupach)\b/.test(q) && !/po kroup|po krupobiti|dulky|pojistovn/.test(q))
+      return reply('poskozene-celni-sklo/#article-hail','Krupobití za jízdy','Plynule zpomalte. Zastavte na bezpečném místě mimo provoz, dál od stromů. Na dálnici se neschovávejte pod mostem. Na parkovišti zůstaňte připoutaní a dál od skel.');
+    if (/\b(?:vanic\w*|fujavic\w*|chumelenic\w*|metelic\w*)\b/.test(q) || /snez[iy]|chumeli|snehov\w* bour/.test(q) && (blind || /hust|siln|bour/.test(q)))
+      return reply(winter+'#article-blizzard','Sněhová vánice','Zpomalte, zvětšete odstup a nepředjíždějte. Zapněte potkávací a zadní mlhová světla. Pokud ztrácíte výhled, bezpečně přerušte jízdu mimo provoz.');
+    if (/\b(?:ledovk\w*|naledi|cerny led|namrzla silnice|namrzle vozovce|na ledu|silnice klouze)\b/.test(q) && !/senzor|cidlo|kontrolka|symbol/.test(q))
+      return reply(winter+'#article-ice','Ledovka a náledí','Zvolna uberte plyn a zvětšete odstup. Vyhněte se prudkému brzdění i otáčení volantem. Zpomalujte už před zatáčkou. Pozor hlavně na mostech a ve stínu.');
+    if (/bocni vitr|bocnim vet|poryv\w* vet|narazov\w* (?:vitr|vet)|vitr.*(?:stran|haz|tah|strk|most)|silny vitr/.test(q) && !/piska|hluk/.test(q))
+      return reply('auto-se-houpe-nebo-je-nestabilni/#article-crosswind','Nárazový boční vítr','Držte volant oběma rukama a plynule zpomalte. Nechte si boční odstup. Po výjezdu ze závětří kamionu nebo na mostě počítejte s nárazem větru.');
+    if (/osln|oslep|sviti.*(?:oci|do obliceje)/.test(q) && /protijed|proti mn|naproti|oslnuje me|me osln|v protismeru|do oci/.test(q) && !/neosln|neoslep/.test(q))
+      return reply(lights+'#article-dazzle','Oslnění protijedoucím autem','Nedívejte se přímo do světel. Zpomalte a sledujte pravý okraj svého pruhu i prostor před sebou. Pokud nevidíte bezpečně, zastavte mimo provoz.');
+    if (/\bmlh[aeuy]|\bmlze\b/.test(q) && /hust|siln|nevid|jedu|dalnic|jak jet|padla|viditelnost|ridit/.test(q) && !/olejov|v kabine|na skle|uvnitr/.test(q))
+      return reply(lights+'#article-fog','Hustá mlha','Zpomalte tak, abyste zastavili na vzdálenost, kam vidíte. Zapněte potkávací a zadní mlhová světla. Nepoužívejte dálková světla. Zvětšete odstup a nepředjíždějte.');
+    if ((/sterac/.test(q) && /nestih|nestac|nezvlad/.test(q)) || rain && (blind || /hust|siln|prud|prutrz|privalov|lijak|slejvak|jako z konve|jak z konve/.test(q)) && !/neprsi|po desti|po lijaku|zateka|tece do|tece mi do|mokro v|mokry koberec/.test(q))
+      return reply(wipers+'#article-downpour','Když stěrače v lijáku nestačí','Plynule zpomalte, zvětšete odstup a zapněte rychlé stírání. Za hustého deště zapněte potkávací a zadní mlhová světla. Pokud nevidíte, bezpečně zastavte mimo provoz. Nejeďte naslepo.');
+  }
+
   async function lookupAdvice(raw, selectedBrand, original, interactive) {
     const base = raw.replace(/\bad blue\b/g, 'adblue');
     const customer = normalizeCustomerQuery(raw);
@@ -7355,6 +7503,12 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const safety = criticalDrivingWarning(customer, selectedBrand);
     // Keep an exact manufacturer's STOP message (including an instruction
     // to leave the engine idling) ahead of the generic cooling warning.
+    // Driving the wrong way with burning brakes: the combined answer keeps "do not turn round or
+    // reverse" and reporting the wrong-way drive, which the general fire answer would drop.
+    if (czech && /\bproti ?smer\w*/.test(customer) && /\bhor\w*/.test(customer) && !informational(customer)) {
+      const wrongWayFire = roadHazardAdvice(fixCrisisTypos(fold(original)),selectedBrand);
+      if (wrongWayFire?.emergency) return wrongWayFire;
+    }
     const emergency = !informational(customer) && (localizedSafety(customer,selectedBrand,true) || roadsideEmergency(customer, selectedBrand));
     if (emergency) return emergency;
     if (/^(?:seat leon )?(?:nouzove brzdeni (?:pres )?epb|epb emergency braking|notbremsung mit epb)$/.test(customer)) {
@@ -7364,6 +7518,10 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
           'The procedure depends on the vehicle. Before driving, check the electronic parking brake section in your manual. What are the model, body style and manual reference?',
           'Das Verfahren hängt vom Fahrzeug ab. Vor der Fahrt im Bordbuch die elektrische Parkbremse nachschlagen. Welches Modell, welche Karosserie und welche Bordbuchnummer haben Sie?')),
         noIntake:true,noTopicAI:true};
+    }
+    if (czech && !safety.result?.emergency && !faultCodes(raw).length && !vinInput(original)) {
+      const advice = roadHazardAdvice(fixCrisisTypos(fold(original)),selectedBrand);
+      if (advice) return drivingPriority(customer,selectedBrand,safety) || safety.result || advice;
     }
     // Q7: use the same published destination for search and the text assistant.
     const q7Text = fold(original);
@@ -9529,6 +9687,12 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     function caseReply(q) {
       if(czech && /^(?:souhrn|souhrn pro servis|prehled pro servis|shrn pripad)$/.test(q))
         return {...answer(caseSummary()),noTopicAI:true,noIntake:true};
+      if (czech && locked?.items?.[0]?.href?.includes('#article-ev-empty') &&
+          /\b(?:lan[eoau]|tazenim|odtahnout|tahnout|vlect|tahat)\b/.test(q) &&
+          !/dosl|vybit|vybil|nulovy dojezd|kour|doutn|hori|pozar|zran|nehod|nabour|nebrzd|poskoz|prehriv|syci|unik|tunelu/.test(q)) {
+        const rope = roadHazardAdvice('elektromobil na lane',brand.value);
+        return {...rope,message:'Pokud jste stále v ohrožení, volejte 112. '+rope.message};
+      }
       if (locked && serviceRequest(q)) return locked;
       if (locked && /^(?:a )?(?:(?:muzu|mohu|smim|lze|da se|dojedu|jet)\b.*|kolik (?:to stoji|s tim jeste ujedu)|cena|co ted|objednat se|jak dlouho to trva)$/.test(q)) return locked;
       if (!czech) return;
