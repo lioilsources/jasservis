@@ -77,7 +77,7 @@ try {
             (!t.firstHint || !!hints[0]?.includes(t.firstHint)) &&
             (!t.action || actions.includes(t.action)) &&
             (!t.link || !!urls[0]?.includes(t.link)) && answer.toLowerCase().includes(t.text.toLowerCase()) &&
-            (!t.forbid || !(t.forbid.startsWith('/') ? urls[0]?.includes(t.forbid) : answer.toLowerCase().includes(t.forbid.toLowerCase()))) && (t.urgent===undefined || priority===t.urgent) && !urls.some(u=>!u.startsWith('/'));
+            (!t.forbid || !(t.forbid.startsWith('/') ? urls[0]?.includes(t.forbid) : /^[A-Z]{2,}$/.test(t.forbid) ? new RegExp('\\b'+t.forbid+'\\b').test(answer) : answer.toLowerCase().includes(t.forbid.toLowerCase()))) && (t.urgent===undefined || priority===t.urgent) && !urls.some(u=>!u.startsWith('/'));
           out.push({...t,priority,alert,actions,hints,answer,urls:t.hint?[]:urls,ok});
         }
         return out;
