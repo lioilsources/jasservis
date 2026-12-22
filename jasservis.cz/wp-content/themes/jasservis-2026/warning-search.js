@@ -610,11 +610,11 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
   function movingBrakeLoss(q,make) {
     if (!/\b(?:brzd\w*|nebrzdi|brak\w*|brems\w*|nezpomaluje)\b/.test(q)) return;
     if (/\b(?:vcera|loni|neni pravda|nerikam|neprestalo|simulace|kdyby|zase brzdi|uz brzdi|parkovaci brzda|rucni brzda|prives\w*|yesterday|what if|no longer|gestern|was ware|handbremse|parking brake|hori|pozar|fire|brennt|kolejich|prejezdu|tracks|gleisen)\b/.test(q)) return;
-    const loss=/\b(?:(?:brzdov\w* )?pedal\w*(?: brzdy)? (?:mi )?(?:pada|propada|zajizdi|sjizdi|klesa|jde|spadl|propadl) (?:se )?(?:az )?(?:na|k|do) (?:podlahu|podlaze|zem|zemi)|propada (?:se )?(?:mi )?(?:brzdov\w* )?pedal\w*|(?:brzdov\w* )?pedal\w* (?:se )?(?:mi )?propada|auto (?:mi )?(?:vubec |skoro )?nebrzdi|(?:auto |vuz )?(?:mi )?prestal[oa]? brzdit|selhal[ay] (?:mi )?brzd[ay]|brzdy (?:mi )?(?:selhaly|nezabiraji|nefunguji)|(?:prisel|prisla|prisli jsme) (?:jsem )?o brzdy|jedu bez brzd|nejde (?:mi )?brzdit|nefungujou (?:mi )?brzdy|brzdy (?:mi )?nefungujou|i (?:can t|cannot) brake|ich kann nicht bremsen|brzdov\w* pedal (?:je )?na podlaze|brakes (?:failed|do not work|don t work)|have no brakes|bremsen (?:versagen|funktionieren nicht)|fahre ohne bremsen)\b/;
+    const loss=/\b(?:(?:brzdov\w* )?pedal\w*(?: brzdy)? (?:mi )?(?:pada|propada|zajizdi|sjizdi|klesa|jde|spadl|propadl) (?:se )?(?:az )?(?:na|k|do) (?:podlahu|podlaze|zem|zemi)|propada (?:se )?(?:mi )?(?:brzdov\w* )?pedal\w*(?: brzdy)?|(?:brzdov\w* )?pedal\w*(?: brzdy)? (?:se )?(?:mi )?propada|auto (?:mi )?(?:vubec |skoro )?nebrzdi|(?:auto |vuz )?(?:mi )?prestal[oa]? brzdit|selhal[ay] (?:mi )?brzd[ay]|brzdy (?:mi )?(?:selhaly|nezabiraji|nefunguji)|(?:prisel|prisla|prisli jsme) (?:jsem )?o brzdy|jedu bez brzd|nejde (?:mi )?brzdit|nefungujou (?:mi )?brzdy|brzdy (?:mi )?nefungujou|i (?:can t|cannot) brake|ich kann nicht bremsen|brzdov\w* pedal (?:je )?na podlaze|brakes (?:failed|do not work|don t work)|have no brakes|bremsen (?:versagen|funktionieren nicht)|fahre ohne bremsen)\b/;
     const rolling=/\b(?:jedu|jedeme|za jizdy|pri jizde|na dalnici|z kopce|nejde mi zastavit|nemuzu zastavit|driving|while moving|on the motorway|fahre|wahrend der fahrt|auf der autobahn)\b/;
     // A brake pedal sinking to the floor: while moving it is brake failure; when it is not said
     // whether the car moves or stands, the answer covers both.
-    const pedalSinks=/\b(?:(?:brzdov\w* )?pedal\w*(?: brzdy)? (?:mi )?(?:pada|propada|zajizdi|sjizdi|klesa|jde|spadl|propadl) (?:se )?(?:az )?(?:na|k|do) (?:podlahu|podlaze|zem|zemi)|propada (?:se )?(?:mi )?(?:brzdov\w* )?pedal)\b/;
+    const pedalSinks=/\b(?:(?:brzdov\w* )?pedal\w*(?: brzdy)? (?:se )?(?:mi )?(?:pada|propada|zajizdi|sjizdi|klesa|jde|spadl|propadl) (?:se )?(?:az )?(?:na|k|do) (?:podlahu|podlaze|zem|zemi)|propada (?:se )?(?:mi )?(?:brzdov\w* )?pedal\w*(?: brzdy)?|(?:brzdov\w* )?pedal\w*(?: brzdy)? (?:se )?(?:mi )?propada)\b/;
     const standingNow=/\b(?:stojim|stojime|uz stojim|auto (?:uz )?stoji|zastavil\w*|zaparkova\w*|odstavil\w*|stojim na brzde)\b/;
     // Other brake topics (warning lights, pads, fluid) keep their own combined answers.
     if (pedalSinks.test(q) && !rolling.test(q) && !standingNow.test(q) && !/\b(?:svetl\w*|kontrolk\w*|abs|esc|destick\w*|kapalin\w*|spojk\w*)\b/.test(q)) {
@@ -1921,13 +1921,19 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
   // Whether the driver's own car stands or moves now. Only the driver's own statements count
   // ("stojím", "zastavili jsme", "jedu"), not another vehicle ("dodávka zastavila") and not a
   // circumstance of an earlier event ("za jízdy mi selhaly brzdy"). The last such statement wins.
-  const ownStopWords = /\b(?:(?:uz )?(?:stojim|stojime)|(?:jsem|jsme) (?:uz )?(?:zastavil\w*|odstavil\w*|zaparkoval\w*)|(?:zastavil\w*|odstavil\w*|zaparkoval\w*) (?:jsem|jsme)|(?:moje |nase )?(?:auto|vuz) (?:mi |nam )?(?:uz )?(?:stoji|zastavil[oa]?)|i am standing|we are standing|i have stopped|we have stopped|ich stehe|wir stehen|ich habe angehalten)\b/;
-  const ownMoveWords = /\b(?:jedu|jedeme|zase jedu|porad jedu|stale jedu|(?:jsem|jsme) se (?:znovu |zase )?rozjel\w*|rozjel\w* (?:jsem|jsme)|rozjizdim se|rozjizdime se|i am driving|we are driving|ich fahre|wir fahren)\b/;
+  // The driver speaking in the first person ("stojím", "jedu") is always about the driver's car,
+  // even next to another vehicle; a vehicle in the third person ("dodávka stojí") counts only
+  // when it is the driver's own ("moje dodávka stojí").
+  const personalStop = /\b(?:(?:uz )?(?:stojim|stojime)|(?:jsem|jsme) (?:uz )?(?:zastavil\w*|odstavil\w*|zaparkoval\w*)|(?:zastavil\w*|odstavil\w*|zaparkoval\w*) (?:jsem|jsme)|(?:uz )?(?:nejsem|nejsme) v pohybu|(?:uz )?(?:nejedu|nejedeme)|stojime na miste|i am standing|we are standing|i have stopped|we have stopped|ich stehe|wir stehen|ich habe angehalten)\b/;
+  const personalMove = /\b(?:jedu|jedeme|zase jedu|porad jedu|stale jedu|(?:jsem|jsme) (?:porad |stale )?v pohybu|(?:jsem|jsme) se (?:znovu |zase )?rozjel\w*|rozjel\w* (?:jsem|jsme)|rozjizdim se|rozjizdime se|i am driving|we are driving|ich fahre|wir fahren)\b/;
+  const vehicleStop = /\b(?:(?:moje |muj |nase |nas )?(?:auto|vuz|vozidlo|dodavk\w*|kamion\w*|autobus\w*|nakladak\w*|nakladni auto|motork\w*|tahac\w*|karavan\w*|obytak\w*) (?:mi |nam )?(?:uz )?(?:stoji|zastavil\w*|nejede|se nehybe|neni v pohybu)|(?:auto|vuz) se (?:uz )?nehybe)\b/;
+  const vehicleMove = /\b(?:moje|muj|nase|nas) (?:auto|vuz|vozidlo|dodavk\w*|kamion\w*|autobus\w*|nakladak\w*|nakladni auto|motork\w*|tahac\w*|karavan\w*|obytak\w*) (?:porad |stale |zase )?jede\b/;
   function ownCarStanding(text) {
     let state;
     for (const part of segmentReport(text)) {
-      if (isOtherVehicle(part) || /\b(?:jemu|mu|jim|jeho|jeji|jejich|tomu|dodavka|kamion\w*|autobus\w*|nakladak\w*)\b/.test(part) && !/\b(?:moje|muj|meho|mi|nase)\b/.test(part)) continue;
-      const stop = part.search(ownStopWords), move = part.search(ownMoveWords);
+      const foreign = isOtherVehicle(part) || /\b(?:jemu|mu|jim|jeho|jeji|jejich|tomu|dodavka|kamion\w*|autobus\w*|nakladak\w*)\b/.test(part) && !/\b(?:moje|muj|meho|mi|nase|nas|naseho)\b/.test(part);
+      const stop = Math.max(part.search(personalStop), foreign ? -1 : part.search(vehicleStop));
+      const move = Math.max(part.search(personalMove), foreign ? -1 : part.search(vehicleMove));
       if (stop >= 0 || move >= 0) state = stop > move;
     }
     return state;
@@ -4639,8 +4645,20 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       // once it stands, leaving it comes first.
       const ownBrakeLoss = czech ? segmentReport(fireReport).some(part => tunnelBrakeLoss.test(part) && !isOtherVehicle(part) && !isPastReport(part) &&
           !/\b(?:jemu|mu|jim|jeho|jeji|jejich|jejimu|nemu|ni|tomu|te|tem|onomu)\b/.test(part)) : tunnelBrakeLoss.test(fireReport);
-      const standing = ownCarStanding(fireReport) ?? stoppedCar(q);
-      if (ownBrakeLoss && !standing && !/\b(?:nerikam|netvrdim|neni pravda|uz brzdi|zase brzdi)\b/.test(fireReport)) {
+      // Three states: standing, moving, or not said. A brake failure alone is no proof of motion.
+      const standing = ownCarStanding(fireReport) ?? (stoppedCar(q) ? true : undefined);
+      if (ownBrakeLoss && standing === undefined && !/\b(?:nerikam|netvrdim|neni pravda|uz brzdi|zase brzdi)\b/.test(fireReport)) {
+        // Not said whether the car still moves: the standing crew leaves at once, a moving car stops first.
+        const message = shopText(
+          'Stojí-li vůz, všichni ihned vystupte a vzdalte se od kouře po vyznačené únikové cestě. Pokud ještě jedete: za jízdy nepište, uvolněte plynový pedál, zapněte výstražná světla a varujte okolí klaksonem. Pokud to vůz umožňuje, postupně podřazujte a zastavte s odstupem od kouře, teprve pak všichni vystupte. Z bezpečí volejte 112. Nevracejte se pro věci. Řiďte se pokyny obsluhy tunelu.',
+          'If the car is standing, get everyone out at once and follow the marked escape route away from smoke. If you are still moving: do not type, release the accelerator, switch on the hazard lights and sound the horn. If possible, shift down gradually and stop at a distance from the smoke; only then get everyone out. Call 112 from safety. Do not return for belongings. Follow tunnel staff instructions.',
+          'Steht das Fahrzeug, sofort alle aussteigen und dem markierten Fluchtweg vom Rauch weg folgen. Wenn Sie noch fahren: nicht tippen, vom Gas gehen, Warnblinkanlage einschalten und andere durch Hupen warnen. Wenn möglich, schrittweise herunterschalten und mit Abstand zum Rauch anhalten; erst dann alle aussteigen. Aus sicherer Entfernung 112 anrufen. Nicht zurückgehen. Anweisungen der Tunnelleitstelle beachten.');
+        return {...answer(message,
+          guide('porucha-nehoda-pozar-v-tunelu','article-now',shopText('Kouř nebo požár v tunelu','Smoke or fire in a tunnel','Rauch oder Feuer im Tunnel')),
+          guide('brzdovy-pedal-ztvrdl-nebo-se-propada','article-action',shopText('Selhání brzd za jízdy','Brake failure while driving','Bremsausfall während der Fahrt'))),
+          noIntake:true,drivingAdvice:true,emergency:true};
+      }
+      if (ownBrakeLoss && standing === false && !/\b(?:nerikam|netvrdim|neni pravda|uz brzdi|zase brzdi)\b/.test(fireReport)) {
         const message = shopText(
           'Za jízdy nepište. Uvolněte plynový pedál a zapněte výstražná světla. Varujte okolí klaksonem. Pokud to vůz umožňuje, postupně podřazujte a zastavte s odstupem od kouře. Pak všichni ihned opusťte vůz a vzdalte se od kouře po vyznačené únikové cestě. Z bezpečí volejte 112. Nevracejte se pro věci. Řiďte se pokyny obsluhy tunelu.',
           'Do not type while driving. Release the accelerator and switch on the hazard lights. Sound the horn. If possible, shift down gradually and stop at a distance from the smoke. Then get everyone out immediately and follow the marked escape route away from smoke. Call 112 from safety. Do not return for belongings. Follow tunnel staff instructions.',
@@ -4651,7 +4669,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
           noIntake:true,drivingAdvice:true,emergency:true};
       }
       const message = shopText(
-        (standing ? '' : 'Bezpečně zastavte. ')+'Všichni ihned opusťte vůz a vzdalte se od kouře po vyznačené únikové cestě. Z bezpečí volejte 112. Nevracejte se pro věci. Řiďte se pokyny obsluhy tunelu.',
+        (standing === true ? '' : 'Bezpečně zastavte. ')+'Všichni ihned opusťte vůz a vzdalte se od kouře po vyznačené únikové cestě. Z bezpečí volejte 112. Nevracejte se pro věci. Řiďte se pokyny obsluhy tunelu.',
         'Stop safely. Get everyone out immediately and follow the marked escape route away from smoke. Call 112 from safety. Do not return for belongings. Follow tunnel staff instructions.',
         'Sicher anhalten. Alle sofort aussteigen und dem markierten Fluchtweg vom Rauch weg folgen. Aus sicherer Entfernung 112 anrufen. Nicht zurückgehen. Anweisungen der Tunnelleitstelle beachten.');
       return urgent(message,guide('porucha-nehoda-pozar-v-tunelu','article-now',
