@@ -615,7 +615,6 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     // A brake pedal sinking to the floor: while moving it is brake failure; when it is not said
     // whether the car moves or stands, the answer covers both.
     const pedalSinks=/\b(?:(?:brzdov\w* )?pedal\w*(?: brzdy)? (?:se )?(?:mi )?(?:pada|propada|zajizdi|sjizdi|klesa|jde|spadl|propadl) (?:se )?(?:az )?(?:na|k|do) (?:podlahu|podlaze|zem|zemi)|propada (?:se )?(?:mi )?(?:brzdov\w* )?pedal\w*(?: brzdy)?|(?:brzdov\w* )?pedal\w*(?: brzdy)? (?:se )?(?:mi )?propada)\b/;
-    const standingNow=/\b(?:stojim|stojime|uz stojim|auto (?:uz )?stoji|zastavil\w*|zaparkova\w*|odstavil\w*|stojim na brzde)\b/;
     // Other brake topics (warning lights, pads, fluid) keep their own combined answers.
     const pedalState = ownCarStanding(q);
     if (pedalSinks.test(q) && pedalState === true && !/\b(?:svetl\w*|kontrolk\w*|abs|esc|destick\w*|kapalin\w*|spojk\w*)\b/.test(q)) {
@@ -626,7 +625,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         'Bleiben Sie stehen. Fahrzeug sichern und abschleppen lassen. Keine Probefahrt machen.')),
         drivingAdvice:true,noIntake:true,noTopicAI:true};
     }
-    if (pedalSinks.test(q) && pedalState === undefined && !rolling.test(q) && !standingNow.test(q) && !/\b(?:svetl\w*|kontrolk\w*|abs|esc|destick\w*|kapalin\w*|spojk\w*)\b/.test(q)) {
+    if (pedalSinks.test(q) && pedalState === undefined && !rolling.test(q) && !/\b(?:svetl\w*|kontrolk\w*|abs|esc|destick\w*|kapalin\w*|spojk\w*)\b/.test(q)) {
       return {...guideTurn(make,'brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action',
         shopText('Selhání brzd za jízdy','Brake failure while driving','Bremsausfall während der Fahrt'),
         shopText('Bezpečně zastavte a dál nejeďte. Pokud ještě jedete: za jízdy nepište, uvolněte plynový pedál, varujte okolí klaksonem a směřujte do volného prostoru mimo provoz. Pokud to vůz umožňuje, postupně podřazujte. Stojí-li vůz, zajistěte ho proti pohybu. Zajistěte odtah. Při ohrožení volejte 112, jakmile je to bezpečné.',
@@ -1933,13 +1932,13 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
   // The driver speaking in the first person ("stojím", "jedu") is always about the driver's car,
   // even next to another vehicle; a vehicle in the third person ("dodávka stojí") counts only
   // when it is the driver's own ("moje dodávka stojí").
-  const personalStop = /\b(?:(?:uz )?(?:stojim|stojime)|(?:jsem|jsme) (?:uz )?(?:zastavil\w*|odstavil\w*|zaparkoval\w*)|(?:zastavil\w*|odstavil\w*|zaparkoval\w*) (?:jsem|jsme)|(?:uz )?(?:nejsem|nejsme) v pohybu|(?:uz )?(?:nejedu|nejedeme)|stojime na miste|i am standing|we are standing|i have stopped|we have stopped|ich stehe|wir stehen|ich habe angehalten)\b/;
+  const personalStop = /\b(?:(?:uz )?(?:stojim|stojime)|(?:jsem|jsme) (?:uz )?(?:zastavil\w*|odstavil\w*|zaparkoval\w*|zastaven\w*|odstaven\w*|zaparkovan\w*)|(?:zastavil\w*|odstavil\w*|zaparkoval\w*) (?:jsem|jsme)|(?:uz )?(?:nejsem|nejsme) v pohybu|(?:uz )?(?:nejedu|nejedeme)|stojime na miste|i am standing|we are standing|i have stopped|we have stopped|ich stehe|wir stehen|ich habe angehalten)\b/;
   // Moving: also a denied stop ("ještě jsem nezastavil", "nejsem ještě zastavený") and "still moving" –
   // always in the first person, so that "kamion nezastavil" or "auto zpomaluje" says nothing about the driver's car.
-  const personalMove = /\b(?:jedu|jedeme|zase jedu|porad jedu|stale jedu|jeste jedu|(?:jsem|jsme) (?:jeste |porad |stale )?v pohybu|(?:jeste |porad |stale )?(?:se )?(?:pohybuji|pohybuju|pohybujeme)|(?:pohybuji|pohybuju|pohybujeme) se|(?:zpomaluji|zpomaluju|zpomalujeme)|(?:jsem|jsme) (?:jeste )?nezastavil\w*|nezastavil\w* (?:jsem|jsme)|(?:nejsem|nejsme) (?:jeste |uz )?zastaven\w*|(?:jeste )?(?:nestojim|nestojime)|(?:jsem|jsme) se (?:znovu |zase )?rozjel\w*|rozjel\w* (?:jsem|jsme)|rozjizdim se|rozjizdime se|i am driving|we are driving|ich fahre|wir fahren)\b/;
+  const personalMove = /\b(?:jedu|jedeme|zase jedu|porad jedu|stale jedu|jeste jedu|(?:jsem|jsme) (?:jeste |porad |stale )?v pohybu|(?:jeste |porad |stale )?(?:se )?(?:pohybuji|pohybuju|pohybujeme)|(?:pohybuji|pohybuju|pohybujeme) se|(?:zpomaluji|zpomaluju|zpomalujeme)|(?:jsem|jsme) (?:jeste )?nezastavil\w*|nezastavil\w* (?:jsem|jsme)|(?:nejsem|nejsme) (?:jeste |uz )?zastaven\w*|(?:jeste )?(?:nestojim|nestojime)|(?:jsem|jsme) se (?:znovu |zase |opet )?rozjel\w*|rozjel\w* (?:jsem|jsme)(?: se)?|(?:se )?(?:znovu |zase |opet )?(?:rozjizdim|rozjizdime)(?: se)?|i am driving|we are driving|ich fahre|wir fahren)\b/;
   // A vehicle in the third person counts only as the driver's own: "moje dodávka stojí", "auto mi stojí".
   const vehicleStop = /\b(?:(?:moje|muj|nase|nas|me) (?:auto|vuz|vozidlo|dodavk\w*|kamion\w*|autobus\w*|nakladak\w*|nakladni auto|motork\w*|tahac\w*|karavan\w*|obytak\w*) (?:mi |nam )?(?:uz )?(?:stoji|zastavil\w*|nejede|se (?:mi )?(?:uz )?nehybe|neni v pohybu)|(?:auto|vuz|vozidlo|dodavk\w*|kamion\w*|autobus\w*|nakladak\w*|nakladni auto|motork\w*|tahac\w*|karavan\w*|obytak\w*) (?:mi|nam) (?:uz )?(?:stoji|zastavil\w*|nejede|se nehybe))\b/;
-  const vehicleMove = /\b(?:(?:moje|muj|nase|nas|me) (?:auto|vuz|vozidlo|dodavk\w*|kamion\w*|autobus\w*|nakladak\w*|nakladni auto|motork\w*|tahac\w*|karavan\w*|obytak\w*) (?:mi )?(?:jeste |porad |stale |zase )?(?:jede|se (?:jeste |porad )?pohybuje)|(?:auto|vuz|vozidlo|dodavk\w*|kamion\w*|autobus\w*|nakladak\w*|nakladni auto|motork\w*|tahac\w*|karavan\w*|obytak\w*) (?:mi|nam) (?:jeste |porad |stale |zase )?jede)\b/;
+  const vehicleMove = /\b(?:(?:moje|muj|nase|nas|me) (?:auto|vuz|vozidlo|dodavk\w*|kamion\w*|autobus\w*|nakladak\w*|nakladni auto|motork\w*|tahac\w*|karavan\w*|obytak\w*) (?:mi )?(?:jeste |porad |stale |zase )?(?:jede|se (?:jeste |porad )?pohybuje|nezastavil\w*|nestoji)|(?:auto|vuz|vozidlo|dodavk\w*|kamion\w*|autobus\w*|nakladak\w*|nakladni auto|motork\w*|tahac\w*|karavan\w*|obytak\w*) (?:mi|nam) (?:jeste |porad |stale |zase )?(?:jede|nezastavil\w*|nestoji))\b/;
   function ownCarStanding(text) {
     let state;
     for (const part of segmentReport(text)) {
@@ -2092,7 +2091,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     }[lang];
     const slugs = {burning:'kour-nebo-pozar-auta/#article-now',burningTunnel:'porucha-nehoda-pozar-v-tunelu/#article-now',tyre:'defekt-pneumatiky/#article-now',fireParked:'kour-nebo-pozar-auta/#article-now',burningParked:'kour-nebo-pozar-auta/#article-now',otherFire:'kour-nebo-pozar-auta/#article-now',otherFireParked:'kour-nebo-pozar-auta/#article-now',unclearSmoke:'kour-nebo-pozar-auta/#article-now',tunnelFire:'porucha-nehoda-pozar-v-tunelu/#article-now',tunnelFireStanding:'porucha-nehoda-pozar-v-tunelu/#article-now',tunnelStop:'porucha-nehoda-pozar-v-tunelu/#article-detail-1',gas:'cng-spatne-startuje-nebo-cuka/#article-now',sinking:'brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action',mat:'autokoberec-u-pedalu/#article-now',openedDoor:'dvere-nejdou-bezpecne-zavrit/#article-now',poorView:'sterace-prestaly-stirat/#article-now',steering:'volant-za-jizdy-ztezkne/#article-now',fuel:'louze-pod-autem/#article-now',oil:'cervena-vystraha-tlaku-oleje/#article-now',cool:'motor-se-prehriva/#article-now',brake:'brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action',fire:'kour-nebo-pozar-auta/#article-now',chargingFire:'elektromobil-nenabiji/#article-locked-plug',wheel:'jedno-kolo-je-nezvykle-horke/#article-action'};
     function urgent(kind) {
-      if (lang==='cs' && kind==='fire' && /\btunel\w*/.test(q) && tunnelNow(q)) kind=(ownCarStanding(input) ?? stoppedCar(q)) ? 'tunnelFireStanding' : 'tunnelFire';
+      if (lang==='cs' && kind==='fire' && /\btunel\w*/.test(q) && tunnelNow(q)) kind=ownCarStanding(input) ? 'tunnelFireStanding' : 'tunnelFire';
       // A parked or charging car in a garage needs the people out, not a stop on the road.
       if (kind==='fire' && lang==='cs' && /\b(?:v garazi|garaz\w*|na parkovisti|zaparkovan\w*|doma|pri nabijeni|nabiji se)\b/.test(q) && !/\b(?:za jizdy|jedu|jedeme|na dalnici|na silnici)\b/.test(q)) kind='fireParked';
       const [slug, anchor] = slugs[kind].split('#');
@@ -4658,7 +4657,8 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       const ownBrakeLoss = czech ? segmentReport(fireReport).some(part => tunnelBrakeLoss.test(part) && !isOtherVehicle(part) && !isPastReport(part) &&
           !/\b(?:jemu|mu|jim|jeho|jeji|jejich|jejimu|nemu|ni|tomu|te|tem|onomu)\b/.test(part)) : tunnelBrakeLoss.test(fireReport);
       // Three states: standing, moving, or not said. A brake failure alone is no proof of motion.
-      const standing = ownCarStanding(fireReport) ?? (stoppedCar(q) ? true : undefined);
+      // Only the driver's own statements decide; "cizí auto stojí" leaves the state unknown.
+      const standing = ownCarStanding(fireReport);
       if (ownBrakeLoss && standing === undefined && !/\b(?:nerikam|netvrdim|neni pravda|uz brzdi|zase brzdi)\b/.test(fireReport)) {
         // Not said whether the car still moves: the standing crew leaves at once, a moving car stops first.
         const message = shopText(
