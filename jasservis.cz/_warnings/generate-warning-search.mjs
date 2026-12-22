@@ -146,6 +146,72 @@ const czechOnlyGuides = new Set(JSON.parse(readFileSync(new URL('./czech-only-gu
 const catalogueSlugs = new Set(brands.map(brand => `kontrolky-${brand}`));
 const supplements = JSON.parse(readFileSync(new URL('./guide-supplements.json', import.meta.url), 'utf8'));
 const guideKeywords = {
+  'skoda-fabia-4': {
+    cs: ['Škoda Fabia rady pro řidiče', 'Škoda Fabia (4. generace) návod k obsluze', 'Škoda Fabia nejčastější problémy'],
+  },
+  'skoda-scala': {
+    cs: ['Škoda Scala rady pro řidiče', 'Škoda Scala návod k obsluze', 'Škoda Scala nejčastější problémy'],
+  },
+  'skoda-kamiq': {
+    cs: ['Škoda Kamiq rady pro řidiče', 'Škoda Kamiq návod k obsluze', 'Škoda Kamiq nejčastější problémy'],
+  },
+  'skoda-karoq': {
+    cs: ['Škoda Karoq rady pro řidiče', 'Škoda Karoq návod k obsluze', 'Škoda Karoq nejčastější problémy'],
+  },
+  'skoda-octavia-4': {
+    cs: ['Škoda Octavia IV rady pro řidiče', 'Škoda Octavia IV návod k obsluze', 'Škoda Octavia IV nejčastější problémy'],
+  },
+  'skoda-superb-4': {
+    cs: ['Škoda Superb rady pro řidiče', 'Škoda Superb (4. generace) návod k obsluze', 'Škoda Superb nejčastější problémy'],
+  },
+  'skoda-kodiaq-2': {
+    cs: ['Škoda Kodiaq rady pro řidiče', 'Škoda Kodiaq (2. generace) návod k obsluze', 'Škoda Kodiaq nejčastější problémy'],
+  },
+  'skoda-enyaq': {
+    cs: ['Škoda Enyaq rady pro řidiče', 'Škoda Enyaq návod k obsluze', 'Škoda Enyaq nejčastější problémy'],
+  },
+  'skoda-elroq': {
+    cs: ['Škoda Elroq rady pro řidiče', 'Škoda Elroq návod k obsluze', 'Škoda Elroq nejčastější problémy'],
+  },
+  'skoda-epiq': {
+    cs: ['Škoda Epiq rady pro řidiče', 'Škoda Epiq návod k obsluze', 'Škoda Epiq nejčastější problémy'],
+  },
+  'skoda-peaq': {
+    cs: ['Škoda Peaq rady pro řidiče', 'Škoda Peaq návod k obsluze', 'Škoda Peaq nejčastější problémy'],
+  },
+  'seat-ibiza': {
+    cs: ['SEAT Ibiza rady pro řidiče', 'SEAT Ibiza návod k obsluze', 'SEAT Ibiza nejčastější problémy'],
+  },
+  'seat-arona': {
+    cs: ['SEAT Arona rady pro řidiče', 'SEAT Arona návod k obsluze', 'SEAT Arona nejčastější problémy'],
+  },
+  'seat-leon': {
+    cs: ['SEAT Leon rady pro řidiče', 'SEAT Leon (4. generace) návod k obsluze', 'SEAT Leon nejčastější problémy'],
+  },
+  'seat-ateca': {
+    cs: ['SEAT Ateca rady pro řidiče', 'SEAT Ateca návod k obsluze', 'SEAT Ateca nejčastější problémy'],
+  },
+  'cupra-formentor': {
+    cs: ['CUPRA Formentor rady pro řidiče', 'CUPRA Formentor návod k obsluze', 'CUPRA Formentor nejčastější problémy'],
+  },
+  'cupra-leon': {
+    cs: ['CUPRA Leon rady pro řidiče', 'CUPRA Leon návod k obsluze', 'CUPRA Leon nejčastější problémy'],
+  },
+  'cupra-terramar': {
+    cs: ['CUPRA Terramar rady pro řidiče', 'CUPRA Terramar návod k obsluze', 'CUPRA Terramar nejčastější problémy'],
+  },
+  'cupra-born': {
+    cs: ['CUPRA Born rady pro řidiče', 'CUPRA Born návod k obsluze', 'CUPRA Born nejčastější problémy'],
+  },
+  'cupra-tavascan': {
+    cs: ['CUPRA Tavascan rady pro řidiče', 'CUPRA Tavascan návod k obsluze', 'CUPRA Tavascan nejčastější problémy'],
+  },
+  'cupra-raval': {
+    cs: ['CUPRA Raval rady pro řidiče', 'CUPRA Raval návod k obsluze', 'CUPRA Raval nejčastější problémy'],
+  },
+  'vw-multivan': {
+    cs: ['Volkswagen Multivan rady pro řidiče', 'Volkswagen Multivan (T7) návod k obsluze', 'Volkswagen Multivan nejčastější problémy'],
+  },
   'audi-q7-asistent-jizdy-ze-svahu': {
     cs: ['Audi Q7 asistent jízdy ze svahu', 'Audi Q7 asistent sjíždění svahu', 'Audi Q7 offroad sjezd z kopce'],
   },

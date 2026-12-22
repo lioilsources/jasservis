@@ -6690,6 +6690,8 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     ["keyless-nereaguje-na-kliku", "article-lost-key", "ztraceny klic|ztratil jsem klic|ukradli mi klic|lost car key|schlussel verloren"],
     ["poskozene-celni-sklo", "article-hail", "krupobiti|auto po kroupach|hail damage|hagelschaden"],
     ["jizda-s-privesem-nebo-karavanem", "article-towbar-lock", "vyklopne tazne zarizeni|nezajistene tazne zarizeni"],
+    ["vyklopne-tazne-zarizeni-nejde-vyklopit", "article-now", "vyklopna koule pro prives se nevyklopi ani nezajisti|koule tazneho se nevyklopi|tazne zarizeni se nevyklopi|tazne zarizeni nejde vyklopit"],
+    ["hlaseni-otevrene-dvere", "article-now", "falesne hlaseni otevrenych dveri zamek a spinac|falesne hlaseni otevrenych dveri|hlasi otevrene dvere i kdyz jsou zavrene|ukazuje otevrene dvere"],
     ["auto-ztraci-vykon", "article-topic-403", "p2015"],
   ];
   const byPhrase = new Map();
