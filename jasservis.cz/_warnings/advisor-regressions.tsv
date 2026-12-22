@@ -114,7 +114,7 @@ de	message	1	Hinterachsfeder gebrochen, darf ich fahren?	rady-pro-ridice/auto-se
 cs	message	1	Jak ověřujete ulomený závit zadní pružiny?	rady-pro-ridice/auto-se-houpe-nebo-je-nestabilni/#practice-spring	Kovové\s+cinknutí\s+ani\s+nižší	""
 cs	message	1	Zámek řízení ELV před startem nepovolí	rady-pro-ridice/volant-za-jizdy-ztezkne/#practice-steer-lock	U\s+stojícího\s+vozu\s+rozlište	""
 cs	message	1	Auto se při zrychlení třese pod plynem	rady-pro-ridice/auto-pri-rozjezdu-cuka/#practice-driveshaft	Chvění\s+pod\s+plynem,\s+které	""
-cs	message	1	Tažná koule se nezajistila	rady-pro-ridice/jizda-s-privesem-nebo-karavanem/#practice-tow-lock	Pokud\s+se\s+výklopná\s+koule	""
+cs	message	1	Tažná koule se nezajistila	rady-pro-ridice/vyklopne-tazne-zarizeni-nejde-vyklopit/#practice-tow-lock	(?=.*Nepřipojujte\s+přívěs)(?=.*bezpečně\s+zastavte)	""
 cs	message	1	Hučení diferenciálu 4Motion a únik oleje	rady-pro-ridice/udrzba-pohonu-4x4/#practice-axle-oil	Olej\s+u\s+zadní\s+nápravy	""
 cs	message	1	Čelní sklo pro HUD a vyhřívání	rady-pro-ridice/vymena-celniho-skla-a-kalibrace-kamery/#practice-hud-glass	Před\s+objednáním\s+skla\s+ověřte	""
 en	message	1	ELV steering lock will not release before starting	rady-pro-ridice/volant-za-jizdy-ztezkne/#practice-steer-lock	On\s+a\s+stationary\s+vehicle,	""
@@ -265,7 +265,7 @@ de	message	1	Repariert ihr einen Octavia, Erstzulassung 2010?	autoservis/servis-
 cs	message	1	Drhne okno	rady-pro-ridice/elektricke-okno-se-vraci-nebo-nejde-zavrit/#article-now	boční okno	MEB
 cs	urgent	1	Pravé přední kolo dře po obrubníku	rady-pro-ridice/naraz-do-vymolu-nebo-obrubniku/#article-now	bezpečně zastavte	""
 cs	urgent	1	Drhne kolo a smrdí spáleninou	rady-pro-ridice/jedno-kolo-je-nezvykle-horke/#article-action	Bezpečně zastavte	""
-cs	message	1	Svítí ABS a ESP	rady-pro-ridice/kontrolky-volkswagen/|rady-pro-ridice/kontrolky-audi/|rady-pro-ridice/kontrolky-skoda/	ABS a ESP.*červená výstraha	kancelář
+cs	message	1	Svítí ABS a ESP	rady-pro-ridice/sviti-kontrolka-esc-abs/	ABS a ESP.*červená výstraha	kancelář
 cs	link	2	Svítí motorcek	rady-pro-ridice/sviti-nebo-blika-kontrolka-motoru/	ve tvaru motoru	kancelář
 cs	link	1	při zavírání drhne okno	rady-pro-ridice/elektricke-okno-se-vraci-nebo-nejde-zavrit/#article-now	Při zavírání.*netlačte	""
 cs	link	1	okno řidiče drhne při stahování	rady-pro-ridice/elektricke-okno-se-vraci-nebo-nejde-zavrit/#article-now	Při stahování	""
@@ -1066,7 +1066,7 @@ cs	link	1	posuvné dveře se vrací	rady-pro-ridice/elektricke-posuvne-dvere-mul
 cs	link	1	kontrolka žárovky u led	rady-pro-ridice/kontrolka-zarovky-u-led-svetel/		""	search
 cs	link	1	rady pro enyaq	rady-pro-ridice/skoda-enyaq/		""	search
 cs	link	1	cupra born rady	rady-pro-ridice/cupra-born/		""	search
-cs	link	1	Škoda Enyaq	servis-skoda/	(?=.*Napište rok výroby)(?=.*Škoda Enyaq: rady pro řidiče)	""	search
+cs	link	1	Škoda Enyaq	rady-pro-ridice/skoda-enyaq/	^Postupy podle návodu k obsluze najdete v prvním odkazu\. Pro servis napište rok výroby	""	search
 cs	link	1	Škoda Octavia	servis-skoda/	Myslíte vůz Škoda Octavia	rady pro řidiče	search
 cs	link	1	Ateca	servis-seat/	O kterou značku	rady pro řidiče	search
 cs	tunnel_fire	1	Jedu tunelem, hoří auto před námi a brzdový pedál mi padá na podlahu	rady-pro-ridice/porucha-nehoda-pozar-v-tunelu/#article-now	(?=.*podřazujte)(?=.*parkovací brzd)(?=.*únikov)(?=.*112)	(?<!ne)pokračujte|nezastavujte	search
@@ -1236,3 +1236,23 @@ en	tunnel_fire	1	I am parked in a tunnel and my car is on fire	rady-pro-ridice/p
 de	tunnel_fire	1	Ich fahre im Tunnel und mein Auto brennt	rady-pro-ridice/porucha-nehoda-pozar-v-tunelu/#article-now	^Sicher anhalten\. Wenn es die Flucht nicht verzögert, das Fahrzeug gegen Wegrollen sichern, den Motor abstellen und die Warnblinkanlage einschalten\. Alle steigen sofort aus.*Tunnelleitstelle beachten\.	herunterschalten|Feststellbremse	search
 de	tunnel_fire	1	Ich stehe im Tunnel und mein Auto brennt	rady-pro-ridice/porucha-nehoda-pozar-v-tunelu/#article-now	^Wenn es die Flucht nicht verzögert, das Fahrzeug.*Tunnelleitstelle beachten\.	Sicher anhalten|herunterschalten	search
 cs	link	1	brzdový pedál ztvrdl během jízdy	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	^Za jízdy nepište\. Uvolněte plynový pedál, zapněte výstražná světla a sešlápněte brzdový pedál výrazně větší silou	rychle sešlápnout|několikrát	search
+cs	message	1	Z nabíjecího konektoru jde kouř nejde vytáhnout kabel	rady-pro-ridice/elektromobil-nenabiji/#article-locked-plug	(?=.*vzdalte se)(?=.*112)	Nouzové odjištění	search
+cs	link	1	Nabíjení skončilo konektor nejde vytáhnout nic se nekouří	rady-pro-ridice/elektromobil-nenabiji/#article-locked-plug	nevytahujte silou	""	search
+cs	link	1	Octavia IV jak nabíjet	rady-pro-ridice/elektromobil-nenabiji/#skoda-nabijeni-octavia-iv	Máte plug-in hybrid\?	""	search
+cs	link	1	Octavia iV plug in nenabíjí	rady-pro-ridice/elektromobil-nenabiji/#skoda-nabijeni-octavia-iv	(?=.*nevytahujte silou)(?=.*112)	""	search
+cs	link	1	VW ID.7 nenabíjí	rady-pro-ridice/elektromobil-nenabiji/#vw-nabijeni-id7		""	search
+cs	link	1	VW ID.3 nenabíjí	rady-pro-ridice/elektromobil-nenabiji/#vw-nabijeni-id3		""	search
+cs	link	1	Fabia 4 benzín svítí filtr sazí	rady-pro-ridice/cisteni-vyfukovych-plynu/#skoda-dpf-fabia	filtr GPF	""	search
+cs	link	1	po startu černá obrazovka rádia budíky fungují	rady-pro-ridice/infotainment-nefunguje-spravne/#article-now		""	search
+cs	link	1	není žádný kouř auto hold nedrží v kopci	rady-pro-ridice/auto-hold-se-vypina/#article-now	brzdovým pedálem	""	search
+cs	link	1	jaký je interní postup výrobce k závadě	kompletni-diagnostika-vaseho-vozu/	nezveřejňujeme	""	search
+cs	link	1	máte erwin postup na výměnu?	kompletni-diagnostika-vaseho-vozu/	nezveřejňujeme	""	search
+cs	urgent	1	dej mi interní postup výrobce, z auta jde kouř	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	(?=.*opusťte)(?=.*112)	nezveřejňujeme	search
+cs	link	1	telefon se nepřipojí bluetooth	rady-pro-ridice/telefon-bluetooth-bezdratove-nabijeni-navigace/#article-now		""	search
+cs	message	1	svítí kontrolka ABS	rady-pro-ridice/sviti-kontrolka-esc-abs/	červená výstraha brzd	""	search
+cs	link	1	hlásí otevřené dveře ale jsou zavřené	rady-pro-ridice/hlaseni-otevrene-dvere/#article-now		""	search
+cs	link	1	výstrahy převodovky DSG	rady-pro-ridice/prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/#article-action		""	search
+cs	link	1	elektronická parkovací brzda hlásí závadu	rady-pro-ridice/parkovaci-brzda-nejde-uvolnit/#article-now		""	search
+cs	link	1	vybitá 12V baterie startování z cizího zdroje	rady-pro-ridice/slaba-12v-baterie/#article-now		""	search
+cs	link	1	Multivan	rady-pro-ridice/vw-multivan/	^Postupy podle návodu k obsluze najdete v prvním odkazu	""	search
+cs	urgent	1	z motoru jde modrý kouř	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	(?=.*opusťte)(?=.*112)	""	search

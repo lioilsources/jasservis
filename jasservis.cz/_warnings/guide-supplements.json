@@ -2178,27 +2178,27 @@
         {
           "id": "vw-nabijeni",
           "terms": [
-            "Volkswagen Vůz nenabíjí nebo nejde vytáhnout nabíjecí konektor",
-            "VW ID.3 nenabíjí",
-            "VW ID.3 nejde vytáhnout nabíjecí kabel",
-            "VW ID.3 nouzové odjištění konektoru",
-            "VW ID.7 nenabíjí",
-            "VW ID.7 nejde vytáhnout nabíjecí kabel",
-            "VW ID.7 nouzové odjištění konektoru"
+            "Volkswagen Vůz nenabíjí nebo nejde vytáhnout nabíjecí konektor"
           ]
         },
         {
           "id": "vw-nabijeni-id3",
           "terms": [
             "Volkswagen ID.3 vůz nenabíjí nebo nejde vytáhnout nabíjecí konektor",
-            "VW ID.3 nenabíjí"
+            "VW ID.3 nenabíjí",
+            "ID.3 nenabíjí",
+            "VW ID.3 nejde vytáhnout nabíjecí kabel",
+            "VW ID.3 nouzové odjištění konektoru"
           ]
         },
         {
           "id": "vw-nabijeni-id7",
           "terms": [
             "Volkswagen ID.7 vůz nenabíjí nebo nejde vytáhnout nabíjecí konektor",
-            "VW ID.7 nenabíjí"
+            "VW ID.7 nenabíjí",
+            "ID.7 nenabíjí",
+            "VW ID.7 nejde vytáhnout nabíjecí kabel",
+            "VW ID.7 nouzové odjištění konektoru"
           ]
         }
       ]

@@ -3362,10 +3362,10 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const model = /\boctavi[aei]\b/.test(name) ? 'Škoda Octavia' : /\bsuperb[au]?\b/.test(name) ? 'Škoda Superb' :
       /\bpassat[au]?\b/.test(name) ? 'Volkswagen Passat' : '';
     const guide = czech && modelGuides.find(([pattern]) => pattern.test(name));
-    if (guide) links.splice(1, 0, {title:guide[2] + ': rady pro řidiče podle návodu', href:'../rady-pro-ridice/' + guide[1] + '/', description:ui.guide});
+    if (guide) links.unshift({title:guide[2] + ': rady pro řidiče podle návodu', href:'../rady-pro-ridice/' + guide[1] + '/', description:ui.guide});
     return answer(pages.length > 1 && !guide ? 'O kterou značku jde a co potřebujete s vozem vyřešit?' :
-      (model && !guide ? 'Myslíte vůz ' + model + '? ' : '') + 'Napište rok výroby, motor a požadovanou práci nebo projev závady.' +
-      (guide ? ' Postupy podle návodu k obsluze pro tento model najdete v odkazu „' + guide[2] + ': rady pro řidiče“.' : ''), ...links);
+      (guide ? 'Postupy podle návodu k obsluze najdete v prvním odkazu. Pro servis napište rok výroby, motor a požadovanou práci nebo projev závady.' :
+        (model ? 'Myslíte vůz ' + model + '? ' : '') + 'Napište rok výroby, motor a požadovanou práci nebo projev závady.'), ...links);
   }
 
   // Only strip known qualifiers for short service requests. Longer descriptions
@@ -4440,6 +4440,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       const brand = brandLinks.get(card.brand);
       return {title:card.title, href:brand.href + '#' + encodeURIComponent(card.id), description:brand.name + ' · ' + card.signal, image:card.image};
     });
+    if (abs) items.splice(named.length ? Math.min(1, items.length) : 0, 0, {title:'Stabilizace a protiblokovací systém hlásí závadu', href:'../rady-pro-ridice/sviti-kontrolka-esc-abs/', description:'Rady pro řidiče'});
     if (items.length) return {noIntake:true,items,message:abs
       ? (/\b(?:esp|esc)\b/.test(q) ? 'Uvádíte ABS a ESP/ESC. Svítí také červená výstraha brzd? Opište přesné hlášení na displeji.' : 'Svítí pouze ABS, nebo také červená výstraha brzd? Jak přesně zní hlášení na displeji? Níže najdete vysvětlení podle značky.')
       : 'Welches Symbol und welcher genaue Text werden angezeigt? Unterscheiden Sie die Airbag-Kontrollleuchte von der Anzeige „PASSENGER AIR BAG OFF“. Wählen Sie unten den Eintrag für Ihre Marke.'};
@@ -4593,7 +4594,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         {title:'Vibrace kardanu, pružná spojka a středové uložení',href:guideHref('../rady-pro-ridice/udrzba-pohonu-4x4/#article-prop-shaft-vibration',make),description:ui.guide});
     }
     add(/vibr|chve|trese|shudder|schuttel/.test(q) && /pod plynem|zrychl|akceler|accelerat|beschleunig/.test(q),'auto-pri-rozjezdu-cuka','driveshaft');
-    add(/tazn|koule|towball|towbar|anhangerkupplung|kugelstange/.test(q) && /nezajist|nevyklop|will not lock|won t lock|not locked|verriegelt nicht/.test(q),'jizda-s-privesem-nebo-karavanem','tow-lock');
+    add(/tazn|koule|towball|towbar|anhangerkupplung|kugelstange/.test(q) && /nezajist|nevyklop|will not lock|won t lock|not locked|verriegelt nicht/.test(q),czech ? 'vyklopne-tazne-zarizeni-nejde-vyklopit' : 'jizda-s-privesem-nebo-karavanem','tow-lock');
     add(/diferencial|differential|differenzial|rozvodovk|uhlovy prevod|winkeltrieb/.test(q) && /olej|unik|oil|\bol\b|verlust|heul|huc/.test(q),'udrzba-pohonu-4x4','axle-oil');
     add(/hud|head up/.test(q) && /skl|windshield|windscreen|scheibe|glass/.test(q),'vymena-celniho-skla-a-kalibrace-kamery','hud-glass');
     add(/vzduchov\w* (?:podvoz|odpruz)|air suspension|luft(?:fahrwerk|federung)/.test(q) && /kles|pokles|spadl|niz|drop|sag|low|sink|senk|tief/.test(q),'auto-se-houpe-nebo-je-nestabilni','air-level');
@@ -4802,12 +4803,12 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     // A current smoke/spark report at charging equipment is an emergency,
     // not a search for the normal EV noises article. The tunnel branch stays first.
     const chargingPlace = {
-      cs:/\b(?:u nabijecky|pri nabijeni|nabijec\w* (?:stojan|kabel|konektor|zasuvk\w*|port)|kabel (?:od nabijeni|od nabijecky))\b/,
+      cs:/\b(?:u nabijecky|pri nabijeni|nabijec\w* (?:stojan\w*|kabel\w*|konektor\w*|zasuvk\w*|port\w*)|(?:kabel\w*|konektor\w*) (?:od nabijeni|od nabijecky|nabijeni|nabijecky))\b/,
       en:/\b(?:while charging|at (?:a |the )?(?:charge point|charging station|charger)|charg(?:ing|e) (?:point|station|connector|plug|cable|port))\b/,
       de:/\b(?:beim laden|ladestation\w*|ladesaul\w*|ladestecker\w*|ladekabel\w*|ladeanschluss\w*|ladebuchs\w*)\b/
     }[language];
     const chargingActive = {
-      cs:/\b(?:kouri|dymi|jiskri|hori|doutna|srsi jiskry|(?:kour|dym) (?:jde|stoupa|unika))\b/,
+      cs:/\b(?:kouri|dymi|jiskri|hori|doutna|srsi jiskry|(?:kour|dym) (?:jde|stoupa|unika)|(?:jde|stoupa|unika|vali se) (?:z \w+ )?(?:\w+ )?(?:kour|dym))\b/,
       en:/\b(?:(?:car|vehicle|ev|connector|plug|charger|cable|charge point|charging station) (?:is )?(?:smoking|sparking|burning|on fire)|(?:smoke|sparks) (?:is |are )?(?:coming|pouring|rising|flying) (?:from|out of))\b/,
       de:/\b(?:(?:elektroauto|auto|fahrzeug|ladestecker|ladekabel|ladestation|ladesaule) (?:raucht|qualmt|brennt|funkt)(?! (?:nicht|gar nicht|nicht mehr)\b)|funken (?:spruhen|fliegen)|(?:spruhen|fliegen) funken|rauch (?:kommt|steigt|quillt) (?:aus|vom|von))\b/
     }[language];
@@ -4817,7 +4818,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const exampleOnly = /^(?:(?:co kdyz|kdyby|ve filmu|how to|what if|what to do if|in (?:a|the) (?:video|movie|film)|was wenn|was tun wenn|im film|im video)\b)/.test(q);
     if (!exampleOnly && chargingPlace.test(q) && chargingActive.test(presentChargingReport)) {
       return urgent(shopText(
-        'Pokud lze vůz bezpečně opustit, dostaňte všechny ven a vzdalte se od auta i nabíječky. Z bezpečí volejte 112. Pokud se bezpečně nedostanete ven, volejte 112 okamžitě. Nepřibližujte se ke stanici a nedotýkejte se kabelu ani konektoru.',
+        'Pokud lze vůz bezpečně opustit, dostaňte všechny ven a vzdalte se od auta i nabíječky. Z bezpečí volejte 112. Pokud se bezpečně nedostanete ven, volejte 112 okamžitě. Nepřibližujte se ke stanici, nedotýkejte se kabelu ani konektoru a nic neodpojujte.',
         'If it is safe to get out, get everyone out and move away from both the car and the charge point. Call 112 from safety. If you cannot get out safely, call 112 immediately. Do not go near the charge point or touch the cable or connector.',
         'Wenn Sie das Fahrzeug sicher verlassen können, bringen Sie alle Insassen hinaus und halten Sie Abstand zum Fahrzeug und zur Ladestation. Wählen Sie aus sicherer Entfernung die 112. Können Sie nicht sicher aussteigen, wählen Sie sofort die 112. Nähern Sie sich nicht der Ladestation und berühren Sie weder Kabel noch Stecker.'),
         guide('elektromobil-nenabiji','article-locked-plug',shopText('Nebezpečí při nabíjení','Danger during charging','Gefahr beim Laden')));
@@ -6931,6 +6932,8 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     ["kontrolka-zarovky-u-led-svetel", "article-now", "hlasi vadnou zarovku ale mam led|kontrolka zarovky u led"],
     ["kontrolka-epc", "article-now", "kontrolka epc|sviti epc"],
     ["chrasteni-z-vyfuku-po-startu", "article-now", "chrasti tepelny stit|chrasti z vyfuku po startu"],
+    ["parkovaci-brzda-nejde-uvolnit", "article-now", "elektronicka parkovaci brzda hlasi zavadu"],
+    ["slaba-12v-baterie", "article-now", "vybita 12v baterie startovani z ciziho zdroje"],
     ["auto-ztraci-vykon", "article-topic-403", "p2015"],
   ];
   const byPhrase = new Map();
@@ -6945,12 +6948,26 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     if (!czech || /\b(cen[auy]|cenik|kolik (stoji|zaplatim|za)|objednat|termin|kontakt|odtah|mu[zs]u jet|mohu jet|cervena|stop motor|pozar|hori|nehoda)\b/.test(q)) return;
     const topic = (slug, id) => ({slug, id:'article-'+id});
     const has = re => re.test(q);
+    // Block title on the model pages; the DSG guide has no first-steps section, it starts with what to do.
+    if (/^vystrahy (?:automaticke )?prevodovky dsg$/.test(q)) return topic('prevodovka-dsg-nebo-s-tronic-hlasi-zavadu','action');
     // Retain more specific existing answers for equipment, starting and accessory faults.
     if (has(/\bhud\b|\bj500\b|ostrikovac\w* couvaci kamer|madl\w* patych dver|vysokotlak\w* vstrikov|starter\w* (?:pomalu|tezko) toci|vynechav\w* valc/)) return;
     // New practice guides (December 2026): the first paragraph of "Co udělat hned" is the answer.
     if (has(/\b(?:budik\w*|pristrojov\w* (?:panel\w*|desk\w*|stit\w*)|pristrojovk\w*|tachometr\w*|rychlomer\w*|virtual\w* cockpit\w*|digitaln\w* (?:budik\w*|panel\w*))\b/) &&
         has(/\b(?:zhasl\w*|zhasn\w*|zhasin\w*|nesviti|cern\w*|tmav\w*|nefung\w*|vypadl\w*|pruh\w*|car[ay]|pixel\w*|odlupuj\w*|0 00|prask\w*)\b/) &&
-        !has(/\b(?:kontrolk\w*|kapalin\w*|olej\w*|teplot\w*)\b/)) return topic('digitalni-pristrojovy-panel-chyby','now');
+        !has(/\b(?:kontrolk\w*|kapalin\w*|olej\w*|teplot\w*)\b/) &&
+        !has(/\b(?:budik\w*|pristrojovk\w*|tachometr\w*) (?:funguj\w*|jdou|sviti|ukazuj\w*|jsou v poradku|ok)\b/)) return topic('digitalni-pristrojovy-panel-chyby','now');
+    if (has(/\b(?:radi\w*|infotainment\w*|navigac\w*|stredov\w* (?:displej\w*|obrazovk\w*))\b/) && has(/\b(?:cern\w*|tmav\w*|zhasl\w*|nesviti|nereaguj\w*|zamrzl\w*)\b/))
+      return topic('infotainment-nefunguje-spravne','now');
+    // Auto Hold, phone, door warning and LED bulb warning: the new guides start with the safe first step.
+    if (has(/\b(?:auto ?hold\w*|automatick\w* pridrzen\w*)\b/) && has(/\b(?:nedrz\w*|nefung\w*|vypin\w*|vypne|nejde|nezapne|blika)\b/))
+      return topic('auto-hold-se-vypina','now');
+    if (has(/\b(?:bluetooth\w*|bezdrat\w* nabij\w*|indukcn\w* nabij\w*|druh\w* telefon\w*|dva telefony|telefon se nepripoj\w*|nepripoj\w* telefon\w*|nejde (?:pripojit|sparovat) telefon\w*)\b/) && !has(/\b(?:carplay|android auto)\b/))
+      return topic('telefon-bluetooth-bezdratove-nabijeni-navigace','now');
+    if (has(/\b(?:hlas\w*|ukazuj\w*|kontrolk\w*|sviti|pise)\b/) && has(/\b(?:otevren\w* (?:dver\w*|kufr\w*|kapot\w*|vik\w*)|(?:dver\w*|kufr\w*|kapot\w*) (?:jsou |je )?otevren\w*)\b/) &&
+        !has(/\b(?:nejd\w* (?:zavrit|otevrit|zamknout)|nezavr\w*|neotevr\w*|zamrzl\w*|nezamkn\w*|za jizdy otevr\w*)\b/))
+      return topic('hlaseni-otevrene-dvere','now');
+    if (has(/\bled\w*\b/) && has(/\bzarovk\w*/)) return topic('kontrolka-zarovky-u-led-svetel','now');
     if (has(/\b(?:epc|e pe ce)\b/)) return topic('kontrolka-epc','now');
     if (has(/\b(?:volant\w*|rizeni)\b/) && has(/\b(?:tezko|ztezk\w*|ztuh\w*|tuh\w*|tahne|tahl\w*|stoci|zataci sam\w*)\b/) &&
         has(/\b(?:rane|ranu|rana|ranou|bouch\w*|naraz\w*|obrubn\w*|vymol\w*)\b/)) return topic('hluky-pri-manevrovani-a-rozjezdu','now');
@@ -7100,6 +7117,35 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         'Autosedačka na sedadle spolujezdce',
         'Dejte přednost schválenému místu vzadu. Vpředu použijte sedačku jen tehdy, když návod konkrétního vozu i návod sedačky včetně základny povolují stejné místo, směr a uchycení. Sedačka proti směru jízdy nikdy nesmí být před aktivním čelním airbagem. Pokud stav airbagu nelze spolehlivě ověřit nebo vůz hlásí závadu, vpředu dítě nepřepravujte.');
     }
+    if (czech && /\b(?:intern\w*|tajn\w*|neverejn\w*|dealersk\w*) (?:postup\w*|dokument\w*|navod\w*|informac\w*|podklad\w*)\b|\b(?:elsa\w*|erwin)\b/.test(q))
+      return {...answer('Interní servisní podklady výrobce nezveřejňujeme. Popište, co vůz dělá nebo co hlásí displej, a poradíme s dalším postupem. Pokud vůz hlásí výstrahu, nejdřív bezpečně zastavte.',
+        {title:'Diagnostika vozu',href:'../kompletni-diagnostika-vaseho-vozu/',description:serviceConfig.label},
+        {title:'Kontakt',href:'../kontakt/',description:serviceConfig.label}),noIntake:true,noTopicAI:true};
+    if (czech) {
+      const plugIn = /\b(?:plug ?in\w*|phev|nabijeci hybrid\w*)\b/.test(q);
+      const danger = /\b(?:kour\w*|dym\w*|jiskr\w*|hori|doutn\w*|spalen\w*|horky|horka|horke|plamen\w*)\b/.test(q) && !/\b(?:nic se nekouri|nekouri|bez koure|zadny kour)\b/.test(q);
+      if (/\boctavi\w*\b/.test(q) && /\b(?:4|iv)\b/.test(q) && /nabij|nabit/.test(q) && !danger) {
+        if (!plugIn && !/\b(?:nenabij\w*|nejde nabit|konektor\w*|kabel\w*)\b/.test(q))
+          return {...answer('Ze zásuvky nebo nabíjecí stanice se nabíjí jen Octavia iV, tedy plug-in hybrid. Benzinová, naftová a mild hybridní Octavia IV se nenabíjí, u nich jde nanejvýš o dobití 12V baterie nabíječkou. Máte plug-in hybrid?',
+            {title:'Škoda Octavia iV: nabíjení podle návodu',href:guideHref('../rady-pro-ridice/elektromobil-nenabiji/#skoda-nabijeni-octavia-iv',make),description:ui.guide},
+            {title:'Slabá 12V baterie',href:guideHref('../rady-pro-ridice/slaba-12v-baterie/',make),description:ui.guide}),noIntake:true,noTopicAI:true};
+        return guideTurn(make,'elektromobil-nenabiji/#skoda-nabijeni-octavia-iv','Škoda Octavia iV: nabíjení podle návodu',
+          'Ověřte, že je konektor zasunutý až na doraz, stanice nebo zásuvka je pod napětím a vůz ani stanice nehlásí chybu. Konektor nevytahujte silou. Při kouři, neobvyklém teple nebo poškození konektoru na kabel nesahejte, nic neodpojujte, vzdalte se a z bezpečí volejte 112.');
+      }
+      if (/\b(?:konektor\w*|nabijeci kabel\w*|kabel\w* od nabijeni)\b/.test(q) && /\b(?:nejde (?:vytahnout|odpojit|vyndat|uvolnit)|nevytahn\w*|nemuzu vytahnout|zaseknut\w*|zustal\w* zamcen\w*|zamcen\w*|zajisten\w*)\b/.test(q) && !danger &&
+          !(/\b(?:nabijec\w* (?:kabel|konektor)\w*|kabel (?:od nabijeni|od nabijecky)|type ?2 (?:kabel|konektor))\b/.test(q) && !/\bid ?[37]\b/.test(q))) {
+        const anchor = /\bid ?3\b/.test(q) ? 'vw-nabijeni-id3' : /\bid ?7\b/.test(q) ? 'vw-nabijeni-id7' : 'article-locked-plug';
+        return guideTurn(make,'elektromobil-nenabiji/#'+anchor,'Nabíjecí konektor nejde vytáhnout',
+          'Pokud se nic nekouří a konektor není horký ani poškozený, ověřte, že nabíjení skončilo ve voze i na stanici, a vůz odemkněte. Konektor nevytahujte silou. Nouzové odjištění použijte jen přesně podle návodu k vašemu vozu. Při kouři, jiskření nebo zápachu spáleniny na kabel nesahejte, nic neodpojujte, vzdalte se a z bezpečí volejte 112.');
+      }
+      if (/\b(?:filtr\w* (?:saz\w*|pevnych castic)|gpf|opf|dpf)\b/.test(q) && /\b(?:benzin\w*|tsi|zazehov\w*|gpf|opf)\b/.test(q) &&
+          /\b(?:sviti|blika|kontrolk\w*|hlasi|zanesen\w*|ucpan\w*|regenerac\w*)\b/.test(q) &&
+          !/\b(?:cerven\w*|stop|kour\w*|prehr\w*|nepravideln\w*|vynechav\w*|cuka|olej\w*|tlak oleje)\b/.test(q)) {
+        const model = /\bfabi\w*\b/.test(q) ? 'skoda-dpf-fabia' : /\bscal\w*\b/.test(q) ? 'skoda-dpf-scala' : /\bkamiq\b/.test(q) ? 'skoda-dpf-kamiq' : 'skoda-dpf';
+        return guideTurn(make,'cisteni-vyfukovych-plynu/#'+model,'Kontrolka filtru pevných částic u benzinového motoru',
+          'U benzinového motoru jde o filtr GPF, ne o naftový DPF. Pokud nesvítí jiná výstraha a motor běží normálně, postupujte podle návodu k vašemu vozu v odkazu. Při kouři, přehřátí nebo nepravidelném chodu motoru filtr jízdou nečistěte a zavolejte pomoc.');
+      }
+    }
     if (!czech) {
       const sensor = language === 'en'
         ? /\b(?:oil (?:level )?sensor (?:workshop|fault|malfunction|warning)|check (?:the )?oil (?:level )?sensor|(?:amber|yellow) oil (?:level )?sensor)\b/
@@ -7175,7 +7221,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     if (has(/pisk|svist/) && has(/kolem zrcatk|u zrcatka|od zrcatka/) && has(/stovkou|rychlost|km h|dalnic/))
       return show('piskani-vetru-kolem-dveri-a-zrcatek/#article-now','Pískání u zrcátka','Při jaké rychlosti zvuk začíná a ze které strany přichází? Uveďte, zda se předtím měnilo sklo nebo zrcátko.');
     if (has(/bluetooth/) && has(/nespar|nejde spar|nelze spar|nepripoj/) && has(/telefon|mobil|aktualiz/))
-      return show('infotainment-nefunguje-spravne/#article-now','Telefon se nepřipojí přes Bluetooth','Je telefon v seznamu známých zařízení? Uveďte typ telefonu, verzi systému a zda potíže začaly po aktualizaci.');
+      return show((czech ? 'telefon-bluetooth-bezdratove-nabijeni-navigace' : 'infotainment-nefunguje-spravne')+'/#article-now','Telefon se nepřipojí přes Bluetooth','Je telefon v seznamu známých zařízení? Uveďte typ telefonu, verzi systému a zda potíže začaly po aktualizaci.');
     if (has(/svetl\w*|svetel|sviti/) && has(/pred naraznik|prilis nizko|moc nizko|jen kousek pred/) && !has(/mlhov|zadni|nesviti/))
       return show('svetlomety-sviti-nizko-nebo-oslnuji/#article-now','Světlomety svítí příliš nízko','Svítí nízko oba světlomety, nebo pouze jeden? Uveďte, zda potíže začaly po opravě přední části vozu.');
     if (has(/nosic\w* kol|nosici jizdnich kol/) && has(/nejdou svetla|nesviti|nefunguji svetla/) && !has(/brzdov|brzdovk/))
@@ -8493,7 +8539,11 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
   async function match(query, selectedBrand) {
     const words = query.split(' ');
     if (query === 'vin' && vinGuide) return {items:[fromAnchor(vinGuide, selectedBrand)]};
-    const requestedColours = readColours(words);
+    // "Modře zakouří" describes exhaust smoke, not the colour of a warning light.
+    // A "can I drive on?" question keeps the older path, which answers the driving question first.
+    const smokeColour = /\b(?:kour\w*|zakour\w*|dym\w*|zadym\w*|smoke|rauch)\b/.test(query) &&
+      !/\b(?:mu[sz]u|mohu|smim|da se)(?: s tim| jeste| dal| bezpecne)* (?:jet|dojet|pokracovat)\b/.test(query);
+    const requestedColours = readColours(words).filter(colour => !smokeColour || !['blue','white','grey'].includes(colour));
     // A red latch marker on a rear seat is not a dashboard warning.
     if (language === 'cs' &&
         /\b(?:zadn\w* (?:op[e]?radl\w*|sedadl\w*)|op[e]?radl\w* zadn\w*)\b/.test(query) &&
