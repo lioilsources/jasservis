@@ -7503,6 +7503,12 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const safety = criticalDrivingWarning(customer, selectedBrand);
     // Keep an exact manufacturer's STOP message (including an instruction
     // to leave the engine idling) ahead of the generic cooling warning.
+    // Driving the wrong way with burning brakes: the combined answer keeps "do not turn round or
+    // reverse" and reporting the wrong-way drive, which the general fire answer would drop.
+    if (czech && /\bproti ?smer\w*/.test(customer) && /\bhor\w*/.test(customer) && !informational(customer)) {
+      const wrongWayFire = roadHazardAdvice(fixCrisisTypos(fold(original)),selectedBrand);
+      if (wrongWayFire?.emergency) return wrongWayFire;
+    }
     const emergency = !informational(customer) && (localizedSafety(customer,selectedBrand,true) || roadsideEmergency(customer, selectedBrand));
     if (emergency) return emergency;
     if (/^(?:seat leon )?(?:nouzove brzdeni (?:pres )?epb|epb emergency braking|notbremsung mit epb)$/.test(customer)) {
