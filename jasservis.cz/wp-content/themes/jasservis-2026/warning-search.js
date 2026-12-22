@@ -1902,7 +1902,8 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
   const statement = /\b(?:ne)?(?:hori|horelo|kouri|kourilo|dymi|brzdi|sviti|svitila|blika|blikala|jede|stoji|stojim|stojime|smrdi|tece|funguje|funguji|jdou)\b|\b(?:jsem|jsme)\b|\b(?:jde|stoupa|unika|vali se) (?:kour|dym)\b|\b(?:je|jsou) (?:v poradku|ok)\b|\b(?:mam|citim|vidim)\b/;
   const dangerAt = /\b(?:ne)?(?:hori|kouri|dymi|brzdi)\b/g;
   // "mně nefungují brzdy", "mám kouř v kabině", "stojím na parkovišti": the driver's own statement.
-  const personAt = /\b(?:mne|mi|ja|mam|mame|stojim|stojime|jsem|jsme|nefunguj\w*|nejdou)\b/g;
+  // Not before "mi": it leans on the next verb ("brzdy mi nefungují") and does not open a sentence.
+  const personAt = /\b(?:mne|ja|mam|mame|stojim|stojime|jsem|jsme|nefunguj\w*|nejdou)\b/g;
   const ownStatement = /\b(?:mne|mi|ja|mam|mame|stojim|stojime|jsem|jsme|moje|muj|meho|mem|v kabine|v aute|uvnitr)\b/;
   function cutSpoken(piece) {
     const marks = [];
@@ -1918,8 +1919,11 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       const before = piece.slice(start, at).trim();
       // Complete: something happens, and we know to whom (a named vehicle or the driver).
       const complete = statement.test(before) && (before.search(vehiclePhrase) >= 0 || ownStatement.test(before));
+      // A verb whose subject stands right before it ("brzdy mi nefungují", "auto nebrzdí") belongs to it.
+      const ownSubject = mark !== 'time' && mark !== 'vehicle' &&
+        /\b(?:brzd\w*|pedal\w*|motor\w*|auto|vuz|svetl\w*|kol[ao]|dodavk\w*)(?: (?:mi|nam|se|uz|porad|vubec))*$/.test(before);
       const cut = mark === 'time' ? statement.test(before) && before.includes(' ') && !/\b(?:od|uz od|i)$/.test(before)
-        : complete;
+        : complete && !ownSubject;
       if (cut) { out.push(before); start = at; }
     }
     out.push(piece.slice(start).trim());
@@ -1932,7 +1936,8 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
   // The driver speaking in the first person ("stojím", "jedu") is always about the driver's car,
   // even next to another vehicle; a vehicle in the third person ("dodávka stojí") counts only
   // when it is the driver's own ("moje dodávka stojí").
-  const personalStop = /\b(?:(?:uz )?(?:stojim|stojime)|(?:jsem|jsme) (?:uz )?(?:zastavil\w*|odstavil\w*|zaparkoval\w*|zastaven\w*|odstaven\w*|zaparkovan\w*)|(?:zastavil\w*|odstavil\w*|zaparkoval\w*) (?:jsem|jsme)|(?:uz )?(?:nejsem|nejsme) v pohybu|(?:uz )?(?:nejedu|nejedeme)|stojime na miste|i am standing|we are standing|i have stopped|we have stopped|ich stehe|wir stehen|ich habe angehalten)\b/;
+  // "Stojím na brzdě / na pedálu" is what the driver's foot does, not whether the car stands.
+  const personalStop = /\b(?:(?:uz )?(?:stojim|stojime)(?! (?:porad |stale |uz |ted |jeste )?(?:na|nad) (?:brzd\w*|brzdov\w*|pedal\w*|plyn\w*|spojc\w*|spojk\w*))|(?:jsem|jsme) (?:uz )?(?:zastavil\w*|odstavil\w*|zaparkoval\w*|zastaven\w*|odstaven\w*|zaparkovan\w*)|(?:zastavil\w*|odstavil\w*|zaparkoval\w*) (?:jsem|jsme)|(?:uz )?(?:nejsem|nejsme) v pohybu|(?:uz )?(?:nejedu|nejedeme)|stojime na miste|i am standing|we are standing|i have stopped|we have stopped|ich stehe|wir stehen|ich habe angehalten)\b/;
   // Moving: also a denied stop ("ještě jsem nezastavil", "nejsem ještě zastavený") and "still moving" –
   // always in the first person, so that "kamion nezastavil" or "auto zpomaluje" says nothing about the driver's car.
   const personalMove = /\b(?:jedu|jedeme|zase jedu|porad jedu|stale jedu|jeste jedu|(?:jsem|jsme) (?:jeste |porad |stale )?v pohybu|(?:jeste |porad |stale )?(?:se )?(?:pohybuji|pohybuju|pohybujeme)|(?:pohybuji|pohybuju|pohybujeme) se|(?:zpomaluji|zpomaluju|zpomalujeme)|(?:jsem|jsme) (?:jeste )?nezastavil\w*|nezastavil\w* (?:jsem|jsme)|(?:nejsem|nejsme) (?:jeste |uz )?zastaven\w*|(?:jeste )?(?:nestojim|nestojime)|(?:jsem|jsme) se (?:znovu |zase |opet )?rozjel\w*|rozjel\w* (?:jsem|jsme)(?: se)?|(?:se )?(?:znovu |zase |opet )?(?:rozjizdim|rozjizdime)(?: se)?|i am driving|we are driving|ich fahre|wir fahren)\b/;
