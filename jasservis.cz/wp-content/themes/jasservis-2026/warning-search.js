@@ -8696,7 +8696,8 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     if (direct) ranked.unshift({href:guideHref(direct.href, selectedBrand), title:direct.title, description:ui.guide});
     let emptyStatus = requestedColours.length ? (ui.no_colour_match ?? ui.zero) : ui.zero;
     // An unmatched red warning still gets the stop instruction, not only a request for more detail.
-    if (!ranked.length && requestedColours.includes('red') && !/\b(?:ne(?:sviti|blika|rozsvitil\w*)|zadn\w*|bez|not|no|kein\w*|nicht)(?: \w+){0,2} (?:cerven\w*|red|rot\w*)\b/.test(query))
+    if (!ranked.length && requestedColours.includes('red') && /\b(?:kontrolk\w*|vystrah\w*|symbol\w*|sviti|blika|rozsvitil\w*|light\w*|warning\w*|lamp\w*|leucht\w*|warn\w*|kontrollleucht\w*)\b/.test(query) &&
+        !/\b(?:ne(?:sviti|blika|rozsvitil\w*)|neni|zadn\w*|bez|not|no|kein\w*|nicht)(?: \w+){0,2} (?:cerven\w*|red|rot\w*)\b/.test(query))
       emptyStatus = {cs:'Červená výstraha má přednost. Bezpečně zastavte a dokud její význam neznáte, dál nejeďte. Až budete v bezpečí, popište symbol červené kontrolky a opište přesné hlášení z displeje.',
         en:'A red warning comes first. Stop safely and do not drive on until you know what it means. Once you are safe, describe the red symbol and copy the exact message from the display.',
         de:'Eine rote Warnung hat Vorrang. Halten Sie sicher an und fahren Sie nicht weiter, solange Sie ihre Bedeutung nicht kennen. Beschreiben Sie in Sicherheit das rote Symbol und notieren Sie die genaue Meldung im Display.'}[language] || emptyStatus;
