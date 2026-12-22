@@ -1269,3 +1269,8 @@ cs	link	1	Enyaq nouzové odjištění konektoru	rady-pro-ridice/elektromobil-nen
 cs	link	1	Octavia iV nouzové odjištění	rady-pro-ridice/elektromobil-nenabiji/#skoda-nabijeni-octavia-iv	^Pokud se nic nekouří(?=.*112)	""	search
 cs	link	1	Cupra Born konektor nejde vytáhnout	rady-pro-ridice/elektromobil-nenabiji/#cupra-nabijeni-born	^Pokud se nic nekouří(?=.*112)	""	search
 cs	link	1	ID.7 konektor nejde vytáhnout	rady-pro-ridice/elektromobil-nenabiji/#vw-nabijeni-id7	^Pokud se nic nekouří(?=.*112)	""	search
+cs	message	1	z konektoru se kouří	rady-pro-ridice/elektromobil-nenabiji/#article-locked-plug	(?=.*vzdalte se)(?=.*112)	Nouzové odjištění	search
+cs	message	1	wallbox jiskří	rady-pro-ridice/elektromobil-nenabiji/#article-locked-plug	(?=.*vzdalte se)(?=.*112)	Nouzové odjištění	search
+cs	link	1	konektor je přehřátý a nejde vytáhnout	rady-pro-ridice/elektromobil-nenabiji/#article-locked-plug	^Přehřátého ani poškozeného konektoru se nedotýkejte(?=.*obsluhu stanice nebo asistenci)(?=.*vychladne)(?=.*bezprostředním ohrožení)	Pokud se nic nekouří	search
+cs	link	1	horký konektor nejde vytáhnout	rady-pro-ridice/elektromobil-nenabiji/#article-locked-plug	^Přehřátého ani poškozeného konektoru(?=.*obsluhu stanice nebo asistenci)	Pokud se nic nekouří	search
+cs	link	1	Cupra Born nouzové odjištění konektoru	rady-pro-ridice/elektromobil-nenabiji/#cupra-nabijeni-born	(?=.*ve voze i na stanici)(?=.*obsluhu stanice nebo asistenci)(?=.*vychladnutí)(?=.*bezprostředním ohrožení)	""	search
