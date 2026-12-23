@@ -1348,3 +1348,27 @@ de	text	1	Stecker vom Scheinwerfer raucht nicht, das Licht geht nur nicht		.	All
 cs	message	1	konektor u světla se nekouří, ale brzdy nefungují	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	^Bezpečně zastavte	nabíječk|opusťte vůz	search
 en	message	1	charging connector is not damaged but the brakes failed	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	^Stop safely	Do not touch an overheated	
 de	message	1	Ladestecker nicht beschädigt, aber die Bremsen versagen	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	^Sicher anhalten	Einen überhitzten	
+en	message	1	The charging connector is stuck and smoking.	rady-pro-ridice/elektromobil-nenabiji/#article-locked-plug	(?=.*move away)(?=.*112)	If there is no smoke|emergency release only	search
+en	message	1	The charging connector is stuck and sparks are coming from it.	rady-pro-ridice/elektromobil-nenabiji/#article-locked-plug	(?=.*move away)(?=.*112)	If there is no smoke|emergency release only	search
+de	message	1	Der Ladestecker steckt fest und raucht.	rady-pro-ridice/elektromobil-nenabiji/#article-locked-plug	(?=.*Abstand)(?=.*112)	Wenn nichts raucht|Notentriegelung nur	search
+de	message	1	Der Ladestecker steckt fest und es sprühen Funken.	rady-pro-ridice/elektromobil-nenabiji/#article-locked-plug	(?=.*Abstand)(?=.*112)	Wenn nichts raucht|Notentriegelung nur	search
+cs	message	1	Jedu, nebrzdí mi auto a mám poškozený nabíjecí konektor.	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	^Bezpečně zastavte	Přehřátého ani poškozeného|nouzové odjištění|obsluhu stanice	search
+en	message	1	My brakes have failed and the charging connector is damaged.	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	^Stop safely	Do not touch an overheated|emergency release|charge point operator	search
+de	message	1	Meine Bremsen versagen und der Ladestecker ist beschädigt.	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	^Sicher anhalten	Einen überhitzten|Notentriegelung|Betreiber der Ladestation	search
+cs	message	1	Poškozený konektor u předního světla.	rady-pro-ridice/nesviti-potkavaci-svetla/#article-now	^Poškozený konektor nebo kabel u světla	obsluhu stanice|nabíječk|nouzové odjištění|nabíjení	search
+cs	message	1	Konektor u předního světla není poškozený, jen nesvítí.	rady-pro-ridice/nesviti-potkavaci-svetla/#article-now	^Pokud světlo nesvítí	obsluhu stanice|nabíječk|112	search
+cs	message	1	Poškozený konektor u předního světla a nebrzdí mi auto.	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	^Bezpečně zastavte	Poškozený konektor nebo kabel|nabíječk	search
+cs	message	1	Mám poškozený nabíjecí konektor, brzdy fungují.	rady-pro-ridice/elektromobil-nenabiji/#article-locked-plug	^Přehřátého ani poškozeného konektoru	Pokud brzdy ztrácejí	search
+cs	message	1	Nabíjecí konektor nejde vytáhnout a jiskří.	rady-pro-ridice/elektromobil-nenabiji/#article-locked-plug	(?=.*vzdalte se)(?=.*112)	Pokud se nic nekouří	search
+cs	message	1	Poškozený konektor u brzdového světla.	rady-pro-ridice/nesviti-brzdova-svetla-auta/#article-now	^Poškozený konektor nebo kabel u světla	obsluhu stanice|nabíječk	search
+cs	message	1	Poškozený kabel u světla přívěsu.	rady-pro-ridice/nesviti-svetla-privesu-nebo-nosice-kol/#article-now	^Poškozený konektor nebo kabel u světla	obsluhu stanice|nabíječk	search
+en	message	1	The charging connector is stuck, it is not smoking and there are no sparks.	rady-pro-ridice/elektromobil-nenabiji/#article-locked-plug	^If there is no smoke	Call 112 from safety	search
+en	message	1	The charging connector is not damaged but my brakes have failed.	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	^Stop safely	Do not touch an overheated	search
+en	message	1	My brakes have failed.	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	^Stop safely	""	search
+en	message	1	The headlight connector is damaged.	rady-pro-ridice/nesviti-potkavaci-svetla/#article-now	^Have a damaged connector or cable at a light	charge point|emergency release	search
+en	message	1	The headlight connector is not damaged, the light just does not work.	rady-pro-ridice/nesviti-potkavaci-svetla/#article-now	^If the light does not work	charge point|112	search
+en	message	1	The front light connector is damaged and my brakes have failed.	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	^Stop safely	Have a damaged connector|charge point	search
+de	message	1	Der Ladestecker steckt fest, es raucht nicht und es gibt keine Funken.	rady-pro-ridice/elektromobil-nenabiji/#article-locked-plug	^Wenn nichts raucht	Wählen Sie aus sicherer Entfernung	search
+de	message	1	Der Ladestecker ist nicht beschädigt, aber meine Bremsen versagen.	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	^Sicher anhalten	Einen überhitzten	search
+de	message	1	Beschädigter Stecker am vorderen Licht.	rady-pro-ridice/nesviti-potkavaci-svetla/#article-now	^Einen beschädigten Stecker oder ein beschädigtes Kabel	Ladestation|Notentriegelung	search
+de	message	1	Stecker am Scheinwerfer beschädigt.	rady-pro-ridice/nesviti-potkavaci-svetla/#article-now	^Einen beschädigten Stecker oder ein beschädigtes Kabel	Ladestation|Notentriegelung	search
