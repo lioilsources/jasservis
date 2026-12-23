@@ -1314,3 +1314,37 @@ de	link	1	Stecker ist überhitzt und steckt fest	rady-pro-ridice/elektromobil-ne
 de	link	1	Ladekabel geschmolzen	rady-pro-ridice/elektromobil-nenabiji/#article-locked-plug	^Einen überhitzten oder beschädigten Stecker nicht berühren(?=.*Pannenhilfe)(?=.*abgekühlt)	""	
 de	link	1	kein Rauch, Stecker lässt sich nicht lösen	rady-pro-ridice/elektromobil-nenabiji/#article-locked-plug	^Wenn nichts raucht(?=.*im Fahrzeug und an der Ladestation)	Einen überhitzten	
 de	link	1	Stecker ist nicht beschädigt oder heiß, steckt aber fest	rady-pro-ridice/elektromobil-nenabiji/#article-locked-plug	^Wenn nichts raucht(?=.*im Fahrzeug und an der Ladestation)	Einen überhitzten	
+cs	message	1	konektor nejde vytáhnout a kouří se	rady-pro-ridice/elektromobil-nenabiji/#article-locked-plug	(?=.*vzdalte se)(?=.*112)	Pokud se nic nekouří	search
+en	message	1	The charging connector is stuck and smoking	rady-pro-ridice/elektromobil-nenabiji/#article-locked-plug	(?=.*move away)(?=.*112)	If there is no smoke	
+en	message	1	the connector won't come out and there are sparks	rady-pro-ridice/elektromobil-nenabiji/#article-locked-plug	(?=.*move away)(?=.*112)	If there is no smoke	
+en	message	1	charging connector stuck and sparking	rady-pro-ridice/elektromobil-nenabiji/#article-locked-plug	(?=.*move away)(?=.*112)	If there is no smoke	
+de	message	1	Ladestecker steckt fest und raucht	rady-pro-ridice/elektromobil-nenabiji/#article-locked-plug	(?=.*Abstand)(?=.*112)	Wenn nichts raucht	
+de	message	1	Stecker klemmt, es kommen Funken	rady-pro-ridice/elektromobil-nenabiji/#article-locked-plug	(?=.*Abstand)(?=.*112)	Wenn nichts raucht	
+de	message	1	Ladestecker klemmt und funkt	rady-pro-ridice/elektromobil-nenabiji/#article-locked-plug	(?=.*Abstand)(?=.*112)	Wenn nichts raucht	
+cs	message	1	nebrzdí a konektor je poškozený	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	^Bezpečně zastavte	Přehřátého ani poškozeného	search
+cs	message	1	brzdy nefungují, nabíjecí kabel je přehřátý	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	^Bezpečně zastavte	Přehřátého ani poškozeného	search
+en	message	1	the brakes failed and the connector is damaged	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	^Stop safely	Do not touch an overheated	
+en	message	1	brakes not working, charging cable overheated	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	^Stop safely	Do not touch an overheated	
+de	message	1	Bremsen versagen, Ladestecker beschädigt	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	^Sicher anhalten	Einen überhitzten	
+de	message	1	Bremsen funktionieren nicht und der Stecker ist überhitzt	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	^Sicher anhalten	Einen überhitzten	
+cs	message	1	motor se přehřívá a konektor je horký	rady-pro-ridice/motor-se-prehriva/	^Bezpečně zastavte	Přehřátého ani poškozeného	search
+cs	link	1	nabíjecí konektor je poškozený, brzdy fungují	rady-pro-ridice/elektromobil-nenabiji/#article-locked-plug	^Přehřátého ani poškozeného konektoru	""	search
+cs	text	1	konektor u světla je poškozený		.	obsluhu stanice|nabíječk|nouzové odjištění	search
+cs	text	1	konektor tažného zařízení je poškozený		.	obsluhu stanice|nabíječk|nouzové odjištění	search
+cs	text	1	konektor u světla se nekouří, jen nesvítí		.	opusťte vůz|112|nabíječk	search
+en	text	1	the headlight connector is damaged		.	charge point|charging station|emergency release	
+en	text	1	the spark plug connector is overheated		.	charge point|charging station|emergency release	
+de	text	1	Stecker vom Scheinwerfer beschädigt		.	Ladestation|Notentriegelung	
+de	text	1	Stecker der Zündspule ist heiß		.	Ladestation|Notentriegelung	
+cs	message	1	konektor u světla se kouří	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	^Bezpečně zastavte, opusťte vůz	nabíječk	search
+cs	message	1	kouří se od světla	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	^Bezpečně zastavte, opusťte vůz	nabíječk	search
+cs	message	1	kabel u světla jiskří	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	^Bezpečně zastavte, opusťte vůz	nabíječk	search
+en	message	1	the headlight connector is smoking	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	^Stop safely, get everyone out	charge point	
+en	message	1	sparks from the headlight wiring	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	^Stop safely, get everyone out	charge point	
+de	message	1	Stecker vom Scheinwerfer raucht	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	^Sicher anhalten	Ladestation	
+de	message	1	Kabel am Scheinwerfer funkt	rady-pro-ridice/kour-nebo-pozar-auta/#article-now	^Sicher anhalten	Ladestation	
+en	text	1	the headlight connector is not smoking, the light just does not work		.	get everyone out|112|charge point	
+de	text	1	Stecker vom Scheinwerfer raucht nicht, das Licht geht nur nicht		.	Alle Personen|112|Ladestation	
+cs	message	1	konektor u světla se nekouří, ale brzdy nefungují	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	^Bezpečně zastavte	nabíječk|opusťte vůz	search
+en	message	1	charging connector is not damaged but the brakes failed	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	^Stop safely	Do not touch an overheated	
+de	message	1	Ladestecker nicht beschädigt, aber die Bremsen versagen	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	^Sicher anhalten	Einen überhitzten	
