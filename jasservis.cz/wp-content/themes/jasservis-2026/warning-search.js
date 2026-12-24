@@ -6236,10 +6236,10 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     });
   }
   function cabinExhaust(q, make) {
-    const exhaust=/\b(?:spalin\w*|(?:vyfukov\w*|vejfukov\w*) plyn\w*|(?:pach\w*|zapach\w*|smrad|puch) (?:z|po) (?:vyfuk\w*|vejfuk\w*)|(?:citim|citit|citime|citis|cucham|citela jsem|citil jsem|citila jsem) (?:jakoby |asi |trochu )?(?:v aute |ve voze |v kabine |uvnitr )?(?:vyfuk|vejfuk)(?! (?:drnci|bouch[a-z]*|klep[a-z]*|je deravy|rezne))|(?:smrdi|zapacha) (?:mi )?(?:to )?(?:v aute |ve voze |v kabine |v interieru |uvnitr |vevnitr )?(?:po |jako z )?(?:vyfuk\w*|vejfuk\w*)|(?:vyfuk\w*|vejfuk\w*) (?:uvnitr|vevnitr|v aute|ve voze|v kabine))\b/;
+    const exhaust=/\b(?:spalin\w*|(?:vyfukov\w*|vejfukov\w*) plyn\w*|(?:pach\w*|zapach\w*|smrad|puch) (?:(?:z|po) )?(?:vyfuk\w*|vejfuk\w*)|(?:tahne|tahnou|jde|jdou|fouka|leze|proudi|cpe se) (?:\w+ ){0,3}(?:vyfuk|vejfuk)(?:em|u)?(?! (?:drnci|bouch\w*|klep\w*|je deravy|rezne))|(?:citim|citit|citime|citis|cucham|citela jsem|citil jsem|citila jsem) (?:jakoby |asi |trochu )?(?:v aute |ve voze |v kabine |uvnitr )?(?:vyfuk|vejfuk)(?! (?:drnci|bouch[a-z]*|klep[a-z]*|je deravy|rezne))|(?:smrdi|zapacha) (?:mi )?(?:to )?(?:v aute |ve voze |v kabine |v interieru |uvnitr |vevnitr )?(?:po |jako z )?(?:vyfuk\w*|vejfuk\w*)|(?:vyfuk\w*|vejfuk\w*) (?:uvnitr|vevnitr|v aute|ve voze|v kabine))\b/;
     const present=symptomClauses(q).some(clause=>{
       const hit=exhaust.exec(clause);
-      if (!hit || !/\b(?:kabin\w*|interier\w*|uvnitr|vevnitr|v aute|ve voze|do auta|do vozu|z (?:klimatizace|klimosky|ventilace|vydechu|vyduchu|topeni))\b/.test(clause)) return false;
+      if (!hit || !/\b(?:kabin\w*|interier\w*|uvnitr|vevnitr|v aute|ve voze|do auta|do vozu|do kabiny|(?:z|od|ze) (?:klimatizace|klimosky|klimy|ventilace|vydechu|vyduchu|topeni|ventilatoru)|vydech\w*|vyduch\w*|ventilac\w*)\b/.test(clause)) return false;
       if (/\b(?:neunikaj\w*|nejdou|nejde|nepronik\w*|nejde o|nejsou|nedostava\w*) (?:\w+ ){0,3}(?:do auta|do vozu|do kabiny|spaliny|smrad)\b/.test(clause)) return false;
       const before=clause.slice(0,hit.index);
       const after=clause.slice(hit.index+hit[0].length);
