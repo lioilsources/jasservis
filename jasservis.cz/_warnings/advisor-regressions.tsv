@@ -578,7 +578,7 @@ cs	message	1	P13D0	rady-pro-ridice/sviti-nebo-blika-kontrolka-motoru/#article-di
 cs	message	1	P173500	rady-pro-ridice/prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/#article-odd-even-gears	P173500	nemáme ověřené
 cs	message	1	P173600	rady-pro-ridice/prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/#article-odd-even-gears	P173600	nemáme ověřené
 cs	message	1	P2279	rady-pro-ridice/odvetrani-klikove-skrine-pcv-tsi-tfsi/#article-detail-1	P2279	nemáme ověřené
-cs	message	1	P2711	rady-pro-ridice/prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/#article-dq250-p2711	P2711	nemáme ověřené
+cs	message	1	P2711	rady-pro-ridice/prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/	P2711	nemáme ověřené
 en	message	1	C111204	rady-pro-ridice/udrzba-pohonu-4x4/#article-section-4	C111204	no verified
 en	message	1	P0087	rady-pro-ridice/auto-ztraci-vykon/#article-diagnosis	P0087	no verified
 en	message	1	P0088	rady-pro-ridice/auto-ztraci-vykon/#article-diagnosis	P0088	no verified
@@ -586,7 +586,7 @@ en	message	1	P0191	rady-pro-ridice/auto-ztraci-vykon/#article-diagnosis	P0191	no
 en	message	1	P13D0	rady-pro-ridice/sviti-nebo-blika-kontrolka-motoru/#article-diagnosis	P13D0	no verified
 en	message	1	P173500	rady-pro-ridice/prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/#article-odd-even-gears	P173500	no verified
 en	message	1	P173600	rady-pro-ridice/prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/#article-odd-even-gears	P173600	no verified
-en	message	1	P2711	rady-pro-ridice/prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/#article-dq250-p2711	P2711	no verified
+en	message	1	P2711	rady-pro-ridice/prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/	P2711	no verified
 en	message	1	B116229	rady-pro-ridice/prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/#article-selector-p	B116229	no verified
 en	message	1	P0016	rady-pro-ridice/kdy-menit-rozvody/#article-noise-cold-start	P0016	no verified
 en	message	1	P001600	rady-pro-ridice/kdy-menit-rozvody/#article-chain-phase	P001600	no verified
@@ -602,7 +602,7 @@ de	message	1	P0191	rady-pro-ridice/auto-ztraci-vykon/#article-diagnosis	P0191	ke
 de	message	1	P13D0	rady-pro-ridice/sviti-nebo-blika-kontrolka-motoru/#article-diagnosis	P13D0	keine gesicherte
 de	message	1	P173500	rady-pro-ridice/prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/#article-odd-even-gears	P173500	keine gesicherte
 de	message	1	P173600	rady-pro-ridice/prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/#article-odd-even-gears	P173600	keine gesicherte
-de	message	1	P2711	rady-pro-ridice/prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/#article-dq250-p2711	P2711	keine gesicherte
+de	message	1	P2711	rady-pro-ridice/prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/	P2711	keine gesicherte
 de	message	1	B116229	rady-pro-ridice/prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/#article-selector-p	B116229	keine gesicherte
 de	message	1	P0016	rady-pro-ridice/kdy-menit-rozvody/#article-noise-cold-start	P0016	keine gesicherte
 de	message	1	P001600	rady-pro-ridice/kdy-menit-rozvody/#article-chain-phase	P001600	keine gesicherte
