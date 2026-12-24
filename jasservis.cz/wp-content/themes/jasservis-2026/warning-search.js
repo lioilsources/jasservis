@@ -4603,7 +4603,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         {title:'Vibrace kardanu, pružná spojka a středové uložení',href:guideHref('../rady-pro-ridice/udrzba-pohonu-4x4/#article-prop-shaft-vibration',make),description:ui.guide});
     }
     add(/vibr|chve|trese|shudder|schuttel/.test(q) && /pod plynem|zrychl|akceler|accelerat|beschleunig/.test(q),'auto-pri-rozjezdu-cuka','driveshaft');
-    add(/tazn|koule|towball|towbar|anhangerkupplung|kugelstange/.test(q) && /nezajist|nevyklop|will not lock|won t lock|not locked|verriegelt nicht/.test(q),czech ? 'vyklopne-tazne-zarizeni-nejde-vyklopit' : 'jizda-s-privesem-nebo-karavanem','tow-lock');
+    add(/tazn|koule|towball|towbar|anhangerkupplung|kugelstange/.test(q) && /nezajist|nevyklop|will not lock|won t lock|not locked|verriegelt nicht/.test(q),'jizda-s-privesem-nebo-karavanem','tow-lock');
     add(/diferencial|differential|differenzial|rozvodovk|uhlovy prevod|winkeltrieb/.test(q) && /olej|unik|oil|\bol\b|verlust|heul|huc/.test(q),'udrzba-pohonu-4x4','axle-oil');
     add(/hud|head up/.test(q) && /skl|windshield|windscreen|scheibe|glass/.test(q),'vymena-celniho-skla-a-kalibrace-kamery','hud-glass');
     add(/vzduchov\w* (?:podvoz|odpruz)|air suspension|luft(?:fahrwerk|federung)/.test(q) && /kles|pokles|spadl|niz|drop|sag|low|sink|senk|tief/.test(q),'auto-se-houpe-nebo-je-nestabilni','air-level');
@@ -6931,31 +6931,6 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     ["keyless-nereaguje-na-kliku", "article-lost-key", "ztraceny klic|ztratil jsem klic|ukradli mi klic|lost car key|schlussel verloren"],
     ["poskozene-celni-sklo", "article-hail", "krupobiti|auto po kroupach|hail damage|hagelschaden"],
     ["jizda-s-privesem-nebo-karavanem", "article-towbar-lock", "vyklopne tazne zarizeni|nezajistene tazne zarizeni"],
-    ["vyklopne-tazne-zarizeni-nejde-vyklopit", "article-now", "vyklopna koule pro prives se nevyklopi ani nezajisti|koule tazneho se nevyklopi|tazne zarizeni se nevyklopi|tazne zarizeni nejde vyklopit"],
-    ["hlaseni-otevrene-dvere", "article-now", "falesne hlaseni otevrenych dveri zamek a spinac|falesne hlaseni otevrenych dveri|hlasi otevrene dvere i kdyz jsou zavrene|ukazuje otevrene dvere"],
-    ["klic-hlasi-baterii-keyless-v-desti-a-mrazu", "article-now", "klic hlasi slabou baterii|slaba baterie v klici|baterie v klici|vybita baterie v klici|keyless nefunguje v desti|vypadla planzeta z klice"],
-    ["chiptuning-rizika-a-zaruka", "article-now", "chiptuning|chip tuning|cipovani auta|chiptuning a zaruka"],
-    ["digitalni-pristrojovy-panel-chyby", "article-now", "pruhy na budicich|vadne pixely na budicich|pristrojovka ukazuje 0 00|praska pristrojova deska"],
-    ["auto-hold-se-vypina", "article-now", "auto hold nefunguje|autohold nefunguje|auto hold se vypina|autohold se vypina|auto hold nedrzi"],
-    ["asistenti-hlasi-omezeni-kamera-radar", "article-now", "asistent je omezeny|lane assist nefunguje|side assist nefunguje|nefunguje rozpoznavani znacek|zpetna kamera blika"],
-    ["telefon-bluetooth-bezdratove-nabijeni-navigace", "article-now", "bezdratova nabijecka nenabiji|nefunguje bezdratove nabijeni|navigace nevi kde jsem|druhy telefon se nepripoji"],
-    ["hlaseni-otevrene-dvere", "article-now", "dvere jsou zavrene ale hlasi otevrene|kontrolka dveri sviti i kdyz jsou zavrene"],
-    ["falesne-varovani-pasu-a-navijeni", "article-now", "pas pipa i kdyz nikdo nesedi|pas se pomalu naviji|pas se nenaviji|pipa pas"],
-    ["vyklopne-tazne-zarizeni-nejde-vyklopit", "article-now", "tazne se nevyklopi|tazne nejde vyklopit"],
-    ["zatekani-treti-brzdove-svetlo-zadni-ostrikovac", "article-now", "voda v kufru|zateka do kufru|zateka treti brzdove svetlo|zadni ostrikovac tece do kufru"],
-    ["rezim-plachteni", "article-now", "rezim plachteni|auto plachti|nebrzdi motorem"],
-    ["vrzani-v-kufru-vibrace-zrcatka-uvolnene-dily", "article-now", "kufr vrze|vrze v kufru|zrcatko vibruje|zrcatko se chveje|uvolneny spoiler"],
-    ["pece-o-chrom-kuzi-a-skla", "article-now", "jak cistit kuzi v aute|pece o kuzi|skvrny na chromu|matne chromove listy"],
-    ["palivomer-ukazuje-spatne", "article-now", "palivomer ukazuje spatne|palivomer nefunguje|dojezd skace"],
-    ["modry-kour-po-studenem-startu", "article-now", "modry kour po startu|modry kour po studenem startu|modre kouri po nastartovani"],
-    ["zavada-svetla-do-zatacky", "article-now", "zavada svetla do zatacky|nefunguji nataceci svetla|nefunguje prisviceni zatacek"],
-    ["proaktivni-ochrana-cestujicich", "article-now", "utahly se pasy|pasy se utahly pri brzdeni|proaktivni ochrana cestujicich"],
-    ["vnitrni-osvetleni-nesviti-nebo-nezhasne", "article-now", "nesviti svetlo v kabine|nezhasina svetlo v kabine|stropni svetlo nezhasne"],
-    ["elektricke-posuvne-dvere-multivan", "article-now", "posuvne dvere se vraci|posuvne dvere nejdou zavrit|soupacky se vraci"],
-    ["climatronic-studene-nohy", "article-now", "studene nohy|netopi do nohou|climatronic netopi na nohy"],
-    ["kontrolka-zarovky-u-led-svetel", "article-now", "hlasi vadnou zarovku ale mam led|kontrolka zarovky u led"],
-    ["kontrolka-epc", "article-now", "kontrolka epc|sviti epc"],
-    ["chrasteni-z-vyfuku-po-startu", "article-now", "chrasti tepelny stit|chrasti z vyfuku po startu"],
     ["parkovaci-brzda-nejde-uvolnit", "article-now", "elektronicka parkovaci brzda hlasi zavadu"],
     ["slaba-12v-baterie", "article-now", "vybita 12v baterie startovani z ciziho zdroje"],
     ["auto-ztraci-vykon", "article-topic-403", "p2015"],
@@ -6977,17 +6952,9 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     // Retain more specific existing answers for equipment, starting and accessory faults.
     if (has(/\bhud\b|\bj500\b|ostrikovac\w* couvaci kamer|madl\w* patych dver|vysokotlak\w* vstrikov|starter\w* (?:pomalu|tezko) toci|vynechav\w* valc/)) return;
     // New practice guides (December 2026): the first paragraph of "Co udělat hned" is the answer.
-    if (has(/\b(?:budik\w*|pristrojov\w* (?:panel\w*|desk\w*|stit\w*)|pristrojovk\w*|tachometr\w*|rychlomer\w*|virtual\w* cockpit\w*|digitaln\w* (?:budik\w*|panel\w*))\b/) &&
-        has(/\b(?:zhasl\w*|zhasn\w*|zhasin\w*|nesviti|cern\w*|tmav\w*|nefung\w*|vypadl\w*|pruh\w*|car[ay]|pixel\w*|odlupuj\w*|0 00|prask\w*)\b/) &&
-        !has(/\b(?:kontrolk\w*|kapalin\w*|olej\w*|teplot\w*)\b/) &&
-        !has(/\b(?:budik\w*|pristrojovk\w*|tachometr\w*) (?:funguj\w*|jdou|sviti|ukazuj\w*|jsou v poradku|ok)\b/)) return topic('digitalni-pristrojovy-panel-chyby','now');
     if (has(/\b(?:radi\w*|infotainment\w*|navigac\w*|stredov\w* (?:displej\w*|obrazovk\w*))\b/) && has(/\b(?:cern\w*|tmav\w*|zhasl\w*|nesviti|nereaguj\w*|zamrzl\w*)\b/))
       return topic('infotainment-nefunguje-spravne','now');
     // Auto Hold, phone, door warning and LED bulb warning: the new guides start with the safe first step.
-    if (has(/\b(?:auto ?hold\w*|automatick\w* pridrzen\w*)\b/) && has(/\b(?:nedrz\w*|nefung\w*|vypin\w*|vypne|nejde|nezapne|blika)\b/))
-      return topic('auto-hold-se-vypina','now');
-    if (has(/\b(?:bluetooth\w*|bezdrat\w* nabij\w*|indukcn\w* nabij\w*|druh\w* telefon\w*|dva telefony|telefon se nepripoj\w*|nepripoj\w* telefon\w*|nejde (?:pripojit|sparovat) telefon\w*)\b/) && !has(/\b(?:carplay|android auto)\b/))
-      return topic('telefon-bluetooth-bezdratove-nabijeni-navigace','now');
     if (has(/\b(?:hlas\w*|ukazuj\w*|kontrolk\w*|sviti|pise)\b/) && has(/\b(?:otevren\w* (?:dver\w*|kufr\w*|kapot\w*|vik\w*)|(?:dver\w*|kufr\w*|kapot\w*) (?:jsou |je )?otevren\w*)\b/) &&
         !has(/\b(?:nejd\w* (?:zavrit|otevrit|zamknout)|nezavr\w*|neotevr\w*|zamrzl\w*|nezamkn\w*|za jizdy otevr\w*)\b/))
       return topic('hlaseni-otevrene-dvere','now');
@@ -7268,7 +7235,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     if (has(/pisk|svist/) && has(/kolem zrcatk|u zrcatka|od zrcatka/) && has(/stovkou|rychlost|km h|dalnic/))
       return show('piskani-vetru-kolem-dveri-a-zrcatek/#article-now','Pískání u zrcátka','Při jaké rychlosti zvuk začíná a ze které strany přichází? Uveďte, zda se předtím měnilo sklo nebo zrcátko.');
     if (has(/bluetooth/) && has(/nespar|nejde spar|nelze spar|nepripoj/) && has(/telefon|mobil|aktualiz/))
-      return show((czech ? 'telefon-bluetooth-bezdratove-nabijeni-navigace' : 'infotainment-nefunguje-spravne')+'/#article-now','Telefon se nepřipojí přes Bluetooth','Je telefon v seznamu známých zařízení? Uveďte typ telefonu, verzi systému a zda potíže začaly po aktualizaci.');
+      return show('infotainment-nefunguje-spravne/#article-now','Telefon se nepřipojí přes Bluetooth','Je telefon v seznamu známých zařízení? Uveďte typ telefonu, verzi systému a zda potíže začaly po aktualizaci.');
     if (has(/svetl\w*|svetel|sviti/) && has(/pred naraznik|prilis nizko|moc nizko|jen kousek pred/) && !has(/mlhov|zadni|nesviti/))
       return show('svetlomety-sviti-nizko-nebo-oslnuji/#article-now','Světlomety svítí příliš nízko','Svítí nízko oba světlomety, nebo pouze jeden? Uveďte, zda potíže začaly po opravě přední části vozu.');
     if (has(/nosic\w* kol|nosici jizdnich kol/) && has(/nejdou svetla|nesviti|nefunguji svetla/) && !has(/brzdov|brzdovk/))
