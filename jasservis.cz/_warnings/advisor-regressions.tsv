@@ -1416,6 +1416,23 @@ de	message	1	Beschädigter Stecker am vorderen Licht.	rady-pro-ridice/nesviti-po
 de	message	1	Stecker am Scheinwerfer beschädigt.	rady-pro-ridice/nesviti-potkavaci-svetla/#article-now	^Einen beschädigten Stecker oder ein beschädigtes Kabel	Ladestation|Notentriegelung	search
 cs	urgent	1	z klimatizace cítím výfukové plyny	rady-pro-ridice/spaliny-v-kabine/#article-now	čerstvý vzduch	""
 cs	urgent	1	chrastí mi výfuk a v kabině cítím spaliny	rady-pro-ridice/spaliny-v-kabine/#article-now	čerstvý vzduch	""
-cs	nonurgent	1	z klimatizace smrdí zatuchlina	rady-pro-ridice/zapach-z-klimatizace/		155
+cs	nonurgent	1	z klimatizace smrdí zatuchlina	rady-pro-ridice/zapach-z-klimatizace/|rady-pro-ridice/klimatizace-prestava-chladit/		155
 cs	link	1	transporter ubývá chladicí kapalina	rady-pro-ridice/transporter-t5-t6-bitdi-ubyva-chladici-kapalina/		
 cs	link	1	dvířka nabíjecí zásuvky plug-in hybridu nejdou otevřít	rady-pro-ridice/plug-in-hybrid-dvirka-nabijeci-zasuvky/		
+cs	message	1	Tažná koule se nezajistila	rady-pro-ridice/jizda-s-privesem-nebo-karavanem/#article-towbar-lock	(?=.*[Nn]epřipojujte\s+přívěs)(?=.*bezpečně\s+zastavte)	""
+cs	urgent	1	za jízdy mi zhasly budíky	rady-pro-ridice/odtah-nepojizdneho-vozu/	^Pokud přístrojový panel za jízdy zhasne.*Bezpečně zastavte a s tmavým panelem dál nejeďte	Jeďte opatrně|Nejezděte dál, než	search
+cs	urgent	1	budiky zhasly	rady-pro-ridice/odtah-nepojizdneho-vozu/	Bezpečně zastavte a s tmavým panelem dál nejeďte	Jeďte opatrně	search
+cs	urgent	1	přístrojovka je černá	rady-pro-ridice/odtah-nepojizdneho-vozu/	Bezpečně zastavte a s tmavým panelem dál nejeďte	""	search
+cs	link	1	klíč hlásí slabou baterii	rady-pro-ridice/keyless-nereaguje-na-kliku/#article-key-range-and-battery	ovladač	""	search
+cs	link	1	auto po sundání nohy z plynu nebrzdí motorem	rady-pro-ridice/jizda-s-manualem-a-dsg/#article-coasting		Za jízdy nepište|Bezpečně zastavte a dál nejeďte	search
+cs	link	1	tažné se nevyklopí	rady-pro-ridice/jizda-s-privesem-nebo-karavanem/#article-towbar-lock	[Nn]epřipojujte přívěs ani nosič kol	""	search
+cs	link	1	autohold se vypina	rady-pro-ridice/parkovaci-brzda-nejde-uvolnit/#article-epb-vs-auto-hold		""	search
+cs	link	1	lane assist nefunguje	rady-pro-ridice/acc-front-assist-nedostupny/#article-lane-assist-intervention		""	search
+cs	link	1	bezdrátová nabíječka nenabíjí	rady-pro-ridice/infotainment-nefunguje-spravne/#article-phone-box-usb		""	search
+cs	link	1	režim plachtění	rady-pro-ridice/jizda-s-manualem-a-dsg/#article-coasting		""	search
+cs	link	1	posuvné dveře se vrací	rady-pro-ridice/dvere-nejdou-bezpecne-zavrit/#article-electric-sliding-doors		""	search
+cs	link	1	není žádný kouř auto hold nedrží v kopci	rady-pro-ridice/parkovaci-brzda-nejde-uvolnit/#article-epb-vs-auto-hold	brzdovým pedálem	""	search
+cs	link	1	telefon se nepřipojí bluetooth	rady-pro-ridice/infotainment-nefunguje-spravne/#article-now		""	search
+cs	urgent	1	z ventilace jde smrad z výfuku	rady-pro-ridice/spaliny-v-kabine/#article-now	čerstvý vzduch	""
+cs	urgent	1	z klimatizace cítím výfukové plyny a bolí mě hlava	rady-pro-ridice/spaliny-v-kabine/#article-now	(?=.*čerstvý vzduch)(?=.*155)	""
+cs	nonurgent	1	z klimatizace necítím spaliny, jen zatuchlinu	rady-pro-ridice/zapach-z-klimatizace/|rady-pro-ridice/klimatizace-prestava-chladit/		155

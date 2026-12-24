@@ -6264,6 +6264,20 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       noIntake:true,noTopicAI:true,drivingAdvice:true,emergency:true};
   }
 
+
+  // Tmavý přístrojový panel za jízdy a Auto Hold, který vůz neudrží: místní bezpečná odpověď (PR #694, bez pozastavených článků).
+  function darkClusterOrHold(q, make) {
+    if (!czech) return;
+    const dark = /\b(?:budik\w*|pristrojov\w* (?:panel\w*|desk\w*|stit\w*)|pristrojovk\w*|tachometr\w*|rychlomer\w*|virtual\w* cockpit\w*|digitaln\w* (?:budik\w*|panel\w*))\b/.test(q) &&
+      /\b(?:zhasl\w*|zhasn\w*|zhasin\w*|nesviti|cern\w*|tmav\w*|vypadl\w*)\b/.test(q) &&
+      !/\b(?:budik\w*|pristrojovk\w*|tachometr\w*) (?:funguj\w*|jdou|sviti|ukazuj\w*|jsou v poradku|ok)\b/.test(q) && !/\b(?:kontrolk\w*|kapalin\w*|olej\w*)\b/.test(q);
+    if (dark) return {...answer('Pokud přístrojový panel za jízdy zhasne, nevidíte rychlost ani výstrahy. Bezpečně zastavte a s tmavým panelem dál nejeďte. Zavolejte asistenční službu a sdělte jí, zda se rozsvítí po novém zapnutí vozu.',
+      {title:'Nepojízdné auto: odtah a pomoc', href:guideHref('../rady-pro-ridice/odtah-nepojizdneho-vozu/',make), description:ui.guide}), noIntake:true, noTopicAI:true, drivingAdvice:true};
+    const hold = /\bauto ?hold\w*|automatick\w* pridrzen\w*/.test(q) && /\b(?:nedrz\w*|neudrz\w*|sjizd\w*|couva\w*|ujizd\w*)\b/.test(q);
+    if (hold) return {...answer('Pokud Auto Hold vůz neudrží, držte ho brzdovým pedálem. Pak ho zajistěte parkovací brzdou a polohou voliče podle návodu. Na Auto Hold ve svahu nespoléhejte, dokud funkci neprověří servis.',
+      {title:'Auto Hold a parkovací brzda', href:guideHref('../rady-pro-ridice/parkovaci-brzda-nejde-uvolnit/#article-epb-vs-auto-hold',make), description:ui.guide}), noIntake:true, noTopicAI:true, drivingAdvice:true};
+  }
+
   function sidewallCut(q) {
     return symptomClauses(q).some(s => /\b(?:bok\w* (?:gum\w*|pneu\w*)|bocnic\w*)\b/.test(s) &&
       /\b(?:rozriznut\w*|prorezan\w*|proriznut\w*|roztrzen\w*)\b/.test(s) &&
@@ -6663,7 +6677,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     if (/^(?:passat )?oldruck sviti$/.test(customer)) return criticalDrivingWarning('cervena olejnicka',make).result;
     if (/^(?:uz )?(?:bezpecne )?stojim (?:a )?(?:brzda podlaha|auto nebrzdi|pedal brzdy dole)$/.test(customer))
       return {...guideTurn(make,'brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action','Porucha brzd','Zůstaňte stát. Vůz zajistěte proti pohybu a domluvte odtah. Nezkoušejte účinek brzd další jízdou.'),drivingAdvice:true};
-    return localizedSafety(customer,make,true) || roadsideEmergency(customer, make) || (critical.result && /^(?:dtc )?[pbcu][0-3][a-f0-9]{3}\b/.test(customer) ? critical.result : combinedWarning(customer,make)) || shortHazard(customer, make) || critical.result || localizedSafety(customer, make) || cabinExhaust(customer, make) || additionalDrivingMessages(critical.query, make, customer) || releaseDrivingPriority(critical.query, make) ||
+    return localizedSafety(customer,make,true) || roadsideEmergency(customer, make) || (critical.result && /^(?:dtc )?[pbcu][0-3][a-f0-9]{3}\b/.test(customer) ? critical.result : combinedWarning(customer,make)) || shortHazard(customer, make) || critical.result || localizedSafety(customer, make) || cabinExhaust(customer, make) || darkClusterOrHold(customer, make) || additionalDrivingMessages(critical.query, make, customer) || releaseDrivingPriority(critical.query, make) ||
       (czech && sidewallBulge(customer) ? {...answer('S boulí na pneumatice dál nejeďte. Bezpečně zastavte a domluvte si pomoc s výměnou kola nebo odtah.',
         {title:'Poškozená pneumatika: co udělat hned',href:guideHref('../rady-pro-ridice/defekt-pneumatiky/#article-now',make),description:ui.guide}),
         noIntake:true,noTopicAI:true,drivingAdvice:true} : undefined) ||
@@ -6910,6 +6924,13 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     ["crafter-transporter-caddy-kontrola-pred-cestou", "article-now", "crafter pred cestou|kontrola dodavky pred cestou|crafter pre trip check|crafter vor der reise"],
     ["dcc-klepani-adaptivniho-podvozku", "article-now", "dcc klepe|klepani dcc|dcc klopft|dcc knocking"],
     ["transporter-t5-t6-bitdi-ubyva-chladici-kapalina", "article-now", "transporter t5 a t6 s nejsilnejsim dieselem ubyva chladici kapalina|transporter ubyva chladici kapalina|t5 bitdi chladici kapalina|t6 ubyva chladici kapalina|multivan ubyva chladici kapalina"],
+    ["jizda-s-privesem-nebo-karavanem", "article-towbar-lock", "tazna koule se nezajistila|tazne se nevyklopi|tazne nejde vyklopit|koule tazneho se nevyklopi|tazne zarizeni se nevyklopi|vyklopna koule pro prives se nevyklopi"],
+    ["keyless-nereaguje-na-kliku", "article-key-range-and-battery", "klic hlasi slabou baterii|slaba baterie v klici|vybita baterie v klici|baterie v klici"],
+    ["jizda-s-manualem-a-dsg", "article-coasting", "rezim plachteni|auto plachti|auto po sundani nohy z plynu nebrzdi motorem|nebrzdi motorem"],
+    ["parkovaci-brzda-nejde-uvolnit", "article-epb-vs-auto-hold", "autohold se vypina|auto hold se vypina|auto hold nefunguje|autohold nefunguje"],
+    ["acc-front-assist-nedostupny", "article-lane-assist-intervention", "lane assist nefunguje|asistent jizdy v pruhu nefunguje"],
+    ["infotainment-nefunguje-spravne", "article-phone-box-usb", "bezdratova nabijecka nenabiji|nefunguje bezdratove nabijeni"],
+    ["dvere-nejdou-bezpecne-zavrit", "article-electric-sliding-doors", "posuvne dvere se vraci|posuvne dvere nejdou zavrit|soupacky se vraci"],
     ["hlaseni-otevrene-dvere", "article-now", "falesne hlaseni otevrenych dveri zamek a spinac|falesne hlaseni otevrenych dveri|hlasi otevrene dvere i kdyz jsou zavrene|ukazuje otevrene dvere"],
     ["chiptuning-rizika-a-zaruka", "article-now", "chiptuning|chip tuning|cipovani auta|chiptuning a zaruka"],
     ["hlaseni-otevrene-dvere", "article-now", "dvere jsou zavrene ale hlasi otevrene|kontrolka dveri sviti i kdyz jsou zavrene"],
