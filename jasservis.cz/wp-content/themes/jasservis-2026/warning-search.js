@@ -4106,7 +4106,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     }
     const coolant = has(/\b(chladic\w*|chlazen\w*|fridex\w*|antifri[sz]\w*|nemrznouc\w*|expanz\w*|voda|vodu|vody|nadobce)\b/);
     const loss = has(/\b(m[iy]zi|ubyv\w*|ubejv\w*|ztrac\w*|ztrat[ay]|doli[vj]\w*|dolejv\w*|doleva[mnt]|dolejvam|kles\w*|unika)\b/);
-    if (coolant && loss && !has(/\b(ostrik\w*|klima\w*|chladivo$|paliv\w*|olej\w*|nadrzi|v kabine po desti)\b/) &&
+    if (coolant && loss && !has(/\b(ostrik\w*|klima\w*|chladivo$|paliv\w*|olej\w*|nadrzi|v kabine po desti|transporter\w*|multivan\w*|caravell\w*|bitdi|t5|t6)\b/) &&
         (has(/\b(chladic\w*|chlazen\w*|fridex\w*|antifri[sz]\w*|nemrznouc\w*|expanz\w*|nadobce|louz\w*|sucho|nikde)\b/))) {
       return guide('ubyva-chladici-kapalina','article-coolant-without-puddle','Ubývá chladicí kapalina, pod autem je sucho','Poznamenejte si, o kolik hladina za studena klesla a za jak dlouho. Horkou expanzní nádobku neotvírejte. Při červené výstraze chlazení bezpečně zastavte a řiďte se přesným pokynem na displeji.','specializovana-diagnostika');
     }
@@ -6909,6 +6909,26 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     ["cng-spatne-startuje-nebo-cuka", "article-now", "cng cuka|cng spatne startuje|cng startprobleme|cng hard starting"],
     ["crafter-transporter-caddy-kontrola-pred-cestou", "article-now", "crafter pred cestou|kontrola dodavky pred cestou|crafter pre trip check|crafter vor der reise"],
     ["dcc-klepani-adaptivniho-podvozku", "article-now", "dcc klepe|klepani dcc|dcc klopft|dcc knocking"],
+    ["transporter-t5-t6-bitdi-ubyva-chladici-kapalina", "article-now", "transporter t5 a t6 s nejsilnejsim dieselem ubyva chladici kapalina|transporter ubyva chladici kapalina|t5 bitdi chladici kapalina|t6 ubyva chladici kapalina|multivan ubyva chladici kapalina"],
+    ["sviti-kontrolka-esc-abs", "article-now", "stabilizace a protiblokovaci system hlasi zavadu muzu jet dal"],
+    ["chiptuning-rizika-a-zaruka", "article-now", "chiptuning rizika pro motor prevodovku zaruku a pojisteni"],
+    ["hlaseni-otevrene-dvere", "article-now", "auto hlasi otevrene dvere i kdyz jsou zavrene"],
+    ["falesne-varovani-pasu-a-navijeni", "article-now", "vystraha bezpecnostniho pasu i kdyz nikdo nesedi a pomale navijeni pasu"],
+    ["zatekani-treti-brzdove-svetlo-zadni-ostrikovac", "article-now", "voda ve viku kufru u tretiho brzdoveho svetla nebo zadniho ostrikovace"],
+    ["vrzani-v-kufru-vibrace-zrcatka-uvolnene-dily", "article-now", "neco v aute vrze nebo chrasti kufr zrcatka a uvolnene dily"],
+    ["pece-o-chrom-kuzi-a-skla", "article-now", "pece o chromove listy kuzi a skla skvrny matne listy a praskliny"],
+    ["palivomer-ukazuje-spatne", "article-now", "palivomer ukazuje spatne nebo dojezd skace"],
+    ["modry-kour-po-studenem-startu", "article-now", "modry kour z vyfuku po studenem startu"],
+    ["zavada-svetla-do-zatacky", "article-now", "hlaseni zavada svetla do zatacky nebo automatickeho nastaveni sklonu"],
+    ["hluky-pri-manevrovani-a-rozjezdu", "article-now", "zvuky pri parkovani a rozjezdu vrzani piskani a cvakani"],
+    ["proaktivni-ochrana-cestujicich", "article-now", "proaktivni ochrana cestujicich proc se utahly pasy a co znamena omezeni"],
+    ["vnitrni-osvetleni-nesviti-nebo-nezhasne", "article-now", "vnitrni osvetleni nesviti nebo nezhasne"],
+    ["climatronic-studene-nohy", "article-now", "climatronic studene nohy a malo tepla dole"],
+    ["kontrolka-zarovky-u-led-svetel", "article-now", "led svetla hlasi vadnou zarovku"],
+    ["radio-sumi-nebo-rusi-prijem", "article-now", "radio sumi nebo se rusi prijem"],
+    ["kontrolka-epc", "article-now", "sviti kontrolka epc co znamena a muzu jet dal"],
+    ["dotykova-tlacitka-volantu-a-vyhrivani", "article-now", "dotykova tlacitka na volantu a vyhrivani volantu nefunguji"],
+    ["chrasteni-z-vyfuku-po-startu", "article-now", "kovove chrasteni zpod auta tepelne stity a uchyceni vyfuku"],
     ["dsg-dq200-cukani-pri-rozjezdu", "article-detail-1", "dq200 cuka pri rozjezdu|cukani dq200|dsg dq200 cuka|dq200 ruckelt beim anfahren|dq200 judder"],
     ["elektromobil-nenabiji-ac-palubni-nabijecka-12v", "article-now", "wallbox nenabiji|ac nenabiji dc ano|dc works ac does not|ladt nur dc"],
     ["elektromobil-netopi-ptc-tepelne-cerpadlo-r744", "article-now", "elektromobil netopi|ev heater not working|elektroauto heizt nicht"],

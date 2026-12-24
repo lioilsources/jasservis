@@ -381,4 +381,129 @@ export const guideTopics = {
       'Klepání v řízení|klepe řízení|vůle ve volantu|mám vůli ve volantu|klepání ve volantu|klepe tyč řízení|kulový čep řízení|axiální kloub řízení|klepe při otáčení volantem|ťuká v řízení',
     ],
   },
+  'retez-rozvodu-chrasti-po-studenem-startu': {
+    'article-now': [
+      'Rozvodový řetěz chrastí po studeném startu: kdy už nejezdit|chrastí řetěz po startu|chrastění motoru po studeném startu|řinčení motoru po nastartování|natažený rozvodový řetěz|rozvodový řetěz chrastí|napínák rozvodového řetězu|rachot motoru po startu|motor po startu chrastí|1.2 TSI chrastí po startu|1.4 TSI řetěz|2.0 TSI řetěz chrastí|řetěz TFSI chrastí',
+    ],
+  },
+  'vysoka-spotreba-paliva': {
+    'article-now': [
+      'Auto má vyšší spotřebu paliva: co zkontrolovat|vysoká spotřeba paliva|auto víc žere|zvýšená spotřeba|spotřeba vzrostla|velká spotřeba benzínu|velká spotřeba nafty|auto má větší spotřebu|jak změřit spotřebu|spotřeba v zimě|palubní počítač spotřeba nesedí',
+    ],
+  },
+  'transporter-t5-t6-bitdi-ubyva-chladici-kapalina': {
+    'article-now': [
+      'Transporter T5 a T6 s nejsilnějším dieselem: ubývá chladicí kapalina|Transporter ubývá chladicí kapalina|T5 BiTDI chladicí kapalina|T6 ubývá voda|Multivan ubývá chladicí kapalina|Caravelle chladicí kapalina|BiTDI CFCA|Transporter 132 kW|T5 2.0 BiTDI problém|Transporter bílý kouř',
+    ],
+  },
+  'auto-bude-dlouho-stat': {
+    'article-now': [
+      'Auto bude dlouho stát: jak ho připravit a na co myslet po návratu|auto bude dlouho stát|dlouhé stání auta|odstavení auta na zimu|auto stojí na dovolené|příprava auta na odstavení|udržovací nabíječka|auto stálo měsíc|elektromobil dlouho stojí|jak uskladnit auto',
+    ],
+  },
+  'zapach-z-klimatizace': {
+    'article-now': [
+      'Z klimatizace zapáchá: zatuchlý nebo sladký zápach|zápach z klimatizace|klimatizace smrdí|smrdí ventilace|zatuchlý zápach v autě|zápach z výdechů|klimatizace páchne|plíseň v klimatizaci|dezinfekce klimatizace|sladký zápach v autě',
+    ],
+  },
+  'plug-in-hybrid-dvirka-nabijeci-zasuvky': {
+    'article-now': [
+      'Plug-in hybrid: dvířka nabíjecí zásuvky se neotevřou nebo drží nabíjecí konektor|dvířka nabíjecí zásuvky nejdou otevřít|nejde otevřít nabíjecí klapka|nabíjecí konektor zablokovaný|zamrzlá nabíjecí dvířka|nouzové odjištění nabíjecího konektoru|nabíjecí klapka plug-in hybrid',
+    ],
+  },
+  'sviti-kontrolka-esc-abs': {
+    'article-now': [
+      'Stabilizace a protiblokovací systém hlásí závadu: můžu jet dál?|svítí kontrolka ABS|svítí kontrolka ESC|kontrolka stabilizace|kontrolka ABS a ESC|porucha ABS|ESC hlásí závadu|můžu jet se svítící kontrolkou ABS|kontrolka protiprokluzu',
+    ],
+  },
+  'chiptuning-rizika-a-zaruka': {
+    'article-now': [
+      'Chiptuning: rizika pro motor, převodovku, záruku a pojištění|chiptuning|chip tuning rizika|úprava výkonu motoru|chiptuning záruka|chiptuning STK|zvýšení výkonu řídicí jednotka|tuning motoru a pojištění|odstranění DPF',
+    ],
+  },
+  'hlaseni-otevrene-dvere': {
+    'article-now': [
+      'Auto hlásí otevřené dveře, i když jsou zavřené|hlásí otevřené dveře|ukazuje otevřené dveře i když jsou zavřené|falešné hlášení otevřených dveří|displej ukazuje otevřený kufr|dveře otevřené na displeji|spínač v zámku dveří|auto nejde zamknout hlásí dveře',
+    ],
+  },
+  'falesne-varovani-pasu-a-navijeni': {
+    'article-now': [
+      'Výstraha bezpečnostního pásu, i když nikdo nesedí, a pomalé navíjení pásu|výstraha pásu spolujezdce|pípá pás i když nikdo nesedí|pás se pomalu navíjí|pás se nenavíjí|snímač obsazení sedadla|kontrolka pásu svítí|zadní opěradlo není zajištěné',
+    ],
+  },
+  'zatekani-treti-brzdove-svetlo-zadni-ostrikovac': {
+    'article-now': [
+      'Voda ve víku kufru, u třetího brzdového světla nebo zadního ostřikovače|voda v kufru|zatéká do kufru|zatéká třetí brzdové světlo|teče voda po zadním okně|zadní ostřikovač teče dovnitř|voda ve víku kufru|mokrý prostor pro rezervu',
+    ],
+  },
+  'vrzani-v-kufru-vibrace-zrcatka-uvolnene-dily': {
+    'article-now': [
+      'Něco v autě vrže nebo chrastí: kufr, zrcátka a uvolněné díly|vrzání v kufru|chrastí v kufru|něco v autě chrastí|drnčení v interiéru|vibruje zrcátko|klepe kryt zavazadlového prostoru|vrzání palubní desky|uvolněné díly v autě',
+    ],
+  },
+  'pece-o-chrom-kuzi-a-skla': {
+    'article-now': [
+      'Péče o chromové lišty, kůži a skla: skvrny, matné lišty a praskliny|péče o kůži v autě|skvrny na chromových lištách|matné chromové lišty|popraskaná kůže sedadla|čištění skel zevnitř|mastný film na skle|ošetření kožených sedadel',
+    ],
+  },
+  'palivomer-ukazuje-spatne': {
+    'article-now': [
+      'Palivoměr ukazuje špatně nebo dojezd skáče|palivoměr ukazuje špatně|ukazatel paliva nefunguje|po natankování ručička nestoupne|dojezd skáče|ukazatel nádrže skáče|snímač hladiny paliva|palivoměr ukazuje plno',
+    ],
+  },
+  'modry-kour-po-studenem-startu': {
+    'article-now': [
+      'Modrý kouř z výfuku po studeném startu|modrý kouř z výfuku|modrý kouř po startu|kouří modře ráno|auto kouří po studeném startu|motor pálí olej|modrošedý kouř z výfuku|těsnění ventilů',
+    ],
+  },
+  'zavada-svetla-do-zatacky': {
+    'article-now': [
+      'Hlášení „Závada: světla do zatáčky“ nebo automatického nastavení sklonu|závada světla do zatáčky|závada natáčení světlometů|závada automatického nastavení sklonu světel|světla do zatáčky nefungují|hlášení závada světlometu|AFS závada|natáčivé světlomety porucha',
+    ],
+  },
+  'hluky-pri-manevrovani-a-rozjezdu': {
+    'article-now': [
+      'Zvuky při parkování a rozjezdu: vrzání, pískání a cvakání|vrzání při parkování|pískání pneumatik v garáži|vrže volant v plném rejdu|zvuk při rozjezdu|brzdy vrzou při rozjezdu|cvakání při zatáčení|hluk při manévrování',
+    ],
+  },
+  'proaktivni-ochrana-cestujicich': {
+    'article-now': [
+      'Proaktivní ochrana cestujících: proč se utáhly pásy a co znamená omezení|proaktivní ochrana cestujících|pásy se samy utáhly|utáhl se pás při brzdění|proaktivní ochrana omezena|pás se utahuje za jízdy|okna se samy zavřela při brzdění',
+    ],
+  },
+  'vnitrni-osvetleni-nesviti-nebo-nezhasne': {
+    'article-now': [
+      'Vnitřní osvětlení nesvítí nebo nezhasne|vnitřní osvětlení nesvítí|stropní světlo nezhasne|světlo v autě svítí pořád|nesvítí světlo při otevření dveří|vnitřní světlo vybíjí baterii|stropní lampa nefunguje',
+    ],
+  },
+  'climatronic-studene-nohy': {
+    'article-now': [
+      'Climatronic: studené nohy a málo tepla dole|studené nohy v autě|nefouká k nohám|Climatronic nohy|netopí k nohám|málo tepla dole|automatická klimatizace nefouká dolů|zadní výdechy nefoukají',
+    ],
+  },
+  'kontrolka-zarovky-u-led-svetel': {
+    'article-now': [
+      'LED světla hlásí vadnou žárovku|LED světlo hlásí vadnou žárovku|zkontrolujte světlo LED|LED světlomet nesvítí|hlášení žárovky u LED|LED zadní světlo závada|LED žárovky do světlometu',
+    ],
+  },
+  'radio-sumi-nebo-rusi-prijem': {
+    'article-now': [
+      'Rádio šumí nebo se ruší příjem|rádio šumí|špatný příjem rádia|rádio ruší|DAB nehraje|vypadává stanice|rádio praská|slabý signál rádia v autě|anténa rádia nefunguje',
+    ],
+  },
+  'kontrolka-epc': {
+    'article-now': [
+      'Svítí kontrolka EPC: co znamená a můžu jet dál|svítí kontrolka EPC|kontrolka EPC|EPC svítí a auto nejede|co znamená EPC|žlutá kontrolka EPC|EPC nouzový režim|můžu jet se svítící EPC',
+    ],
+  },
+  'dotykova-tlacitka-volantu-a-vyhrivani': {
+    'article-now': [
+      'Dotyková tlačítka na volantu a vyhřívání volantu nefungují|dotyková tlačítka na volantu nefungují|tlačítka na volantu nereagují|vyhřívání volantu nefunguje|volant nehřeje|ovladače na volantu se spouštějí samy|dotykový volant problém',
+    ],
+  },
+  'chrasteni-z-vyfuku-po-startu': {
+    'article-now': [
+      'Kovové chrastění zpod auta: tepelné štíty a uchycení výfuku|chrastí výfuk|chrastění zpod auta|tepelný štít výfuku chrastí|plechové chrastění po startu|drnčí výfuk ve volnoběhu|kovový zvuk zpod auta|uvolněný kryt výfuku',
+    ],
+  },
 };

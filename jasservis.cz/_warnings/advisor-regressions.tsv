@@ -1414,3 +1414,8 @@ de	message	1	Der Ladestecker steckt fest, es raucht nicht und es gibt keine Funk
 de	message	1	Der Ladestecker ist nicht beschädigt, aber meine Bremsen versagen.	rady-pro-ridice/brzdovy-pedal-ztvrdl-nebo-se-propada/#article-action	^Sicher anhalten	Einen überhitzten	search
 de	message	1	Beschädigter Stecker am vorderen Licht.	rady-pro-ridice/nesviti-potkavaci-svetla/#article-now	^Einen beschädigten Stecker oder ein beschädigtes Kabel	Ladestation|Notentriegelung	search
 de	message	1	Stecker am Scheinwerfer beschädigt.	rady-pro-ridice/nesviti-potkavaci-svetla/#article-now	^Einen beschädigten Stecker oder ein beschädigtes Kabel	Ladestation|Notentriegelung	search
+cs	urgent	1	z klimatizace cítím výfukové plyny	rady-pro-ridice/spaliny-v-kabine/#article-now	čerstvý vzduch	""
+cs	urgent	1	chrastí mi výfuk a v kabině cítím spaliny	rady-pro-ridice/spaliny-v-kabine/#article-now	čerstvý vzduch	""
+cs	nonurgent	1	z klimatizace smrdí zatuchlina	rady-pro-ridice/zapach-z-klimatizace/		155
+cs	link	1	transporter t5 bitdi ubývá chladicí kapalina	rady-pro-ridice/transporter-t5-t6-bitdi-ubyva-chladici-kapalina/		
+cs	link	1	dvířka nabíjecí zásuvky plug-in hybridu nejdou otevřít	rady-pro-ridice/plug-in-hybrid-dvirka-nabijeci-zasuvky/		
