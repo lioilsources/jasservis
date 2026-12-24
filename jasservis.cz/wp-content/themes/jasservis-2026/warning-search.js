@@ -7014,7 +7014,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     if (has(/\b(?:hlas\w*|ukazuj\w*|kontrolk\w*|sviti|pise)\b/) && has(/\b(?:otevren\w* (?:dver\w*|kufr\w*|kapot\w*|vik\w*)|(?:dver\w*|kufr\w*|kapot\w*) (?:jsou |je )?otevren\w*)\b/) &&
         !has(/\b(?:nejd\w* (?:zavrit|otevrit|zamknout)|nezavr\w*|neotevr\w*|zamrzl\w*|nezamkn\w*|za jizdy otevr\w*)\b/))
       return topic('hlaseni-otevrene-dvere','now');
-    if (has(/\blane assist\w*|asistent\w* (?:jizdy )?v pruhu/) && has(/\b(?:nefung\w*|nejde|vypadl\w*|neni dostupn\w*)\b/)) return topic('acc-front-assist-nedostupny','lane-assist-intervention');
+    if (has(/\blane assist\w*|asistent\w* (?:jizdy )?v pruhu/) && has(/\b(?:nefung\w*|nejde|vypadl\w*|neni dostupn\w*)\b/) && !has(/\b(?:skl\w*|kamer\w*|kalibr\w*|vymen\w*)\b/)) return topic('acc-front-assist-nedostupny','lane-assist-intervention');
     if (has(/\bled\w*\b/) && has(/\bzarovk\w*/)) return topic('kontrolka-zarovky-u-led-svetel','now');
     if (has(/\b(?:epc|e pe ce)\b/)) return topic('kontrolka-epc','now');
     if (has(/\b(?:volant\w*|rizeni)\b/) && has(/\b(?:tezko|ztezk\w*|ztuh\w*|tuh\w*|tahne|tahl\w*|stoci|zataci sam\w*)\b/) &&
