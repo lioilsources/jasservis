@@ -6239,7 +6239,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const exhaust=/\b(?:spalin\w*|(?:vyfukov\w*|vejfukov\w*) plyn\w*|(?:pach\w*|zapach\w*|smrad|puch) (?:z|po) (?:vyfuk\w*|vejfuk\w*)|(?:citim|citit|citime|citis|cucham|citela jsem|citil jsem|citila jsem) (?:jakoby |asi |trochu )?(?:v aute |ve voze |v kabine |uvnitr )?(?:vyfuk|vejfuk)(?! (?:drnci|bouch[a-z]*|klep[a-z]*|je deravy|rezne))|(?:smrdi|zapacha) (?:mi )?(?:to )?(?:v aute |ve voze |v kabine |v interieru |uvnitr |vevnitr )?(?:po |jako z )?(?:vyfuk\w*|vejfuk\w*)|(?:vyfuk\w*|vejfuk\w*) (?:uvnitr|vevnitr|v aute|ve voze|v kabine))\b/;
     const present=symptomClauses(q).some(clause=>{
       const hit=exhaust.exec(clause);
-      if (!hit || !/\b(?:kabin\w*|interier\w*|uvnitr|vevnitr|v aute|ve voze|do auta|do vozu)\b/.test(clause)) return false;
+      if (!hit || !/\b(?:kabin\w*|interier\w*|uvnitr|vevnitr|v aute|ve voze|do auta|do vozu|z (?:klimatizace|klimosky|ventilace|vydechu|vyduchu|topeni))\b/.test(clause)) return false;
       if (/\b(?:neunikaj\w*|nejdou|nejde|nepronik\w*|nejde o|nejsou|nedostava\w*) (?:\w+ ){0,3}(?:do auta|do vozu|do kabiny|spaliny|smrad)\b/.test(clause)) return false;
       const before=clause.slice(0,hit.index);
       const after=clause.slice(hit.index+hit[0].length);
@@ -6910,6 +6910,22 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     ["crafter-transporter-caddy-kontrola-pred-cestou", "article-now", "crafter pred cestou|kontrola dodavky pred cestou|crafter pre trip check|crafter vor der reise"],
     ["dcc-klepani-adaptivniho-podvozku", "article-now", "dcc klepe|klepani dcc|dcc klopft|dcc knocking"],
     ["transporter-t5-t6-bitdi-ubyva-chladici-kapalina", "article-now", "transporter t5 a t6 s nejsilnejsim dieselem ubyva chladici kapalina|transporter ubyva chladici kapalina|t5 bitdi chladici kapalina|t6 ubyva chladici kapalina|multivan ubyva chladici kapalina"],
+    ["hlaseni-otevrene-dvere", "article-now", "falesne hlaseni otevrenych dveri zamek a spinac|falesne hlaseni otevrenych dveri|hlasi otevrene dvere i kdyz jsou zavrene|ukazuje otevrene dvere"],
+    ["chiptuning-rizika-a-zaruka", "article-now", "chiptuning|chip tuning|cipovani auta|chiptuning a zaruka"],
+    ["hlaseni-otevrene-dvere", "article-now", "dvere jsou zavrene ale hlasi otevrene|kontrolka dveri sviti i kdyz jsou zavrene"],
+    ["falesne-varovani-pasu-a-navijeni", "article-now", "pas pipa i kdyz nikdo nesedi|pas se pomalu naviji|pas se nenaviji|pipa pas"],
+    ["zatekani-treti-brzdove-svetlo-zadni-ostrikovac", "article-now", "voda v kufru|zateka do kufru|zateka treti brzdove svetlo|zadni ostrikovac tece do kufru"],
+    ["vrzani-v-kufru-vibrace-zrcatka-uvolnene-dily", "article-now", "kufr vrze|vrze v kufru|zrcatko vibruje|zrcatko se chveje|uvolneny spoiler"],
+    ["pece-o-chrom-kuzi-a-skla", "article-now", "jak cistit kuzi v aute|pece o kuzi|skvrny na chromu|matne chromove listy"],
+    ["palivomer-ukazuje-spatne", "article-now", "palivomer ukazuje spatne|palivomer nefunguje|dojezd skace"],
+    ["modry-kour-po-studenem-startu", "article-now", "modry kour po startu|modry kour po studenem startu|modre kouri po nastartovani"],
+    ["zavada-svetla-do-zatacky", "article-now", "zavada svetla do zatacky|nefunguji nataceci svetla|nefunguje prisviceni zatacek"],
+    ["proaktivni-ochrana-cestujicich", "article-now", "utahly se pasy|pasy se utahly pri brzdeni|proaktivni ochrana cestujicich"],
+    ["vnitrni-osvetleni-nesviti-nebo-nezhasne", "article-now", "nesviti svetlo v kabine|nezhasina svetlo v kabine|stropni svetlo nezhasne"],
+    ["climatronic-studene-nohy", "article-now", "studene nohy|netopi do nohou|climatronic netopi na nohy"],
+    ["kontrolka-zarovky-u-led-svetel", "article-now", "hlasi vadnou zarovku ale mam led|kontrolka zarovky u led"],
+    ["kontrolka-epc", "article-now", "kontrolka epc|sviti epc"],
+    ["chrasteni-z-vyfuku-po-startu", "article-now", "chrasti tepelny stit|chrasti z vyfuku po startu"],
     ["sviti-kontrolka-esc-abs", "article-now", "stabilizace a protiblokovaci system hlasi zavadu muzu jet dal"],
     ["chiptuning-rizika-a-zaruka", "article-now", "chiptuning rizika pro motor prevodovku zaruku a pojisteni"],
     ["hlaseni-otevrene-dvere", "article-now", "auto hlasi otevrene dvere i kdyz jsou zavrene"],
