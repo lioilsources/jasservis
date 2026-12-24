@@ -6928,7 +6928,6 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     ["keyless-nereaguje-na-kliku", "article-key-range-and-battery", "klic hlasi slabou baterii|slaba baterie v klici|vybita baterie v klici|baterie v klici"],
     ["jizda-s-manualem-a-dsg", "article-coasting", "rezim plachteni|auto plachti|auto po sundani nohy z plynu nebrzdi motorem|nebrzdi motorem"],
     ["parkovaci-brzda-nejde-uvolnit", "article-epb-vs-auto-hold", "autohold se vypina|auto hold se vypina|auto hold nefunguje|autohold nefunguje"],
-    ["acc-front-assist-nedostupny", "article-lane-assist-intervention", "lane assist nefunguje|asistent jizdy v pruhu nefunguje"],
     ["infotainment-nefunguje-spravne", "article-phone-box-usb", "bezdratova nabijecka nenabiji|nefunguje bezdratove nabijeni"],
     ["dvere-nejdou-bezpecne-zavrit", "article-electric-sliding-doors", "posuvne dvere se vraci|posuvne dvere nejdou zavrit|soupacky se vraci"],
     ["hlaseni-otevrene-dvere", "article-now", "falesne hlaseni otevrenych dveri zamek a spinac|falesne hlaseni otevrenych dveri|hlasi otevrene dvere i kdyz jsou zavrene|ukazuje otevrene dvere"],
@@ -7015,6 +7014,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     if (has(/\b(?:hlas\w*|ukazuj\w*|kontrolk\w*|sviti|pise)\b/) && has(/\b(?:otevren\w* (?:dver\w*|kufr\w*|kapot\w*|vik\w*)|(?:dver\w*|kufr\w*|kapot\w*) (?:jsou |je )?otevren\w*)\b/) &&
         !has(/\b(?:nejd\w* (?:zavrit|otevrit|zamknout)|nezavr\w*|neotevr\w*|zamrzl\w*|nezamkn\w*|za jizdy otevr\w*)\b/))
       return topic('hlaseni-otevrene-dvere','now');
+    if (has(/\blane assist\w*|asistent\w* (?:jizdy )?v pruhu/) && has(/\b(?:nefung\w*|nejde|vypadl\w*|neni dostupn\w*)\b/)) return topic('acc-front-assist-nedostupny','lane-assist-intervention');
     if (has(/\bled\w*\b/) && has(/\bzarovk\w*/)) return topic('kontrolka-zarovky-u-led-svetel','now');
     if (has(/\b(?:epc|e pe ce)\b/)) return topic('kontrolka-epc','now');
     if (has(/\b(?:volant\w*|rizeni)\b/) && has(/\b(?:tezko|ztezk\w*|ztuh\w*|tuh\w*|tahne|tahl\w*|stoci|zataci sam\w*)\b/) &&
