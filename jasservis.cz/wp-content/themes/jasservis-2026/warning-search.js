@@ -1806,10 +1806,12 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         return {items:[guideInfo,guide,service,next],noTopicAI:true,message:finish(code +
           ' – podle samotného kódu nelze určit díl k výměně. V protokolu ověřte název řídicí jednotky a přesný text závady. Před výměnou je potřeba ověřit příčinu na konkrétním voze.')};
       }
+      // A link to a whole article (no section) has no example for this code: the sentence about an example is left out.
+      const example = codePassages.get(code).path.includes('#');
       const note = shopText(
-        'Článek uvádí příklad. Ověřte provedení vozu, název řídicí jednotky a přesný text závady. Kód sám neurčuje vadný díl.',
-        'The article gives an example. Check the vehicle variant, control module and exact fault text. The code alone cannot identify a failed part.',
-        'Der Artikel zeigt ein Beispiel. Fahrzeugvariante, Steuergerät und genauen Fehlertext prüfen. Der Code allein belegt keinen Bauteildefekt.');
+        (example?'Článek uvádí příklad. ':'')+'Ověřte provedení vozu, název řídicí jednotky a přesný text závady. Kód sám neurčuje vadný díl.',
+        (example?'The article gives an example. ':'')+'Check the vehicle variant, control module and exact fault text. The code alone cannot identify a failed part.',
+        (example?'Der Artikel zeigt ein Beispiel. ':'')+'Fahrzeugvariante, Steuergerät und genauen Fehlertext prüfen. Der Code allein belegt keinen Bauteildefekt.');
       return {items:[guide,service,next],noTopicAI:true,message:finish(guide.title+'. '+note)};
     }
     const example = shortExamples.get(code);
