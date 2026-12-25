@@ -9,6 +9,7 @@ case "${1:-}" in
     ADVISOR_WEBROOT="${ADVISOR_WEBROOT:-..}" node automotive/verify.mjs "${RUNNER_TEMP:-/tmp}/automotive-results.json"
     node --test check-vehicle-registry.mjs check-published-ai.mjs check-guide-claims.mjs
     python3 check-advisor.py
+    python3 check-regression-pairs.py
     python3 check-advisor-language.py ;;
   chromium|webkit)
     python3 check-advisor-shop.py --engine "$1"
