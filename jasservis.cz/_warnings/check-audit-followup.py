@@ -203,6 +203,8 @@ try:
             ask('V autě smrdí vejfuk a bolí nás hlava',r'čerstvý vzduch.*155.*112','/spaliny-v-kabine/')
             expect(status.locator('a[href="tel:155"]')).to_be_visible()
             ask('V autě nesmrdí vejfuk, jen se mlží skla',r'!čerstvý vzduch',None)
+            ask('Není tam kouř, do auta jdou spaliny',r'čerstvý vzduch.*155.*112','/spaliny-v-kabine/')
+            ask('Necítím plíseň, z výdechů jde smrad výfuku',r'čerstvý vzduch.*155.*112','/spaliny-v-kabine/')
             ask('Teplota 120, začala se vařit voda pod kapotou',r'zastavte.*kapotu neotvírejte','/motor-se-prehriva/')
             ask('Červená kontrolka dobíjení a ztěžkl volant',r'zastavte.*dál nejeďte','/volant-za-jizdy-ztezkne/')
             ask('Mám na gumě šišku, na dálnici v pravém pruhu',r'dál nejeďte','/defekt-pneumatiky/')
@@ -818,6 +820,11 @@ try:
                 ('Smell of exhaust through the air conditioning',r'fresh air.*155.*112','/spaliny-v-kabine/'),
                 ('No exhaust smell from the vents, the air conditioning just smells musty',r'!fresh air',None),
                 ('The vents do not smell of exhaust, only the fan is noisy',r'!fresh air',None),
+                # Revision 4: a denial of something else does not cancel the fumes; a denial or the end of the fumes does
+                ('There is no smoke, exhaust fumes are getting into my car',r'fresh air.*155.*112','/spaliny-v-kabine/'),
+                ("I don't smell mold, I smell exhaust from the vents",r'fresh air.*155.*112','/spaliny-v-kabine/'),
+                ('Exhaust fumes are not coming through the vents',r'!fresh air',None),
+                ('Exhaust fumes are outside the car, not inside the cabin',r'!fresh air',None),
                 ('My front wipers stopped working in heavy rain',r'stop safely','/sterace-prestaly-stirat/'),
                 ('I broke down on the railway crossing and the barriers are coming down',r'clear of the tracks.*112','/odtah-nepojizdneho-vozu/'),
             ],
@@ -841,6 +848,9 @@ try:
                 ('Aus der Klimaanlage kommt Abgasgeruch',r'ins Freie.*155.*112','/spaliny-v-kabine/'),
                 ('Aus der Lüftung riecht es nicht nach Abgasen, nur muffig',r'!ins Freie',None),
                 ('Kein Abgasgeruch aus den Düsen, nur das Gebläse ist laut',r'!ins Freie',None),
+                ('Kein Rauch, Abgase kommen durch die Heizung ins Auto',r'ins Freie.*155.*112','/spaliny-v-kabine/'),
+                ('Die Luft aus der Heizung stinkt nach Abgasen',r'ins Freie.*155.*112','/spaliny-v-kabine/'),
+                ('Abgase kommen nicht durch die Heizung ins Auto',r'!ins Freie',None),
                 ('Die Frontscheibenwischer sind im starken Regen ausgefallen',r'sicher an.*nicht weiter','/sterace-prestaly-stirat/'),
             ],
         }

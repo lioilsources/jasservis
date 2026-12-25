@@ -6237,28 +6237,73 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
   }
   function cabinExhaust(q, make) {
     const exhaust=/\b(?:spalin\w*|(?:vyfukov\w*|vejfukov\w*) plyn\w*|(?:pach\w*|zapach\w*|smrad|puch) (?:(?:z|po) )?(?:vyfuk\w*|vejfuk\w*)|(?:tahne|tahnou|jde|jdou|fouka|leze|proudi|cpe se) (?:\w+ ){0,3}(?:vyfuk|vejfuk)(?:em|u)?(?! (?:drnci|bouch\w*|klep\w*|je deravy|rezne))|(?:citim|citit|citime|citis|cucham|citela jsem|citil jsem|citila jsem) (?:jakoby |asi |trochu )?(?:v aute |ve voze |v kabine |uvnitr )?(?:vyfuk|vejfuk)(?! (?:drnci|bouch[a-z]*|klep[a-z]*|je deravy|rezne))|(?:smrdi|zapacha) (?:mi )?(?:to )?(?:v aute |ve voze |v kabine |v interieru |uvnitr |vevnitr )?(?:po |jako z )?(?:vyfuk\w*|vejfuk\w*)|(?:vyfuk\w*|vejfuk\w*) (?:uvnitr|vevnitr|v aute|ve voze|v kabine))\b/;
+    // Revision 4: the negation, the end and the place belong to each exhaust mention, not to the whole message. A denial
+    // of something else ("není tam kouř", "no smoke", "kein Rauch", "I don't smell mold") does not cancel a report of
+    // exhaust fumes after it; a denial or an end of the fumes themselves does ("Exhaust fumes are not coming through the
+    // vents", "Abgasgeruch im Innenraum ist nicht mehr da"), and a cabin that is denied or set outside the car does not
+    // count ("Exhaust fumes are outside the car, not inside the cabin"). Uncertainty is no denial ("not sure if exhaust
+    // fumes are coming in" stays a report). An end of the fumes together with poisoning symptoms stays an emergency.
+    const otherHazard = /\b(?:kour\w*|kouri|dym\w*|plisen\w*|plisn\w*|zatuchl\w*|vlhk\w*|par[aiyu]?|mlh\w*|benzin\w*|naft\w*|spalenin\w*|smoke|smoky|mou?ld\w*|mildew|damp|musty|steam|fog\w*|burning|fuel|petrol|gasoline|rauch\w*|schimmel\w*|muffig\w*|feucht\w*|dampf\w*|benzin\w*|diesel\w*|verbrannt\w*)\b/;
+    const poisoned = /\b(?:bol\w* (?:me |mi )?hlav\w*|hlava (?:me |mi )?bol\w*|zavrat\w*|toci se mi hlava|motam se|nevolno|nevolnost\w*|zvrac\w*|ospal\w*|zmaten\w*|omdl\w*|headache|head hurts|dizzy|dizziness|nause\w*|feel sick|vomit\w*|drowsy|sleepy|confused|faint\w*|kopfschmerz\w*|kopfweh|schwindel\w*|ubel|ubelkeit|erbrech\w*|benommen|mude|verwirrt|ohnmacht\w*)\b/.test(q);
+    const words = s => s.trim() ? s.trim().split(/\s+/) : [];
+    const negatedBefore = (before, negators, allowed) => {
+      const w = words(before);
+      for (let n = w.length - 1; n >= Math.max(0, w.length - 4); n--) {
+        if (!negators.test(w[n])) continue;
+        const between = w.slice(n + 1);
+        return between.length <= 3 && between.every(x => allowed.test(x));
+      }
+      return false;
+    };
     const present=symptomClauses(q).some(clause=>{
       const hit=exhaust.exec(clause);
       if (!hit || !/\b(?:kabin\w*|interier\w*|uvnitr|vevnitr|v aute|ve voze|do auta|do vozu|do kabiny|(?:z|od|ze) (?:klimatizace|klimosky|klimy|ventilace|vydechu|vyduchu|topeni|ventilatoru)|vydech\w*|vyduch\w*|ventilac\w*)\b/.test(clause)) return false;
       if (/\b(?:neunikaj\w*|nejdou|nejde|nepronik\w*|nejde o|nejsou|nedostava\w*) (?:\w+ ){0,3}(?:do auta|do vozu|do kabiny|spaliny|smrad)\b/.test(clause)) return false;
       const before=clause.slice(0,hit.index);
       const after=clause.slice(hit.index+hit[0].length);
-      return !/\b(?:neciti\w*|necuch\w*|nesmrd\w*|nezapach\w*|zadn\w*|bez|nejsou|neni) (?:\w+ ){0,5}$/.test(before) &&
-        !/^(?: (?!a |jen |pouze )\w+){0,4} (?:neciti\w*|nesmrd\w*|nezapach\w*|nejsou|neni)\b/.test(after);
+      const negBefore=/\b(?:neciti\w*|necuch\w*|nesmrd\w*|nezapach\w*|zadn\w*|bez|nejsou|neni) ((?:\w+ ){0,5})$/.exec(before);
+      if (negBefore && !otherHazard.test(negBefore[1])) return false;
+      if (/^(?: (?!a |jen |pouze )\w+){0,4} (?:neciti\w*|nesmrd\w*|nezapach\w*|nejsou|neni)\b/.test(after)) return false;
+      if (/^(?: \w+){0,4} (?:prestal\w*|prestav\w*|zmizel\w*|odeznel\w*|odeznival\w*|vyvetral\w*|uz nejsou|uz neni|uz nejdou|uz nejde)\b/.test(after)) return poisoned;
+      return true;
     });
-    // The cabin can also be named through the air path: vents, heater, blower, ventilation or air conditioning
-    // ("Exhaust fumes are coming from the vents", "Aus der Lüftung riecht es nach Abgasen"). An exhaust word stays
-    // required, so an ordinary air-conditioning smell is not taken for exhaust fumes.
     const nearby = language === 'en'
-      ? /\b(?:inside (?:the |my )?(?:cabin|car|vehicle)|in(?:to)? (?:the |my )?(?:cabin|car|vehicle)|(?:air |dashboard |heater |ac |a c )?vents?|ventilation|heater|heating|blower|(?:the |my )?(?:air conditioning|aircon|a c|ac|climate control|fan))\b/
-      : /\b(?:im (?:innenraum|auto|wagen|fahrzeug)|in der kabine|in den innenraum|ins (?:auto|fahrzeug)|(?:aus|durch) (?:der |den |die )?(?:luftung|lueftung|heizung|klimaanlage|klima|geblase|geblaese|dusen|duesen|luftdusen|luftduesen)\w*|(?:luftung|lueftung|heizung|klimaanlage|geblase|geblaese|luftdusen|luftduesen|luftungsdusen|lueftungsduesen)\w*)\b/;
+      ? /\b(?:inside (?:the |my |our )?(?:cabin|car|vehicle|van|truck|bus|camper|motorhome|minibus)|in(?:to)? (?:the |my |our )?(?:cabin|car|vehicle|van|truck|bus|camper|motorhome|minibus)|(?:air |dashboard |heater |ac |a c )?vents?|ventilation|heater|heating|blower|(?:the |my )?(?:air conditioning|aircon|a c|ac|climate control|fan))\b/
+      : /\b(?:im (?:innenraum|auto|wagen|fahrzeug|transporter|bus|wohnmobil|lkw)|in der kabine|in den (?:innenraum|transporter|bus)|ins (?:auto|fahrzeug|wohnmobil)|(?:aus|durch) (?:der |den |die |dem )?(?:luftung|lueftung|heizung|klimaanlage|klima|geblase|geblaese|dusen|duesen|luftdusen|luftduesen)\w*|(?:luftung|lueftung|heizung|klimaanlage|geblase|geblaese|luftdusen|luftduesen|luftungsdusen|lueftungsduesen)\w*)\b/;
+    const deniedCabin = language === 'en'
+      ? /\b(?:not|never|no longer) (?:inside|in|into) (?:the |my |our )?(?:cabin|car|vehicle|van|truck|bus)\b/g
+      : /\bnicht (?:im (?:innenraum|auto|wagen|fahrzeug)|in der kabine|in den innenraum|ins (?:auto|fahrzeug))\b/g;
+    const outsideCar = language === 'en'
+      ? /\b(?:outside (?:the |my )?(?:car|vehicle|van|cabin)|outdoors|from outside)\b/
+      : /\b(?:drau(?:ß|ss| )en|au(?:ß|ss)erhalb (?:des |vom )?(?:autos?|fahrzeugs?)|von au(?:ß|ss)en)/;
     const foreign = language === 'en'
-      ? /\b(?:exhaust (?:gases|gas|fumes|smell|odou?r)|(?:smell|smells|smelling) (?:of |like )?exhaust|exhaust (?:is |are )?(?:coming|getting|leaking|blowing|seeping))\b/
-      : /\b(?:abgasgeruch|riech\w* (?:es )?nach abgas\w*|abgas\w* (?:im|in|aus|durch|kommen|kommt|dringen|dringt|stromen|stromt|ziehen|zieht))\b/;
-    const denied = language === 'en'
-      ? /\b(?:no|without|not|don t|doesn t) (?:\w+ ){0,3}(?:exhaust|smell)\b/
-      : /\b(?:kein\w*|ohne) (?:\w+ ){0,3}abgas\w*\b|\briech\w* (?:es )?nicht nach abgas\w*\b/;
-    if (czech ? !present : !(language==='en' && q==='cabin fumes') && !q.split(/\b(?:but|aber|sondern)\b/).some(s=>nearby.test(s) && foreign.test(s) && !denied.test(s))) return;
+      ? /\b(?:exhaust (?:gases|gas|fumes|smell|odou?r|stench)|(?:smell|smells|smelling|stinks?|stinking|reeks?|reeking) (?:of |like )?exhaust|exhaust (?:is |are )?(?:coming|getting|leaking|blowing|seeping|pouring))\b/g
+      : /\b(?:abgasgeruch|abgasgestank|(?:riech|stink)\w* (?:es )?(?:\w+ ){0,2}nach abgas\w*|abgas\w* (?:im|in|aus|durch|kommen|kommt|dringen|dringt|stromen|stromt|ziehen|zieht|gelangen|gelangt))\b/g;
+    const negator = language === 'en'
+      ? /^(?:no|not|never|without|cannot|can t|don t|doesn t|didn t|isn t|aren t|wasn t|weren t|haven t|hasn t|won t|nor)$/
+      : /^(?:kein\w*|ohne|nicht|nie|niemals|weder)$/;
+    const allowed = language === 'en'
+      ? /^(?:any|real|actual|more|longer|really|even|a|an|strong|the|of|like|is|are|there|be|being|ever|smell|smells|smelling|notice|noticed|detect|feel|blowing|bringing|letting|pushing|leaking|giving|emitting|producing|coming|getting|in|out)$/
+      : /^(?:mehr|wirklich|richtig|starke[nrs]?|es|das|ein|einen|eine|der|die|den|so|mal|uberhaupt|nach|geruch)$/;
+    const negatedInside = language === 'en' ? /\b(?:no|not|never|don t|doesn t|cannot)\b/ : /\b(?:nicht|kein\w*|nie)\b/;
+    const negatedAfter = language === 'en'
+      ? /^(?: \w+){0,3} (?:not|no longer|never)\b/
+      : /^(?: \w+){0,3} (?:nicht|nie|niemals)\b/;
+    const endedAfter = language === 'en'
+      ? /^(?: \w+){0,4} (?:stopped|gone|disappeared|cleared|went away|faded)\b/
+      : /^(?: \w+){0,4} (?:weg|verschwunden|vorbei|aufgehort|verflogen)\b/;
+    const reportedForeign = s => {
+      const cabin = s.replace(deniedCabin, ' ');
+      if (!nearby.test(cabin) || (outsideCar.test(s) && cabin !== s)) return false;
+      for (const m of s.matchAll(foreign)) {
+        const before = s.slice(0, m.index), after = s.slice(m.index + m[0].length);
+        if (negatedInside.test(m[0]) || negatedBefore(before, negator, allowed) || negatedAfter.test(after)) continue;
+        if (endedAfter.test(after)) { if (poisoned) return true; continue; }
+        return true;
+      }
+      return false;
+    };
+    if (czech ? !present : !(language==='en' && q==='cabin fumes') && !q.split(/\b(?:but|aber|sondern|however|jedoch|doch)\b/).some(reportedForeign)) return;
     const guide={title:shopText('Spaliny v kabině: co udělat hned','Exhaust fumes in the cabin: what to do now','Abgase im Innenraum: erste Schritte'),href:guideHref('../rady-pro-ridice/spaliny-v-kabine/#article-now',make),description:ui.guide};
     return {...answer(shopText(
       'Bezpečně zastavte, vypněte motor a po bezpečném vystoupení dostaňte posádku na čerstvý vzduch. Dál nejeďte. Při bolesti hlavy, závrati nebo podezření na otravu volejte v Česku hned 155 nebo 112. Jinde v EU volejte 112.',
