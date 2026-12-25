@@ -6267,7 +6267,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const L = (c, e, d) => cs ? c : en ? e : d;
     const mentionRe = L(
       /\b(?:spalin\w*|(?:vyfukov\w*|vejfukov\w*) plyn\w*|(?:pach\w*|zapach\w*|smrad\w*|puch) (?:(?:z|ze|po|od) )?(?:vyfuk\w*|vejfuk\w*)|(?:tahne|tahnou|jde|jdou|fouka|foukaji|leze|lezou|proudi|cpe se) (?:\w+ ){0,3}(?:vyfuk|vejfuk)(?:em|u)?(?! (?:drnci|bouch\w*|klep\w*|je deravy|rezne|je hlasit\w*))|(?:citim|citit|citime|citis|citi|cucham|citil\w*|citela) (?:\w+ ){0,2}(?:vyfuk|vejfuk)(?! (?:drnci|bouch\w*|klep\w*|je deravy|rezne|je hlasit\w*))|(?:smrdi|smrdej|smrdel\w*|zapacha\w*|pachne|pachnou|pachlo|cpi|cpelo) (?:(?!a |ale |nebo |ani |protoze |zatimco |ze |po |jako |z |od )\w+ ){0,5}(?:po |jako z |jako od |jako )?(?:vyfuk\w*|vejfuk\w*)(?! (?:drnci|bouch\w*|klep\w*|je deravy|rezne|je hlasit\w*))|(?:vyfuk\w*|vejfuk\w*) (?:uvnitr|vevnitr|v aute|ve voze|v kabine)|(?:vyfuk|vejfuk|vyfukove plyny) (?:tahne|tahnou|jde|jdou|fouka|leze|proudi|se dostava|smrdi) (?:\w+ )?(?:dovnitr|do\b|sem|v\b|ve\b)|(?:je |jsou )?cit(?:it|ti) (?:\w+ ){0,2}vyfuk\w*)\b/g,
-      /\b(?:exhaust (?:gases|gas|fumes|smell|odou?r|stench|smoke)|(?:smell|smells|smelling|smelled|smelt|stinks?|stinking|reeks?|reeking|fills?|filled|filling) (?:\w+ ){0,2}(?:of |like |with )?exhaust|exhaust (?:is |are |was )?(?:coming|getting|leaking|blowing|seeping|pouring|entering|flowing|drifting|filling|in|inside|into)|fumes from the exhaust)\b/g,
+      /\b(?:exhaust (?:gases|gas|fumes|smell|odou?r|stench|smoke)|(?:smell|smells|smelling|smelled|smelt|stinks?|stinking|reeks?|reeking|fills?|filled|filling) (?:\w+ ){0,2}(?:of |like |with )?exhaust|exhaust (?:is |are |was )?(?:coming|getting|leaking|blowing|seeping|pouring|entering|flowing|drifting|filling|in|inside|into)|fumes from the exhaust|fumes)\b/g,
       /\b(?:abgasgeruch\w*|abgasgestank|auspuffgeruch\w*|auspuffgase\w*|(?:riech|stink)\w* (?:(?!aber |und |sondern |doch |obwohl |oder |nach )\w+ ){0,3}nach (?:dem )?auspuff\w*|(?:riech|stink|merke|merkt|bemerk)\w* (?:(?!aber |und |sondern |doch |obwohl |oder )\w+ ){0,3}(?:nach )?abgas\w*|abgas(?:e|en|es)?(?! ?(?:anlage|reinigung|ruckfuhrung|warn|kontroll|norm|skandal|temperatur|sensor|klappe|kruemmer|krummer|turbo)))\b/g);
     const stem = L(/^(?:spalin\w*|vyfuk\w*|vejfuk\w*)$/, /^exhaust$/, /^(?:abgas\w*|auspuff\w*)$/);
     const spaceRe = L(
@@ -6302,7 +6302,11 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       /\b(?:not (?:sure|certain)|unsure|uncertain|dont know|cant tell|cannot tell|no idea|i wonder|not clear|i think|maybe|might|perhaps|possibly)\b/,
       /\b(?:nicht sicher|unsicher|weiss nicht|wei nicht|keine ahnung|unklar|ich glaube|vielleicht|moglicherweise|moeglicherweise|bin mir nicht)\b/);
     const anyNeg = L(/^(?:vubec|nijak)$/, /^(?:whatsoever|all)$/, /^(?:fall|keinesfalls|gar|uberhaupt)$/);
-    const mentions = spans(mentionRe), space = spans(spaceRe), device = spans(deviceRe), outside = spans(outsideRe);
+    // bare "fumes" ("cabin fumes") counts unless another source is named right before it (fuel, paint, coolant…)
+    const otherFumes = /^(?:fuel|petrol|gas|gasoline|diesel|paint|coolant|antifreeze|glycol|battery|oil|acid|chemical|glue|cleaner|cigarette|solvent)$/;
+    const raw = spans(mentionRe);
+    // a bare "fumes" right after another mention is the same mention ("smell exhaust fumes")
+    const mentions = raw.filter(([a, b, t]) => !(t === 'fumes' && (otherFumes.test(T[a - 1] || '') || raw.some(([, y]) => y === a - 1)))), space = spans(spaceRe), device = spans(deviceRe), outside = spans(outsideRe);
     if (!mentions.length) return;
     const inM = k => mentions.some(([a, b]) => k >= a && k <= b);
     const symptom = L(
