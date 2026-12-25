@@ -6236,6 +6236,13 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     });
   }
   function cabinExhaust(q, make, late = false) {
+    // Revision 7 (review of revision 6): the question is read sentence by sentence and clause by clause. Folding drops the
+    // punctuation, so the breaks are taken from what the driver typed (typedQuestion): a full stop, question or exclamation
+    // mark, semicolon, colon or new line ends a sentence, a comma or a dash ends a clause. A mention is judged in its own
+    // clause; another clause without a mention adds to the nearest mention only what it says about the smell ("Cítíme to
+    // uvnitř", "there is no odor inside the car", "im Wagen riecht es überhaupt nicht", "Ustalo to"); a clause about
+    // another event ("V kabině slyším hučení", "Inside, the blower clicks") adds nothing. Symptoms that the question places
+    // before the trip ("už před cestou", "before I left", "vor der Fahrt") are not counted.
     // Revision 6 (review of revision 5): a reading of every exhaust mention as an event with its own status, place and
     // people. The folded question has no punctuation, so places are bound to a mention locally: its scope runs from the
     // previous to the next mention and stops at a contrast conjunction (ale, but, aber, obwohl…). In the scope:
@@ -6260,7 +6267,8 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     // or without a place), unless the question names another smell or problem (musty, clutch, fuel, steam, smoke…).
     const en = language === 'en', de = language === 'de', cs = !en && !de;
     let s = ' ' + q.replace(/ß/g, 'ss') + ' '; // fold() keeps ß, which \w does not match ("riecht nur draußen nach Auspuff")
-    if (en) s = s.replace(/ (do|does|did|is|are|was|were|have|has|had|wo|ca|could|should|would|ai)n t /g, ' $1nt ').replace(/ can not /g, ' cannot ').replace(/ (i|you|we|they|it|there|that) (m|s|re|ve|ll|d) /g, ' $1$2 ');
+    const joinEn = x => x.replace(/ (do|does|did|is|are|was|were|have|has|had|wo|ca|could|should|would|ai)n t /g, ' $1nt ').replace(/ can not /g, ' cannot ').replace(/ (i|you|we|they|it|there|that) (m|s|re|ve|ll|d) /g, ' $1$2 ');
+    if (en) s = joinEn(s);
     s = s.replace(/\s+/g, ' ');
     const T = s.trim().split(' ');
     // token index of a character offset in s (s starts with one space)
@@ -6268,21 +6276,37 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const tokAt = off => { let k = 0; while (k + 1 < starts.length && starts[k + 1] <= off) k++; return k; };
     const spans = re => [...s.matchAll(re)].map(m => { const a = tokAt(m.index + (m[0].startsWith(' ') ? 1 : 0)); return [a, tokAt(m.index + m[0].trimEnd().length - 1), m[0].trim()]; });
     const L = (c, e, d) => cs ? c : en ? e : d;
+    // sentence and clause of every token, from the punctuation the driver typed (no typed text: one sentence, one clause)
+    const sentOf = T.map(() => 0), clauseOf = T.map(() => 0);
+    {
+      const prep = t => { let x = ' ' + fold(String(t)).replace(/ß/g, 'ss') + ' '; if (en) x = joinEn(x.replace(/\s+/g, ' ')); return x.trim().split(/\s+/).filter(Boolean); };
+      const parts = String(typeof typedQuestion === 'string' ? typedQuestion : '').split(/([.!?;:\n]+|,|\s[-–—]\s)/);
+      const cuts = []; let from = 0;
+      for (let i = 0; i + 2 < parts.length; i += 2) {
+        const left = prep(parts[i]), right = prep(parts.slice(i + 2).join(' '));
+        if (!left.length || !right.length) continue;
+        const pat = [...left.slice(-2), ...right.slice(0, 2)], k0 = Math.min(2, left.length);
+        for (let k = from; k + pat.length <= T.length; k++) if (pat.every((w, j) => T[k + j] === w)) { cuts.push([k + k0, /[.!?;:\n]/.test(parts[i + 1])]); from = k + k0; break; }
+      }
+      let sId = 0, cId = 0, ci = 0;
+      for (let k = 0; k < T.length; k++) { while (ci < cuts.length && cuts[ci][0] === k) { cId++; if (cuts[ci][1]) sId++; ci++; } sentOf[k] = sId; clauseOf[k] = cId; }
+    }
+    const clauseRange = c => { const ks = T.map((w, k) => k).filter(k => clauseOf[k] === c); return [ks[0], ks[ks.length - 1]]; };
     const mentionRe = L(
-      /\b(?:spalin\w*|(?:vyfukov\w*|vejfukov\w*) plyn\w*|(?:pach\w*|zapach\w*|smrad\w*|puch) (?:(?:z|ze|po|od) )?(?:vyfuk\w*|vejfuk\w*)|(?:tahne|tahnou|jde|jdou|fouka|foukaji|leze|lezou|proudi|cpe se) (?:\w+ ){0,3}(?:vyfuk|vejfuk)(?:em|u)?(?! (?:drnci|bouch\w*|klep\w*|je deravy|rezne|je hlasit\w*))|(?:citim|citit|citime|citis|citi|cucham|citil\w*|citela) (?:\w+ ){0,2}(?:vyfuk|vejfuk)(?! (?:drnci|bouch\w*|klep\w*|je deravy|rezne|je hlasit\w*))|(?:smrdi|smrdej|smrdel\w*|zapacha\w*|pachne|pachnou|pachlo|cpi|cpelo) (?:(?!a |ale |nebo |ani |protoze |zatimco |ze |po |jako |z |od )\w+ ){0,5}(?:po |jako z |jako od |jako )?(?:vyfuk\w*|vejfuk\w*)(?! (?:drnci|bouch\w*|klep\w*|je deravy|rezne|je hlasit\w*))|(?:vyfuk\w*|vejfuk\w*) (?:uvnitr|vevnitr|v aute|ve voze|v kabine)|(?:vyfuk|vejfuk|vyfukove plyny) (?:tahne|tahnou|jde|jdou|fouka|leze|proudi|se dostava|smrdi) (?:\w+ )?(?:dovnitr|do\b|sem|v\b|ve\b)|(?:je |jsou )?cit(?:it|ti) (?:\w+ ){0,2}vyfuk\w*)\b/g,
-      /\b(?:exhaust (?:gases|gas|fumes|smell|odou?r|stench|smoke)|(?:smell|smells|smelling|smelled|smelt|stinks?|stinking|reeks?|reeking|fills?|filled|filling) (?:\w+ ){0,2}(?:of |like |with )?exhaust|exhaust (?:is |are |was )?(?:coming|getting|leaking|blowing|seeping|pouring|entering|flowing|drifting|filling|in|inside|into)|fumes from the exhaust|fumes|exhaust(?! (?:pipes?|system|tips?|manifold|silencer|muffler|hangers?|brackets?|rattl\w*|bang\w*|is (?:loud|noisy)|sounds?|noise|note|valve|brake|flap|temperature|gas temperature|sensor|clamp|gasket)))\b/g,
-      /\b(?:abgasgeruch\w*|abgasgestank|auspuffgeruch\w*|auspuffgase\w*|(?:riech|stink)\w* (?:(?!aber |und |sondern |doch |obwohl |oder |nach )\w+ ){0,3}nach (?:dem )?auspuff\w*|(?:riech|stink|merke|merkt|bemerk)\w* (?:(?!aber |und |sondern |doch |obwohl |oder )\w+ ){0,3}(?:nach )?abgas\w*|abgas(?:e|en|es)?(?! ?(?:anlage|reinigung|ruckfuhrung|warn|kontroll|norm|skandal|temperatur|sensor|klappe|kruemmer|krummer|turbo)))\b/g);
-    const stem = L(/^(?:spalin\w*|vyfuk\w*|vejfuk\w*)$/, /^exhaust$/, /^(?:abgas\w*|auspuff\w*)$/);
+      /\b(?:spalin\w*|(?:vyfukov\w*|vejfukov\w*) plyn\w*|(?:pach\w*|zapach\w*|smrad\w*|puch) (?:(?:z|ze|po|od) )?(?:vyfuk\w*|vejfuk\w*)|(?:tahne|tahnou|jde|jdou|fouka|foukaji|leze|lezou|proudi|cpe se) (?:\w+ ){0,3}(?:vyfuk|vejfuk)(?:em|u)?(?! (?:drnci|bouch\w*|klep\w*|je deravy|rezne|je hlasit\w*))|(?:citim|citit|citime|citis|citi|cucham|citil\w*|citela) (?:\w+ ){0,2}(?:vyfuk|vejfuk)(?! (?:drnci|bouch\w*|klep\w*|je deravy|rezne|je hlasit\w*))|(?:smrdi|smrdej|smrdel\w*|zapacha\w*|pachne|pachnou|pachlo|cpi|cpelo) (?:(?!a |ale |nebo |ani |protoze |zatimco |ze |po |jako |z |od )\w+ ){0,5}(?:po |jako z |jako od |jako )?(?:vyfuk\w*|vejfuk\w*)(?! (?:drnci|bouch\w*|klep\w*|je deravy|rezne|je hlasit\w*))|(?:vyfuk\w*|vejfuk\w*) (?:uvnitr|vevnitr|v aute|ve voze|v kabine)|(?:vyfuk|vejfuk|vyfukove plyny) (?:tahne|tahnou|jde|jdou|fouka|leze|proudi|se dostava|smrdi) (?:\w+ )?(?:dovnitr|do\b|sem|v\b|ve\b)|(?:je |jsou )?cit(?:it|ti) (?:\w+ ){0,2}vyfuk\w*|po vyfuk\w*)\b/g,
+      /\b(?:tailpipe (?:smell|odou?r|fumes|stench|gas(?:es)?)|exhaust (?:gases|gas|fumes|smell|odou?r|stench|smoke)|(?:smell|smells|smelling|smelled|smelt|stinks?|stinking|stank|reeks?|reeking|reeked|fills?|filled|filling) (?:\w+ ){0,2}(?:of |like |with )?exhaust|exhaust (?:is |are |was )?(?:coming|getting|leaking|blowing|seeping|pouring|entering|flowing|drifting|filling|in|inside|into)|fumes from the exhaust|fumes|exhaust(?! (?:pipes?|system|tips?|manifold|silencer|muffler|hangers?|brackets?|rattl\w*|bang\w*|is (?:loud|noisy)|sounds?|noise|note|valve|brake|flap|temperature|gas temperature|sensor|clamp|gasket)))\b/g,
+      /\b(?:abgasgeruch\w*|abgasgestank|auspuffgeruch\w*|auspuffgase\w*|(?:riech|roch|stink|stank)\w* (?:(?!aber |und |sondern |doch |obwohl |oder |nach )\w+ ){0,3}nach (?:dem )?auspuff\w*|(?:riech|roch|stink|stank|merke|merkt|bemerk)\w* (?:(?!aber |und |sondern |doch |obwohl |oder )\w+ ){0,3}(?:nach )?abgas\w*|abgas(?:e|en|es)?(?! ?(?:anlage|reinigung|ruckfuhrung|warn|kontroll|norm|skandal|temperatur|sensor|klappe|kruemmer|krummer|turbo)))\b/g);
+    const stem = L(/^(?:spalin\w*|vyfuk\w*|vejfuk\w*)$/, /^(?:exhaust|tailpipe)$/, /^(?:abgas\w*|auspuff\w*)$/);
     const spaceRe = L(
-      /\b(?:(?:auto|vuz|dodavka|obytnak|kabina|interier) (?=(?:\w+ )?(?:smrdi|zapacha|je plne|je plna|se plni|plni se))|kabin\w*|interier\w*|uvnitr|vevnitr|dovnitr|(?:v|ve|do) (?:aute|auta|autu|voze|vozu|vozidle|vozidla|dodavce|dodavky|dodavku|obytnaku|obytnak|obytnem aute|obytnem voze|karavanu|karavan|autobusu|autobuse|minibusu|kamionu|nakladaku|kabine|kabiny|interieru|pickupu|suv))\b/g,
-      /\b(?:(?:the |my |our |this )?(?:car|van|vehicle|camper|truck|bus|motorhome|cabin) (?=(?:\w+ )?(?:fills|filled|filling|smells|smelled|stinks|reeks))|(?:inside|in|into|entering|filling|fills|filled) (?:the |my |our |this )?(?:cabin|car|vehicle|van|truck|bus|camper|campervan|motorhome|minibus|rv|suv|cab)|(?:getting|coming|seeping|leaking|blowing|pouring|drifting|creeping) in|inside|cabin|interior|passenger compartment)\b/g,
-      /\b(?:(?:das |der |unser |mein )?(?:auto|wagen|fahrzeug|wohnmobil|transporter|innenraum) (?=(?:\w+ )?(?:riecht|stinkt|ist voll|fullt sich))|(?:im|ins|in den|in die|in das) (?:innenraum|fahrzeuginnenraum|auto|wagen|fahrzeug|transporter|bus|kleinbus|wohnmobil|reisemobil|camper|kastenwagen|lkw|pkw|suv|kabine|cockpit|innere)|in der kabine|innenraum|fahrzeuginnenraum|cockpit|drinnen|innen|nach innen|herein|rein)\b/g);
-    const deviceRe = L(/\b(?:klimatizac\w*|klimosk\w*|klim[aeyu]|ventilac\w*|vetrak\w*|vetrani|vydech\w*|vyduch\w*|topeni|ventilator\w*|okn[oaeu]|okenk\w*|podlah\w*|dvere|dveri)\b/g,
+      /\b(?:(?:auto|vuz|dodavka|obytnak|kabina|interier) (?=(?:\w+ ){0,2}(?:smrdi|smrdel\w*|zapacha\w*|pachne|pachlo|je plne|je plna|se plni|plni se|citit))|kabin\w*|interier\w*|vnitrek\w*|uvnitr|vevnitr|dovnitr|zevnitr|se zavrenymi (?:dvermi|okny)|(?:v|ve|do) (?:\w+(?:em|im|ym|eho|iho|yho) )?(?:aute|auta|autu|voze|vozu|vozidle|vozidla|dodavce|dodavky|dodavku|obytnaku|obytnak|obytnem aute|obytnem voze|karavanu|karavan|autobusu|autobuse|minibusu|kamionu|nakladaku|kabine|kabiny|interieru|pickupu|suv))\b/g,
+      /\b(?:(?:the |my |our |this )?(?:car|van|minivan|vehicle|camper|truck|bus|motorhome|cabin) (?=(?:\w+ )?(?:fills|filled|filling|smells|smelled|smelt|stinks|stank|reeks|reeked))|(?:inside|in|into|entering|filling|fills|filled) (?:the |my |our |this )?(?:(?:closed|heated|parked|locked|whole|entire|shut|enclosed|warm|stationary|moving) )?(?:cabin|car|vehicle|van|minivan|truck|bus|camper|campervan|motorhome|minibus|rv|suv|cab)|(?:in|into|inside) the (?:back|rear|front|middle) of the (?:car|van|minivan|camper|suv|bus|vehicle|motorhome|truck)|with (?:the )?(?:doors|windows) (?:shut|closed)|seated|sitting in (?:the )?(?:car|van)|(?:getting|coming|seeping|leaking|blowing|pouring|drifting|creeping|drawn|pulled|sucked) in|inside|cabin|interior|passenger compartment)\b/g,
+      /\b(?:(?:das |der |unser |mein )?(?:auto|wagen|fahrzeug|wohnmobil|transporter|innenraum|fahrgastraum) (?=(?:\w+ )?(?:riecht|roch|stinkt|stank|ist voll|fullt sich))|bei geschlossenen (?:turen|fenstern)|(?:im|ins|in den|in die|in das) (?:(?:geschlossenen|geheizten|ganzen|warmen|stehenden|parkenden|abgestellten) )?(?:innenraum|fahrgastraum|fahrzeuginnenraum|auto|wagen|fahrzeug|transporter|bus|kleinbus|wohnmobil|reisemobil|camper|kastenwagen|lkw|pkw|suv|kabine|cockpit|innere)|in der kabine|innenraum|fahrgastraum|fahrzeuginnenraum|cockpit|drinnen|innen|nach innen|nach drinnen|herein|rein)\b/g);
+    const deviceRe = L(/\b(?:klimatizac\w*|klimosk\w*|klim[aeyu]|ventilac\w*|vetrak\w*|vetrani|vetraci\w*|mrizk\w*|vyustk\w*|vyustek|vydech\w*|vyduch\w*|topeni|ventilator\w*|okn[oaeu]|okenk\w*|podlah\w*|dvere|dveri)\b/g,
       /\b(?:(?:air |dashboard |heater |ac |a c )?vents?|ventilation|heater|heating|blower|air conditioning|aircon|ac|climate control|fan|windows?|floor|doors?)\b/g,
       /\b(?:luftung\w*|lueftung\w*|heizung\w*|klimaanlage\w*|klima|geblase\w*|geblaese\w*|dusen|duesen|luftdusen|luftduesen|luftungsdusen|fenster|boden|tur|turen)\b/g);
-    const outsideRe = L(/\b(?:venku|zvenku|venkovn\w*|ven|mimo (?:auto|vuz|kabinu|vozidlo)|za autem|pred autem|(?:u|za) (?:vyfuku|vejfuku|vyfukove trubky|koncovky))\b/g,
-      /\b(?:outside|outdoors|from outside|out of the (?:exhaust|tailpipe|pipe)|at the (?:back|rear) of the car|behind the car|at the tailpipe)\b/g,
-      /\b(?:drau(?:ss|ß)en|drau en|au(?:ss|ß)erhalb|von au(?:ss|ß)en|(?:am|hinter) (?:dem )?(?:auspuff|auto)|hinten)\b/g);
+    const outsideRe = L(/\b(?:venku|zvenku|venkovn\w*|ven|mimo (?:auto|vuz|kabinu|vozidlo)|za autem|za vozem|pred autem|na ulici|(?:kolem|okolo) (?:auta|vozu)|(?:u|za) (?:\w+(?:iho|eho|yho) )?(?:vyfuku|vejfuku|vyfukove trubky|koncovky|narazniku))\b/g,
+      /\b(?:outside|outdoors|from outside|out of the (?:exhaust|tailpipe|pipe)|at the (?:back|rear) of the car|behind the (?:car|vehicle|van|truck)|(?:near|by|at|around) the (?:rear |back )?bumper|around the (?:car|vehicle|van)|(?:out )?(?:on|in) the street|confined to the street|at the tailpipe)\b/g,
+      /\b(?:drau(?:ss|ß)en|drau en|au(?:ss|ß)erhalb|von au(?:ss|ß)en|(?:am|hinter) (?:dem )?(?:auspuff|auto|wagen|fahrzeug|transporter)|(?:an|bei|hinter) der (?:hinteren )?sto(?:ss|ß)?stange|um(?:s| das) auto(?: herum)?|auf der stra(?:ss|ß)e|hinten(?! im| in))\b/g);
     const negWord = L(/^(?:ne\w{2,}|ne|bez|ani|nic|nikde|nikdo|nikoho|nikomu|zadn\w*)$/,
       /^(?:no|not|never|without|cannot|cant|dont|doesnt|didnt|isnt|arent|wasnt|werent|havent|hasnt|hadnt|wont|nor|none|nothing|nowhere|nobody|noone)$/,
       /^(?:kein\w*|ohne|nicht|nie|niemals|weder|nein|nichts|nirgends|nirgendwo|niemand)$/);
@@ -6298,12 +6322,12 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const pathWord = L(/^(?:z|ze|od|pres|skrz|zespod)$/, /^(?:from|through|via|out|of)$/, /^(?:aus|durch|uber|ueber|von)$/);
     const emitWord = L(/^(?:fouka\w*|tahne|tahnou|smrdi|smrdej|zapacha|jde|jdou|proudi|leze)$/, /^(?:blow|blows|blowing|blew|smell|smells|stink|stinks|reek|reeks)$/, /^(?:blast|blasen|riecht|stinkt|kommt|kommen|stromt|stromen|zieht)$/);
     const coord = L(/^(?:i|taky|take|nejen|a|rovnez)$/, /^(?:and|also|too|as|well|not|only|both)$/, /^(?:und|auch|nicht|nur|sowohl)$/);
-    const endRe = L(/\b(?:prestal\w*|prestav\w*|zmizel\w*|odeznel\w*|odezniv\w*|vyvetral\w*|vyprchal\w*|ustal\w*)\b/,
-      /\b(?:stopped|gone|disappeared|cleared|went away|go away|faded|vanished|no longer|anymore|any more|dissipated)\b/,
-      /\b(?:weg|verschwunden|vorbei|aufgehort|aufgehoert|verflogen|nicht mehr|kein\w* mehr|abgezogen)\b/);
-    const doubtRe = L(/\b(?:nevim|netusim|nedokazu|nemuzu|neumim|nejsem si|nevime|nejsme si)\b(?: \w+){0,4} (?:jestli|zda|zdali|jisty|jista|jisti|jist)\b|\b(?:asi|mozna|snad)\b/,
-      /\b(?:not (?:sure|certain)|unsure|uncertain|dont know|cant tell|cannot tell|no idea|i wonder|not clear|i think|maybe|might|perhaps|possibly)\b/,
-      /\b(?:nicht sicher|unsicher|weiss nicht|wei nicht|keine ahnung|unklar|ich glaube|vielleicht|moglicherweise|moeglicherweise|bin mir nicht)\b/);
+    const endRe = L(/\b(?:prestal\w*|prestav\w*|zmizel\w*|odeznel\w*|odezniv\w*|vyvetral\w*|vyprchal\w*|ustal\w*|pryc)\b/,
+      /\b(?:stopped|gone|disappeared|cleared|went away|go away|faded|vanished|no longer|anymore|any more|dissipated|aired out)\b/,
+      /\b(?:weg|verschwunden|vorbei|aufgehort|aufgehoert|verflogen|nicht mehr|kein\w* mehr|abgezogen|geluftet|gelueftet)\b/);
+    const doubtRe = L(/\b(?:nevim|netusim|nedokazu|nemuzu|neumim|nejsem si|nevime|nejsme si)\b(?: \w+){0,4} (?:jestli|zda|zdali|jisty|jista|jisti|jist)\b|\b(?:nemuzu|nemohu|nedokazu|nelze|nemuzeme) (?:\w+ )?vyloucit\b|\b(?:asi|mozna|snad)\b/,
+      /\b(?:not (?:sure|certain)|unsure|uncertain|dont know|cant tell|cannot tell|no idea|i wonder|not clear|i think|maybe|might|perhaps|possibly|(?:cant|cannot|couldnt|not) rule (?:it )?out)\b/,
+      /\b(?:nicht sicher|unsicher|weiss nicht|wei nicht|keine ahnung|unklar|ich glaube|vielleicht|moglicherweise|moeglicherweise|bin mir nicht|nicht ausschlie(?:ss|ß)en|nicht auszuschlie(?:ss|ß)en|vermutlich)\b/);
     const anyNeg = L(/^(?:vubec|nijak)$/, /^(?:whatsoever|all)$/, /^(?:fall|keinesfalls|gar|uberhaupt)$/);
     // bare "fumes" ("cabin fumes") counts unless another source is named right before it (fuel, paint, coolant…)
     const otherFumes = /^(?:fuel|petrol|gas|gasoline|diesel|paint|coolant|antifreeze|glycol|battery|oil|acid|chemical|glue|cleaner|cigarette|solvent)$/;
@@ -6313,11 +6337,18 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     if (!mentions.length) return;
     const inM = k => mentions.some(([a, b]) => k >= a && k <= b);
     const symptom = L(
-      /\b(?:hlav\w* (?:\w+ ){0,2}(?:bol\w*|toc\w*|mot\w*|tre\w*)|(?:bol\w*|toc\w*|mot\w*|tre\w*) (?:\w+ ){0,2}hlav\w*|zavrat\w*|motam se|nevolno|nevolnost\w*|(?:je|jsou|bylo) (?:\w+ )?(?:zle|spatne|nevolno)|zvrac\w*|vyzvrac\w*|ospal\w*|spavost\w*|usina\w*|nejde (?:\w+ )?probudit|malatn\w*|zmaten\w*|dezorient\w*|omdl\w*|slabost\w*|bezvedom\w*|dusnost\w*)\b/g,
+      /\b(?:hlav\w* (?:\w+ ){0,2}(?:bol\w*|toc\w*|mot\w*|tre\w*)|(?:bol\w*|toc\w*|mot\w*|tre\w*) (?:\w+ ){0,2}hlav\w*|zavrat\w*|motam se|nevolno|nevolnost\w*|(?:je|jsou|bylo) (?:\w+ ){0,2}(?:zle|spatne|nevolno)|zvrac\w*|vyzvrac\w*|ospal\w*|spavost\w*|usina\w*|nejde (?:\w+ )?probudit|malatn\w*|zmaten\w*|dezorient\w*|omdl\w*|slabost\w*|bezvedom\w*|dusnost\w*)\b/g,
       /\b(?:headaches?|head (?:hurts|aches|is (?:hurting|spinning|pounding))|dizz\w*|light ?headed|nause\w*|(?:feel|feels|feeling|felt|is|am|are) (?:\w+ )?(?:sick|ill|faint|weak|drowsy|sleepy|confused|lightheaded)|vomit\w*|throwing up|threw up|keeps? throwing up|drows\w*|sleepy|(?:trouble|hard|difficult\w*) (?:\w+ )?(?:staying awake|keeping awake|breathing)|falling asleep|confus\w*|disorient\w*|faint\w*|passed out|pass(?:es|ing)? out|unconscious|lethargic|short of breath|breathless)\b/g,
       /\b(?:kopfschmerz\w*|kopfweh|kopf (?:tut weh|schmerzt|drohnt|droehnt)|schwind\w*|ubel\w*|uebel\w*|(?:ist|wird|war) (?:\w+ ){0,2}(?:schlecht|ubel|uebel|schwindlig|schwindelig)|erbrech\w*|ubergeb\w*|uebergeb\w*|mude|muede|schlafrig|schlaefrig|kaum wach|benommen|verwirrt|ohnmacht\w*|ohnmaecht\w*|bewusstlos|atemnot)\b/g);
     const symNeg = w => isNeg(w) || /^(?:nobody|noone|niemand|keiner|nikdo|nikomu|nikoho|none|fine|gut|poradku)$/.test(w);
-    const symptoms = spans(symptom).some(([a, b]) => {
+    // a symptom in a clause without a mention that the question places before the trip ("už před cestou", "before I left",
+    // "vor der Fahrt") is not a sign of this exposure
+    const preTime = L(/\b(?:pred (?:jizdou|cestou|odjezdem|vyjezdem|nastupem)|uz (?:vcera|od rana|rano|predtim|pred)|vcera vecer|od rana)\b/,
+      /\b(?:before (?:the |my |our )?(?:drive|trip|ride|journey)|before (?:i|we) (?:left|set off|got in|drove)|last night|already (?:\w+ ){0,3}before|earlier (?:today|this morning) before)\b/,
+      /\b(?:vor der (?:fahrt|abfahrt|reise)|vor (?:dem )?losfahren|gestern abend|schon vorher|schon vor)\b/);
+    const mentionClauses = new Set(mentions.map(([a]) => clauseOf[a]));
+    const preexisting = ([a]) => { const c = clauseOf[a]; if (mentionClauses.has(c)) return false; const [x, y] = clauseRange(c); return preTime.test(T.slice(x, y + 1).join(' ')); };
+    const symptoms = spans(symptom).filter(sp => !preexisting(sp)).some(([a, b]) => {
       let f = Math.max(0, a - 3); for (let k = a - 1; k >= f; k--) if (conj.test(T[k])) { f = k + 1; break; }
       let t = Math.min(T.length, b + 4); for (let k = b + 1; k < t; k++) if (conj.test(T[k])) { t = k; break; }
       const before = T.slice(f, a), after = T.slice(b + 1, t);
@@ -6326,13 +6357,57 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       if (after.length && after.slice(0, 3).some(w => /^(?:keine?|keinen|nicht|none|no|not|ne)$/.test(w)) && !after.slice(0, 1).some(w => /^(?:and|a|und)$/.test(w))) return false;
       return true;
     });
+    // A clause without a mention adds to the nearest mention (the previous one, else the next; in its own sentence, or in a
+    // neighbouring sentence that has no mention and speaks of a smell) only what it says about the smell: inside denied
+    // ("v zavřeném voze žádný zápach", "no odor inside the car", "im Wagen riecht es überhaupt nicht", clean air inside),
+    // inside confirmed ("Cítíme to oba uvnitř vozu"), outside, or the end ("Ustalo to", "then it aired out"). A clause about
+    // another event or a device with its own state adds nothing ("V kabině slyším hučení", "Inside, the blower clicks").
+    const perceive = L(/^(?:cit\w*|cuch\w*|smrd\w*|pach\w*|zapach\w*|puch|smrad\w*)$/, /^(?:smell\w*|smelt|odou?rs?|stench|stink\w*|stank|reek\w*|whiff)$/, /^(?:riech\w*|roch\w*|geruch\w*|gestank|stink\w*|stank)$/);
+    const otherEvent = L(/^(?:slys\w*|vidim|vidime|vidi|videt|cvak\w*|pisk\w*|huc\w*|drnc\w*|klep\w*|bouch\w*)$/,
+      /^(?:hear\w*|see|sees|seeing|saw|click\w*|squeal\w*|rattl\w*|bang\w*|hum|humming|noise|sound)$/,
+      /^(?:hore|horen|hort|horte|sehe|sehen|sieht|klick\w*|quietsch\w*|ratter\w*|klapper\w*|brumm\w*|gerausch\w*)$/);
+    const ownState = /^(?:bezi|funguje|jede|topi|hreje|works|work|working|runs|running|on|off|lauft|laeuft|an|aus|funktioniert)$/;
+    const nothing = /^(?:nic|nothing|nichts|no|none|zadn\w*|kein\w*)$/;
+    const cleanAir = L(/\bvzduch\w* (?:\w+ )?(?:cist\w*|v poradku)\b|\bcist\w* vzduch/, /\bair (?:\w+ ){0,2}(?:is )?(?:fine|clean|ok|okay|fresh)\b/, /\bluft (?:\w+ ){0,3}(?:sauber|in ordnung|frisch)\b/);
+    const sentHasMention = x => mentions.some(([m]) => sentOf[m] === x);
+    // the previous mention, else the next one; a clause between two mentions of one sentence belongs to both
+    const owners = c => { const [cl] = clauseRange(c); let prev = -1; mentions.forEach(([m], j) => { if (m < cl) prev = j; }); const next = mentions.findIndex(([m]) => m > cl);
+      return [prev, next].filter((j, k) => j >= 0 && (k === 0 || prev < 0 || sentOf[mentions[j][0]] === sentOf[cl])); };
+    const attach = i => {
+      const res = {cabin: 0, outside: false, ended: false}, S = sentOf[mentions[i][0]];
+      for (const c of [...new Set(clauseOf)]) {
+        if (mentionClauses.has(c) || !owners(c).includes(i)) continue;
+        const [x, y] = clauseRange(c), cs2 = sentOf[x], same = cs2 === S;
+        if (!same && !(Math.abs(cs2 - S) === 1 && !sentHasMention(cs2))) continue;
+        const W = T.slice(x, y + 1), text = W.join(' ');
+        if (W.some(w => otherEvent.test(w) || ownState.test(w))) continue;
+        const perc = W.some(w => perceive.test(w)), neg = W.some(w => isNeg(w) || nothing.test(w));
+        const inSp = space.some(([u, v]) => u >= x && v <= y), inOut = outside.some(([u, v]) => u >= x && v <= y);
+        if (endRe.test(text) && (same || cs2 === S + 1)) res.ended = true;
+        if (!perc && !same) continue;
+        if (inSp && (neg || cleanAir.test(text))) res.cabin = -1;
+        else if (inSp && !W.some(w => otherNoun.test(w)) && res.cabin >= 0) res.cabin = 1;
+        if (inOut && !inSp && !neg) res.outside = true;
+      }
+      return res;
+    };
+    // a place or time at the start of a clause before "ale / but / aber" is not a statement of its own:
+    // "v autě na dálnici ale táhne výfukem" ("but" here is a particle)
+    const locTime = L(/^(?:na|v|ve|u|pri|za|do|po|dalnici|silnici|meste|parkovisti|garazi|rovince|kruhaci|jizdy|jizde|rano|vecer|vcera|dnes|ted|semaforu)$/,
+      /^(?:on|in|at|the|highway|motorway|road|town|city|parking|lot|garage|traffic|lights|while|driving|this|morning|today|yesterday)$/,
+      /^(?:auf|in|im|an|der|dem|die|autobahn|strasse|stadt|parkplatz|garage|ampel|wahrend|fahrt|heute|fruh|morgen|gestern)$/);
+    const particle = (k, from) => T.slice(from, k).every((w, j) => locTime.test(w) || space.some(([u, v]) => from + j >= u && from + j <= v));
     let reported = false, exposed = false, denied = false, unknownNow = false;
     mentions.forEach(([a, b], i) => {
       // scope: previous mention end … next mention start, cut at a contrast conjunction
       let lo = i ? mentions[i - 1][1] + 1 : 0, hi = i + 1 < mentions.length ? mentions[i + 1][0] - 1 : T.length - 1;
-      for (let k = a - 1; k >= lo; k--) if (contrast.test(T[k])) { lo = k + 1; break; }
-      for (let k = b + 1; k <= hi; k++) if (contrast.test(T[k])) { hi = k - 1; break; }
+      const [cLo, cHi] = clauseRange(clauseOf[a]);
+      lo = Math.max(lo, cLo); hi = Math.min(hi, cHi);
+      for (let k = a - 1; k >= lo; k--) if (contrast.test(T[k]) && !particle(k, cLo)) { lo = k + 1; break; }
+      for (let k = b + 1; k <= hi; k++) if (contrast.test(T[k]) && !particle(k, cLo)) { hi = k - 1; break; }
       const sc = T.slice(lo, hi + 1).join(' ');
+      const ss = T.filter((w, k) => sentOf[k] === sentOf[a]).join(' ');
+      const att = attach(i);
       // status
       let status = 'now';
       for (let k = a - 1; k >= Math.max(lo, a - 5); k--) {
@@ -6356,21 +6431,28 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       if (cs && /\b(?:vubec|nijak) (?:ne\w+)/.test(sc) && status === 'now' && /\bne\w{3,}/.test(T.slice(b + 1, hi + 1).join(' '))) status = 'denied';
       if (endRe.test(T.slice(b + 1, Math.min(hi, b + 7) + 1).join(' ')) || endRe.test(T.slice(Math.max(lo, a - 3), a).join(' '))) status = 'ended';
       if (status === 'denied' && L(/\buz\b/, /\b(?:no longer|anymore|any more)\b/, /\bmehr\b/).test(sc)) status = 'ended';
-      if (status === 'denied' && doubtRe.test(sc)) status = 'now';
-      if (status === 'now' && doubtRe.test(sc)) status = 'now';
-      const doubt = doubtRe.test(sc);
+      if (att.ended && status === 'now') status = 'ended';
+      if (status === 'denied' && doubtRe.test(ss)) status = 'now';
+      const doubt = doubtRe.test(ss);
       // place
       const near = ([x, y]) => x > b ? x - b : a - y;
       const ok = ([x, y]) => x >= lo && y <= hi;
       const okOut = ([x, y]) => ok([x, y]) && !inM(x);
       const sp = space.filter(ok).filter(([x, y]) => {
-        const pb = T[x - 1] || '', na = T[y + 1] || '', nb = T[y + 2] || '';
+        const pb = x - 1 >= lo ? T[x - 1] : '', na = T[y + 1] || '', nb = T[y + 2] || '';
+        // a space word in a segment that denies a smell, apart from the mention ("…a ve voze žádný pach není",
+        // "and there's no smell inside the vehicle", "und im Fahrzeug riecht es nicht")
+        let s0 = x, s1 = y; while (s0 - 1 >= lo && !conj.test(T[s0 - 1])) s0--; while (s1 + 1 <= hi && !conj.test(T[s1 + 1])) s1++;
+        const seg = T.slice(s0, s1 + 1);
+        if (!doubt && !(a >= s0 && a <= s1) && seg.some(w => perceive.test(w)) && seg.some(w => isNeg(w) || nothing.test(w))) return false;
         if (!doubt && isNeg(pb) && !(x >= 2 && otherNoun.test(T[x - 2])) && !posVerb.test(na) && !posVerb.test(nb)) return false;
         if (!doubt && ((cs && negEntry.test(na) && !otherNoun.test(nb)) || (de && na === 'nicht' && y + 1 === hi))) return false;
         // a statement of its own: the space word followed by another noun (not a negated one: "…, not coolant"), clean
         // air, or a device with its own predicate
         const after3 = T.slice(y + 1, Math.min(hi, y + 4) + 1);
-        const own = after3.findIndex(w => otherNoun.test(w) || /^(?:air|luft|vzduch\w*|ciste|cisty|clean|sauber)$/.test(w));
+        // "the cabin air is clean", not "the air conditioning"
+        const clean = /^(?:ciste|cisty|cist\w*|clean|fine|fresh|sauber|frisch|poradku|ordnung)$/;
+        const own = after3.findIndex((w, j) => otherNoun.test(w) || clean.test(w) || (/^(?:air|luft|vzduch\w*)$/.test(w) && T.slice(y + 2 + j, y + 6 + j).some(x => clean.test(x))));
         if (own >= 0 && !after3.slice(0, own).some(isNeg) && !isNeg(after3[own + 1] || '') && !isNeg(T[y + 1 + own + 2] || '') && !after3.some(w => stem.test(w) || posVerb.test(w))) return false;
         // a device with its own state right after the space word ("v kabině běží ventilace", "im Auto läuft die Heizung")
         const state = /^(?:bezi|funguje|jede|topi|works|work|working|runs|running|on|off|lauft|laeuft|an|aus|funktioniert|lauft)$/;
@@ -6379,7 +6461,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       });
       const dv = device.filter(ok).filter(([x, y]) => {
         const pb = T[x - 1] || '', pb2 = T[x - 2] || '', na = T[y + 1] || '', nb = T[y + 2] || '';
-        const filler = /^(?:the|my|our|a|an|der|die|den|dem|das|des|otevrene|otevrenym|otevreny|open|offene|offenen|offenes|rear|front|back|side|zadni|predni|bocni|hintere|vordere|seiten\w*)$/;
+        const filler = /^(?:the|my|our|a|an|der|die|den|dem|das|des|otevrene|otevrenym|otevreny|open|offene|offenen|offenes|rear|front|back|side|zadni|predni|bocni|hintere|vordere|seiten\w*|windshield|windscreen|dashboard|center|centre|defrost\w*|vetraci\w*|ventilacni\w*|stredov\w*|bocnich|prednich)$/;
         let path = false;
         for (let k = x - 1; k >= Math.max(lo, x - 3); k--) { if (pathWord.test(T[k])) { path = true; break; } if (!filler.test(T[k])) break; }
         const emits = (emitWord.test(na) || emitWord.test(nb)) && !isNeg(na) && !/^(?:cold|warm|kalte|studeny|teply)$/.test(nb) && !/^(?:only|nur|jen|pouze)$/.test(na);
@@ -6393,6 +6475,9 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         if (coordinated) place = 'cabin';
         else place = Math.min(...cab.map(near)) < Math.min(...out.map(near)) ? 'cabin' : 'outside';
       } else place = cab.length ? 'cabin' : out.length ? 'outside' : '';
+      if (place !== 'cabin' && att.cabin > 0) place = 'cabin';
+      else if (place !== 'cabin' && att.cabin < 0) { if (!place && !att.outside && status === 'now') status = 'denied'; place = place || (att.outside ? 'outside' : ''); }
+      else if (!place && att.outside) place = 'outside';
       if (status === 'now' && place === 'cabin') reported = true;
       else if (status === 'now' && !place) unknownNow = true;
       else if (status === 'ended' && place !== 'outside') exposed = true;
@@ -7774,6 +7859,39 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     }
   }
 
+  // Revision 7 (relevance, other smells; review of revision 6): a question about a smell of fuel or of burning that
+  // nothing more specific answered (the reply would be the generic "Mohlo by vás zajímat") gets the site's own safety
+  // sentences, word for word as every article carries them in its warning box, and the related articles. No emergency
+  // card and no new wording: whether these smells should open an emergency card is for the expert contract (handover).
+  function otherSmell(q, make) {
+    const T = (' ' + q.replace(/ß/g, 'ss') + ' ').replace(/ (do|does|is|are|was)n t /g, ' $1nt ').trim().split(' ');
+    const pick = (cs, en, de) => language === 'en' ? en : language === 'de' ? de : cs;
+    const fuel = pick(/^(?:benzin\w*|naft\w*|paliv\w*)$/, /^(?:fuel|petrol|gasoline|diesel)$/, /^(?:benzin\w*|diesel\w*|kraftstoff\w*|sprit)$/);
+    const burnt = pick(/^(?:spalen\w*|spalenin\w*|pripalen\w*|seskvar\w*)$/, /^(?:burnt|burning|burned|scorched|singed)$/, /^(?:verbrannt\w*|angebrannt\w*|verschmort\w*|brenzlig\w*|kokelig\w*)$/);
+    const smell = pick(/^(?:cit\w*|smrd\w*|zapach\w*|pach\w*|puch|smrad\w*|vun\w*|cpi)$/, /^(?:smell\w*|smelt|odou?rs?|fumes|stench|stink\w*|stank|reek\w*|whiff)$/, /^(?:riech\w*|roch\w*|geruch\w*|gestank|stink\w*|stank|duft\w*)$/);
+    const neg = /^(?:ne|no|not|nothing|none|nic|zadn\w*|bez|ohne|without|kein\w*|nicht|nichts|dont|doesnt|isnt|arent|wasnt|cant|cannot|ne(?!jen|bo|z|kdy|co|kdo|jak|ustale|davno)\w{2,})$/;
+    // negated when a negator stands in the three words before ("no fuel smell", "riecht nicht nach Benzin", "nesmrdí benzínem")
+    const found = re => T.findIndex((w, k) => re.test(w) && !T.slice(Math.max(0, k - 3), k).some(x => neg.test(x)));
+    if (!T.some(w => smell.test(w) || /\w+(?:geruch|gestank)$/.test(w))) return;
+    const f = found(fuel), b = found(burnt);
+    if (f < 0 && b < 0) return;
+    const stop = shopText('Jakmile je to bezpečné, zastavte a nepokračujte v jízdě, pokud se objeví červená výstraha závady, zeslábnou brzdy, řízení nefunguje správně, vůz se přehřívá, cítíte palivo, vidíte kouř z vozu nebo máte podezření na poškození vysokonapěťového systému.',
+      'Stop as soon as it is safe and do not drive on if a red fault warning appears, braking becomes less effective, the steering malfunctions, the vehicle overheats, you smell fuel, you see smoke coming from the vehicle or you suspect damage to the high-voltage system.',
+      'Halten Sie an, sobald es sicher möglich ist, und fahren Sie nicht weiter, wenn eine rote Störungswarnung erscheint, die Bremswirkung nachlässt, die Lenkung nicht richtig funktioniert, das Fahrzeug überhitzt, Sie Kraftstoff riechen, Rauch aus dem Fahrzeug austritt oder Sie einen Schaden am Hochvoltsystem vermuten.');
+    const fire = {title:shopText('Z auta jde kouř nebo hoří. Co udělat hned?','Smoke or fire from the car. What now?','Rauch oder Feuer am Auto. Was tun?'),href:guideHref('../rady-pro-ridice/kour-nebo-pozar-auta/',make),description:ui.guide};
+    if (f >= 0) {
+      const fuelLeak = shopText('Při kouři, požáru nebo úniku paliva všichni ihned bezpečně opusťte vůz, vzdalte se a z bezpečného místa volejte 112. Při zápachu paliva vůz znovu nestartujte.',
+        'If there is smoke, a fire or a fuel leak, everyone should leave the vehicle safely without delay, move away and call 112 from a safe location. If you smell fuel, do not restart the vehicle.',
+        'Bei Rauch, Feuer oder austretendem Kraftstoff müssen alle Insassen das Fahrzeug sofort sicher verlassen und sich entfernen. Rufen Sie aus sicherer Entfernung die 112 an. Starten Sie das Fahrzeug bei Kraftstoffgeruch nicht erneut.');
+      const puddle = {title:shopText('Pod autem je louže. Můžu pokračovat v jízdě?','There’s a puddle under my car. Can I keep driving?','Unter dem Auto ist eine Pfütze. Darf ich weiterfahren?'),href:guideHref('../rady-pro-ridice/louze-pod-autem/',make),description:ui.guide};
+      return {...answer(stop + ' ' + fuelLeak, fire, puddle), noIntake:true, noTopicAI:true, otherSmell:'fuel'};
+    }
+    const clutch = T.some(w => pick(/^spojk\w*$/, /^clutch\w*$/, /^kupplung\w*$/).test(w));
+    const second = clutch ? {title:shopText('Propadlý spojkový pedál nebo potíže s řazením u manuálu','Clutch pedal stays down or gears are hard to select','Kupplungspedal bleibt unten oder Gänge lassen sich schwer einlegen'),href:guideHref('../rady-pro-ridice/spojkovy-pedal-se-nevraci/',make),description:ui.guide}
+      : {title:shopText('Jedno kolo je nezvykle horké nebo od něj jde zápach','One wheel is unusually hot or smells of burning','Ein Rad wird ungewöhnlich heiß oder riecht verbrannt'),href:guideHref('../rady-pro-ridice/jedno-kolo-je-nezvykle-horke/',make),description:ui.guide};
+    return {...answer(stop, {...fire, href:guideHref('../rady-pro-ridice/kour-nebo-pozar-auta/#article-smoke-or-steam',make)}, second), noIntake:true, noTopicAI:true, otherSmell:'burnt'};
+  }
+
   // Revision 6 (relevance): a question about exhaust fumes that nothing more specific answered (the reply would be the
   // generic "Mohlo by vás zajímat" with loosely related pages) gets the cabin-exhaust article and its carbon monoxide
   // sentences instead; never an emergency card from here, never reassurance (cabinExhaust(…, true)).
@@ -7781,7 +7899,8 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const result = await lookupMain(raw, selectedBrand, original, interactive);
     if (result && !result.emergency && !result.drivingAdvice && !result.clarification && !result.directory && !result.registryVin &&
         (result.message === local.related || result.message === ui.zero)) {
-      const note = cabinExhaust(normalizeCustomerQuery(raw), selectedBrand, true);
+      const customer = normalizeCustomerQuery(raw);
+      const note = cabinExhaust(customer, selectedBrand, true) || otherSmell(customer, selectedBrand);
       if (note && !note.emergency) return note;
     }
     return result;
@@ -9682,6 +9801,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     function drawHints(value) {
       closeHints();
       if (!dialog.open || value.length > maxQuestionLength) return;
+      typedQuestion = value; // revision 7: the hint reads the same sentence breaks as the answer
       const pricePhrase = {cs:/^(?:kolik (?:to )?stoji|co stoji|kolik stoj[iy]|za kolik)(?= |$)/,en:/^(?:how much (?:is|are)|price of|cost of)(?= |$)/,de:/^(?:was kostet|wie viel kostet|preis fur)(?= |$)/}[language];
       const typed = words(value);
       if (czech && typed==='proc') return;
