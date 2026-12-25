@@ -205,6 +205,12 @@ try:
             ask('V autě nesmrdí vejfuk, jen se mlží skla',r'!čerstvý vzduch',None)
             ask('Není tam kouř, do auta jdou spaliny',r'čerstvý vzduch.*155.*112','/spaliny-v-kabine/')
             ask('Necítím plíseň, z výdechů jde smrad výfuku',r'čerstvý vzduch.*155.*112','/spaliny-v-kabine/')
+            # revision 5: the review of revision 4 (several mentions, end and symptoms; an end without symptoms gets the
+            # article's carbon monoxide note, never reassurance)
+            ask('Necítím spaliny venku, v autě cítím spaliny',r'čerstvý vzduch.*155.*112','/spaliny-v-kabine/')
+            ask('Spaliny v kabině už nejsou, ale motá se mi hlava',r'čerstvý vzduch.*155.*112','/spaliny-v-kabine/')
+            ask('Spaliny v kabině už necítím, ale bolí mě hlava',r'čerstvý vzduch.*155.*112','/spaliny-v-kabine/')
+            ask('Spaliny v kabině už přestaly',r'oxid uhelnatý.*bez zápachu','/spaliny-v-kabine/')
             ask('Teplota 120, začala se vařit voda pod kapotou',r'zastavte.*kapotu neotvírejte','/motor-se-prehriva/')
             ask('Červená kontrolka dobíjení a ztěžkl volant',r'zastavte.*dál nejeďte','/volant-za-jizdy-ztezkne/')
             ask('Mám na gumě šišku, na dálnici v pravém pruhu',r'dál nejeďte','/defekt-pneumatiky/')
@@ -825,6 +831,11 @@ try:
                 ("I don't smell mold, I smell exhaust from the vents",r'fresh air.*155.*112','/spaliny-v-kabine/'),
                 ('Exhaust fumes are not coming through the vents',r'!fresh air',None),
                 ('Exhaust fumes are outside the car, not inside the cabin',r'!fresh air',None),
+                # revision 5: the review of revision 4
+                ('Exhaust fumes are entering the cabin, not smoke',r'fresh air.*155.*112','/spaliny-v-kabine/'),
+                ("I don't smell exhaust fumes in the car",r'!fresh air','/spaliny-v-kabine/'),
+                ("Exhaust fumes aren't coming through the vents",r'!fresh air',None),
+                ('Exhaust fumes are outside the car, not inside the cabin, and exhaust fumes are coming through the vents',r'fresh air.*155.*112','/spaliny-v-kabine/'),
                 ('My front wipers stopped working in heavy rain',r'stop safely','/sterace-prestaly-stirat/'),
                 ('I broke down on the railway crossing and the barriers are coming down',r'clear of the tracks.*112','/odtah-nepojizdneho-vozu/'),
             ],
@@ -851,6 +862,10 @@ try:
                 ('Kein Rauch, Abgase kommen durch die Heizung ins Auto',r'ins Freie.*155.*112','/spaliny-v-kabine/'),
                 ('Die Luft aus der Heizung stinkt nach Abgasen',r'ins Freie.*155.*112','/spaliny-v-kabine/'),
                 ('Abgase kommen nicht durch die Heizung ins Auto',r'!ins Freie',None),
+                # revision 5: the review of revision 4
+                ('Abgasgeruch im Innenraum ist nicht mehr da, mir ist schwindlig',r'ins Freie.*155.*112','/spaliny-v-kabine/'),
+                ('Abgasgeruch im Innenraum ist weg und ich habe keine Kopfschmerzen',r'!ins Freie','/spaliny-v-kabine/'),
+                ('Kein Abgasgeruch aus den Düsen',r'!ins Freie','/spaliny-v-kabine/'),
                 ('Die Frontscheibenwischer sind im starken Regen ausgefallen',r'sicher an.*nicht weiter','/sterace-prestaly-stirat/'),
             ],
         }

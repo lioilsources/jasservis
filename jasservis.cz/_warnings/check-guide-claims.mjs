@@ -47,6 +47,16 @@ for(const slug of skoda){
   assert.ok(!/ztrát\w* výkonu/.test(b),slug+': ztráta výkonu jako podmínka odporuje „počítejte s nižším výkonem“');
   assert.ok(b.search(/[Nn]ejdřív podmínka/)<firstStep(b),slug+': praktický pokyn před podmínkou');
   assert.match(b,/naftový filtr DPF a benzinový filtr GPF/,slug+': DPF a GPF nerozlišeny');
+  // revision 5: one instruction for one trigger – another warning means do not clean by driving, stop safely and call
+  // for help, everywhere in the block (no second, different instruction for the same warning)
+  assert.ok(!/přidá-li se[^.]*kontrolk[^.]*řiďte se/.test(b),slug+': další kontrolka má dva různé pokyny');
+  assert.match(b,/další rozsvícené výstraze nebo pokynu STOP jízdou nečistěte, bezpečně zastavte a zavolejte pomoc/,slug+': chybí jednotný pokyn při další výstraze');
+  assert.match(b,/Pokud se přidá jiná výstraha[^.]*bezpečně zastavte, dál nejeďte a zavolejte pomoc/,slug+': závěr se liší od podmínky');
+}
+{ // the general article, Škoda section: the same single instruction
+  const b=block(await page('rady-pro-ridice/cisteni-vyfukovych-plynu/index.html'),'skoda-dpf','<h3>Rozdíly podle modelu</h3>');
+  assert.ok(!/přidá-li se[^.]*kontrolk[^.]*řiďte se/.test(b),'obecný článek Škoda: další kontrolka má dva různé pokyny');
+  assert.match(b,/Pokud se přidá jiná výstraha[^.]*bezpečně zastavte, dál nejeďte a zavolejte pomoc/,'obecný článek Škoda: závěr se liší od podmínky');
 }
 const steer=text(await page('rady-pro-ridice/volant-za-jizdy-ztezkne/index.html'));
 assert.match(steer,/krátké otočení volantem do krajních poloh proveďte jen tehdy, když ho návod vašeho vozu po odpojení baterie výslovně uvádí/);
@@ -59,4 +69,4 @@ for(const lang of ['','en/','de/']){
   assert.ok(!/4\.0 V8/.test(h),lang+'motor-se-prehriva: příklad 4.0 V8 je v HOLD');
 }
 assert.ok(!/Šestihranný unašeč/.test(text(await page('rady-pro-ridice/cervena-vystraha-tlaku-oleje/index.html'))),'cervena-vystraha-tlaku-oleje: detail v HOLD');
-console.log('guide claims: 7 Škoda pages, 3 brand sections, Multivan, steering after battery disconnection, 2 HOLD passages');
+console.log('guide claims: 7 Škoda pages, 3 brand sections, Multivan, one instruction per DPF trigger, steering after battery disconnection, 2 HOLD passages');
