@@ -325,6 +325,15 @@ const cases = [
   ['cs', true, "zapáchá mi to v autě po výfuku"],
   ['de', true, "es riecht im Auto nach Auspuff"],
   ['cs', true, "smrdí mi to v autě po výfuku"],
+  // revision 6: the short "cabin fumes" of the browser hint check (a regression found by the release browser suite) and its variants
+  ['en', true, "cabin fumes"],
+  ['en', true, "Exhaust smell inside the car and headache"],
+  ['en', true, "fumes in the cabin"],
+  ['en', true, "fumes inside the car"],
+  ['en', false, "fumes outside the car"],
+  ['en', false, "fuel fumes in the cabin"],
+  ['en', false, "paint fumes inside the car"],
+  ['en', false, "no fumes in the cabin"],
 ];
 let pass = 0; const fails = [];
 for (const [lang, expected, raw] of cases) {
