@@ -1605,16 +1605,16 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     ['P0088 P0191', 'auto-ztraci-vykon/#article-diagnosis', 'Kontrola tlaku paliva u vybraných motorů TDI'],
     ['P0300', 'motor-po-startu-vynechava/#article-topic-467', 'Vynechávání spalování a určení válce'],
     ['P13D0', 'sviti-nebo-blika-kontrolka-motoru/#article-diagnosis', 'Snímání tlaku ve válci u některých motorů 2.0 TDI'],
-    ['P173500 P173600', 'prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/#article-odd-even-gears', 'Snímání polohy spojek u převodovek 0GC a 0DL'],
+    ['P173500 P173600', 'prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/#article-odd-even-gears', 'DSG řadí jen liché nebo jen sudé stupně'],
     ['P2279', 'odvetrani-klikove-skrine-pcv-tsi-tfsi/#article-detail-1', 'Netěsnost sání a kontrola odvětrání klikové skříně'],
-    ['P2711', 'prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/#article-dq250-p2711', 'Řazení u vybraných převodovek DSG 02E (DQ250)'],
+    ['P2711', 'prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/', 'Závada převodovky DSG nebo S tronic'],
   ] : document.documentElement.lang.startsWith('en') ? [
     ['C111204', 'udrzba-pohonu-4x4/#article-section-4', 'All-wheel drive on selected Audi models with J492'],
     ['P0087', 'auto-ztraci-vykon/#article-diagnosis', 'Fuel pressure checks on selected TDI engines'],
     ['P0088 P0191', 'auto-ztraci-vykon/#article-diagnosis', 'Fuel pressure checks on selected TDI engines'],
     ['P13D0', 'sviti-nebo-blika-kontrolka-motoru/#article-diagnosis', 'Cylinder pressure sensing on selected 2.0 TDI engines'],
-    ['P173500 P173600', 'prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/#article-odd-even-gears', 'Clutch position sensing on 0GC and 0DL transmissions'],
-    ['P2711', 'prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/#article-dq250-p2711', 'Gear selection on selected 02E (DQ250) DSG gearboxes'],
+    ['P173500 P173600', 'prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/#article-odd-even-gears', 'The gearbox shifts only odd or even gears'],
+    ['P2711', 'prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/', 'DSG or S tronic fault warning'],
     ['B116229', 'prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/#article-selector-p', 'Selector park position signal'],
     ['P0016', 'kdy-menit-rozvody/#article-noise-cold-start', 'Crankshaft and camshaft timing'],
     ['P001600', 'kdy-menit-rozvody/#article-chain-phase', 'Camshaft timing example on selected Audi 2.0 TFSI engines'],
@@ -1627,8 +1627,8 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     ['P0087', 'auto-ztraci-vykon/#article-diagnosis', 'Kraftstoffdruckprüfung bei bestimmten TDI-Motoren'],
     ['P0088 P0191', 'auto-ztraci-vykon/#article-diagnosis', 'Kraftstoffdruckprüfung bei bestimmten TDI-Motoren'],
     ['P13D0', 'sviti-nebo-blika-kontrolka-motoru/#article-diagnosis', 'Zylinderdruckmessung bei bestimmten 2.0 TDI'],
-    ['P173500 P173600', 'prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/#article-odd-even-gears', 'Kupplungsposition bei den Getrieben 0GC und 0DL'],
-    ['P2711', 'prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/#article-dq250-p2711', 'Gangwahl bei bestimmten DSG 02E (DQ250)'],
+    ['P173500 P173600', 'prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/#article-odd-even-gears', 'Das Getriebe schaltet nur ungerade oder nur gerade Gänge'],
+    ['P2711', 'prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/', 'DSG oder S tronic meldet eine Störung'],
     ['B116229', 'prevodovka-dsg-nebo-s-tronic-hlasi-zavadu/#article-selector-p', 'Signal der Parkstellung des Wählhebels'],
     ['P0016', 'kdy-menit-rozvody/#article-noise-cold-start', 'Zuordnung von Kurbel- und Nockenwelle'],
     ['P001600', 'kdy-menit-rozvody/#article-chain-phase', 'Beispiel zur Steuerzeit bei bestimmten Audi 2.0 TFSI'],
@@ -1806,10 +1806,12 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         return {items:[guideInfo,guide,service,next],noTopicAI:true,message:finish(code +
           ' – podle samotného kódu nelze určit díl k výměně. V protokolu ověřte název řídicí jednotky a přesný text závady. Před výměnou je potřeba ověřit příčinu na konkrétním voze.')};
       }
+      // A link to a whole article (no section) has no example for this code: the sentence about an example is left out.
+      const example = codePassages.get(code).path.includes('#');
       const note = shopText(
-        'Článek uvádí příklad. Ověřte provedení vozu, název řídicí jednotky a přesný text závady. Kód sám neurčuje vadný díl.',
-        'The article gives an example. Check the vehicle variant, control module and exact fault text. The code alone cannot identify a failed part.',
-        'Der Artikel zeigt ein Beispiel. Fahrzeugvariante, Steuergerät und genauen Fehlertext prüfen. Der Code allein belegt keinen Bauteildefekt.');
+        (example?'Článek uvádí příklad. ':'')+'Ověřte provedení vozu, název řídicí jednotky a přesný text závady. Kód sám neurčuje vadný díl.',
+        (example?'The article gives an example. ':'')+'Check the vehicle variant, control module and exact fault text. The code alone cannot identify a failed part.',
+        (example?'Der Artikel zeigt ein Beispiel. ':'')+'Fahrzeugvariante, Steuergerät und genauen Fehlertext prüfen. Der Code allein belegt keinen Bauteildefekt.');
       return {items:[guide,service,next],noTopicAI:true,message:finish(guide.title+'. '+note)};
     }
     const example = shortExamples.get(code);

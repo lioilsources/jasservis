@@ -62,4 +62,11 @@ const steer=text(await page('rady-pro-ridice/volant-za-jizdy-ztezkne/index.html'
 assert.match(steer,/krátké otočení volantem do krajních poloh proveďte jen tehdy, když ho návod vašeho vozu po odpojení baterie výslovně uvádí/);
 assert.match(steer,/Delší držení volantu na dorazu to není a bez pokynu návodu ho nezkoušejte/);
 assert.ok(!/Nezkoušejte univerzální držení volantu v dorazu/.test(steer));
-console.log('guide claims: 7 Škoda pages, 3 brand sections, Multivan, one instruction per DPF trigger, steering after battery disconnection');
+// 3. Passages without an independent public source stay in HOLD (not published): the Audi 4.0 V8 example for running the
+//    engine at a standstill and the balance-shaft hexagon detail of some 2.0 TDI.
+for(const lang of ['','en/','de/']){
+  const h=text(await page(lang+'rady-pro-ridice/motor-se-prehriva/index.html'));
+  assert.ok(!/4\.0 V8/.test(h),lang+'motor-se-prehriva: příklad 4.0 V8 je v HOLD');
+}
+assert.ok(!/Šestihranný unašeč/.test(text(await page('rady-pro-ridice/cervena-vystraha-tlaku-oleje/index.html'))),'cervena-vystraha-tlaku-oleje: detail v HOLD');
+console.log('guide claims: 7 Škoda pages, 3 brand sections, Multivan, one instruction per DPF trigger, steering after battery disconnection, 2 HOLD passages');
