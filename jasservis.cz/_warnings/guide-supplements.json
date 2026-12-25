@@ -216,6 +216,37 @@
             "Night Vision Touareg termokamera nevidí chodce",
             "asistent nočního vidění nedostupný"
           ]
+        },
+        {
+          "id": "skoda-travel-assist",
+          "terms": [
+            "Škoda Lane Assist, Travel Assist a Emergency Assist",
+            "Travel Assist Škoda nedostupný",
+            "Lane Assist Škoda nefunguje",
+            "Emergency Assist Škoda",
+            "Škoda vůz sám zabrzdil pustil jsem volant"
+          ]
+        },
+        {
+          "id": "skoda-travel-assist-octavia",
+          "terms": [
+            "Škoda Octavia IV lane Assist, Travel Assist a Emergency Assist",
+            "Octavia IV Travel Assist nedostupný"
+          ]
+        },
+        {
+          "id": "skoda-travel-assist-superb",
+          "terms": [
+            "Škoda Superb lane Assist, Travel Assist a Emergency Assist",
+            "Superb Travel Assist nedostupný"
+          ]
+        },
+        {
+          "id": "skoda-travel-assist-kodiaq",
+          "terms": [
+            "Škoda Kodiaq lane Assist, Travel Assist a Emergency Assist",
+            "Kodiaq Travel Assist nedostupný"
+          ]
         }
       ]
     },
@@ -229,6 +260,120 @@
             "P20EE00",
             "p20ee účinnost katalyzátoru SCR",
             "chyba p20ee a odpočet AdBlue"
+          ]
+        },
+        {
+          "id": "skoda-adblue",
+          "terms": [
+            "Škoda AdBlue: dojezd a doplnění",
+            "Škoda AdBlue doplnění",
+            "Škoda AdBlue dojezd 0 km",
+            "kolik litrů AdBlue Škoda"
+          ]
+        },
+        {
+          "id": "skoda-adblue-karoq",
+          "terms": [
+            "Škoda Karoq adBlue: dojezd a doplnění",
+            "Karoq AdBlue doplnění"
+          ]
+        },
+        {
+          "id": "skoda-adblue-octavia",
+          "terms": [
+            "Škoda Octavia IV adBlue: dojezd a doplnění",
+            "Octavia IV AdBlue doplnění"
+          ]
+        },
+        {
+          "id": "skoda-adblue-superb",
+          "terms": [
+            "Škoda Superb adBlue: dojezd a doplnění",
+            "Superb AdBlue doplnění"
+          ]
+        },
+        {
+          "id": "skoda-adblue-kodiaq",
+          "terms": [
+            "Škoda Kodiaq adBlue: dojezd a doplnění",
+            "Kodiaq AdBlue doplnění"
+          ]
+        },
+        {
+          "id": "seat-adblue",
+          "terms": [
+            "SEAT AdBlue: výzva k doplnění a zákaz startu",
+            "SEAT AdBlue doplnění",
+            "SEAT AdBlue 0 km nelze nastartovat"
+          ]
+        },
+        {
+          "id": "seat-adblue-leon",
+          "terms": [
+            "SEAT Leon adBlue: výzva k doplnění a zákaz startu",
+            "Leon AdBlue doplnění"
+          ]
+        },
+        {
+          "id": "seat-adblue-ateca",
+          "terms": [
+            "SEAT Ateca adBlue: výzva k doplnění a zákaz startu",
+            "Ateca AdBlue doplnění"
+          ]
+        },
+        {
+          "id": "cupra-adblue",
+          "terms": [
+            "CUPRA AdBlue: výzva k doplnění a zákaz startu",
+            "CUPRA AdBlue doplnění",
+            "CUPRA AdBlue 0 km"
+          ]
+        },
+        {
+          "id": "cupra-adblue-formentor",
+          "terms": [
+            "CUPRA Formentor adBlue: výzva k doplnění a zákaz startu",
+            "Formentor AdBlue doplnění"
+          ]
+        },
+        {
+          "id": "cupra-adblue-leon",
+          "terms": [
+            "CUPRA Leon adBlue: výzva k doplnění a zákaz startu",
+            "Leon AdBlue doplnění"
+          ]
+        },
+        {
+          "id": "vw-adblue",
+          "terms": [
+            "Volkswagen AdBlue: hlášení a doplnění",
+            "VW AdBlue doplnění",
+            "Volkswagen AdBlue kein Motorstart",
+            "VW Passat AdBlue hlášení",
+            "VW SCR porucha"
+          ]
+        },
+        {
+          "id": "vw-adblue-passat",
+          "terms": [
+            "Volkswagen Passat B8 adBlue: hlášení a doplnění",
+            "Passat B8 VW AdBlue doplnění"
+          ]
+        },
+        {
+          "id": "vwuv-adblue",
+          "terms": [
+            "Volkswagen Užitkové vozy AdBlue: výzva k doplnění a zákaz startu",
+            "Multivan AdBlue doplnění",
+            "Multivan AdBlue nelze nastartovat",
+            "VW Multivan TDI AdBlue"
+          ]
+        },
+        {
+          "id": "vwuv-adblue-multivan",
+          "terms": [
+            "Volkswagen Užitkové vozy Multivan adBlue: výzva k doplnění a zákaz startu",
+            "Multivan AdBlue doplnění"
           ]
         }
       ]
@@ -1170,6 +1315,35 @@
             "závada snímače hladiny oleje",
             "neukazuje teplotu oleje"
           ]
+        },
+        {
+          "id": "skoda-tlak-oleje",
+          "terms": [
+            "Škoda Červená výstraha tlaku oleje",
+            "Škoda červená olejnička bliká",
+            "Škoda nízký tlak oleje"
+          ]
+        },
+        {
+          "id": "skoda-tlak-oleje-octavia",
+          "terms": [
+            "Škoda Octavia IV červená výstraha tlaku oleje",
+            "Octavia IV červená olejnička bliká"
+          ]
+        },
+        {
+          "id": "skoda-tlak-oleje-superb",
+          "terms": [
+            "Škoda Superb červená výstraha tlaku oleje",
+            "Superb červená olejnička bliká"
+          ]
+        },
+        {
+          "id": "skoda-tlak-oleje-kodiaq",
+          "terms": [
+            "Škoda Kodiaq červená výstraha tlaku oleje",
+            "Kodiaq červená olejnička bliká"
+          ]
         }
       ]
     },
@@ -1260,6 +1434,162 @@
           "id": "article-topic-492",
           "terms": [
             "G450 G505 diferenční tlak DPF časté regenerace"
+          ]
+        },
+        {
+          "id": "skoda-dpf",
+          "terms": [
+            "Škoda Vyčištění filtru pevných částic jízdou",
+            "Škoda filtr pevných částic vyčištění",
+            "Škoda DPF kontrolka",
+            "Škoda GPF benzín filtr"
+          ]
+        },
+        {
+          "id": "skoda-dpf-fabia",
+          "terms": [
+            "Škoda Fabia vyčištění filtru pevných částic jízdou",
+            "Fabia filtr pevných částic vyčištění"
+          ]
+        },
+        {
+          "id": "skoda-dpf-scala",
+          "terms": [
+            "Škoda Scala vyčištění filtru pevných částic jízdou",
+            "Scala filtr pevných částic vyčištění"
+          ]
+        },
+        {
+          "id": "skoda-dpf-kamiq",
+          "terms": [
+            "Škoda Kamiq vyčištění filtru pevných částic jízdou",
+            "Kamiq filtr pevných částic vyčištění"
+          ]
+        },
+        {
+          "id": "skoda-dpf-karoq",
+          "terms": [
+            "Škoda Karoq vyčištění filtru pevných částic jízdou",
+            "Karoq filtr pevných částic vyčištění"
+          ]
+        },
+        {
+          "id": "skoda-dpf-octavia",
+          "terms": [
+            "Škoda Octavia IV vyčištění filtru pevných částic jízdou",
+            "Octavia IV filtr pevných částic vyčištění"
+          ]
+        },
+        {
+          "id": "skoda-dpf-superb",
+          "terms": [
+            "Škoda Superb vyčištění filtru pevných částic jízdou",
+            "Superb filtr pevných částic vyčištění"
+          ]
+        },
+        {
+          "id": "skoda-dpf-kodiaq",
+          "terms": [
+            "Škoda Kodiaq vyčištění filtru pevných částic jízdou",
+            "Kodiaq filtr pevných částic vyčištění"
+          ]
+        },
+        {
+          "id": "seat-dpf",
+          "terms": [
+            "SEAT Vyčištění filtru pevných částic jízdou",
+            "SEAT filtr pevných částic regenerace",
+            "SEAT ucpaný filtr pevných částic"
+          ]
+        },
+        {
+          "id": "seat-dpf-ibiza",
+          "terms": [
+            "SEAT Ibiza vyčištění filtru pevných částic jízdou",
+            "Ibiza filtr pevných částic regenerace"
+          ]
+        },
+        {
+          "id": "seat-dpf-arona",
+          "terms": [
+            "SEAT Arona vyčištění filtru pevných částic jízdou",
+            "Arona filtr pevných částic regenerace"
+          ]
+        },
+        {
+          "id": "seat-dpf-leon",
+          "terms": [
+            "SEAT Leon vyčištění filtru pevných částic jízdou",
+            "Leon filtr pevných částic regenerace"
+          ]
+        },
+        {
+          "id": "seat-dpf-ateca",
+          "terms": [
+            "SEAT Ateca vyčištění filtru pevných částic jízdou",
+            "Ateca filtr pevných částic regenerace"
+          ]
+        },
+        {
+          "id": "cupra-dpf",
+          "terms": [
+            "CUPRA Vyčištění filtru pevných částic jízdou",
+            "CUPRA filtr pevných částic regenerace",
+            "CUPRA benzinový filtr pevných částic"
+          ]
+        },
+        {
+          "id": "cupra-dpf-formentor",
+          "terms": [
+            "CUPRA Formentor vyčištění filtru pevných částic jízdou",
+            "Formentor filtr pevných částic regenerace"
+          ]
+        },
+        {
+          "id": "cupra-dpf-leon",
+          "terms": [
+            "CUPRA Leon vyčištění filtru pevných částic jízdou",
+            "Leon filtr pevných částic regenerace"
+          ]
+        },
+        {
+          "id": "cupra-dpf-terramar",
+          "terms": [
+            "CUPRA Terramar vyčištění filtru pevných částic jízdou",
+            "Terramar filtr pevných částic regenerace"
+          ]
+        },
+        {
+          "id": "vw-dpf",
+          "terms": [
+            "Volkswagen Vyčištění filtru pevných částic jízdou",
+            "VW filtr pevných částic vyčištění",
+            "VW DPF kontrolka",
+            "Volkswagen Partikelfilter Regeneration",
+            "VW Passat DPF"
+          ]
+        },
+        {
+          "id": "vw-dpf-passat",
+          "terms": [
+            "Volkswagen Passat B8 vyčištění filtru pevných částic jízdou",
+            "Passat B8 VW filtr pevných částic vyčištění"
+          ]
+        },
+        {
+          "id": "vwuv-dpf",
+          "terms": [
+            "Volkswagen Užitkové vozy Vyčištění filtru pevných částic jízdou",
+            "Multivan filtr pevných částic regenerace",
+            "Multivan DPF kontrolka",
+            "VW Multivan TDI ucpaný filtr"
+          ]
+        },
+        {
+          "id": "vwuv-dpf-multivan",
+          "terms": [
+            "Volkswagen Užitkové vozy Multivan vyčištění filtru pevných částic jízdou",
+            "Multivan filtr pevných částic regenerace"
           ]
         }
       ]
@@ -1634,6 +1964,57 @@
             "uložení nižší výšky víka kufru v garáži",
             "virtuální pedál nefunguje ale tlačítko kufru funguje"
           ]
+        },
+        {
+          "id": "skoda-viko",
+          "terms": [
+            "Škoda Elektrické víko a otevírání nohou (Easy Open)",
+            "Easy Open Škoda nefunguje",
+            "víko kufru Škoda otevření nohou",
+            "elektrické víko Škoda nastavení horní polohy"
+          ]
+        },
+        {
+          "id": "skoda-viko-scala",
+          "terms": [
+            "Škoda Scala elektrické víko a otevírání nohou (Easy Open)",
+            "Scala Easy Open nefunguje"
+          ]
+        },
+        {
+          "id": "skoda-viko-kamiq",
+          "terms": [
+            "Škoda Kamiq elektrické víko a otevírání nohou (Easy Open)",
+            "Kamiq Easy Open nefunguje"
+          ]
+        },
+        {
+          "id": "skoda-viko-karoq",
+          "terms": [
+            "Škoda Karoq elektrické víko a otevírání nohou (Easy Open)",
+            "Karoq Easy Open nefunguje"
+          ]
+        },
+        {
+          "id": "skoda-viko-octavia",
+          "terms": [
+            "Škoda Octavia IV elektrické víko a otevírání nohou (Easy Open)",
+            "Octavia IV Easy Open nefunguje"
+          ]
+        },
+        {
+          "id": "skoda-viko-superb",
+          "terms": [
+            "Škoda Superb elektrické víko a otevírání nohou (Easy Open)",
+            "Superb Easy Open nefunguje"
+          ]
+        },
+        {
+          "id": "skoda-viko-kodiaq",
+          "terms": [
+            "Škoda Kodiaq elektrické víko a otevírání nohou (Easy Open)",
+            "Kodiaq Easy Open nefunguje"
+          ]
         }
       ]
     },
@@ -1683,6 +2064,142 @@
             "Battery Care Mode 80 nebo 100 balancování článků",
             "musím občas nabít elektromobil na 100 procent"
           ]
+        },
+        {
+          "id": "skoda-nabijeni",
+          "terms": [
+            "Škoda Nabíjení nejde nebo nejde vytáhnout kabel",
+            "Škoda nejde vytáhnout nabíjecí kabel",
+            "Škoda nouzové odjištění konektoru",
+            "Škoda Enyaq nenabíjí",
+            "Škoda iV nenabíjí"
+          ]
+        },
+        {
+          "id": "skoda-nabijeni-octavia-iv",
+          "terms": [
+            "Škoda Octavia iV nabíjení nejde nebo nejde vytáhnout kabel",
+            "Octavia iV nejde vytáhnout nabíjecí kabel"
+          ]
+        },
+        {
+          "id": "skoda-nabijeni-superb-iv",
+          "terms": [
+            "Škoda Superb iV nabíjení nejde nebo nejde vytáhnout kabel",
+            "Superb iV nejde vytáhnout nabíjecí kabel"
+          ]
+        },
+        {
+          "id": "skoda-nabijeni-kodiaq-iv",
+          "terms": [
+            "Škoda Kodiaq iV nabíjení nejde nebo nejde vytáhnout kabel",
+            "Kodiaq iV nejde vytáhnout nabíjecí kabel"
+          ]
+        },
+        {
+          "id": "skoda-nabijeni-enyaq",
+          "terms": [
+            "Škoda Enyaq nabíjení nejde nebo nejde vytáhnout kabel",
+            "Enyaq nejde vytáhnout nabíjecí kabel"
+          ]
+        },
+        {
+          "id": "skoda-nabijeni-elroq",
+          "terms": [
+            "Škoda Elroq nabíjení nejde nebo nejde vytáhnout kabel",
+            "Elroq nejde vytáhnout nabíjecí kabel"
+          ]
+        },
+        {
+          "id": "skoda-nabijeni-epiq",
+          "terms": [
+            "Škoda Epiq nabíjení nejde nebo nejde vytáhnout kabel",
+            "Epiq nejde vytáhnout nabíjecí kabel"
+          ]
+        },
+        {
+          "id": "skoda-nabijeni-peaq",
+          "terms": [
+            "Škoda Peaq nabíjení nejde nebo nejde vytáhnout kabel",
+            "Peaq nejde vytáhnout nabíjecí kabel"
+          ]
+        },
+        {
+          "id": "cupra-nabijeni",
+          "terms": [
+            "CUPRA Nabíjecí kabel nejde vytáhnout",
+            "CUPRA nejde vytáhnout nabíjecí kabel",
+            "CUPRA nouzové odjištění konektoru",
+            "CUPRA Born kabel zaseknutý"
+          ]
+        },
+        {
+          "id": "cupra-nabijeni-formentor",
+          "terms": [
+            "CUPRA Formentor nabíjecí kabel nejde vytáhnout",
+            "Formentor nejde vytáhnout nabíjecí kabel"
+          ]
+        },
+        {
+          "id": "cupra-nabijeni-leon",
+          "terms": [
+            "CUPRA Leon nabíjecí kabel nejde vytáhnout",
+            "Leon nejde vytáhnout nabíjecí kabel"
+          ]
+        },
+        {
+          "id": "cupra-nabijeni-terramar",
+          "terms": [
+            "CUPRA Terramar nabíjecí kabel nejde vytáhnout",
+            "Terramar nejde vytáhnout nabíjecí kabel"
+          ]
+        },
+        {
+          "id": "cupra-nabijeni-born",
+          "terms": [
+            "CUPRA Born nabíjecí kabel nejde vytáhnout",
+            "Born nejde vytáhnout nabíjecí kabel"
+          ]
+        },
+        {
+          "id": "cupra-nabijeni-tavascan",
+          "terms": [
+            "CUPRA Tavascan nabíjecí kabel nejde vytáhnout",
+            "Tavascan nejde vytáhnout nabíjecí kabel"
+          ]
+        },
+        {
+          "id": "cupra-nabijeni-raval",
+          "terms": [
+            "CUPRA Raval nabíjecí kabel nejde vytáhnout",
+            "Raval nejde vytáhnout nabíjecí kabel"
+          ]
+        },
+        {
+          "id": "vw-nabijeni",
+          "terms": [
+            "Volkswagen Vůz nenabíjí nebo nejde vytáhnout nabíjecí konektor"
+          ]
+        },
+        {
+          "id": "vw-nabijeni-id3",
+          "terms": [
+            "Volkswagen ID.3 vůz nenabíjí nebo nejde vytáhnout nabíjecí konektor",
+            "VW ID.3 nenabíjí",
+            "ID.3 nenabíjí",
+            "VW ID.3 nejde vytáhnout nabíjecí kabel",
+            "VW ID.3 nouzové odjištění konektoru"
+          ]
+        },
+        {
+          "id": "vw-nabijeni-id7",
+          "terms": [
+            "Volkswagen ID.7 vůz nenabíjí nebo nejde vytáhnout nabíjecí konektor",
+            "VW ID.7 nenabíjí",
+            "ID.7 nenabíjí",
+            "VW ID.7 nejde vytáhnout nabíjecí kabel",
+            "VW ID.7 nouzové odjištění konektoru"
+          ]
         }
       ]
     },
@@ -1696,6 +2213,94 @@
             "závada chlazení trakční baterie",
             "enyaq hlásí závadu systému chlazení",
             "termomanagement elektromobilu závada"
+          ]
+        },
+        {
+          "id": "skoda-vn-vystrahy",
+          "terms": [
+            "Škoda Výstrahy vysokonapěťového systému a nebezpečí požáru",
+            "Škoda Enyaq závada elektrického systému",
+            "Škoda výstraha požáru akumulátoru",
+            "Škoda přehřátý elektrický systém"
+          ]
+        },
+        {
+          "id": "skoda-vn-vystrahy-octavia-iv",
+          "terms": [
+            "Škoda Octavia iV výstrahy vysokonapěťového systému a nebezpečí požáru",
+            "Octavia iV Enyaq závada elektrického systému"
+          ]
+        },
+        {
+          "id": "skoda-vn-vystrahy-superb-iv",
+          "terms": [
+            "Škoda Superb iV výstrahy vysokonapěťového systému a nebezpečí požáru",
+            "Superb iV Enyaq závada elektrického systému"
+          ]
+        },
+        {
+          "id": "skoda-vn-vystrahy-kodiaq-iv",
+          "terms": [
+            "Škoda Kodiaq iV výstrahy vysokonapěťového systému a nebezpečí požáru",
+            "Kodiaq iV Enyaq závada elektrického systému"
+          ]
+        },
+        {
+          "id": "skoda-vn-vystrahy-enyaq",
+          "terms": [
+            "Škoda Enyaq výstrahy vysokonapěťového systému a nebezpečí požáru",
+            "Enyaq závada elektrického systému"
+          ]
+        },
+        {
+          "id": "skoda-vn-vystrahy-elroq",
+          "terms": [
+            "Škoda Elroq výstrahy vysokonapěťového systému a nebezpečí požáru",
+            "Elroq Enyaq závada elektrického systému"
+          ]
+        },
+        {
+          "id": "skoda-vn-vystrahy-epiq",
+          "terms": [
+            "Škoda Epiq výstrahy vysokonapěťového systému a nebezpečí požáru",
+            "Epiq Enyaq závada elektrického systému"
+          ]
+        },
+        {
+          "id": "skoda-vn-vystrahy-peaq",
+          "terms": [
+            "Škoda Peaq výstrahy vysokonapěťového systému a nebezpečí požáru",
+            "Peaq Enyaq závada elektrického systému"
+          ]
+        },
+        {
+          "id": "cupra-vn-vystrahy",
+          "terms": [
+            "CUPRA Výstrahy pohonu a vysokonapěťového akumulátoru",
+            "CUPRA Born omezený výkon",
+            "CUPRA jen manévrovat kontrolka",
+            "CUPRA přehřátý akumulátor"
+          ]
+        },
+        {
+          "id": "cupra-vn-vystrahy-born",
+          "terms": [
+            "CUPRA Born výstrahy pohonu a vysokonapěťového akumulátoru",
+            "Born omezený výkon"
+          ]
+        },
+        {
+          "id": "cupra-vn-vystrahy-tavascan",
+          "terms": [
+            "CUPRA Tavascan výstrahy pohonu a vysokonapěťového akumulátoru",
+            "Tavascan Born omezený výkon"
+          ]
+        },
+        {
+          "id": "cupra-vn-vystrahy-raval",
+          "terms": [
+            "CUPRA Raval výstrahy pohonu a vysokonapěťového akumulátoru",
+            "Raval Born omezený výkon"
           ]
         }
       ]
@@ -1951,6 +2556,36 @@
             "230v v autě nabíječka notebooku",
             "palubní měnič 230 voltů nefunguje",
             "nejde zásuvka 230 V v Superb"
+          ]
+        },
+        {
+          "id": "skoda-infotainment",
+          "terms": [
+            "Škoda Restart a aktualizace infotainmentu",
+            "restart infotainmentu Škoda",
+            "Škoda displej zamrzl",
+            "aktualizace infotainmentu Škoda"
+          ]
+        },
+        {
+          "id": "skoda-infotainment-octavia",
+          "terms": [
+            "Škoda Octavia IV restart a aktualizace infotainmentu",
+            "Octavia IV restart infotainmentu Škoda"
+          ]
+        },
+        {
+          "id": "skoda-infotainment-superb",
+          "terms": [
+            "Škoda Superb restart a aktualizace infotainmentu",
+            "Superb restart infotainmentu Škoda"
+          ]
+        },
+        {
+          "id": "skoda-infotainment-kodiaq",
+          "terms": [
+            "Škoda Kodiaq restart a aktualizace infotainmentu",
+            "Kodiaq restart infotainmentu Škoda"
           ]
         }
       ]
@@ -2314,6 +2949,231 @@
             "sametové lišty",
             "ošetření těsnění dveří",
             "přimrzlé dveře"
+          ]
+        },
+        {
+          "id": "skoda-klic",
+          "terms": [
+            "Škoda Vybitý klíč: odemknutí a nouzový start",
+            "Škoda vybitý klíč nastartovat",
+            "Škoda nerozpoznal klíč",
+            "kam dát klíč Škoda nouzový start",
+            "Škoda imobilizér druhý klíč"
+          ]
+        },
+        {
+          "id": "skoda-klic-fabia",
+          "terms": [
+            "Škoda Fabia vybitý klíč: odemknutí a nouzový start",
+            "Fabia vybitý klíč nastartovat"
+          ]
+        },
+        {
+          "id": "skoda-klic-scala",
+          "terms": [
+            "Škoda Scala vybitý klíč: odemknutí a nouzový start",
+            "Scala vybitý klíč nastartovat"
+          ]
+        },
+        {
+          "id": "skoda-klic-kamiq",
+          "terms": [
+            "Škoda Kamiq vybitý klíč: odemknutí a nouzový start",
+            "Kamiq vybitý klíč nastartovat"
+          ]
+        },
+        {
+          "id": "skoda-klic-karoq",
+          "terms": [
+            "Škoda Karoq vybitý klíč: odemknutí a nouzový start",
+            "Karoq vybitý klíč nastartovat"
+          ]
+        },
+        {
+          "id": "skoda-klic-octavia",
+          "terms": [
+            "Škoda Octavia IV vybitý klíč: odemknutí a nouzový start",
+            "Octavia IV vybitý klíč nastartovat"
+          ]
+        },
+        {
+          "id": "skoda-klic-superb",
+          "terms": [
+            "Škoda Superb vybitý klíč: odemknutí a nouzový start",
+            "Superb vybitý klíč nastartovat"
+          ]
+        },
+        {
+          "id": "skoda-klic-kodiaq",
+          "terms": [
+            "Škoda Kodiaq vybitý klíč: odemknutí a nouzový start",
+            "Kodiaq vybitý klíč nastartovat"
+          ]
+        },
+        {
+          "id": "seat-klic",
+          "terms": [
+            "SEAT Vůz nerozpozná klíč: nouzový start",
+            "SEAT nouzový start klíč",
+            "SEAT Kessy klíč nerozpoznán",
+            "SEAT vybitá baterie v klíči"
+          ]
+        },
+        {
+          "id": "seat-klic-ibiza",
+          "terms": [
+            "SEAT Ibiza vůz nerozpozná klíč: nouzový start",
+            "Ibiza nouzový start klíč"
+          ]
+        },
+        {
+          "id": "seat-klic-arona",
+          "terms": [
+            "SEAT Arona vůz nerozpozná klíč: nouzový start",
+            "Arona nouzový start klíč"
+          ]
+        },
+        {
+          "id": "seat-klic-leon",
+          "terms": [
+            "SEAT Leon vůz nerozpozná klíč: nouzový start",
+            "Leon nouzový start klíč"
+          ]
+        },
+        {
+          "id": "seat-klic-ateca",
+          "terms": [
+            "SEAT Ateca vůz nerozpozná klíč: nouzový start",
+            "Ateca nouzový start klíč"
+          ]
+        },
+        {
+          "id": "cupra-klic",
+          "terms": [
+            "CUPRA Vůz nerozpozná klíč: nouzový start",
+            "CUPRA nouzový start klíč",
+            "CUPRA Born vůz nerozpozná klíč",
+            "CUPRA vybitá baterie v klíči"
+          ]
+        },
+        {
+          "id": "cupra-klic-formentor",
+          "terms": [
+            "CUPRA Formentor vůz nerozpozná klíč: nouzový start",
+            "Formentor nouzový start klíč"
+          ]
+        },
+        {
+          "id": "cupra-klic-leon",
+          "terms": [
+            "CUPRA Leon vůz nerozpozná klíč: nouzový start",
+            "Leon nouzový start klíč"
+          ]
+        },
+        {
+          "id": "cupra-klic-terramar",
+          "terms": [
+            "CUPRA Terramar vůz nerozpozná klíč: nouzový start",
+            "Terramar nouzový start klíč"
+          ]
+        },
+        {
+          "id": "cupra-klic-born",
+          "terms": [
+            "CUPRA Born vůz nerozpozná klíč: nouzový start",
+            "Born nouzový start klíč"
+          ]
+        },
+        {
+          "id": "cupra-klic-tavascan",
+          "terms": [
+            "CUPRA Tavascan vůz nerozpozná klíč: nouzový start",
+            "Tavascan nouzový start klíč"
+          ]
+        },
+        {
+          "id": "vw-klic",
+          "terms": [
+            "Volkswagen Vůz nerozpozná klíč: nouzový start",
+            "Volkswagen nouzový start klíč",
+            "VW Golf Passat klíč nerozpoznán",
+            "VW Tiguan nouzový start klíč",
+            "VW Touran nouzový start klíč",
+            "VW Touareg nouzový start klíč",
+            "VW Tiguan 2024 nouzový start",
+            "VW ID.3 nouzový start"
+          ]
+        },
+        {
+          "id": "vw-klic-golf8",
+          "terms": [
+            "Volkswagen Golf 8 vůz nerozpozná klíč: nouzový start",
+            "Golf 8 nouzový start klíč"
+          ]
+        },
+        {
+          "id": "vw-klic-passat",
+          "terms": [
+            "Volkswagen Passat B8 vůz nerozpozná klíč: nouzový start",
+            "Passat B8 nouzový start klíč"
+          ]
+        },
+        {
+          "id": "vw-klic-tiguan2",
+          "terms": [
+            "Volkswagen Tiguan 2 vůz nerozpozná klíč: nouzový start",
+            "Tiguan 2 nouzový start klíč"
+          ]
+        },
+        {
+          "id": "vw-klic-touran2",
+          "terms": [
+            "Volkswagen Touran vůz nerozpozná klíč: nouzový start",
+            "Touran nouzový start klíč"
+          ]
+        },
+        {
+          "id": "vw-klic-tiguan3",
+          "terms": [
+            "Volkswagen Tiguan 3 vůz nerozpozná klíč: nouzový start",
+            "Tiguan 3 nouzový start klíč"
+          ]
+        },
+        {
+          "id": "vw-klic-touareg3",
+          "terms": [
+            "Volkswagen Touareg vůz nerozpozná klíč: nouzový start",
+            "Touareg nouzový start klíč"
+          ]
+        },
+        {
+          "id": "vw-klic-id3",
+          "terms": [
+            "Volkswagen ID.3 vůz nerozpozná klíč: nouzový start",
+            "ID.3 nouzový start klíč"
+          ]
+        },
+        {
+          "id": "vw-klic-id7",
+          "terms": [
+            "Volkswagen ID.7 vůz nerozpozná klíč: nouzový start",
+            "ID.7 nouzový start klíč"
+          ]
+        },
+        {
+          "id": "vwuv-klic",
+          "terms": [
+            "Volkswagen Užitkové vozy Vůz nerozpozná klíč: nouzový start",
+            "Multivan nouzový start klíč",
+            "Multivan klíč nerozpoznán",
+            "VW Multivan vybitá baterie v klíči"
+          ]
+        },
+        {
+          "id": "vwuv-klic-multivan",
+          "terms": [
+            "Volkswagen Užitkové vozy Multivan vůz nerozpozná klíč: nouzový start",
+            "Multivan nouzový start klíč"
           ]
         }
       ]
@@ -3322,6 +4182,169 @@
             "hladina oleje na displeji bez měrky údaj není k dispozici",
             "vw 508 00 509 00 olej 0w20 zelený kompatibilita"
           ]
+        },
+        {
+          "id": "skoda-olej",
+          "terms": [
+            "Škoda Jaký olej doplnit a nouzové dolití",
+            "Škoda jaký olej doplnit",
+            "Škoda štítek motorový olej",
+            "Škoda nouzové dolití oleje specifikace"
+          ]
+        },
+        {
+          "id": "skoda-olej-fabia",
+          "terms": [
+            "Škoda Fabia jaký olej doplnit a nouzové dolití",
+            "Fabia jaký olej doplnit"
+          ]
+        },
+        {
+          "id": "skoda-olej-scala",
+          "terms": [
+            "Škoda Scala jaký olej doplnit a nouzové dolití",
+            "Scala jaký olej doplnit"
+          ]
+        },
+        {
+          "id": "skoda-olej-kamiq",
+          "terms": [
+            "Škoda Kamiq jaký olej doplnit a nouzové dolití",
+            "Kamiq jaký olej doplnit"
+          ]
+        },
+        {
+          "id": "skoda-olej-karoq",
+          "terms": [
+            "Škoda Karoq jaký olej doplnit a nouzové dolití",
+            "Karoq jaký olej doplnit"
+          ]
+        },
+        {
+          "id": "skoda-olej-octavia",
+          "terms": [
+            "Škoda Octavia IV jaký olej doplnit a nouzové dolití",
+            "Octavia IV jaký olej doplnit"
+          ]
+        },
+        {
+          "id": "skoda-olej-superb",
+          "terms": [
+            "Škoda Superb jaký olej doplnit a nouzové dolití",
+            "Superb jaký olej doplnit"
+          ]
+        },
+        {
+          "id": "skoda-olej-kodiaq",
+          "terms": [
+            "Škoda Kodiaq jaký olej doplnit a nouzové dolití",
+            "Kodiaq jaký olej doplnit"
+          ]
+        },
+        {
+          "id": "seat-olej",
+          "terms": [
+            "SEAT Nouzové doplnění oleje a specifikace",
+            "SEAT jaký olej doplnit",
+            "SEAT nouzové doplnění oleje"
+          ]
+        },
+        {
+          "id": "seat-olej-ibiza",
+          "terms": [
+            "SEAT Ibiza nouzové doplnění oleje a specifikace",
+            "Ibiza jaký olej doplnit"
+          ]
+        },
+        {
+          "id": "seat-olej-arona",
+          "terms": [
+            "SEAT Arona nouzové doplnění oleje a specifikace",
+            "Arona jaký olej doplnit"
+          ]
+        },
+        {
+          "id": "seat-olej-leon",
+          "terms": [
+            "SEAT Leon nouzové doplnění oleje a specifikace",
+            "Leon jaký olej doplnit"
+          ]
+        },
+        {
+          "id": "seat-olej-ateca",
+          "terms": [
+            "SEAT Ateca nouzové doplnění oleje a specifikace",
+            "Ateca jaký olej doplnit"
+          ]
+        },
+        {
+          "id": "cupra-olej",
+          "terms": [
+            "CUPRA Nouzové doplnění oleje a specifikace",
+            "CUPRA jaký olej doplnit",
+            "CUPRA nouzové doplnění oleje"
+          ]
+        },
+        {
+          "id": "cupra-olej-formentor",
+          "terms": [
+            "CUPRA Formentor nouzové doplnění oleje a specifikace",
+            "Formentor jaký olej doplnit"
+          ]
+        },
+        {
+          "id": "cupra-olej-leon",
+          "terms": [
+            "CUPRA Leon nouzové doplnění oleje a specifikace",
+            "Leon jaký olej doplnit"
+          ]
+        },
+        {
+          "id": "cupra-olej-terramar",
+          "terms": [
+            "CUPRA Terramar nouzové doplnění oleje a specifikace",
+            "Terramar jaký olej doplnit"
+          ]
+        },
+        {
+          "id": "vw-olej",
+          "terms": [
+            "Volkswagen Nouzové doplnění oleje a specifikace",
+            "VW Golf 8 jaký olej doplnit",
+            "VW Passat B8 nouzové doplnění oleje",
+            "VW Golf specifikace oleje 504 00",
+            "VW Passat olej 507 00"
+          ]
+        },
+        {
+          "id": "vw-olej-golf8",
+          "terms": [
+            "Volkswagen Golf 8 nouzové doplnění oleje a specifikace",
+            "Golf 8 VW Golf 8 jaký olej doplnit"
+          ]
+        },
+        {
+          "id": "vw-olej-passat",
+          "terms": [
+            "Volkswagen Passat B8 nouzové doplnění oleje a specifikace",
+            "Passat B8 VW Golf 8 jaký olej doplnit"
+          ]
+        },
+        {
+          "id": "vwuv-olej",
+          "terms": [
+            "Volkswagen Užitkové vozy Nouzové doplnění oleje a specifikace",
+            "Multivan jaký olej doplnit",
+            "Multivan nouzové doplnění oleje",
+            "VW Multivan specifikace oleje"
+          ]
+        },
+        {
+          "id": "vwuv-olej-multivan",
+          "terms": [
+            "Volkswagen Užitkové vozy Multivan nouzové doplnění oleje a specifikace",
+            "Multivan jaký olej doplnit"
+          ]
         }
       ]
     },
@@ -3425,6 +4448,112 @@
             "ručka nezabrzdí nebo nepovolí",
             "jedno zadní kolo blokuje po mrazu"
           ]
+        },
+        {
+          "id": "skoda-epb",
+          "terms": [
+            "Škoda Elektrická parkovací brzda hlásí závadu",
+            "Škoda parkovací brzda závada",
+            "Škoda EPB nejde uvolnit",
+            "Škoda parkovací brzda příliš velký sklon"
+          ]
+        },
+        {
+          "id": "skoda-epb-karoq",
+          "terms": [
+            "Škoda Karoq elektrická parkovací brzda hlásí závadu",
+            "Karoq parkovací brzda závada"
+          ]
+        },
+        {
+          "id": "skoda-epb-octavia",
+          "terms": [
+            "Škoda Octavia IV elektrická parkovací brzda hlásí závadu",
+            "Octavia IV parkovací brzda závada"
+          ]
+        },
+        {
+          "id": "skoda-epb-superb",
+          "terms": [
+            "Škoda Superb elektrická parkovací brzda hlásí závadu",
+            "Superb parkovací brzda závada"
+          ]
+        },
+        {
+          "id": "skoda-epb-kodiaq",
+          "terms": [
+            "Škoda Kodiaq elektrická parkovací brzda hlásí závadu",
+            "Kodiaq parkovací brzda závada"
+          ]
+        },
+        {
+          "id": "seat-epb",
+          "terms": [
+            "SEAT Elektronická parkovací brzda hlásí závadu",
+            "SEAT parkovací brzda závada",
+            "SEAT EPB nejde uvolnit"
+          ]
+        },
+        {
+          "id": "seat-epb-leon",
+          "terms": [
+            "SEAT Leon elektronická parkovací brzda hlásí závadu",
+            "Leon parkovací brzda závada"
+          ]
+        },
+        {
+          "id": "cupra-epb",
+          "terms": [
+            "CUPRA Elektronická parkovací brzda hlásí závadu",
+            "CUPRA parkovací brzda závada",
+            "CUPRA EPB nejde uvolnit"
+          ]
+        },
+        {
+          "id": "cupra-epb-formentor",
+          "terms": [
+            "CUPRA Formentor elektronická parkovací brzda hlásí závadu",
+            "Formentor parkovací brzda závada"
+          ]
+        },
+        {
+          "id": "cupra-epb-terramar",
+          "terms": [
+            "CUPRA Terramar elektronická parkovací brzda hlásí závadu",
+            "Terramar parkovací brzda závada"
+          ]
+        },
+        {
+          "id": "vw-epb",
+          "terms": [
+            "Volkswagen Elektronická parkovací brzda hlásí závadu",
+            "VW Golf parkovací brzda nejde uvolnit",
+            "VW Golf EPB porucha",
+            "VW Golf parkovací brzda bliká"
+          ]
+        },
+        {
+          "id": "vw-epb-golf8",
+          "terms": [
+            "Volkswagen Golf 8 elektronická parkovací brzda hlásí závadu",
+            "Golf 8 VW Golf parkovací brzda nejde uvolnit"
+          ]
+        },
+        {
+          "id": "vwuv-epb",
+          "terms": [
+            "Volkswagen Užitkové vozy Elektronická parkovací brzda hlásí závadu",
+            "Multivan parkovací brzda nejde uvolnit",
+            "Multivan EPB závada",
+            "VW Multivan parkovací brzda bliká"
+          ]
+        },
+        {
+          "id": "vwuv-epb-multivan",
+          "terms": [
+            "Volkswagen Užitkové vozy Multivan elektronická parkovací brzda hlásí závadu",
+            "Multivan parkovací brzda nejde uvolnit"
+          ]
         }
       ]
     },
@@ -3522,6 +4651,36 @@
             "48V baterie červená výstraha",
             "eTSI 48V otáčky spadnou za jízdy na nulu",
             "mild hybrid plachtí s vypnutým motorem za jízdy"
+          ]
+        },
+        {
+          "id": "skoda-48v",
+          "terms": [
+            "Škoda Výstraha 48V akumulátoru u mild hybridů",
+            "Škoda 48V porucha",
+            "Škoda e-TEC 48V akumulátor kontrolka",
+            "Škoda mild hybrid výstraha"
+          ]
+        },
+        {
+          "id": "skoda-48v-octavia",
+          "terms": [
+            "Škoda Octavia IV výstraha 48V akumulátoru u mild hybridů",
+            "Octavia IV 48V porucha"
+          ]
+        },
+        {
+          "id": "skoda-48v-superb",
+          "terms": [
+            "Škoda Superb výstraha 48V akumulátoru u mild hybridů",
+            "Superb 48V porucha"
+          ]
+        },
+        {
+          "id": "skoda-48v-kodiaq",
+          "terms": [
+            "Škoda Kodiaq výstraha 48V akumulátoru u mild hybridů",
+            "Kodiaq 48V porucha"
           ]
         }
       ]
@@ -3637,6 +4796,170 @@
             "Multitronic nebo Tiptronic",
             "vana s filtrem automat Audi"
           ]
+        },
+        {
+          "id": "skoda-dsg",
+          "terms": [
+            "Škoda Výstrahy automatické převodovky DSG",
+            "Škoda DSG přehřátá",
+            "Škoda převodovka nouzový režim",
+            "Škoda DSG výstraha"
+          ]
+        },
+        {
+          "id": "skoda-dsg-fabia",
+          "terms": [
+            "Škoda Fabia výstrahy automatické převodovky DSG",
+            "Fabia DSG přehřátá"
+          ]
+        },
+        {
+          "id": "skoda-dsg-scala",
+          "terms": [
+            "Škoda Scala výstrahy automatické převodovky DSG",
+            "Scala DSG přehřátá"
+          ]
+        },
+        {
+          "id": "skoda-dsg-kamiq",
+          "terms": [
+            "Škoda Kamiq výstrahy automatické převodovky DSG",
+            "Kamiq DSG přehřátá"
+          ]
+        },
+        {
+          "id": "skoda-dsg-karoq",
+          "terms": [
+            "Škoda Karoq výstrahy automatické převodovky DSG",
+            "Karoq DSG přehřátá"
+          ]
+        },
+        {
+          "id": "skoda-dsg-octavia",
+          "terms": [
+            "Škoda Octavia IV výstrahy automatické převodovky DSG",
+            "Octavia IV DSG přehřátá"
+          ]
+        },
+        {
+          "id": "skoda-dsg-superb",
+          "terms": [
+            "Škoda Superb výstrahy automatické převodovky DSG",
+            "Superb DSG přehřátá"
+          ]
+        },
+        {
+          "id": "skoda-dsg-kodiaq",
+          "terms": [
+            "Škoda Kodiaq výstrahy automatické převodovky DSG",
+            "Kodiaq DSG přehřátá"
+          ]
+        },
+        {
+          "id": "seat-dsg",
+          "terms": [
+            "SEAT Výstrahy převodovky DSG",
+            "SEAT DSG přehřátá spojka",
+            "SEAT převodovka nouzový program",
+            "SEAT DSG závada"
+          ]
+        },
+        {
+          "id": "seat-dsg-ibiza",
+          "terms": [
+            "SEAT Ibiza výstrahy převodovky DSG",
+            "Ibiza DSG přehřátá spojka"
+          ]
+        },
+        {
+          "id": "seat-dsg-arona",
+          "terms": [
+            "SEAT Arona výstrahy převodovky DSG",
+            "Arona DSG přehřátá spojka"
+          ]
+        },
+        {
+          "id": "seat-dsg-leon",
+          "terms": [
+            "SEAT Leon výstrahy převodovky DSG",
+            "Leon DSG přehřátá spojka"
+          ]
+        },
+        {
+          "id": "seat-dsg-ateca",
+          "terms": [
+            "SEAT Ateca výstrahy převodovky DSG",
+            "Ateca DSG přehřátá spojka"
+          ]
+        },
+        {
+          "id": "cupra-dsg",
+          "terms": [
+            "CUPRA Výstrahy převodovky DSG",
+            "CUPRA DSG přehřátá spojka",
+            "CUPRA převodovka nouzový program"
+          ]
+        },
+        {
+          "id": "cupra-dsg-formentor",
+          "terms": [
+            "CUPRA Formentor výstrahy převodovky DSG",
+            "Formentor DSG přehřátá spojka"
+          ]
+        },
+        {
+          "id": "cupra-dsg-leon",
+          "terms": [
+            "CUPRA Leon výstrahy převodovky DSG",
+            "Leon DSG přehřátá spojka"
+          ]
+        },
+        {
+          "id": "cupra-dsg-terramar",
+          "terms": [
+            "CUPRA Terramar výstrahy převodovky DSG",
+            "Terramar DSG přehřátá spojka"
+          ]
+        },
+        {
+          "id": "vw-dsg",
+          "terms": [
+            "Volkswagen Výstrahy převodovky DSG",
+            "VW Golf DSG přehřátá převodovka",
+            "VW Passat DSG nouzový program",
+            "VW Passat nouzové odjištění voliče",
+            "VW Golf převodovka bliká kontrolka"
+          ]
+        },
+        {
+          "id": "vw-dsg-golf8",
+          "terms": [
+            "Volkswagen Golf 8 výstrahy převodovky DSG",
+            "Golf 8 VW Golf DSG přehřátá převodovka"
+          ]
+        },
+        {
+          "id": "vw-dsg-passat",
+          "terms": [
+            "Volkswagen Passat B8 výstrahy převodovky DSG",
+            "Passat B8 VW Golf DSG přehřátá převodovka"
+          ]
+        },
+        {
+          "id": "vwuv-dsg",
+          "terms": [
+            "Volkswagen Užitkové vozy Výstrahy převodovky DSG",
+            "Multivan DSG přehřátá převodovka",
+            "Multivan převodovka nouzový program",
+            "VW Multivan DSG závada"
+          ]
+        },
+        {
+          "id": "vwuv-dsg-multivan",
+          "terms": [
+            "Volkswagen Užitkové vozy Multivan výstrahy převodovky DSG",
+            "Multivan DSG přehřátá převodovka"
+          ]
         }
       ]
     },
@@ -3656,6 +4979,29 @@
             "předání vozu do servisu profil host",
             "aplikace ukazuje starý stav vozu",
             "host infotainment a soukromí"
+          ]
+        },
+        {
+          "id": "skoda-connect",
+          "terms": [
+            "Škoda Škoda Connect po koupi ojetého vozu",
+            "Škoda Connect ojetý vůz",
+            "předchozí majitel Škoda Connect",
+            "MyŠkoda hlavní uživatel"
+          ]
+        },
+        {
+          "id": "skoda-connect-octavia",
+          "terms": [
+            "Škoda Octavia IV škoda Connect po koupi ojetého vozu",
+            "Octavia IV Connect ojetý vůz"
+          ]
+        },
+        {
+          "id": "skoda-connect-superb",
+          "terms": [
+            "Škoda Superb škoda Connect po koupi ojetého vozu",
+            "Superb Connect ojetý vůz"
           ]
         }
       ]
@@ -3938,6 +5284,29 @@
           "terms": [
             "komplexní servis J&S originální diagnostika ODIS měření místo odhadů"
           ]
+        },
+        {
+          "id": "skoda-servis",
+          "terms": [
+            "Škoda Servisní prohlídky podle návodu",
+            "Škoda servisní prohlídka termín",
+            "Škoda digitální servisní plán",
+            "Škoda nulování servisu"
+          ]
+        },
+        {
+          "id": "skoda-servis-octavia",
+          "terms": [
+            "Škoda Octavia IV servisní prohlídky podle návodu",
+            "Octavia IV servisní prohlídka termín"
+          ]
+        },
+        {
+          "id": "skoda-servis-superb",
+          "terms": [
+            "Škoda Superb servisní prohlídky podle návodu",
+            "Superb servisní prohlídka termín"
+          ]
         }
       ]
     },
@@ -4042,6 +5411,76 @@
           "id": "article-topic-429",
           "terms": [
             "12V zásuvka v kufru vybíjí autochladnička"
+          ]
+        },
+        {
+          "id": "skoda-12v",
+          "terms": [
+            "Škoda Hlášení 12V autobaterie",
+            "Škoda slabá baterie hlášení",
+            "Škoda závada napájení",
+            "Škoda dlouhé stání baterie"
+          ]
+        },
+        {
+          "id": "skoda-12v-octavia",
+          "terms": [
+            "Škoda Octavia IV hlášení 12V autobaterie",
+            "Octavia IV slabá baterie hlášení"
+          ]
+        },
+        {
+          "id": "skoda-12v-superb",
+          "terms": [
+            "Škoda Superb hlášení 12V autobaterie",
+            "Superb slabá baterie hlášení"
+          ]
+        },
+        {
+          "id": "skoda-12v-kodiaq",
+          "terms": [
+            "Škoda Kodiaq hlášení 12V autobaterie",
+            "Kodiaq slabá baterie hlášení"
+          ]
+        },
+        {
+          "id": "vw-12v",
+          "terms": [
+            "Volkswagen Vybitá 12V baterie: startování z cizího zdroje",
+            "VW Golf startování z cizího zdroje",
+            "VW Passat startovací kabely",
+            "VW Passat baterie v kufru startování",
+            "VW Golf kostřicí bod"
+          ]
+        },
+        {
+          "id": "vw-12v-golf8",
+          "terms": [
+            "Volkswagen Golf 8 vybitá 12V baterie: startování z cizího zdroje",
+            "Golf 8 VW Golf startování z cizího zdroje"
+          ]
+        },
+        {
+          "id": "vw-12v-passat",
+          "terms": [
+            "Volkswagen Passat B8 vybitá 12V baterie: startování z cizího zdroje",
+            "Passat B8 VW Golf startování z cizího zdroje"
+          ]
+        },
+        {
+          "id": "vwuv-12v",
+          "terms": [
+            "Volkswagen Užitkové vozy Vybitá 12V baterie: startování z cizího zdroje",
+            "Multivan startování z cizího zdroje",
+            "Multivan vybitá baterie start",
+            "VW Multivan startovací kabely"
+          ]
+        },
+        {
+          "id": "vwuv-12v-multivan",
+          "terms": [
+            "Volkswagen Užitkové vozy Multivan vybitá 12V baterie: startování z cizího zdroje",
+            "Multivan startování z cizího zdroje"
           ]
         }
       ]
@@ -4550,6 +5989,273 @@
             "prohodit kola zleva doprava",
             "stejný rozměr při rotaci"
           ]
+        },
+        {
+          "id": "skoda-tlak",
+          "terms": [
+            "Škoda Jak uložit tlak v pneumatikách a kde je štítek s tlaky",
+            "uložení tlaku Škoda",
+            "asistent sledování tlaku pneumatik Škoda",
+            "kde je štítek s tlaky Škoda",
+            "TPMS Škoda"
+          ]
+        },
+        {
+          "id": "skoda-tlak-fabia",
+          "terms": [
+            "Škoda Fabia jak uložit tlak v pneumatikách a kde je štítek s tlaky",
+            "Fabia uložení tlaku Škoda"
+          ]
+        },
+        {
+          "id": "skoda-tlak-scala",
+          "terms": [
+            "Škoda Scala jak uložit tlak v pneumatikách a kde je štítek s tlaky",
+            "Scala uložení tlaku Škoda"
+          ]
+        },
+        {
+          "id": "skoda-tlak-kamiq",
+          "terms": [
+            "Škoda Kamiq jak uložit tlak v pneumatikách a kde je štítek s tlaky",
+            "Kamiq uložení tlaku Škoda"
+          ]
+        },
+        {
+          "id": "skoda-tlak-karoq",
+          "terms": [
+            "Škoda Karoq jak uložit tlak v pneumatikách a kde je štítek s tlaky",
+            "Karoq uložení tlaku Škoda"
+          ]
+        },
+        {
+          "id": "skoda-tlak-octavia",
+          "terms": [
+            "Škoda Octavia IV jak uložit tlak v pneumatikách a kde je štítek s tlaky",
+            "Octavia IV uložení tlaku Škoda"
+          ]
+        },
+        {
+          "id": "skoda-tlak-superb",
+          "terms": [
+            "Škoda Superb jak uložit tlak v pneumatikách a kde je štítek s tlaky",
+            "Superb uložení tlaku Škoda"
+          ]
+        },
+        {
+          "id": "skoda-tlak-kodiaq",
+          "terms": [
+            "Škoda Kodiaq jak uložit tlak v pneumatikách a kde je štítek s tlaky",
+            "Kodiaq uložení tlaku Škoda"
+          ]
+        },
+        {
+          "id": "skoda-tlak-enyaq",
+          "terms": [
+            "Škoda Enyaq jak uložit tlak v pneumatikách a kde je štítek s tlaky",
+            "Enyaq uložení tlaku Škoda"
+          ]
+        },
+        {
+          "id": "skoda-tlak-elroq",
+          "terms": [
+            "Škoda Elroq jak uložit tlak v pneumatikách a kde je štítek s tlaky",
+            "Elroq uložení tlaku Škoda"
+          ]
+        },
+        {
+          "id": "skoda-tlak-epiq",
+          "terms": [
+            "Škoda Epiq jak uložit tlak v pneumatikách a kde je štítek s tlaky",
+            "Epiq uložení tlaku Škoda"
+          ]
+        },
+        {
+          "id": "skoda-tlak-peaq",
+          "terms": [
+            "Škoda Peaq jak uložit tlak v pneumatikách a kde je štítek s tlaky",
+            "Peaq uložení tlaku Škoda"
+          ]
+        },
+        {
+          "id": "seat-tlak",
+          "terms": [
+            "SEAT Jak uložit tlak v pneumatikách",
+            "SEAT uložení tlaku pneumatik",
+            "SEAT kalibrace tlaku SET",
+            "SEAT kontrolka pneumatik"
+          ]
+        },
+        {
+          "id": "seat-tlak-ibiza",
+          "terms": [
+            "SEAT Ibiza jak uložit tlak v pneumatikách",
+            "Ibiza uložení tlaku pneumatik"
+          ]
+        },
+        {
+          "id": "seat-tlak-arona",
+          "terms": [
+            "SEAT Arona jak uložit tlak v pneumatikách",
+            "Arona uložení tlaku pneumatik"
+          ]
+        },
+        {
+          "id": "seat-tlak-leon",
+          "terms": [
+            "SEAT Leon jak uložit tlak v pneumatikách",
+            "Leon uložení tlaku pneumatik"
+          ]
+        },
+        {
+          "id": "seat-tlak-ateca",
+          "terms": [
+            "SEAT Ateca jak uložit tlak v pneumatikách",
+            "Ateca uložení tlaku pneumatik"
+          ]
+        },
+        {
+          "id": "cupra-tlak",
+          "terms": [
+            "CUPRA Jak uložit tlak v pneumatikách",
+            "CUPRA uložení tlaku pneumatik",
+            "CUPRA kalibrace tlaku pneumatik",
+            "CUPRA štítek s tlaky"
+          ]
+        },
+        {
+          "id": "cupra-tlak-formentor",
+          "terms": [
+            "CUPRA Formentor jak uložit tlak v pneumatikách",
+            "Formentor uložení tlaku pneumatik"
+          ]
+        },
+        {
+          "id": "cupra-tlak-leon",
+          "terms": [
+            "CUPRA Leon jak uložit tlak v pneumatikách",
+            "Leon uložení tlaku pneumatik"
+          ]
+        },
+        {
+          "id": "cupra-tlak-terramar",
+          "terms": [
+            "CUPRA Terramar jak uložit tlak v pneumatikách",
+            "Terramar uložení tlaku pneumatik"
+          ]
+        },
+        {
+          "id": "cupra-tlak-born",
+          "terms": [
+            "CUPRA Born jak uložit tlak v pneumatikách",
+            "Born uložení tlaku pneumatik"
+          ]
+        },
+        {
+          "id": "cupra-tlak-tavascan",
+          "terms": [
+            "CUPRA Tavascan jak uložit tlak v pneumatikách",
+            "Tavascan uložení tlaku pneumatik"
+          ]
+        },
+        {
+          "id": "vw-tlak",
+          "terms": [
+            "Volkswagen Jak uložit tlak v pneumatikách",
+            "Volkswagen uložení tlaku pneumatik",
+            "VW Golf kontrolka pneumatik SET",
+            "VW Passat ID.3 kalibrace tlaku",
+            "VW Tiguan ID.7 uložení tlaku pneumatik",
+            "VW Touran uložení tlaku pneumatik",
+            "VW Touareg tlak pneumatik snímače",
+            "VW Tiguan 2024 uložení tlaku pneumatik"
+          ]
+        },
+        {
+          "id": "vw-tlak-golf8",
+          "terms": [
+            "Volkswagen Golf 8 jak uložit tlak v pneumatikách",
+            "Golf 8 uložení tlaku pneumatik"
+          ]
+        },
+        {
+          "id": "vw-tlak-passat",
+          "terms": [
+            "Volkswagen Passat B8 jak uložit tlak v pneumatikách",
+            "Passat B8 uložení tlaku pneumatik"
+          ]
+        },
+        {
+          "id": "vw-tlak-tiguan2",
+          "terms": [
+            "Volkswagen Tiguan 2 jak uložit tlak v pneumatikách",
+            "Tiguan 2 uložení tlaku pneumatik"
+          ]
+        },
+        {
+          "id": "vw-tlak-touran2",
+          "terms": [
+            "Volkswagen Touran jak uložit tlak v pneumatikách",
+            "Touran uložení tlaku pneumatik"
+          ]
+        },
+        {
+          "id": "vw-tlak-tiguan3",
+          "terms": [
+            "Volkswagen Tiguan 3 jak uložit tlak v pneumatikách",
+            "Tiguan 3 uložení tlaku pneumatik"
+          ]
+        },
+        {
+          "id": "vw-tlak-touareg3",
+          "terms": [
+            "Volkswagen Touareg jak uložit tlak v pneumatikách",
+            "Touareg uložení tlaku pneumatik"
+          ]
+        },
+        {
+          "id": "vw-tlak-id3",
+          "terms": [
+            "Volkswagen ID.3 jak uložit tlak v pneumatikách",
+            "ID.3 uložení tlaku pneumatik"
+          ]
+        },
+        {
+          "id": "vw-tlak-id7",
+          "terms": [
+            "Volkswagen ID.7 jak uložit tlak v pneumatikách",
+            "ID.7 uložení tlaku pneumatik"
+          ]
+        },
+        {
+          "id": "vw-tlak-id5",
+          "terms": [
+            "Volkswagen ID.5 jak uložit tlak v pneumatikách",
+            "ID.5 uložení tlaku pneumatik"
+          ]
+        },
+        {
+          "id": "vwuv-tlak",
+          "terms": [
+            "Volkswagen Užitkové vozy Jak uložit tlak v pneumatikách",
+            "Multivan uložení tlaku pneumatik",
+            "Multivan kontrolka pneumatik SET",
+            "VW Multivan T7 tlak pneumatik"
+          ]
+        },
+        {
+          "id": "vwuv-tlak-multivan",
+          "terms": [
+            "Volkswagen Užitkové vozy Multivan jak uložit tlak v pneumatikách",
+            "Multivan uložení tlaku pneumatik"
+          ]
+        },
+        {
+          "id": "vwuv-tlak-multivan61",
+          "terms": [
+            "Volkswagen Užitkové vozy T6.1 jak uložit tlak v pneumatikách",
+            "T6.1 Multivan uložení tlaku pneumatik"
+          ]
         }
       ]
     },
@@ -4616,6 +6322,35 @@
           "id": "article-topic-476",
           "terms": [
             "EA888 2.0 TSI pumpa termostat únik chladicí kapaliny"
+          ]
+        },
+        {
+          "id": "skoda-chladici",
+          "terms": [
+            "Škoda Výstraha chladicí kapaliny",
+            "Škoda nízká hladina chladicí kapaliny",
+            "Škoda přehřátý motor"
+          ]
+        },
+        {
+          "id": "skoda-chladici-octavia",
+          "terms": [
+            "Škoda Octavia IV výstraha chladicí kapaliny",
+            "Octavia IV nízká hladina chladicí kapaliny"
+          ]
+        },
+        {
+          "id": "skoda-chladici-superb",
+          "terms": [
+            "Škoda Superb výstraha chladicí kapaliny",
+            "Superb nízká hladina chladicí kapaliny"
+          ]
+        },
+        {
+          "id": "skoda-chladici-kodiaq",
+          "terms": [
+            "Škoda Kodiaq výstraha chladicí kapaliny",
+            "Kodiaq nízká hladina chladicí kapaliny"
           ]
         }
       ]
@@ -4747,6 +6482,72 @@
             "olej převodovka Citigo e iV",
             "servis převodovky 0CZ",
             "hučení reduktoru elektromobilu"
+          ]
+        },
+        {
+          "id": "skoda-akumulator",
+          "terms": [
+            "Škoda Péče o vysokonapěťový akumulátor",
+            "Škoda Enyaq péče o baterii",
+            "Škoda na kolik procent nabíjet",
+            "Škoda Battery Care"
+          ]
+        },
+        {
+          "id": "skoda-akumulator-octavia-iv",
+          "terms": [
+            "Škoda Octavia iV péče o vysokonapěťový akumulátor",
+            "Octavia iV Enyaq péče o baterii"
+          ]
+        },
+        {
+          "id": "skoda-akumulator-enyaq",
+          "terms": [
+            "Škoda Enyaq péče o vysokonapěťový akumulátor",
+            "Enyaq péče o baterii"
+          ]
+        },
+        {
+          "id": "skoda-akumulator-elroq",
+          "terms": [
+            "Škoda Elroq péče o vysokonapěťový akumulátor",
+            "Elroq Enyaq péče o baterii"
+          ]
+        },
+        {
+          "id": "skoda-akumulator-epiq",
+          "terms": [
+            "Škoda Epiq péče o vysokonapěťový akumulátor",
+            "Epiq Enyaq péče o baterii"
+          ]
+        },
+        {
+          "id": "cupra-akumulator",
+          "terms": [
+            "CUPRA Péče o vysokonapěťový akumulátor",
+            "CUPRA Born na kolik procent nabíjet",
+            "CUPRA péče o baterii"
+          ]
+        },
+        {
+          "id": "cupra-akumulator-born",
+          "terms": [
+            "CUPRA Born péče o vysokonapěťový akumulátor",
+            "Born na kolik procent nabíjet"
+          ]
+        },
+        {
+          "id": "cupra-akumulator-tavascan",
+          "terms": [
+            "CUPRA Tavascan péče o vysokonapěťový akumulátor",
+            "Tavascan Born na kolik procent nabíjet"
+          ]
+        },
+        {
+          "id": "cupra-akumulator-raval",
+          "terms": [
+            "CUPRA Raval péče o vysokonapěťový akumulátor",
+            "Raval Born na kolik procent nabíjet"
           ]
         }
       ]
@@ -5326,6 +7127,28 @@
             "volnoběh 1000 otáček TDI",
             "závada systému Start-Stop"
           ]
+        },
+        {
+          "id": "skoda-start-stop",
+          "terms": [
+            "Škoda Kdy START-STOP nevypne motor",
+            "Škoda START-STOP nevypíná motor",
+            "Škoda start stop nefunguje"
+          ]
+        },
+        {
+          "id": "skoda-start-stop-octavia",
+          "terms": [
+            "Škoda Octavia IV kdy START-STOP nevypne motor",
+            "Octavia IV START-STOP nevypíná motor"
+          ]
+        },
+        {
+          "id": "skoda-start-stop-superb",
+          "terms": [
+            "Škoda Superb kdy START-STOP nevypne motor",
+            "Superb START-STOP nevypíná motor"
+          ]
         }
       ]
     },
@@ -5503,6 +7326,25 @@
         "aerodynamický hluk v kabině",
         "pískají příčníky",
         "hvízdá od zrcátka"
+      ]
+    },
+    "plug-in-hybrid-druhe-generace-1-5-tsi-dc-nabijeni-udrzba": {
+      "sections": [
+        {
+          "id": "skoda-phev",
+          "terms": [
+            "Škoda Plug-in hybrid: šetrné nabíjení akumulátoru",
+            "Superb iV péče o baterii",
+            "Superb iV DC nabíjení"
+          ]
+        },
+        {
+          "id": "skoda-phev-superb-iv",
+          "terms": [
+            "Škoda Superb iV plug-in hybrid: šetrné nabíjení akumulátoru",
+            "Superb iV péče o baterii"
+          ]
+        }
       ]
     }
   },

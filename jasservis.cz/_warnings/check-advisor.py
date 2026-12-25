@@ -73,7 +73,10 @@ def check(page, origin, question, expected):
       return [status.innerText, Array.from(document.querySelectorAll('#advisor li a'), a => a.href)];
     }""", question)
     link, _, message = expected.partition('~')
-    assert urls and link in urls[0] and message.casefold() in text.casefold(), (expected, text, urls)
+    # A bare model name leads first to that model's driver guide, then to the brand service page.
+    first = 1 if (len(urls) > 1 and link.startswith('/servis-') and re.search(r'/rady-pro-ridice/[a-z0-9-]+/$', urls[0])
+                  and text.startswith('Postupy podle návodu k obsluze najdete v prvním odkazu.')) else 0
+    assert urls and link in urls[first] and message.casefold() in text.casefold(), (expected, text, urls)
     assert len(urls) == len(set(urls)), urls
     for url in urls:
         assert url.startswith(origin), url

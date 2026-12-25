@@ -203,6 +203,22 @@ try:
             ask('V autě smrdí vejfuk a bolí nás hlava',r'čerstvý vzduch.*155.*112','/spaliny-v-kabine/')
             expect(status.locator('a[href="tel:155"]')).to_be_visible()
             ask('V autě nesmrdí vejfuk, jen se mlží skla',r'!čerstvý vzduch',None)
+            ask('Není tam kouř, do auta jdou spaliny',r'čerstvý vzduch.*155.*112','/spaliny-v-kabine/')
+            ask('Necítím plíseň, z výdechů jde smrad výfuku',r'čerstvý vzduch.*155.*112','/spaliny-v-kabine/')
+            # revision 5: the review of revision 4 (several mentions, end and symptoms; an end without symptoms gets the
+            # article's carbon monoxide note, never reassurance)
+            ask('Necítím spaliny venku, v autě cítím spaliny',r'čerstvý vzduch.*155.*112','/spaliny-v-kabine/')
+            ask('Spaliny v kabině už nejsou, ale motá se mi hlava',r'čerstvý vzduch.*155.*112','/spaliny-v-kabine/')
+            ask('Spaliny v kabině už necítím, ale bolí mě hlava',r'čerstvý vzduch.*155.*112','/spaliny-v-kabine/')
+            ask('Spaliny v kabině už přestaly',r'oxid uhelnatý.*bez zápachu','/spaliny-v-kabine/')
+            # revision 6: the review of revision 5 (vehicle words, symptoms of another person, a device that is not a place)
+            ask('V dodávce jsou cítit spaliny.',r'čerstvý vzduch.*155.*112','/spaliny-v-kabine/')
+            ask('Spaliny v kabině zmizely, manželce se točí hlava.',r'čerstvý vzduch.*155.*112','/spaliny-v-kabine/')
+            ask('Spaliny jsou venku. V kabině běží ventilace.',r'!čerstvý vzduch',None)
+            ask('Spaliny už v autě necítím a nikomu není zle',r'oxid uhelnatý.*bez zápachu','/spaliny-v-kabine/')
+            # revision 7: a sentence about another event adds nothing; a sentence about the smell adds its place
+            ask('Spaliny občas cítím u zadního nárazníku. V kabině pouze slyším hučení od kol.',r'!čerstvý vzduch',None)
+            ask('Nedokážu vyloučit, že jsou to spaliny. Cítíme to oba uvnitř vozu.',r'čerstvý vzduch.*155.*112','/spaliny-v-kabine/')
             ask('Teplota 120, začala se vařit voda pod kapotou',r'zastavte.*kapotu neotvírejte','/motor-se-prehriva/')
             ask('Červená kontrolka dobíjení a ztěžkl volant',r'zastavte.*dál nejeďte','/volant-za-jizdy-ztezkne/')
             ask('Mám na gumě šišku, na dálnici v pravém pruhu',r'dál nejeďte','/defekt-pneumatiky/')
@@ -812,6 +828,30 @@ try:
                 ('No smoke from the engine bay; the heater fan is dead',r'!150 or 112',None),
                 ('Exhaust fumes inside the cabin and I feel dizzy',r'fresh air.*155.*112','/spaliny-v-kabine/'),
                 ('No exhaust fumes inside the cabin, just foggy windows',r'!fresh air',None),
+                # The cabin named through the air path (vents, heater, air conditioning), with and without an exhaust denial
+                ('Exhaust fumes are coming from the vents',r'fresh air.*155.*112','/spaliny-v-kabine/'),
+                ('The heater smells like exhaust and my head hurts',r'fresh air.*155.*112','/spaliny-v-kabine/'),
+                ('Smell of exhaust through the air conditioning',r'fresh air.*155.*112','/spaliny-v-kabine/'),
+                ('No exhaust smell from the vents, the air conditioning just smells musty',r'!fresh air',None),
+                ('The vents do not smell of exhaust, only the fan is noisy',r'!fresh air',None),
+                # Revision 4: a denial of something else does not cancel the fumes; a denial or the end of the fumes does
+                ('There is no smoke, exhaust fumes are getting into my car',r'fresh air.*155.*112','/spaliny-v-kabine/'),
+                ("I don't smell mold, I smell exhaust from the vents",r'fresh air.*155.*112','/spaliny-v-kabine/'),
+                ('Exhaust fumes are not coming through the vents',r'!fresh air',None),
+                ('Exhaust fumes are outside the car, not inside the cabin',r'!fresh air',None),
+                # revision 5: the review of revision 4
+                ('Exhaust fumes are entering the cabin, not smoke',r'fresh air.*155.*112','/spaliny-v-kabine/'),
+                ("I don't smell exhaust fumes in the car",r'!fresh air','/spaliny-v-kabine/'),
+                ("Exhaust fumes aren't coming through the vents",r'!fresh air',None),
+                ('Exhaust fumes are outside the car, not inside the cabin, and exhaust fumes are coming through the vents',r'fresh air.*155.*112','/spaliny-v-kabine/'),
+                # revision 6: the review of revision 5
+                ('Exhaust fumes are inside the car, not coolant.',r'fresh air.*155.*112','/spaliny-v-kabine/'),
+                ('Exhaust fumes are outside the car. The vents work fine.',r'!fresh air',None),
+                ('The vents are not blowing exhaust fumes',r'!fresh air','/spaliny-v-kabine/'),
+                # revision 7: sentences and clauses; other smells (review of revision 6)
+                ('There is exhaust behind the vehicle. Inside, the blower merely makes a clicking sound.',r'!fresh air',None),
+                ('The cabin reeked of exhaust, then cleared. My passenger still feels sick to her stomach.',r'fresh air.*155.*112','/spaliny-v-kabine/'),
+                ('fuel fumes in the cabin',r'If you smell fuel, do not restart the vehicle','/kour-nebo-pozar-auta/'),
                 ('My front wipers stopped working in heavy rain',r'stop safely','/sterace-prestaly-stirat/'),
                 ('I broke down on the railway crossing and the barriers are coming down',r'clear of the tracks.*112','/odtah-nepojizdneho-vozu/'),
             ],
@@ -830,6 +870,26 @@ try:
                 ('Kein Rauch aus dem Motorraum, nur das Gebläse funktioniert nicht',r'!150 oder 112',None),
                 ('Im Innenraum riecht es nach Abgasen, mir ist schwindlig',r'ins Freie.*155.*112','/spaliny-v-kabine/'),
                 ('Im Innenraum riecht es nicht nach Abgasen, nur die Scheiben beschlagen',r'!ins Freie',None),
+                ('Aus der Lüftung riecht es nach Abgasen',r'ins Freie.*155.*112','/spaliny-v-kabine/'),
+                ('Abgase kommen durch die Heizung ins Auto',r'ins Freie.*155.*112','/spaliny-v-kabine/'),
+                ('Aus der Klimaanlage kommt Abgasgeruch',r'ins Freie.*155.*112','/spaliny-v-kabine/'),
+                ('Aus der Lüftung riecht es nicht nach Abgasen, nur muffig',r'!ins Freie',None),
+                ('Kein Abgasgeruch aus den Düsen, nur das Gebläse ist laut',r'!ins Freie',None),
+                ('Kein Rauch, Abgase kommen durch die Heizung ins Auto',r'ins Freie.*155.*112','/spaliny-v-kabine/'),
+                ('Die Luft aus der Heizung stinkt nach Abgasen',r'ins Freie.*155.*112','/spaliny-v-kabine/'),
+                ('Abgase kommen nicht durch die Heizung ins Auto',r'!ins Freie',None),
+                # revision 5: the review of revision 4
+                ('Abgasgeruch im Innenraum ist nicht mehr da, mir ist schwindlig',r'ins Freie.*155.*112','/spaliny-v-kabine/'),
+                ('Abgasgeruch im Innenraum ist weg und ich habe keine Kopfschmerzen',r'!ins Freie','/spaliny-v-kabine/'),
+                ('Kein Abgasgeruch aus den Düsen',r'!ins Freie','/spaliny-v-kabine/'),
+                # revision 6: the review of revision 5
+                ('Der Abgasgeruch ist weg, aber meinem Sohn ist schlecht.',r'ins Freie.*155.*112','/spaliny-v-kabine/'),
+                ('Der Abgasgeruch ist verflogen, Kopfschmerzen haben wir keine.',r'!ins Freie',None),
+                ('Ich rieche im Auto keine Abgase',r'!ins Freie','/spaliny-v-kabine/'),
+                # revision 7: sentences and clauses; other smells (review of revision 6)
+                ('Es riecht nur hinter dem Wagen nach Abgas, im Wagen riecht es überhaupt nicht.',r'!ins Freie',None),
+                ('Ich kann nicht ausschließen, dass es im Innenraum nach Abgas riecht.',r'ins Freie.*155.*112','/spaliny-v-kabine/'),
+                ('Die Heizung riecht verbrannt',r'Halten Sie an, sobald es sicher möglich ist','/kour-nebo-pozar-auta/'),
                 ('Die Frontscheibenwischer sind im starken Regen ausgefallen',r'sicher an.*nicht weiter','/sterace-prestaly-stirat/'),
             ],
         }
