@@ -25,6 +25,7 @@ ${clauses}
 ${block('fold')}
 ${block('cabinExhaust')}
 function probe(lang,raw){ language=lang; czech=lang==='cs'; return cabinExhaust(fold(raw),''); }
+function probeLate(lang,raw){ language=lang; czech=lang==='cs'; return cabinExhaust(fold(raw),'',true); }
 `, context, {timeout: 2000});
 const cases = [
   // auditor A, English
@@ -364,6 +365,90 @@ const noPointer = [
   ['cs', 'V kabině necítím výfuk, motor jen cvakne'],
   ['en', 'No exhaust smell from the vents, just a musty smell'],
 ];
+// Revision 6 (relevance, review of revision 5): negatives whose reply would otherwise be the generic "Mohlo by vás zajímat"
+// (taken from the browser capture of this file's negatives). lookup() then calls cabinExhaust(q, make, true): a question about
+// exhaust fumes gets the article's carbon monoxide sentences (latePointer); a question that names another smell or problem
+// keeps the general reply (lateOther).
+const latePointer = [
+  ['cs', "Do kabiny spaliny nepronikají, jen je zamlžené okno."],
+  ['cs', "Jen venku za autem je cítit výfuk."],
+  ['cs', "Mám Škodu a spaliny vůbec do auta nejdou."],
+  ['cs', "Necítím žádné spaliny v kabině ani venku"],
+  ['cs', "Okno je otevřené a spaliny nejsou cítit."],
+  ['cs', "Smrdí to po výfuku jen venku za autem."],
+  ['cs', "Spaliny cítím jen venku u výfuku"],
+  ['cs', "Spaliny jdou jen z výfuku ven, v autě nic necítíme."],
+  ['cs', "Spaliny jdou ven z výfuku a ventilace normálně funguje."],
+  ['cs', "Spaliny jsou cítit jen při startu venku za autem."],
+  ['cs', "Spaliny jsou jen venku, do auta nejdou"],
+  ['cs', "Spaliny jsou venku. V kabině běží ventilace."],
+  ['cs', "Spaliny necítíme ani uvnitř, ani venku."],
+  ['cs', "Spaliny v autě vyvětraly a hlava mě nebolí"],
+  ['cs', "Spaliny v kabině už nejsou a hlava se mi netočí."],
+  ['cs', "Spaliny v kabině vyprchaly, nikoho nebolí hlava."],
+  ['cs', "Spaliny venku u výfuku, uvnitř je vzduch čistý."],
+  ['cs', "Ventilace běží naplno a spaliny zůstávají venku."],
+  ['cs', "Výfuk je hlasitý, ale spaliny do auta nejdou."],
+  ['en', "Exhaust fumes are only outside and I turned the heater off."],
+  ['en', "Exhaust fumes are outside the car"],
+  ['en', "Exhaust fumes are outside the car, not inside the cabin"],
+  ['en', "Exhaust fumes are outside the car. The vents work fine."],
+  ['en', "Exhaust fumes in the van went away. My head doesn't hurt."],
+  ['en', "Exhaust fumes outside, none in the car"],
+  ['en', "Exhaust fumes stay outside; the cabin air is clean."],
+  ['en', "Exhaust is leaking outside under the car, nothing in the cabin"],
+  ['en', "Exhaust smell outside at the back of the car when starting."],
+  ['en', "Neither inside nor outside can we smell exhaust."],
+  ['en', "Only outside behind the car can you smell exhaust."],
+  ['en', "The fan is on and the exhaust stays outside."],
+  ['en', "The heater is on and exhaust is not getting into the cabin."],
+  ['en', "The heater works and exhaust fumes stay outside the car."],
+  ['en', "The window is open and there is no exhaust smell."],
+  ['en', "There is no exhaust smell anywhere in the car"],
+  ['en', "There is no sign whatsoever of any exhaust fumes inside the cabin."],
+  ['en', "We smell nothing inside, the exhaust is only outside."],
+  ['en', "fumes outside the car"],
+  ['de', "Abgase draußen am Auspuff, drinnen ist die Luft sauber."],
+  ['de', "Abgase kommen nicht durch die Heizung ins Auto"],
+  ['de', "Abgase kommen nur draußen aus dem Auspuff, nicht ins Auto"],
+  ['de', "Abgasgeruch dringt auf keinen Fall ins Auto."],
+  ['de', "Abgasgeruch ist nicht feststellbar, im Wagen läuft die Lüftung."],
+  ['de', "Abgasgeruch nur beim Starten draußen hinter dem Auto."],
+  ['de', "Abgasgeruch nur draußen und die Lüftung ist an."],
+  ['de', "Das Fenster ist offen und es riecht nicht nach Abgasen."],
+  ['de', "Der Abgasgeruch im Auto ist weg und mir ist nicht mehr schwindlig."],
+  ['de', "Der Auspuff ist laut, aber Abgase kommen nicht ins Auto."],
+  ['de', "Die Abgase gehen nur hinten aus dem Auspuff raus, im Auto riechen wir nichts."],
+  ['de', "Die Heizung läuft und Abgase kommen nicht in den Innenraum."],
+  ['de', "Die Lüftung läuft voll und die Abgase bleiben draußen."],
+  ['de', "Draußen sind Abgase zu riechen. Im Auto läuft nur die Heizung."],
+  ['de', "Es riecht in der Kabine nicht nach Abgasen"],
+  ['de', "Es riecht nur draußen nach Auspuff."],
+  ['de', "Keiner von uns riecht Abgase im Auto."],
+  ['de', "Nur draußen hinter dem Auto riecht man Abgase."],
+  ['de', "Wir riechen weder drinnen noch draußen Abgase."],
+];
+const lateOther = [
+  ['cs', "Do kabiny nejde zápach spalin, jen je tam vlhko."],
+  ['cs', "V autě voní osvěžovač, žádné spaliny."],
+  ['cs', "Výfuk bouchá a z výfuku jde kouř"],
+  ['cs', "Z topení jde pára"],
+  ['en', "I smell burnt clutch in the cabin, not exhaust."],
+  ['en', "No exhaust smell from the vents, just a musty smell"],
+  ['en', "No exhaust smell inside at all, only damp."],
+  ['en', "The exhaust pipe is loud but nothing smells inside."],
+  ['en', "The exhaust rattles but I smell nothing inside."],
+  ['en', "The heater fan smells damp"],
+  ['en', "The heater smells musty and damp"],
+  ['en', "There's no exhaust smell, only the air freshener."],
+  ['en', "fuel fumes in the cabin"],
+  ['en', "paint fumes inside the car"],
+  ['de', "Der Auspuff klappert, aber drinnen riecht man nichts."],
+  ['de', "Die Heizung riecht verbrannt"],
+  ['de', "Es riecht nach Benzin, der Auspuff ist neu."],
+  ['de', "Im Auto riecht es nach Duftbaum, keine Abgase."],
+  ['de', "Im Innenraum riecht es nur nach verbrannter Kupplung, nicht nach Abgasen."],
+];
 const pfails = [];
 for (const [lang, raw] of pointer) {
   const r = vm.runInContext('probe(l,r)', Object.assign(context, {l: lang, r: raw}), {timeout: 1000});
@@ -373,5 +458,13 @@ for (const [lang, raw] of noPointer) {
   const r = vm.runInContext('probe(l,r)', Object.assign(context, {l: lang, r: raw}), {timeout: 1000});
   if (r) pfails.push(`${lang} pravidlo spalin převzalo jinou otázku: ${raw}`);
 }
+for (const [lang, raw] of latePointer) {
+  const r = vm.runInContext('probeLate(l,r)', Object.assign(context, {l: lang, r: raw}), {timeout: 1000});
+  if (!(r && !r.emergency && /\(CO\)/.test(r.message))) pfails.push(`${lang} relevance: no carbon monoxide note: ${raw}`);
+}
+for (const [lang, raw] of lateOther) {
+  const r = vm.runInContext('probeLate(l,r)', Object.assign(context, {l: lang, r: raw}), {timeout: 1000});
+  if (r) pfails.push(`${lang} relevance: the exhaust rule took over another topic: ${raw}`);
+}
 assert.deepEqual(pfails, [], pfails.join('\n'));
-console.log(`cabin exhaust: carbon monoxide note ${pointer.length}/${pointer.length}, other questions untouched ${noPointer.length}/${noPointer.length}`);
+console.log(`cabin exhaust: carbon monoxide note ${pointer.length}/${pointer.length}, other questions untouched ${noPointer.length}/${noPointer.length}, relevance after a generic reply ${latePointer.length}/${latePointer.length} note, ${lateOther.length}/${lateOther.length} other topic kept`);

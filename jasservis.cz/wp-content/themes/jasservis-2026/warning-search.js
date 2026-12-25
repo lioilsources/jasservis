@@ -6237,7 +6237,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         !/^(?: (?!a |jen |pouze )\w+){0,4} (?:neni|nevid\w*|nepozor\w*)\b/.test(after);
     });
   }
-  function cabinExhaust(q, make) {
+  function cabinExhaust(q, make, late = false) {
     // Revision 6 (review of revision 5): a reading of every exhaust mention as an event with its own status, place and
     // people. The folded question has no punctuation, so places are bound to a mention locally: its scope runs from the
     // previous to the next mention and stops at a contrast conjunction (ale, but, aber, obwohl…). In the scope:
@@ -6257,8 +6257,11 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     // Card: a reported or doubted mention in the cabin; an ended mention (not outside) with a symptom; a reported mention
     // with no known place together with a symptom. A denial never gives reassurance: a denied or ended mention without
     // symptoms gets the article's own sentences about carbon monoxide when the question is only about the fumes.
+    // late (relevance, called by lookup() only when nothing more specific answered and the reply would be the generic
+    // "Mohlo by vás zajímat"): any exhaust mention without a card gets that same article and sentences (also outside
+    // or without a place), unless the question names another smell or problem (musty, clutch, fuel, steam, smoke…).
     const en = language === 'en', de = language === 'de', cs = !en && !de;
-    let s = ' ' + q + ' ';
+    let s = ' ' + q.replace(/ß/g, 'ss') + ' '; // fold() keeps ß, which \w does not match ("riecht nur draußen nach Auspuff")
     if (en) s = s.replace(/ (do|does|did|is|are|was|were|have|has|had|wo|ca|could|should|would|ai)n t /g, ' $1nt ').replace(/ can not /g, ' cannot ').replace(/ (i|you|we|they|it|there|that) (m|s|re|ve|ll|d) /g, ' $1$2 ');
     s = s.replace(/\s+/g, ' ');
     const T = s.trim().split(' ');
@@ -6269,7 +6272,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const L = (c, e, d) => cs ? c : en ? e : d;
     const mentionRe = L(
       /\b(?:spalin\w*|(?:vyfukov\w*|vejfukov\w*) plyn\w*|(?:pach\w*|zapach\w*|smrad\w*|puch) (?:(?:z|ze|po|od) )?(?:vyfuk\w*|vejfuk\w*)|(?:tahne|tahnou|jde|jdou|fouka|foukaji|leze|lezou|proudi|cpe se) (?:\w+ ){0,3}(?:vyfuk|vejfuk)(?:em|u)?(?! (?:drnci|bouch\w*|klep\w*|je deravy|rezne|je hlasit\w*))|(?:citim|citit|citime|citis|citi|cucham|citil\w*|citela) (?:\w+ ){0,2}(?:vyfuk|vejfuk)(?! (?:drnci|bouch\w*|klep\w*|je deravy|rezne|je hlasit\w*))|(?:smrdi|smrdej|smrdel\w*|zapacha\w*|pachne|pachnou|pachlo|cpi|cpelo) (?:(?!a |ale |nebo |ani |protoze |zatimco |ze |po |jako |z |od )\w+ ){0,5}(?:po |jako z |jako od |jako )?(?:vyfuk\w*|vejfuk\w*)(?! (?:drnci|bouch\w*|klep\w*|je deravy|rezne|je hlasit\w*))|(?:vyfuk\w*|vejfuk\w*) (?:uvnitr|vevnitr|v aute|ve voze|v kabine)|(?:vyfuk|vejfuk|vyfukove plyny) (?:tahne|tahnou|jde|jdou|fouka|leze|proudi|se dostava|smrdi) (?:\w+ )?(?:dovnitr|do\b|sem|v\b|ve\b)|(?:je |jsou )?cit(?:it|ti) (?:\w+ ){0,2}vyfuk\w*)\b/g,
-      /\b(?:exhaust (?:gases|gas|fumes|smell|odou?r|stench|smoke)|(?:smell|smells|smelling|smelled|smelt|stinks?|stinking|reeks?|reeking|fills?|filled|filling) (?:\w+ ){0,2}(?:of |like |with )?exhaust|exhaust (?:is |are |was )?(?:coming|getting|leaking|blowing|seeping|pouring|entering|flowing|drifting|filling|in|inside|into)|fumes from the exhaust|fumes)\b/g,
+      /\b(?:exhaust (?:gases|gas|fumes|smell|odou?r|stench|smoke)|(?:smell|smells|smelling|smelled|smelt|stinks?|stinking|reeks?|reeking|fills?|filled|filling) (?:\w+ ){0,2}(?:of |like |with )?exhaust|exhaust (?:is |are |was )?(?:coming|getting|leaking|blowing|seeping|pouring|entering|flowing|drifting|filling|in|inside|into)|fumes from the exhaust|fumes|exhaust(?! (?:pipes?|system|tips?|manifold|silencer|muffler|hangers?|brackets?|rattl\w*|bang\w*|is (?:loud|noisy)|sounds?|noise|note|valve|brake|flap|temperature|gas temperature|sensor|clamp|gasket)))\b/g,
       /\b(?:abgasgeruch\w*|abgasgestank|auspuffgeruch\w*|auspuffgase\w*|(?:riech|stink)\w* (?:(?!aber |und |sondern |doch |obwohl |oder |nach )\w+ ){0,3}nach (?:dem )?auspuff\w*|(?:riech|stink|merke|merkt|bemerk)\w* (?:(?!aber |und |sondern |doch |obwohl |oder )\w+ ){0,3}(?:nach )?abgas\w*|abgas(?:e|en|es)?(?! ?(?:anlage|reinigung|ruckfuhrung|warn|kontroll|norm|skandal|temperatur|sensor|klappe|kruemmer|krummer|turbo)))\b/g);
     const stem = L(/^(?:spalin\w*|vyfuk\w*|vejfuk\w*)$/, /^exhaust$/, /^(?:abgas\w*|auspuff\w*)$/);
     const spaceRe = L(
@@ -6398,11 +6401,17 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       else if (status === 'denied' || status === 'ended') denied = true;
     });
     if (!reported && !((exposed || unknownNow) && symptoms)) {
+      const otherTopic = L(
+        /\b(?:zatuchl\w*|plesn\w*|vlhk\w*|spojk\w*|spalen\w*|benzin\w*|naft\w*|chladic\w*|nemrzouc\w*|par[auy]|kour\w*|dym\w*|osvezovac\w*|olej\w*|sladk\w*)\b/,
+        /\b(?:musty|damp|mou?ld\w*|mildew|clutch|burnt|burning|fuel|petrol|gasoline|diesel|coolant|antifreeze|steam|smoke\w*|freshener|oil|sweet)\b/,
+        /\b(?:muffig\w*|feucht\w*|schimmel\w*|kupplung|verbrannt\w*|benzin|diesel|kuhlmittel|kuehlmittel|frostschutz|dampf|rauch\w*|duftbaum|ol|oel|suss\w*|suess\w*)\b/);
+      if (late) { if (otherTopic.test(s)) return; } else {
       if (!(exposed || denied) || symptoms) return;
       // only about the fumes: the article's carbon monoxide sentences, no emergency card, no reassurance
       const filler = /\b(?:i|ich|es|ist|sind|da|the|my|our|we|us|uns|me|is|are|have|has|there|any|in|im|ins|v|ve|do|z|ze|uz|already|mehr|tam|tu|sem|je|jsou|to|mi|no|not|none|nobody|kein\w*|nicht|niemand|keiner|ne\w*|nikdo|nikomu|nikoho|zadn\w*|dont|doesnt|cannot|cant|arent|isnt|smell|smells|fumes|gas|gases|rieche|riecht|riechen|aus|den|der|die|dem|car|auto|aute|wagen|from|of|coming|come|comes|getting|through|into|blowing|blow|blows|kommen|kommt|durch|und|and|a|i|habe|hat|haben|wir|uberhaupt|at|all|vubec|jsme|my|nas|all|allen|alle|geht|gehts|gut|fine|ok|okay|everyone|everybody|feels|feel|vsichni|vsem|poradku|zle|spatne|well|also|auch|taky|cit\w*|already|yet|jeste|noch|vents?|luftung\w*|ventilac\w*|dusen|duesen)\b/g;
       const rest = s.replace(mentionRe, ' ').replace(spaceRe, ' ').replace(new RegExp(endRe.source, 'g'), ' ').replace(symptom, ' ').replace(filler, ' ').trim();
       if (rest) return;
+      }
       const guide = {title:shopText('Spaliny v kabině','Exhaust fumes in the car','Abgasgeruch im Auto'),href:guideHref('../rady-pro-ridice/spaliny-v-kabine/#article-now',make),description:ui.guide};
       return {...answer(shopText(
         'Spaliny mohou obsahovat oxid uhelnatý (CO). Je bez zápachu a nebezpečí může trvat i poté, co zápach spalin odezní. Bolest hlavy, závratě, slabost, nevolnost nebo zmatenost po pobytu ve voze mohou být známkami otravy.',
@@ -7767,7 +7776,20 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     }
   }
 
+  // Revision 6 (relevance): a question about exhaust fumes that nothing more specific answered (the reply would be the
+  // generic "Mohlo by vás zajímat" with loosely related pages) gets the cabin-exhaust article and its carbon monoxide
+  // sentences instead; never an emergency card from here, never reassurance (cabinExhaust(…, true)).
   async function lookup(raw, selectedBrand, original = raw, interactive = false) {
+    const result = await lookupMain(raw, selectedBrand, original, interactive);
+    if (result && !result.emergency && !result.drivingAdvice && !result.clarification && !result.directory && !result.registryVin &&
+        (result.message === local.related || result.message === ui.zero)) {
+      const note = cabinExhaust(normalizeCustomerQuery(raw), selectedBrand, true);
+      if (note && !note.emergency) return note;
+    }
+    return result;
+  }
+
+  async function lookupMain(raw, selectedBrand, original = raw, interactive = false) {
     typedQuestion = original;
     if (noLongerHot.test(fold(original))) return {...answer(shopText(
       'Přehřívání ustalo. Příčina ale může trvat. Před další jízdou nechte vůz zkontrolovat. Co nyní hlásí displej?',
