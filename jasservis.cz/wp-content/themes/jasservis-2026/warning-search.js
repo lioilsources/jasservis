@@ -6398,6 +6398,11 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     const locTime = L(/^(?:na|v|ve|u|pri|za|do|po|dalnici|silnici|meste|parkovisti|garazi|rovince|kruhaci|jizdy|jizde|rano|vecer|vcera|dnes|ted|semaforu)$/,
       /^(?:on|in|at|the|highway|motorway|road|town|city|parking|lot|garage|traffic|lights|while|driving|this|morning|today|yesterday)$/,
       /^(?:auf|in|im|an|der|dem|die|autobahn|strasse|stadt|parkplatz|garage|ampel|wahrend|fahrt|heute|fruh|morgen|gestern)$/);
+    const subject = L(/^(?:ja|my|oni|ony)$/, /^(?:i|we|you|they|he|she)$/, /^(?:ich|wir|sie|er)$/);
+    // a run of at least two place or time words right before "ale / but / aber" that names the car starts an elliptic
+    // statement even without a comma ("v garáži nic v autě na dálnici ale táhne výfukem"): the scope starts at the run
+    const placeRun = (k, from) => { let j = k - 1; while (j >= from && (locTime.test(T[j]) || space.some(([u, v]) => j >= u && j <= v))) j--;
+      return k - 1 - j >= 2 && space.some(([u, v]) => u > j && v < k) ? j + 1 : -1; };
     const particle = (k, from) => T.slice(from, k).every((w, j) => locTime.test(w) || space.some(([u, v]) => from + j >= u && from + j <= v));
     let reported = false, exposed = false, denied = false, unknownNow = false;
     mentions.forEach(([a, b], i) => {
@@ -6405,7 +6410,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       let lo = i ? mentions[i - 1][1] + 1 : 0, hi = i + 1 < mentions.length ? mentions[i + 1][0] - 1 : T.length - 1;
       const [cLo, cHi] = clauseRange(clauseOf[a]);
       lo = Math.max(lo, cLo); hi = Math.min(hi, cHi);
-      for (let k = a - 1; k >= lo; k--) if (contrast.test(T[k]) && !particle(k, cLo)) { lo = k + 1; break; }
+      for (let k = a - 1; k >= lo; k--) if (contrast.test(T[k])) { const r = placeRun(k, lo); if (r >= 0) { lo = r; break; } if (!particle(k, cLo)) { lo = k + 1; break; } }
       for (let k = b + 1; k <= hi; k++) if (contrast.test(T[k]) && !particle(k, cLo)) { hi = k - 1; break; }
       const sc = T.slice(lo, hi + 1).join(' ');
       const ss = T.filter((w, k) => sentOf[k] === sentOf[a]).join(' ');
@@ -6415,7 +6420,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       for (let k = a - 1; k >= Math.max(lo, a - 5); k--) {
         const w = T[k];
         if (posVerb.test(w) && k > lo && isNeg(T[k - 1])) { status = 'denied'; break; }
-        if (stem.test(w) || posVerb.test(w) || otherNoun.test(w) || conj.test(w)) break;
+        if (stem.test(w) || posVerb.test(w) || otherNoun.test(w) || conj.test(w) || subject.test(w)) break;
         if (/^(?:no|nein|ne)$/.test(w) && k > lo && otherNoun.test(T[k - 1]) && T.slice(b + 1, hi + 1).some(x => /^(?:yes|ja|jo|ano|doch)$/.test(x))) break;
         if (isNeg(w)) { status = 'denied'; break; }
       }
@@ -6439,7 +6444,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       // place
       const near = ([x, y]) => x > b ? x - b : a - y;
       const ok = ([x, y]) => x >= lo && y <= hi;
-      const okOut = ([x, y]) => ok([x, y]) && !inM(x);
+      const okOut = ([x, y]) => ok([x, y]) && !(inM(x) && T.slice(x, y + 1).some(w => stem.test(w)));
       const sp = space.filter(ok).filter(([x, y]) => {
         const pb = x - 1 >= lo ? T[x - 1] : '', na = T[y + 1] || '', nb = T[y + 2] || '';
         // a space word in a segment that denies a smell, apart from the mention ("…a ve voze žádný pach není",
@@ -6447,6 +6452,8 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         let s0 = x, s1 = y; while (s0 - 1 >= lo && !conj.test(T[s0 - 1])) s0--; while (s1 + 1 <= hi && !conj.test(T[s1 + 1])) s1++;
         const seg = T.slice(s0, s1 + 1);
         if (!doubt && !(a >= s0 && a <= s1) && seg.some(w => perceive.test(w)) && seg.some(w => isNeg(w) || nothing.test(w))) return false;
+        const after4 = T.slice(y + 1, Math.min(hi, y + 4) + 1); const stemAt = after4.findIndex(w => stem.test(w)); const own4 = stemAt < 0 ? after4 : after4.slice(0, stemAt);
+        if (!doubt && x > b && own4.some(w => perceive.test(w) || /^ne(?:cit|cuch|smrd|zapach|pach)\w*$/.test(w)) && own4.some(w => isNeg(w) || nothing.test(w))) return false;
         if (!doubt && isNeg(pb) && !(x >= 2 && otherNoun.test(T[x - 2])) && !posVerb.test(na) && !posVerb.test(nb)) return false;
         if (!doubt && ((cs && negEntry.test(na) && !otherNoun.test(nb)) || (de && na === 'nicht' && y + 1 === hi))) return false;
         // a statement of its own: the space word followed by another noun (not a negated one: "…, not coolant"), clean

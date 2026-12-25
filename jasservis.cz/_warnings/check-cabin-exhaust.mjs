@@ -28,6 +28,8 @@ ${block('cabinExhaust')}
 ${block('otherSmell')}
 // revision 7: the typed text with its punctuation is the page's typedQuestion (sentence and clause breaks)
 function probe(lang,raw){ language=lang; czech=lang==='cs'; typedQuestion=raw; return cabinExhaust(fold(raw),''); }
+// and without it (spoken input or a field without punctuation): only the folded words
+function probeBare(lang,raw){ language=lang; czech=lang==='cs'; typedQuestion=''; return cabinExhaust(fold(raw),''); }
 function probeLate(lang,raw){ language=lang; czech=lang==='cs'; typedQuestion=raw; return cabinExhaust(fold(raw),'',true); }
 function probeOther(lang,raw){ language=lang; czech=lang==='cs'; typedQuestion=raw; return otherSmell(fold(raw),''); }
 `, context, {timeout: 2000});
@@ -442,9 +444,12 @@ let pass = 0; const fails = [];
 for (const [lang, expected, raw] of cases) {
   const actual = !!vm.runInContext('probe(l,r)', Object.assign(context, {l: lang, r: raw}), {timeout: 1000})?.emergency;
   actual === expected ? pass++ : fails.push(`${lang} ${expected ? 'má' : 'nemá'} dát krizovou kartu: ${raw}`);
+  // revision 7: the same expectation holds when no punctuation is available
+  const bare = !!vm.runInContext('probeBare(l,r)', Object.assign(context, {l: lang, r: raw}), {timeout: 1000})?.emergency;
+  if (bare !== expected) fails.push(`${lang} bez interpunkce ${expected ? 'má' : 'nemá'} dát krizovou kartu: ${raw}`);
 }
 assert.deepEqual(fails, [], fails.join('\n'));
-console.log(`cabin exhaust: ${pass}/${cases.length} scenarios (CS ${cases.filter(c => c[0] === 'cs').length}, EN ${cases.filter(c => c[0] === 'en').length}, DE ${cases.filter(c => c[0] === 'de').length})`);
+console.log(`cabin exhaust: ${pass}/${cases.length} scenarios, each also without punctuation (CS ${cases.filter(c => c[0] === 'cs').length}, EN ${cases.filter(c => c[0] === 'en').length}, DE ${cases.filter(c => c[0] === 'de').length})`);
 // revision 5: a denial or an end without symptoms never gives reassurance. If the question says nothing else it gets the
 // article's own sentences that carbon monoxide has no smell (no emergency card); a question about something else gets
 // nothing from this rule.
