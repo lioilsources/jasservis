@@ -6539,9 +6539,9 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         if (u !== undefined) { segs.push([a, u - 1], [u, b]); } else segs.push([a, b]); };
       const segs = []; { let st = 0; for (let k = 1; k <= T.length; k++) { if (k === T.length || clauseOf[k] !== clauseOf[k - 1] || cut(k)) { if (k > st) push(st, k - 1, k); st = (k < T.length && cut(k)) ? k + 1 : k; } } }
       const exhW = L(/^(?:spalin\w*|zplodin\w*|splodin\w*|vyfuk\w*|vejfuk\w*|koncovk\w*)$/, /^(?:exhaust|exhausts|tailpipe|tailpipes|fumes)$/, /^(?:\w*abgas\w*|\w*auspuff\w*|endrohr\w*)$/);
-      const otherW = L(/^(?:kour\w*|dym\w*|par[aiyu]?|zatuchl\w*|plisn\w*|plesn\w*|vlhk\w*|benzin\w*|naft\w*|paliv\w*|spalen\w*|spojk\w*|chladic\w*|nemrz\w*|kuz\w*|psa|pes|psem|psy|osvezovac\w*|topink\w*|plast\w*|prach\w*|caloun\w*|cistic\w*|jidl\w*|parfem\w*|cigaret\w*|koberec\w*|koberc\w*|vune\w*)$/,
-        /^(?:smoke\w*|steam|vapou?r|musty|damp|mou?ld\w*|mildew|fuel|petrol|gasoline|diesel|burnt|burning|clutch|coolant|antifreeze|leather|dog|freshener|toast|plastic|dust|upholstery|cleaner|food|perfume|cigarette\w*|mats?|carpet\w*|scent)$/,
-        /^(?:rauch\w*|qualm\w*|dampf\w*|muffig\w*|feucht\w*|schimmel\w*|benzin\w*|diesel\w*|kraftstoff\w*|verbrannt\w*|kupplung\w*|kuhlmittel\w*|kuehlmittel\w*|leder\w*|hund\w*|duftbaum\w*|toast\w*|kunststoff\w*|staub\w*|polster\w*|reiniger\w*|essen|parfum\w*|zigarett\w*|fussmatt\w*|teppich\w*)$/);
+      const otherW = L(/^(?:kour\w*|dym\w*|par[aiyu]?|zatuchl\w*|plisn\w*|plesn\w*|vlhk\w*|benzin\w*|naft\w*|paliv\w*|spalen\w*|spojk\w*|chladic\w*|nemrz\w*|kuz\w*|psa|pes|psem|psy|osvezovac\w*|topink\w*|plast\w*|prach\w*|caloun\w*|cistic\w*|jidl\w*|parfem\w*|cigaret\w*|koberec\w*|koberc\w*|vune\w*|barv\w*|lak\w*|redidl\w*|lepidl\w*|rozpoustedl\w*|chemi\w*)$/,
+        /^(?:smoke\w*|steam|vapou?r|musty|damp|mou?ld\w*|mildew|fuel|petrol|gasoline|diesel|burnt|burning|clutch|coolant|antifreeze|leather|dog|freshener|toast|plastic|dust|upholstery|cleaner|food|perfume|cigarette\w*|mats?|carpet\w*|scent|paint\w*|varnish|solvent\w*|glue|chemical\w*|lacquer)$/,
+        /^(?:rauch\w*|qualm\w*|dampf\w*|muffig\w*|feucht\w*|schimmel\w*|benzin\w*|diesel\w*|kraftstoff\w*|verbrannt\w*|kupplung\w*|kuhlmittel\w*|kuehlmittel\w*|leder\w*|hund\w*|duftbaum\w*|toast\w*|kunststoff\w*|staub\w*|polster\w*|reiniger\w*|essen|parfum\w*|zigarett\w*|fussmatt\w*|teppich\w*|farbe\w*|lack\w*|losungsmittel\w*|loesungsmittel\w*|kleber\w*|chemi\w*)$/);
       const percW = w => perceived.test(w) || perceive.test(w) || /^(?:znat|cejt\w*|vnimam\w*|notice\w*|smell\w*)$/.test(w);
       const negPercW = /^ne(?:cit|cejt|cuch|smrd|zapach|pach|vnim)\w*$/;
       const motionW = L(/^(?:tah\w*|jde|jdou|jdu|sel|sla|slo|sly|sli|pronik\w*|vnik\w*|dostav\w*|dostal\w*|proud\w*|fouk\w*|lez\w*|cpe|cpou|val\w*|nasav\w*|nasal\w*|plni\w*|dere|derou|sire|siri|stoupa\w*|protah\w*|tlac\w*|tlaci|sun\w*)$/,
@@ -6659,7 +6659,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     // exhaust article; never with a card, a symptom or an exhaust part that is not denied
     if (late === 'rest') {
       const exS = frame.fr.filter(f => f.exh);
-      if (frame.card || !exS.length || !exS.every(f => f.anyNeg || f.clean) || frame.fr.some(f => f.sym || f.irrit)) return;
+      if (frame.card || doubtRe.test(T.join(' ')) || !exS.length || !exS.every(f => f.anyNeg || f.clean) || frame.fr.some(f => f.sym || f.irrit)) return;
       const fillerR = /\b(?:i|ich|es|ist|sind|da|the|my|our|we|us|uns|me|is|are|have|has|there|any|in|im|ins|v|ve|do|z|ze|uz|already|mehr|tam|tu|sem|je|jsou|to|mi|no|not|none|nobody|kein\w*|nicht|niemand|keiner|nikdo|nikomu|nikoho|nic|nothing|nichts|but|ale|aber|a|and|und|only|just|jen|jenom|nur|blo(?:ss|ß)|smell\w*|smelt|riech\w*|citim|cit\w*|necit\w*|smrdi|nesmrdi|zapach\w*|geruch\w*|odou?r\w*)\b/g;
       // what is left after the exhaust, its places, perception words, symptoms (also denied ones: "nikomu není zle"),
       // negators and state words must still name a matter of its own
@@ -6673,6 +6673,18 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         /\b(?:klick\w*|klack\w*|klapper\w*|rassel\w*|quietsch\w*|knall\w*|klopf\w*|springt|anspring\w*|start\w*|kontrollleucht\w*|warnleucht\w*|leuchtet|blinkt|meldung|tropft|leck\w*|vibrier\w*|ruckel\w*|bremse\w*|lenkung|batterie|uberhitz\w*|ueberhitz\w*|temperatur|leistung|geht aus|stirbt ab)\b/);
       return faultW.test(restR) && restR.split(' ').filter(w => w.length > 2).length >= 2 ? {rest: restR} : undefined;
     }
+    // mode 'quiet' (revision 10): no exhaust exposure, no symptom, and every exhaust part denied or clean, or no exhaust
+    // at all but another smell ("V autě voní osvěžovač, žádné spaliny.", "paint fumes inside the car"): a generic list
+    // of related pages must not lead with the cabin-exhaust article
+    // (decided here only when the reading above has no mention; otherwise at the start of the non-card path below, and
+    // never where that reading gives a card; a doubt is never quiet)
+    const quietVerdict = () => {
+      const exS = frame.fr.filter(f => f.exh);
+      if (frame.card || doubtRe.test(T.join(' ')) || frame.fr.some(f => f.sym || f.irrit)) return;
+      const otherSmell = frame.fr.some(f => f.otherPercOnly || f.other);
+      return (exS.length ? exS.every(f => f.anyNeg || f.clean) : otherSmell) ? {quiet: true} : undefined;
+    };
+    if (late === 'quiet' && !mentions.length && !frame.card) return quietVerdict();
     if (!mentions.length && !frame.card) return;
     const sentHasMention = x => mentions.some(([m]) => sentOf[m] === x);
     // the previous mention, else the next one; a clause between two mentions of one sentence belongs to both
@@ -6835,6 +6847,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
     // finds the outside place only in another part ("Beim Einsteigen schlägt uns Abgasgeruch entgegen, auf der Straße … nichts")
     const frameAllowed = frame.card && (frame.attributedSym && !decidedAt.some(([, , r]) => r !== 'outside') || frame.placed.some(f => !decidedAt.some(([a, b, r]) => a <= f.y && b >= f.x && !(r === 'outside' && !f.out && (f.reach || (!f.outWord && f.cabinX && (f.posPerc || f.ingress)))))));
     if (!(frameAllowed || (oldCard && !frame.veto))) {
+      if (late === 'quiet') return quietVerdict();
       const otherTopic = L(
         /\b(?:zatuchl\w*|plesn\w*|vlhk\w*|spojk\w*|spalen\w*|benzin\w*|naft\w*|chladic\w*|nemrzouc\w*|par[auy]|kour\w*|dym\w*|osvezovac\w*|olej\w*|sladk\w*)\b/,
         /\b(?:musty|damp|mou?ld\w*|mildew|clutch|burnt|burning|fuel|petrol|gasoline|diesel|coolant|antifreeze|steam|smoke\w*|freshener|oil|sweet)\b/,
@@ -6853,6 +6866,7 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
         'Abgase können Kohlenmonoxid (CO) enthalten. Das Gas ist geruchlos und kann noch vorhanden sein, wenn der Abgasgeruch bereits verschwunden ist. Kopfschmerzen, Schwindel, Schwäche, Übelkeit oder Verwirrtheit nach dem Aufenthalt im Auto können Anzeichen einer Vergiftung sein.'),guide),
         noIntake:true,noTopicAI:true};
     }
+    if (late === 'quiet' || late === 'rest') return;
     const guide={title:shopText('Spaliny v kabině: co udělat hned','Exhaust fumes in the cabin: what to do now','Abgase im Innenraum: erste Schritte'),href:guideHref('../rady-pro-ridice/spaliny-v-kabine/#article-now',make),description:ui.guide};
     return {...answer(shopText(
       'Bezpečně zastavte, vypněte motor a po bezpečném vystoupení dostaňte posádku na čerstvý vzduch. Dál nejeďte. Při bolesti hlavy, závrati nebo podezření na otravu volejte v Česku hned 155 nebo 112. Jinde v EU volejte 112.',
@@ -8266,6 +8280,11 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       const note = cabinExhaust(customer, selectedBrand, true) || otherSmell(customer, selectedBrand);
       if (note && !note.emergency) return note;
     }
+    // Revision 10 (relevance): a generic list for a question that denies the exhaust or names only another smell does not
+    // lead with the cabin-exhaust article; the article stays in the list, last
+    if (result && !result.emergency && result.message === local.related && (result.items || []).length > 1 &&
+        /spaliny-v-kabine/.test(result.items[0] && result.items[0].href || '') && cabinExhaust(normalizeCustomerQuery(raw), selectedBrand, 'quiet'))
+      return {...result, items: [...result.items.slice(1), result.items[0]]};
     return result;
   }
 

@@ -36,6 +36,7 @@ function probeBare(lang,raw){ language=lang; czech=lang==='cs'; typedQuestion=''
 function probeStrip(lang,raw){ const t=raw.replace(/[.!?;:,–—]/g,' ').replace(/ +/g,' ').trim(); language=lang; czech=lang==='cs'; typedQuestion=t; return cabinExhaust(fold(t),''); }
 function probeLate(lang,raw){ language=lang; czech=lang==='cs'; typedQuestion=raw; return cabinExhaust(fold(raw),'',true); }
 function probeRest(lang,raw){ language=lang; czech=lang==='cs'; typedQuestion=raw; return cabinExhaust(fold(raw),'','rest'); }
+function probeQuiet(lang,raw){ language=lang; czech=lang==='cs'; typedQuestion=raw; return cabinExhaust(fold(raw),'','quiet'); }
 function probeOther(lang,raw){ language=lang; czech=lang==='cs'; typedQuestion=raw; return otherSmell(fold(raw),''); }
 `, context, {timeout: 2000});
 const cases = [
@@ -1332,6 +1333,27 @@ for (const [lang, raw] of restNone) {
   const r = vm.runInContext('probeRest(l,r)', Object.assign(context, {l: lang, r: raw}), {timeout: 1000});
   if (r && r.rest) pfails.push(`${lang} relevance: handed back although the exhaust is not only denied: ${raw}`);
 }
+// revision 10 (relevance): a generic list for a denied exhaust or only another smell does not lead with the cabin-exhaust
+// article (lookup() moves it last); never for an expected emergency card
+const quietOther = [
+  ['cs', 'V autě voní osvěžovač, žádné spaliny.'], ['en', 'paint fumes inside the car'], ['cs', 'V autě smrdí barva po lakování'],
+  ['de', 'Im Auto riecht es nach Lack'], ['en', 'I smell burnt clutch in the cabin, not exhaust.'],
+];
+for (const [lang, raw] of quietOther) {
+  const r = vm.runInContext('probeQuiet(l,r)', Object.assign(context, {l: lang, r: raw}), {timeout: 1000});
+  if (!(r && r.quiet)) pfails.push(`${lang} relevance: the exhaust article would still lead: ${raw}`);
+}
+let quietCards = 0;
+for (const [lang, expected, raw] of cases) if (expected) {
+  quietCards++;
+  const r = vm.runInContext('probeQuiet(l,r)', Object.assign(context, {l: lang, r: raw}), {timeout: 1000});
+  if (r && r.quiet) pfails.push(`${lang} relevance: an emergency case marked quiet: ${raw}`);
+}
+for (const [lang, raw] of [['en', 'The car smells of paint and exhaust'], ['de', 'Kein Abgasgeruch, aber mir ist schwindelig']]) {
+  const r = vm.runInContext('probeQuiet(l,r)', Object.assign(context, {l: lang, r: raw}), {timeout: 1000});
+  if (r && r.quiet) pfails.push(`${lang} relevance: marked quiet although exhaust or a symptom remains: ${raw}`);
+}
 assert.deepEqual(pfails, [], pfails.join('\n'));
+console.log(`cabin exhaust: exhaust article not first ${quietOther.length}/${quietOther.length}, never for the ${quietCards} card cases`);
 console.log(`cabin exhaust: relevance hand-back ${restOther.length}/${restOther.length}, nothing handed back ${restNone.length}/${restNone.length} (incl. every carbon monoxide note case)`);
 console.log(`cabin exhaust: carbon monoxide note ${pointer.length}/${pointer.length}, other questions untouched ${noPointer.length}/${noPointer.length}, relevance after a generic reply ${latePointer.length}/${latePointer.length} note, ${lateOther.length}/${lateOther.length} other topic kept, other smells ${otherSmellFuel.length + otherSmellBurnt.length}/${otherSmellFuel.length + otherSmellBurnt.length} and ${otherSmellNone.length}/${otherSmellNone.length} untouched`);
