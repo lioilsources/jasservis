@@ -30,6 +30,24 @@ for(const [id,end] of [['skoda-dpf','<h3>Rozdíly podle modelu</h3>'],['vw-dpf',
 }
 const multivan=block(await page('rady-pro-ridice/vw-multivan/index.html'),'hub-dpf');
 assert.ok(!/50–120 km\/h|30 minut/.test(multivan),'vw-multivan: neověřené hodnoty');
+// Revision 4: every practical step comes after the condition, the condition does not contradict an expected symptom,
+// diesel DPF is named before diesel-only steps, smell is not called normal, and the fuel-reserve claim stays in HOLD.
+const steps=/\b(?:jeďte|nevypínejte|čistěte|natankujte|řaďte|vyhněte se|Rychlost a dobu jízdy|Rychlost, otáčky a dobu jízdy)\b/g;
+const firstStep=b=>{let m,first=Infinity; steps.lastIndex=0; while((m=steps.exec(b))) first=Math.min(first,m.index); return first;};
+const vwuvBlocks=[['vw-multivan',multivan],['cisteni-vyfukovych-plynu#vwuv-dpf',block(general,'vwuv-dpf','<h3>Rozdíly podle modelu</h3>')]];
+for(const [name,b] of vwuvBlocks){
+  const c=b.search(/[Nn]ejdřív podmínka/); assert.ok(c>=0,name+': chybí podmínka');
+  assert.ok(c<firstStep(b),name+': praktický pokyn před podmínkou');
+  const d=b.indexOf('naftových motorů s filtrem pevných částic (DPF)'); assert.ok(d>c && d<firstStep(b)+400,name+': DPF až po pokynech');
+  assert.ok(!/zápach[^.]*normální/.test(b),name+': zápach označen za normální');
+  assert.ok(!/rezerv[^.]*automaticky přeruší/.test(b),name+': tvrzení o rezervě je v HOLD');
+}
+for(const slug of skoda){
+  const b=block(await page(`rady-pro-ridice/${slug}/index.html`),'hub-dpf','<section class="article-section" id="skoda-dpf-');
+  assert.ok(!/ztrát\w* výkonu/.test(b),slug+': ztráta výkonu jako podmínka odporuje „počítejte s nižším výkonem“');
+  assert.ok(b.search(/[Nn]ejdřív podmínka/)<firstStep(b),slug+': praktický pokyn před podmínkou');
+  assert.match(b,/naftový filtr DPF a benzinový filtr GPF/,slug+': DPF a GPF nerozlišeny');
+}
 const steer=text(await page('rady-pro-ridice/volant-za-jizdy-ztezkne/index.html'));
 assert.match(steer,/krátké otočení volantem do krajních poloh proveďte jen tehdy, když ho návod vašeho vozu po odpojení baterie výslovně uvádí/);
 assert.match(steer,/Delší držení volantu na dorazu to není a bez pokynu návodu ho nezkoušejte/);
