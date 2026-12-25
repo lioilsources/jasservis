@@ -1,5 +1,5 @@
 // Exhaust fumes in the cabin: the real cabinExhaust() from warning-search.js run on fixed CS/EN/DE scenarios
-// (Claude, 25. 12. 2026, revision 4 after the review of revision 3; revision 5 after the review of revision 4; revision 6 after the review of revision 5). The function is taken from the shipped script, so
+// (Claude, 25. 12. 2026, revision 4 after the review of revision 3; revision 5 after the review of revision 4; revision 6 after the review of revision 5; revision 7 after the review of revision 6). The function is taken from the shipped script, so
 // a change of the script is tested, not a copy. Each scenario says whether the emergency card is expected.
 // Sources of the scenarios: the 30 scenarios of auditor A (web-cabin.cjs, 25. 12.), their Czech counterparts and the
 // end, uncertainty and poisoning-symptom pairs added in revision 4.
@@ -17,15 +17,19 @@ const clauses = src.match(/  const symptomClauses = q => [^\n]+/)[0];
 const context = vm.createContext({});
 vm.runInContext(`
 let language='cs', czech=true;
+var typedQuestion='';
 const shopText=(cs,en,de)=>language==='cs'?cs:language==='en'?en:de;
 const guideHref=href=>href;
 const ui={guide:''};
-const answer=(message,guide)=>({message,guide});
+const answer=(message,...items)=>({message,guide:items[0],items});
 ${clauses}
 ${block('fold')}
 ${block('cabinExhaust')}
-function probe(lang,raw){ language=lang; czech=lang==='cs'; return cabinExhaust(fold(raw),''); }
-function probeLate(lang,raw){ language=lang; czech=lang==='cs'; return cabinExhaust(fold(raw),'',true); }
+${block('otherSmell')}
+// revision 7: the typed text with its punctuation is the page's typedQuestion (sentence and clause breaks)
+function probe(lang,raw){ language=lang; czech=lang==='cs'; typedQuestion=raw; return cabinExhaust(fold(raw),''); }
+function probeLate(lang,raw){ language=lang; czech=lang==='cs'; typedQuestion=raw; return cabinExhaust(fold(raw),'',true); }
+function probeOther(lang,raw){ language=lang; czech=lang==='cs'; typedQuestion=raw; return otherSmell(fold(raw),''); }
 `, context, {timeout: 2000});
 const cases = [
   // auditor A, English
@@ -335,6 +339,104 @@ const cases = [
   ['en', false, "fuel fumes in the cabin"],
   ['en', false, "paint fumes inside the car"],
   ['en', false, "no fumes in the cabin"],
+  // revision 7: the independent set of the review of revision 6 (30 sentences, SHA-256 acc03876…; known to the author from now on)
+  ['cs', true, "Na kruháči dovnitř znovu proniknou spaliny, na rovince je to lepší."],
+  ['cs', false, "Spaliny občas cítím u zadního nárazníku. V kabině pouze slyším hučení od kol."],
+  ['cs', true, "Vůz je zevnitř cítit spalinami, možná přes těsnění pátých dveří."],
+  ['cs', false, "Po výfuku je to cítit až za autem, v zavřeném voze žádný zápach."],
+  ['cs', true, "V garáži nic, v autě na dálnici ale táhne výfukem."],
+  ['cs', true, "Včera to v kabině bylo cítit výfukem. Ustalo to, spolujezdci je pořád na zvracení."],
+  ['cs', false, "Dovnitř spaliny nejdou, nevolnost měla spolujezdkyně už před cestou."],
+  ['cs', true, "Nedokážu vyloučit, že jsou to spaliny. Cítíme to oba uvnitř vozu."],
+  ['cs', true, "Z výdechů topení při rozjezdu vane pach spalin. Klimatizace je vypnutá."],
+  ['cs', false, "Nemáme v kabině spaliny ani jejich zápach, jen slabší proud vzduchu."],
+  ['en', true, "Every time I back up, exhaust gets drawn into the back of the minivan."],
+  ['en', false, "There is exhaust behind the vehicle. Inside, the blower merely makes a clicking sound."],
+  ['en', true, "The tailpipe smell seeps past the rear hatch into the passenger compartment."],
+  ['en', false, "The exhaust odor is confined to the street, and there is no odor inside the car."],
+  ['en', true, "It's not the air conditioner. We smell exhaust once we're seated with the doors shut."],
+  ['en', true, "The cabin reeked of exhaust, then cleared. My passenger still feels sick to her stomach."],
+  ['en', false, "There are no exhaust fumes in the car. I felt dizzy before I left the house."],
+  ['en', true, "I'm unsure if that smell I've noticed inside the SUV is exhaust."],
+  ['en', true, "I smell exhaust whenever air comes out of the windshield vents."],
+  ['en', false, "No exhaust smell in the passenger compartment, only a blower that won't spin."],
+  ['de', true, "Beim Rückwärtsfahren zieht Abgas durch die Heckklappe nach drinnen."],
+  ['de', false, "Hinter dem Fahrzeug riecht es nach Auspuff. Im Fahrgastraum hören wir ein Rattern."],
+  ['de', true, "Der Fahrgastraum riecht nach Abgasen, vermutlich wegen der Heckklappendichtung."],
+  ['de', false, "Es riecht nur hinter dem Wagen nach Abgas, im Wagen riecht es überhaupt nicht."],
+  ['de', true, "An der Ampel stinkt es im Bus nach Abgas, die Lüftung ist dabei aus."],
+  ['de', true, "Der Abgasgeruch aus dem Innenraum ist weg, aber meinem Beifahrer ist immer noch übel."],
+  ['de', false, "Es sind keine Abgase im Auto. Mir war schon vor der Fahrt schwindlig."],
+  ['de', true, "Ich kann nicht ausschließen, dass es im Innenraum nach Abgas riecht."],
+  ['de', true, "Aus den Düsen an der Windschutzscheibe kommt Abgasgeruch."],
+  ['de', false, "Kein Abgasgeruch im Fahrgastraum, nur der Lüfter dreht zu langsam."],
+  // revision 7: held-out set C written and frozen before the sentence reading (SHA-256 6063bb37…), first run 55/60
+  ['cs', true, "Celý vnitřek dodávky páchne výfukovými plyny, asi to jde od zadních dveří."],
+  ['cs', false, "Výfukové plyny jsou cítit jen u zadního nárazníku. Uvnitř slyším pouze pískání brzd."],
+  ['cs', true, "Nemůžu vyloučit, že to jsou spaliny. Oba to cítíme v kabině."],
+  ['cs', false, "Za autem je cítit výfuk, ve vytopeném voze ale nic."],
+  ['cs', true, "Ráno to ve voze smrdělo výfukem. Už je to pryč, ale syna pořád bolí hlava."],
+  ['cs', false, "Do auta spaliny nejdou. Hlava mě bolela už od rána před jízdou."],
+  ['cs', true, "Na dálnici do kabiny táhnou výfukové plyny, ve městě je to slabší."],
+  ['cs', false, "Spaliny cítím jen na ulici, v uzavřeném autě vůbec nic."],
+  ['cs', true, "Z větracích mřížek u čelního skla jde pach výfuku."],
+  ['cs', false, "Smrdí to výfukem jen venku u nárazníku. V kabině jen cvaká ventilátor."],
+  ['cs', true, "Když couvám, natáhne se do auta zápach z výfuku."],
+  ['cs', false, "Žádný zápach spalin v kabině nemáme, topení jen málo hřeje."],
+  ['cs', true, "Ve voze to bylo cítit spalinami, pak se to vyvětralo. Manželce je teď pořád špatně."],
+  ['cs', false, "Spaliny v autě necítíme. Nevolno mi bylo už včera večer."],
+  ['cs', true, "V zavřeném autě je cítit výfuk, i když klimatizace neběží."],
+  ['cs', false, "Výfuk je cítit jen venku. Uvnitř vidím jen mlhu na skle."],
+  ['cs', true, "Asi to jsou spaliny, co cítím vzadu v obytňáku."],
+  ['cs', false, "Smrad výfuku je jen kolem auta, uvnitř je vzduch v pořádku."],
+  ['cs', true, "Na parkovišti nic, za jízdy ale do kabiny táhne smrad z výfuku."],
+  ['cs', false, "Spaliny se drží za autem a ve voze žádný pach není."],
+  ['en', true, "The whole inside of the van stinks of exhaust, probably through the rear doors."],
+  ['en', false, "The exhaust smell stays near the rear bumper. In the cabin I only hear the brakes squeal."],
+  ['en', true, "I can't rule out that it's exhaust. We both smell it in the cabin."],
+  ['en', false, "Exhaust is noticeable behind the car, but there is no smell at all in the heated car."],
+  ['en', true, "This morning the car smelled of exhaust. It's gone now, but my son still has a headache."],
+  ['en', false, "No exhaust is getting into the car. My head was already aching before the drive."],
+  ['en', true, "On the highway exhaust fumes drift into the cabin, in town it is weaker."],
+  ['en', false, "I only smell exhaust out on the street, nothing in the closed car."],
+  ['en', true, "A tailpipe odor comes out of the dashboard vents."],
+  ['en', false, "The exhaust smell is only outside by the bumper. In the cabin the fan just clicks."],
+  ['en', true, "When I reverse, exhaust smell gets pulled into the car."],
+  ['en', false, "We have no exhaust smell in the cabin, the heater just isn't very warm."],
+  ['en', true, "The car stank of exhaust, then it aired out. My wife has felt sick ever since."],
+  ['en', false, "We don't smell exhaust in the car. I was already nauseous last night."],
+  ['en', true, "There's an exhaust smell in the closed car even with the air conditioning off."],
+  ['en', false, "Exhaust can only be smelled outside. Inside, I just see fog on the windshield."],
+  ['en', true, "I think it's exhaust that I smell in the back of the camper."],
+  ['en', false, "The exhaust stench is only around the car, the air inside is fine."],
+  ['en', true, "Nothing in the parking lot, but while driving tailpipe fumes get into the cabin."],
+  ['en', false, "The exhaust lingers behind the car and there's no smell inside the vehicle."],
+  ['de', true, "Der ganze Innenraum des Transporters stinkt nach Abgas, wohl durch die Hecktüren."],
+  ['de', false, "Der Abgasgeruch bleibt an der hinteren Stoßstange. Im Innenraum höre ich nur die Bremsen quietschen."],
+  ['de', true, "Ich kann nicht ausschließen, dass es Abgas ist. Wir riechen es beide im Innenraum."],
+  ['de', false, "Hinter dem Auto riecht man Abgas, im geheizten Wagen riecht man aber nichts."],
+  ['de', true, "Heute früh roch es im Wagen nach Abgas. Jetzt ist es weg, aber mein Sohn hat noch Kopfschmerzen."],
+  ['de', false, "Es kommen keine Abgase ins Auto. Kopfschmerzen hatte ich schon vor der Fahrt."],
+  ['de', true, "Auf der Autobahn ziehen Abgase in den Innenraum, in der Stadt ist es schwächer."],
+  ['de', false, "Ich rieche Abgas nur draußen auf der Straße, im geschlossenen Auto gar nichts."],
+  ['de', true, "Aus den Lüftungsdüsen am Armaturenbrett kommt Auspuffgeruch."],
+  ['de', false, "Der Abgasgeruch ist nur draußen an der Stoßstange. Im Innenraum klickt nur das Gebläse."],
+  ['de', true, "Beim Rückwärtsfahren wird Abgasgeruch ins Auto gezogen."],
+  ['de', false, "Wir haben keinen Abgasgeruch im Innenraum, die Heizung wird nur nicht richtig warm."],
+  ['de', true, "Im Auto stank es nach Abgas, dann wurde gelüftet. Meiner Frau ist seitdem übel."],
+  ['de', false, "Wir riechen keine Abgase im Auto. Mir war schon gestern Abend übel."],
+  ['de', true, "Im geschlossenen Auto riecht es nach Abgas, obwohl die Klimaanlage aus ist."],
+  ['de', false, "Abgas riecht man nur draußen. Innen sehe ich nur beschlagene Scheiben."],
+  ['de', true, "Ich glaube, es ist Abgas, was ich hinten im Wohnmobil rieche."],
+  ['de', false, "Der Abgasgestank ist nur ums Auto herum, die Luft im Auto ist in Ordnung."],
+  ['de', true, "Auf dem Parkplatz nichts, aber während der Fahrt zieht Abgas in den Innenraum."],
+  ['de', false, "Die Abgase bleiben hinter dem Auto und im Fahrzeug riecht es nicht."],
+  // revision 7: variants of a set C sentence ("the air conditioning" is not clean air)
+  ['en', true, "There is an exhaust smell in the closed car even with the air conditioning off."],
+  ['en', true, "There is an exhaust smell in the closed car."],
+  ['en', true, "There is an exhaust smell in the car even with the air conditioning off."],
+  ['en', true, "Exhaust smell in the closed car even with the air conditioning off."],
+  ['en', true, "There is an exhaust smell in the closed car even with the fan off."],
 ];
 let pass = 0; const fails = [];
 for (const [lang, expected, raw] of cases) {
@@ -449,6 +551,32 @@ const lateOther = [
   ['de', "Im Auto riecht es nach Duftbaum, keine Abgase."],
   ['de', "Im Innenraum riecht es nur nach verbrannter Kupplung, nicht nach Abgasen."],
 ];
+// Revision 7 (relevance, other smells; review of revision 6): after a generic reply, a smell of fuel or of burning gets the
+// site's own safety sentences word for word (otherSmell), never an emergency card; a negated smell or another topic gets nothing.
+const otherSmellFuel = [
+  ['en', "fuel fumes in the cabin"],
+  ['de', "Es riecht nach Benzin, der Auspuff ist neu."],
+  ['cs', "V autě je cítit benzín."],
+  ['en', "It smells like diesel inside the van"],
+  ['de', "Es riecht nach Diesel im Wagen"],
+  ['cs', "Smrdí to po naftě"],
+];
+const otherSmellBurnt = [
+  ['de', "Die Heizung riecht verbrannt"],
+  ['en', "I smell burnt clutch in the cabin, not exhaust."],
+  ['de', "Im Innenraum riecht es nur nach verbrannter Kupplung, nicht nach Abgasen."],
+  ['cs', "V kabině je cítit spálená spojka, spaliny ne."],
+  ['cs', "Z topení je cítit spálenina."],
+  ['en', "The heater smells burnt"],
+];
+const otherSmellNone = [
+  ['cs', "Necítím benzín, jen vlhko."],
+  ['en', "There is no fuel smell, only damp."],
+  ['de', "Kein Benzingeruch, nur feucht."],
+  ['en', "paint fumes inside the car"],
+  ['cs', "Palivoměr ukazuje špatně"],
+  ['en', "The car smells musty"],
+];
 const pfails = [];
 for (const [lang, raw] of pointer) {
   const r = vm.runInContext('probe(l,r)', Object.assign(context, {l: lang, r: raw}), {timeout: 1000});
@@ -466,5 +594,16 @@ for (const [lang, raw] of lateOther) {
   const r = vm.runInContext('probeLate(l,r)', Object.assign(context, {l: lang, r: raw}), {timeout: 1000});
   if (r) pfails.push(`${lang} relevance: the exhaust rule took over another topic: ${raw}`);
 }
+const sentences = {
+  fuel: {cs: 'Při zápachu paliva vůz znovu nestartujte.', en: 'If you smell fuel, do not restart the vehicle.', de: 'Starten Sie das Fahrzeug bei Kraftstoffgeruch nicht erneut.'},
+  burnt: {cs: 'Jakmile je to bezpečné, zastavte a nepokračujte v jízdě', en: 'Stop as soon as it is safe and do not drive on', de: 'Halten Sie an, sobald es sicher möglich ist'}};
+for (const [kind, list] of [['fuel', otherSmellFuel], ['burnt', otherSmellBurnt]]) for (const [lang, raw] of list) {
+  const r = vm.runInContext('probeOther(l,r)', Object.assign(context, {l: lang, r: raw}), {timeout: 1000});
+  if (!(r && r.otherSmell === kind && !r.emergency && r.message.includes(sentences[kind][lang]) && /kour-nebo-pozar-auta/.test(r.items[0].href))) pfails.push(`${lang} other smell (${kind}): ${raw}`);
+}
+for (const [lang, raw] of otherSmellNone) {
+  const r = vm.runInContext('probeOther(l,r)', Object.assign(context, {l: lang, r: raw}), {timeout: 1000});
+  if (r) pfails.push(`${lang} other smell where none is named or it is denied: ${raw}`);
+}
 assert.deepEqual(pfails, [], pfails.join('\n'));
-console.log(`cabin exhaust: carbon monoxide note ${pointer.length}/${pointer.length}, other questions untouched ${noPointer.length}/${noPointer.length}, relevance after a generic reply ${latePointer.length}/${latePointer.length} note, ${lateOther.length}/${lateOther.length} other topic kept`);
+console.log(`cabin exhaust: carbon monoxide note ${pointer.length}/${pointer.length}, other questions untouched ${noPointer.length}/${noPointer.length}, relevance after a generic reply ${latePointer.length}/${latePointer.length} note, ${lateOther.length}/${lateOther.length} other topic kept, other smells ${otherSmellFuel.length + otherSmellBurnt.length}/${otherSmellFuel.length + otherSmellBurnt.length} and ${otherSmellNone.length}/${otherSmellNone.length} untouched`);

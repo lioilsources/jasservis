@@ -216,6 +216,9 @@ try:
             ask('Spaliny v kabině zmizely, manželce se točí hlava.',r'čerstvý vzduch.*155.*112','/spaliny-v-kabine/')
             ask('Spaliny jsou venku. V kabině běží ventilace.',r'!čerstvý vzduch',None)
             ask('Spaliny už v autě necítím a nikomu není zle',r'oxid uhelnatý.*bez zápachu','/spaliny-v-kabine/')
+            # revision 7: a sentence about another event adds nothing; a sentence about the smell adds its place
+            ask('Spaliny občas cítím u zadního nárazníku. V kabině pouze slyším hučení od kol.',r'!čerstvý vzduch',None)
+            ask('Nedokážu vyloučit, že jsou to spaliny. Cítíme to oba uvnitř vozu.',r'čerstvý vzduch.*155.*112','/spaliny-v-kabine/')
             ask('Teplota 120, začala se vařit voda pod kapotou',r'zastavte.*kapotu neotvírejte','/motor-se-prehriva/')
             ask('Červená kontrolka dobíjení a ztěžkl volant',r'zastavte.*dál nejeďte','/volant-za-jizdy-ztezkne/')
             ask('Mám na gumě šišku, na dálnici v pravém pruhu',r'dál nejeďte','/defekt-pneumatiky/')
@@ -845,6 +848,10 @@ try:
                 ('Exhaust fumes are inside the car, not coolant.',r'fresh air.*155.*112','/spaliny-v-kabine/'),
                 ('Exhaust fumes are outside the car. The vents work fine.',r'!fresh air',None),
                 ('The vents are not blowing exhaust fumes',r'!fresh air','/spaliny-v-kabine/'),
+                # revision 7: sentences and clauses; other smells (review of revision 6)
+                ('There is exhaust behind the vehicle. Inside, the blower merely makes a clicking sound.',r'!fresh air',None),
+                ('The cabin reeked of exhaust, then cleared. My passenger still feels sick to her stomach.',r'fresh air.*155.*112','/spaliny-v-kabine/'),
+                ('fuel fumes in the cabin',r'If you smell fuel, do not restart the vehicle','/kour-nebo-pozar-auta/'),
                 ('My front wipers stopped working in heavy rain',r'stop safely','/sterace-prestaly-stirat/'),
                 ('I broke down on the railway crossing and the barriers are coming down',r'clear of the tracks.*112','/odtah-nepojizdneho-vozu/'),
             ],
@@ -879,6 +886,10 @@ try:
                 ('Der Abgasgeruch ist weg, aber meinem Sohn ist schlecht.',r'ins Freie.*155.*112','/spaliny-v-kabine/'),
                 ('Der Abgasgeruch ist verflogen, Kopfschmerzen haben wir keine.',r'!ins Freie',None),
                 ('Ich rieche im Auto keine Abgase',r'!ins Freie','/spaliny-v-kabine/'),
+                # revision 7: sentences and clauses; other smells (review of revision 6)
+                ('Es riecht nur hinter dem Wagen nach Abgas, im Wagen riecht es überhaupt nicht.',r'!ins Freie',None),
+                ('Ich kann nicht ausschließen, dass es im Innenraum nach Abgas riecht.',r'ins Freie.*155.*112','/spaliny-v-kabine/'),
+                ('Die Heizung riecht verbrannt',r'Halten Sie an, sobald es sicher möglich ist','/kour-nebo-pozar-auta/'),
                 ('Die Frontscheibenwischer sind im starken Regen ausgefallen',r'sicher an.*nicht weiter','/sterace-prestaly-stirat/'),
             ],
         }
