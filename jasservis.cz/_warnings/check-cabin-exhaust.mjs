@@ -439,6 +439,19 @@ const cases = [
   ['en', true, "There is an exhaust smell in the car even with the air conditioning off."],
   ['en', true, "Exhaust smell in the closed car even with the air conditioning off."],
   ['en', true, "There is an exhaust smell in the closed car even with the fan off."],
+  // revision 7: Czech word order with the exhaust word first ("Výfuk je cítit v kabině"), found by the author's own probing, and controls
+  ['cs', true, "Výfuk je cítit v kabině."],
+  ['cs', true, "Výfuk je v autě cítit."],
+  ['cs', true, "Spaliny jsou v autě cítit."],
+  ['en', true, "Exhaust can be smelled inside the car."],
+  ['de', true, "Abgas ist im Auto zu riechen."],
+  ['cs', true, "Výfukem to smrdí v kabině."],
+  ['cs', false, "Výfuk je cítit jen venku."],
+  ['cs', false, "Výfuk je hlasitý a jde z něj kouř."],
+  ['cs', false, "Výfuk jde kouř a drnčí."],
+  ['cs', false, "Výfukem nesmrdí ani uvnitř, ani venku."],
+  ['cs', true, "Výfuk táhne do kabiny."],
+  ['cs', true, "Výfuk smrdí uvnitř auta a bolí mě hlava."],
 ];
 let pass = 0; const fails = [];
 for (const [lang, expected, raw] of cases) {
