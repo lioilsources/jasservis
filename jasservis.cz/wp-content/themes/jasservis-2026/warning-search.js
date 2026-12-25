@@ -6246,12 +6246,15 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       return !/\b(?:neciti\w*|necuch\w*|nesmrd\w*|nezapach\w*|zadn\w*|bez|nejsou|neni) (?:\w+ ){0,5}$/.test(before) &&
         !/^(?: (?!a |jen |pouze )\w+){0,4} (?:neciti\w*|nesmrd\w*|nezapach\w*|nejsou|neni)\b/.test(after);
     });
+    // The cabin can also be named through the air path: vents, heater, blower, ventilation or air conditioning
+    // ("Exhaust fumes are coming from the vents", "Aus der Lüftung riecht es nach Abgasen"). An exhaust word stays
+    // required, so an ordinary air-conditioning smell is not taken for exhaust fumes.
     const nearby = language === 'en'
-      ? /\b(?:inside (?:the |my )?(?:cabin|car|vehicle)|in (?:the |my )?(?:cabin|car|vehicle))\b/
-      : /\b(?:im (?:innenraum|auto|wagen|fahrzeug)|in der kabine)\b/;
+      ? /\b(?:inside (?:the |my )?(?:cabin|car|vehicle)|in(?:to)? (?:the |my )?(?:cabin|car|vehicle)|(?:air |dashboard |heater |ac |a c )?vents?|ventilation|heater|heating|blower|(?:the |my )?(?:air conditioning|aircon|a c|ac|climate control|fan))\b/
+      : /\b(?:im (?:innenraum|auto|wagen|fahrzeug)|in der kabine|in den innenraum|ins (?:auto|fahrzeug)|(?:aus|durch) (?:der |den |die )?(?:luftung|lueftung|heizung|klimaanlage|klima|geblase|geblaese|dusen|duesen|luftdusen|luftduesen)\w*|(?:luftung|lueftung|heizung|klimaanlage|geblase|geblaese|luftdusen|luftduesen|luftungsdusen|lueftungsduesen)\w*)\b/;
     const foreign = language === 'en'
-      ? /\b(?:exhaust (?:gases|fumes|smell|odou?r)|(?:smell|smells) (?:of |like )?exhaust)\b/
-      : /\b(?:abgasgeruch|riech\w* (?:es )?nach abgas\w*|abgas\w* (?:im|in))\b/;
+      ? /\b(?:exhaust (?:gases|gas|fumes|smell|odou?r)|(?:smell|smells|smelling) (?:of |like )?exhaust|exhaust (?:is |are )?(?:coming|getting|leaking|blowing|seeping))\b/
+      : /\b(?:abgasgeruch|riech\w* (?:es )?nach abgas\w*|abgas\w* (?:im|in|aus|durch|kommen|kommt|dringen|dringt|stromen|stromt|ziehen|zieht))\b/;
     const denied = language === 'en'
       ? /\b(?:no|without|not|don t|doesn t) (?:\w+ ){0,3}(?:exhaust|smell)\b/
       : /\b(?:kein\w*|ohne) (?:\w+ ){0,3}abgas\w*\b|\briech\w* (?:es )?nicht nach abgas\w*\b/;

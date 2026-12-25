@@ -1,0 +1,37 @@
+// Published guide claims that must keep their scope (Claude, 25. 12. 2026, review of #694/#695).
+// 1. Filter regeneration: the condition comes before the instruction, and speeds, engine speeds and durations without a
+//    publicly verifiable source (Škoda manuals by VIN, Volkswagen digital manuals by VIN) are not published (HOLD).
+// 2. Steering after the 12 V battery was disconnected: a short turn to full lock only when the vehicle's own manual says
+//    so, and holding the wheel at full lock are kept apart.
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+const root=new URL('../',import.meta.url);
+const page=async p=>readFile(new URL(p,root),'utf8');
+const text=h=>h.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ');
+const values=/\b\d+(?:\s*[–-]\s*\d+)?\s*(?:km\/h|ot\.\/min)|\bdo\s+\d+\s*minut|\b\d+\s*(?:až|–|-)\s*\d+\s*minut|\bpo\s+(?:více\s+než\s+|zhruba\s+)?\d+\s*minut/;
+function block(h,id,end){
+  const i=h.indexOf(`id="${id}"`); assert.ok(i>=0,id);
+  const j=end?h.indexOf(end,i):h.indexOf('</section>',i); assert.ok(j>i,id+' end');
+  return text(h.slice(i,j));
+}
+const skoda=['skoda-fabia-4','skoda-kamiq','skoda-karoq','skoda-kodiaq-2','skoda-octavia-4','skoda-scala','skoda-superb-4'];
+for(const slug of skoda){
+  const b=block(await page(`rady-pro-ridice/${slug}/index.html`),'hub-dpf','<section class="article-section" id="skoda-dpf-');
+  assert.ok(!values.test(b),slug+': neověřená rychlost, otáčky nebo doba: '+(b.match(values)||[''])[0]);
+  assert.ok(b.indexOf('Nejdřív podmínka')>=0 && b.indexOf('Nejdřív podmínka')<b.indexOf('Filtr se čistí jízdou'),slug+': podmínka až za pokynem');
+  assert.match(b,/návodu k obsluze svého vozu/,slug);
+}
+const general=await page('rady-pro-ridice/cisteni-vyfukovych-plynu/index.html');
+for(const [id,end] of [['skoda-dpf','<h3>Rozdíly podle modelu</h3>'],['vw-dpf','<h3>Rozdíly podle modelu</h3>'],['vwuv-dpf','<h3>Rozdíly podle modelu</h3>']]){
+  const b=block(general,id,end);
+  assert.ok(!values.test(b),id+': neověřená rychlost, otáčky nebo doba: '+(b.match(values)||[''])[0]);
+  const c=b.search(/[Nn]ejdřív podmínka/); assert.ok(c>=0,id+': chybí podmínka');
+  const s=b.search(/Filtr se čistí jízdou|jeďte|Rychlost a dobu jízdy/); assert.ok(s<0||c<s,id+': podmínka až za pokynem');
+}
+const multivan=block(await page('rady-pro-ridice/vw-multivan/index.html'),'hub-dpf');
+assert.ok(!/50–120 km\/h|30 minut/.test(multivan),'vw-multivan: neověřené hodnoty');
+const steer=text(await page('rady-pro-ridice/volant-za-jizdy-ztezkne/index.html'));
+assert.match(steer,/krátké otočení volantem do krajních poloh proveďte jen tehdy, když ho návod vašeho vozu po odpojení baterie výslovně uvádí/);
+assert.match(steer,/Delší držení volantu na dorazu to není a bez pokynu návodu ho nezkoušejte/);
+assert.ok(!/Nezkoušejte univerzální držení volantu v dorazu/.test(steer));
+console.log('guide claims: 7 Škoda pages, 3 brand sections, Multivan, steering after battery disconnection');
