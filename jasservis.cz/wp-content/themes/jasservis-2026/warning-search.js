@@ -6661,8 +6661,17 @@ window.initJSAdvice = function initJSAdvice(source, hub) {
       const exS = frame.fr.filter(f => f.exh);
       if (frame.card || !exS.length || !exS.every(f => f.anyNeg || f.clean) || frame.fr.some(f => f.sym || f.irrit)) return;
       const fillerR = /\b(?:i|ich|es|ist|sind|da|the|my|our|we|us|uns|me|is|are|have|has|there|any|in|im|ins|v|ve|do|z|ze|uz|already|mehr|tam|tu|sem|je|jsou|to|mi|no|not|none|nobody|kein\w*|nicht|niemand|keiner|nikdo|nikomu|nikoho|nic|nothing|nichts|but|ale|aber|a|and|und|only|just|jen|jenom|nur|blo(?:ss|ß)|smell\w*|smelt|riech\w*|citim|cit\w*|necit\w*|smrdi|nesmrdi|zapach\w*|geruch\w*|odou?r\w*)\b/g;
-      const restR = T.join(' ').replace(mentionRe, ' ').split(' ').filter(w => !stem.test(w) && !/^(?:fumes|plyn\w*|gase?)$/.test(w)).join(' ').replace(spaceRe, ' ').replace(fillerR, ' ').replace(/ +/g, ' ').trim();
-      return restR.split(' ').filter(w => w.length > 2).length >= 2 ? {rest: restR} : undefined;
+      // what is left after the exhaust, its places, perception words, symptoms (also denied ones: "nikomu není zle"),
+      // negators and state words must still name a matter of its own
+      const stateW = /^(?:zle|spatne|dobre|fajn|ok|okay|fine|good|well|bad|sick|ill|dizzy|gut|schlecht|ubel|uebel|wohl|schwindelig|mehr|uz|already|anymore|nadale|stale|still|noch|jeste)$/;
+      const restR = T.join(' ').replace(mentionRe, ' ').replace(symptom, ' ').split(' ').filter(w => !stem.test(w) && !/^(?:fumes|plyn\w*|gase?)$/.test(w)).join(' ').replace(spaceRe, ' ').replace(fillerR, ' ')
+        .split(' ').filter(w => w && !isNeg(w) && !nothing.test(w) && !stateW.test(w)).join(' ').trim();
+      // ... and that matter must be a fault of its own (a sound, no start, a warning light or message, a leak, vibration,
+      // brakes, steering, battery, overheating, loss of power); vents, heater or an open window are only the exhaust's context
+      const faultW = L(/\b(?:cvak\w*|klap\w*|drnc\w*|rachot\w*|bouch\w*|pisk\w*|skrip\w*|huci|hucen\w*|nestartuj\w*|nenastart\w*|nenaskoc\w*|startuje|startovan\w*|kontrolk\w*|sviti|blika|hlaseni|hlasi|tece|kape|unik\w*|vibr\w*|cuka|trhan\w*|brzd\w*|rizeni|volant\w*|bateri\w*|akumulator\w*|prehriv\w*|teplot\w*|vykon\w*|nejede|zhasina|chcip\w*)\b/,
+        /\b(?:click\w*|clunk\w*|rattl\w*|squeal\w*|squeak\w*|knock\w*|bang\w*|grind\w*|whin\w*|start|starts|starting|crank\w*|warning|light|lights|message|leak\w*|drip\w*|vibrat\w*|shak\w*|jerk\w*|judder\w*|brake\w*|steering|battery|overheat\w*|temperature|power|stall\w*|dies)\b/,
+        /\b(?:klick\w*|klack\w*|klapper\w*|rassel\w*|quietsch\w*|knall\w*|klopf\w*|springt|anspring\w*|start\w*|kontrollleucht\w*|warnleucht\w*|leuchtet|blinkt|meldung|tropft|leck\w*|vibrier\w*|ruckel\w*|bremse\w*|lenkung|batterie|uberhitz\w*|ueberhitz\w*|temperatur|leistung|geht aus|stirbt ab)\b/);
+      return faultW.test(restR) && restR.split(' ').filter(w => w.length > 2).length >= 2 ? {rest: restR} : undefined;
     }
     if (!mentions.length && !frame.card) return;
     const sentHasMention = x => mentions.some(([m]) => sentOf[m] === x);

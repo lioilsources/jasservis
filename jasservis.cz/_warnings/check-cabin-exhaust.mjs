@@ -1318,15 +1318,20 @@ const restNone = [
   ['cs', 'V autě je cítit výfuk, motor jen cvakne'], ['cs', 'Necítím výfuk, ale je mi zle a motor cvaká'], ['cs', 'V autě necítím výfuk.'],
   ['en', 'There is exhaust smell in the car and the engine clicks'], ['en', 'There is no exhaust smell in the car.'],
   ['de', 'Im Auto riecht es nach Abgas und der Motor klickt'], ['de', 'Kein Abgasgeruch, aber mir ist schwindelig und der Motor klickt'],
+  ['cs', 'Spaliny už v autě necítím a nikomu není zle'], ['en', 'I no longer smell exhaust in the car and nobody feels sick'],
+  ['de', 'Ich rieche keine Abgase mehr im Auto und niemandem ist übel'],
 ];
 for (const [lang, raw, word] of restOther) {
   const r = vm.runInContext('probeRest(l,r)', Object.assign(context, {l: lang, r: raw}), {timeout: 1000});
   if (!(r && typeof r.rest === 'string' && r.rest.includes(word) && !r.emergency)) pfails.push(`${lang} relevance: the other matter is not handed back: ${raw}`);
 }
+// every exhaust-only negative that must get the carbon monoxide note (pointer, latePointer) hands back nothing either:
+// the CI caught "Spaliny už v autě necítím a nikomu není zle" handing back "není zle"
+restNone.push(...pointer, ...latePointer);
 for (const [lang, raw] of restNone) {
   const r = vm.runInContext('probeRest(l,r)', Object.assign(context, {l: lang, r: raw}), {timeout: 1000});
   if (r && r.rest) pfails.push(`${lang} relevance: handed back although the exhaust is not only denied: ${raw}`);
 }
 assert.deepEqual(pfails, [], pfails.join('\n'));
-console.log(`cabin exhaust: relevance hand-back ${restOther.length}/${restOther.length}, kept ${restNone.length}/${restNone.length}`);
+console.log(`cabin exhaust: relevance hand-back ${restOther.length}/${restOther.length}, nothing handed back ${restNone.length}/${restNone.length} (incl. every carbon monoxide note case)`);
 console.log(`cabin exhaust: carbon monoxide note ${pointer.length}/${pointer.length}, other questions untouched ${noPointer.length}/${noPointer.length}, relevance after a generic reply ${latePointer.length}/${latePointer.length} note, ${lateOther.length}/${lateOther.length} other topic kept, other smells ${otherSmellFuel.length + otherSmellBurnt.length}/${otherSmellFuel.length + otherSmellBurnt.length} and ${otherSmellNone.length}/${otherSmellNone.length} untouched`);
